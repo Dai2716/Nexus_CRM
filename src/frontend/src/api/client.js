@@ -1,0 +1,32 @@
+import axios from 'axios';
+
+const api = axios.create({ baseURL: '/api', withCredentials: true });
+let accessToken = null;
+export const setToken = (t) => { accessToken = t; };
+
+api.interceptors.request.use((cfg) => {
+  if (accessToken) cfg.headers.Authorization = `Bearer ${accessToken}`;
+  return cfg;
+});
+
+// Tự động refresh access token khi gặp 401 (refresh token nằm trong httpOnly cookie)
+let refreshing = null;
+api.interceptors.response.use((r) => r, async (err) => {
+  const orig = err.config;
+  if (err.response?.status === 401 && !orig._retry && !orig.url.startsWith('/auth/')) {
+    orig._retry = true;
+    refreshing ||= axios.post('/api/auth/refresh', {}, { withCredentials: true }).finally(() => { refreshing = null; });
+    try {
+      const { data } = await refreshing;
+      setToken(data.accessToken);
+      orig.headers.Authorization = `Bearer ${data.accessToken}`;
+      return api(orig);
+    } catch {
+      setToken(null);
+      window.dispatchEvent(new Event('auth:logout'));
+    }
+  }
+  return Promise.reject(err);
+});
+
+export default api;
