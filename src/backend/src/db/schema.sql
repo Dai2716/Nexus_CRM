@@ -1,3 +1,4 @@
+-- Legacy reference only. Apply immutable files in db/migrations using npm run db:migrate.
 -- Multi-tenant: mọi bảng nghiệp vụ đều có org_id (mỗi tổ chức giáo dục = 1 tenant)
 
 CREATE TABLE IF NOT EXISTS organizations (
