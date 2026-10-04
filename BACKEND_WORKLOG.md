@@ -2,11 +2,11 @@
 
 ## Hiện tại
 
-- **Đang làm:** đóng gói và push BE-00–06 theo yêu cầu người dùng; **tiếp theo:** BE-07 khi người dùng yêu cầu.
+- **Đang làm:** BE-00–06 đã bàn giao và push; **tiếp theo:** BE-07 khi người dùng yêu cầu.
 - **Đã đạt:** BE-00–06 DONE theo bàn giao và yêu cầu push; foundation checks PASS; BE-07–58 TODO. Chưa đạt toàn backend/full-stack.
 - **Đang chờ kiểm tra:** [backend runbook](src/backend/README.md), [evidence BE-04–06](src/specs/003-backend-foundation/evidence.md); pre-push tests đã PASS sau sửa startup/signal race; teammate/frontend review và training pending.
-- **Chưa push:** BE-00–06 và các tài liệu đang chuẩn bị commit/push theo yêu cầu mới.
-- **Nhánh / commit:** `feat/backend-foundation`, tạo từ `docs/backend-baseline`; HEAD `1befc79`.
+- **Đã push:** BE-00–06, tài liệu và Spec Kit lên `origin/feat/backend-foundation`; code commit `e9db8ae`. Bản cập nhật log là commit tài liệu tiếp theo trên cùng nhánh.
+- **Nhánh / commit:** `feat/backend-foundation`, tạo từ `docs/backend-baseline`; code commit `e9db8ae`; upstream `origin/feat/backend-foundation`.
 - **Cần gỡ:** PA1 chưa có nội dung; DEC-03 contact exceptions, stage data mapping/draft review vẫn thuộc task sau. Host chưa có Node/npm; dependencies đã cài từ lock qua Docker, test DB đã dọn. Dev runtime cần .env hợp lệ/JWT_SECRET ≥32 ký tự và DB riêng.
 
 ## Cần nhớ
@@ -149,5 +149,5 @@ Nếu chỉ push hoặc review, vẫn thêm lượt ngắn, không tự nhận �
 - File chính: code/config/test/runbook BE-04–06, tài liệu BE-00–03 và 55 file Spec Kit chia sẻ; bỏ Sync Impact Report tạm khỏi constitution trước commit.
 - Kiểm tra: pre-push suite gần nhất PASS 12/12 unit, 10/10 integration ×2; SIGTERM regression 10/10; không có thay đổi code sau suite. Diff/ignore và frontend/Compose preservation PASS.
 - Trạng thái: BE-00–06 DONE theo yêu cầu bàn giao/push; teammate review trước merge pending, BE-07–58 TODO.
-- Push: đang chuẩn bị commit/push; chưa ghi thành công khi remote chưa xác nhận. Không merge/deploy.
-- Tiếp theo: xác minh SHA remote, ghi commit thực tế; BE-07 khi người dùng yêu cầu.
+- Push: BE-00–06 thành công lên `origin/feat/backend-foundation`, commit `e9db8ae9a53b22d10840b85dda09b8c121dfd59a`; `git ls-remote` xác nhận SHA trùng local. Cập nhật log bằng commit tài liệu tiếp theo. Không merge/deploy.
+- Tiếp theo: BE-07 khi người dùng yêu cầu; teammate review trước merge vẫn pending.
