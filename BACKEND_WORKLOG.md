@@ -2,11 +2,11 @@
 
 ## Hiện tại
 
-- **Đang làm:** BE-07–10 đã được yêu cầu bàn giao/push, đang đóng gói; **tiếp theo:** BE-11 khi người dùng yêu cầu.
+- **Đang làm:** BE-07–10 đã bàn giao và push; **tiếp theo:** BE-11 khi người dùng yêu cầu.
 - **Đã đạt:** BE-00–06 DONE theo bàn giao và yêu cầu push; foundation checks PASS; BE-07–10 DONE theo bàn giao và yêu cầu push; pre-push tests PASS; BE-11–58 TODO. Chưa đạt toàn backend/full-stack.
 - **Đang chờ kiểm tra:** [BE-07–10 kết quả](src/specs/004-staff-identity/quickstart.md), [backend runbook](src/backend/README.md); auth suite PASS 13/13 unit +30/30 integration ×2; frontend integration/teammate review và training pending.
-- **Đã push:** BE-00–06, tài liệu và Spec Kit lên `origin/feat/backend-foundation`; code commit `e9db8ae`. Commit cuối đợt push `e0aa1c4`; BE-07–10 đang chuẩn bị commit/push theo yêu cầu mới.
-- **Nhánh / commit:** `feat/staff-identity` mới từ `feat/backend-foundation`, HEAD `e0aa1c4`; chưa upstream riêng.
+- **Đã push:** BE-00–06, tài liệu và Spec Kit lên `origin/feat/backend-foundation`; code commit `e9db8ae`. Commit cuối đợt push `e0aa1c4`; BE-07–10 đã push lên `origin/feat/staff-identity`, code commit `34d8305`; cập nhật log bằng commit tài liệu tiếp theo.
+- **Nhánh / commit:** `feat/staff-identity`, code commit `34d8305`; upstream `origin/feat/staff-identity`, local/remote đã xác nhận trùng SHA.
 - **Cần gỡ:** PA1 chưa có nội dung; DEC-03 contact exceptions, stage data mapping/draft review vẫn thuộc task sau. Host chưa có Node/npm; dependencies đã cài từ lock qua Docker, test DB đã dọn. Dev runtime cần .env hợp lệ/JWT_SECRET ≥32 ký tự và DB riêng.
 
 ## Cần nhớ
@@ -193,6 +193,6 @@ Nếu chỉ push hoặc review, vẫn thêm lượt ngắn, không tự nhận �
 - Kiểm tra: root `bash src/backend/scripts/test-docker.sh` PASS13/13 unit +30/30 integration ×2, exit0; schema/bootstrap/hash/token/identity/CSRF/race/rollback cases đều PASS; containers test đã dọn.
 - Kiểm tra khác: git diff --check, immutable0001/frontend/Compose preservation, feature prerequisites/links/checklist18tasks, package-lock và ignore .env/node_modules/feature.json PASS. Không đổi code sau test.
 - File chính: phạm vi BE-07–10 và tài liệu đi kèm, không có thay đổi của teammate hoặc credentials thật trong commit; FE CSRF integration và full-stack review vẫn pending.
-- Trạng thái: BE-07–10 DONE theo yêu cầu bàn giao/push; branch feat/staff-identity, chưa commit; BE-11–58 TODO.
-- Push: chuẩn bị commit/push đúng nhánh chức năng; chưa ghi thành công trước xác nhận remote; không merge/main/deploy.
-- Tiếp theo: verify SHA/upstream và ghi commit thực tế; BE-11 khi người dùng yêu cầu.
+- Trạng thái: BE-07–10 DONE theo yêu cầu bàn giao/push; branch feat/staff-identity, code commit34d8305; BE-11–58 TODO.
+- Push: BE-07–10 thành công lên origin/feat/staff-identity, code commit `34d8305acaf96f62d1716aa1591e411dfedad829`; git ls-remote xác nhận SHA trùng local và upstream đúng nhánh. Commit tài liệu tiếp theo ghi kết quả; không merge/main/deploy.
+- Tiếp theo: BE-11 khi người dùng yêu cầu; frontend/teammate review trước merge vẫn pending.
