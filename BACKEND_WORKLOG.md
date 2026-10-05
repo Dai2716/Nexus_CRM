@@ -2,11 +2,11 @@
 
 ## Hiện tại
 
-- **Đang làm:** BE-00–06 đã bàn giao và push; **tiếp theo:** BE-07 khi người dùng yêu cầu.
-- **Đã đạt:** BE-00–06 DONE theo bàn giao và yêu cầu push; foundation checks PASS; BE-07–58 TODO. Chưa đạt toàn backend/full-stack.
-- **Đang chờ kiểm tra:** [backend runbook](src/backend/README.md), [evidence BE-04–06](src/specs/003-backend-foundation/evidence.md); pre-push tests đã PASS sau sửa startup/signal race; teammate/frontend review và training pending.
-- **Đã push:** BE-00–06, tài liệu và Spec Kit lên `origin/feat/backend-foundation`; code commit `e9db8ae`. Bản cập nhật log là commit tài liệu tiếp theo trên cùng nhánh.
-- **Nhánh / commit:** `feat/backend-foundation`, tạo từ `docs/backend-baseline`; code commit `e9db8ae`; upstream `origin/feat/backend-foundation`.
+- **Đang làm:** BE-07–10 đã được yêu cầu bàn giao/push, đang đóng gói; **tiếp theo:** BE-11 khi người dùng yêu cầu.
+- **Đã đạt:** BE-00–06 DONE theo bàn giao và yêu cầu push; foundation checks PASS; BE-07–10 DONE theo bàn giao và yêu cầu push; pre-push tests PASS; BE-11–58 TODO. Chưa đạt toàn backend/full-stack.
+- **Đang chờ kiểm tra:** [BE-07–10 kết quả](src/specs/004-staff-identity/quickstart.md), [backend runbook](src/backend/README.md); auth suite PASS 13/13 unit +30/30 integration ×2; frontend integration/teammate review và training pending.
+- **Đã push:** BE-00–06, tài liệu và Spec Kit lên `origin/feat/backend-foundation`; code commit `e9db8ae`. Commit cuối đợt push `e0aa1c4`; BE-07–10 đang chuẩn bị commit/push theo yêu cầu mới.
+- **Nhánh / commit:** `feat/staff-identity` mới từ `feat/backend-foundation`, HEAD `e0aa1c4`; chưa upstream riêng.
 - **Cần gỡ:** PA1 chưa có nội dung; DEC-03 contact exceptions, stage data mapping/draft review vẫn thuộc task sau. Host chưa có Node/npm; dependencies đã cài từ lock qua Docker, test DB đã dọn. Dev runtime cần .env hợp lệ/JWT_SECRET ≥32 ký tự và DB riêng.
 
 ## Cần nhớ
@@ -15,12 +15,14 @@
 - Code hiện có JWT access + refresh cookie/hash/rotation, public org signup và `org_id`; DEC-01 được duyệt: một tổ chức, giữ boundary/dữ liệu, tắt public signup trong task auth; chưa đổi code tại BE-01.
 - DEC-01–12: người dùng duyệt đề xuất ngày 2026-10-04; [requirements rút gọn](docs/backend/REQUIREMENTS.md) giữ ID/task ảnh hưởng, quyền A/T/O, enrollment nguyên tử, import all-or-nothing, timezone/KPI và các giới hạn đã chốt. Chi tiết chưa có lựa chọn cụ thể vẫn ghi riêng, không tự suy ra từ approval.
 - DEC-11/12 — scope settings hiện là env-only; AI Anthropic draft-only, disabled/mock/live, timeout 20s, quota 10/user/hour; giữ persistence hiện có tới task review, không tự gửi email.
-- Spec Kit: CLI có sẵn `1.1.1.dev0`, Codex skills/Bash trong `src/`; constitution duy nhất `src/.specify/memory/constitution.md`. Chọn feature bằng `SPECIFY_FEATURE_DIRECTORY`, không phụ thuộc tên Git branch; `.specify/feature.json` local/ignored. [Roadmap](src/specs/ROADMAP.md) giữ đủ BE-00–58; feature 001 BE-02, 002 BE-03 và 003 BE-04–06 đã sinh, còn lại planned.
-- API target v0.1.0: giữ `/api`, auth camelCase/resource snake_case; list `{data,total,page,limit}`, strict field/filter/sort allowlist; error `message/details/code/requestId`. [Contract](src/specs/002-backend-api-contract/contracts/api.md) ghi source/target và task thực hiện, chưa đổi endpoint.
+- Spec Kit: CLI có sẵn `1.1.1.dev0`, Codex skills/Bash trong `src/`; constitution duy nhất `src/.specify/memory/constitution.md`. Chọn feature bằng `SPECIFY_FEATURE_DIRECTORY`, không phụ thuộc tên Git branch; `.specify/feature.json` local/ignored. [Roadmap](src/specs/ROADMAP.md) giữ đủ BE-00–58; feature 001 BE-02, 002 BE-03, 003 BE-04–06 và 004 BE-07–10 đã sinh; BE-11–17 sẽ mở rộng 004 khi được yêu cầu.
+- API target v0.1.0: giữ `/api`, auth camelCase/resource snake_case; list `{data,total,page,limit}`, strict field/filter/sort allowlist; error `message/details/code/requestId`. [Contract](src/specs/002-backend-api-contract/contracts/api.md) ghi source/target và task thực hiện; auth BE-08–10 đã triển khai theo contract riêng, resource targets còn pending.
 - NFR-01 APPROVED (2026-10-04): 10.000 leads synthetic, 10 requests đồng thời; p95 list/timeline ≤500ms, dashboard ≤1s, import 1.000 dòng ≤10s, AI timeout 20s/đo riêng. BE-49 ghi môi trường/commit/query count; chưa có benchmark hoặc production SLA.
-- BE-04–06: Node ≥22 (đã chạy v22.23.3), PostgreSQL 16.15 qua container; config không có fallback JWT secret, health live/ready tách riêng, JSON 1 MiB, safe logs/errors/request IDs. Cookie/session/RBAC nghiệp vụ BE-07+ chưa triển khai.
+- BE-04–06: Node ≥22 (đã chạy v22.23.3), PostgreSQL 16.15 qua container; config không có fallback JWT secret, health live/ready tách riêng, JSON 1 MiB, safe logs/errors/request IDs. Cookie/session BE-08–10 đã triển khai; RBAC/scope đầy đủ BE-11+ còn pending.
 - DB: migration 0001 là snapshot schema cũ; version/checksum immutable, transaction/advisory lock, legacy baseline explicit/shape-check; schema.sql legacy reference. Demo seed phải opt-in dev/test, không reset password, production từ chối. Không reset/drop DB dùng chung.
 - Test: `bash src/backend/scripts/test-docker.sh` (root) tạo/dọn DB riêng, unit + integration lặp lại; `npm test`/`npm run test:unit` và `npm run test:integration` (backend). Guard bắt buộc loopback *_test URL + marker, fixtures bcrypt/real login; không auth bypass/live AI. Feature 003 mapping BE-04–06 đã sinh.
+- BE-07: migration 0002 giữ dữ liệu hợp lệ, email unique theo lower(trim) toàn ứng dụng; roles cố định, Manager/Counselor bắt buộc team cùng org. Session/token hash storage đã có, bridge nullable lịch sử BE-07 đã đóng bởi 0003 ở BE-08–10; session validation/revocation đã triển khai. Bootstrap env-only opt-in, password ≥12 chars/≤72 UTF-8 bytes, no-op không đổi password; demo không tạo thêm org khi có dữ liệu.
+- BE-08–10: JWT15m sub/sid + active DB identity/session, refresh absolute7days/atomic rotation; logout thu hồi đúng session, đổi password thu hồi tất cả. Login10/IP/15min DB/HMAC counter (trust proxy off); Origin + CSRF marker bắt buộc với login/refresh/logout, frontend cần tích hợp. New password ≥12 chars/≤72 UTF-8 bytes; public signup đã bỏ.
 - Sản phẩm: Edu CRM, 9 nhóm theo PA1; AI soạn nháp email, người dùng gửi thủ công. Student/guardian không có tài khoản đăng nhập.
 - N = Thành Nhân: auth/quyền/tích hợp/test; K = Tuấn Khanh: DB/core API/validation; đây là phân công đề xuất theo PA1.
 - Sau mỗi task: kiểm tra → ghi log → dừng cho người dùng chọn sửa, cộng dồn hoặc push. Chỉ push khi được yêu cầu, nhánh `<loại>/<tên-chức-năng>`; tuyệt đối không push `main`.
@@ -151,3 +153,46 @@ Nếu chỉ push hoặc review, vẫn thêm lượt ngắn, không tự nhận �
 - Trạng thái: BE-00–06 DONE theo yêu cầu bàn giao/push; teammate review trước merge pending, BE-07–58 TODO.
 - Push: BE-00–06 thành công lên `origin/feat/backend-foundation`, commit `e9db8ae9a53b22d10840b85dda09b8c121dfd59a`; `git ls-remote` xác nhận SHA trùng local. Cập nhật log bằng commit tài liệu tiếp theo. Không merge/deploy.
 - Tiếp theo: BE-07 khi người dùng yêu cầu; teammate review trước merge vẫn pending.
+
+### 2026-10-04 21:28 +07:00 — BE-07 — Codex hỗ trợ schema staff/session
+- Đã làm: migration 0002 cho normalized account uniqueness, bcrypt/hash/time constraints, team cùng org và session/backfill; bootstrap admin transaction/opt-in/no-reset, demo guard và inactive multi-role fixture.
+- File chính: `src/backend/src/db/migrations/0002_staff_identity.sql`, `bootstrap-service.js`/`bootstrap.js`, seed/tests/runbook; `src/specs/004-staff-identity/` có spec/plan/tasks và kết quả ngắn trong quickstart, không thêm evidence trùng.
+- Kiểm tra: root `bash src/backend/scripts/test-docker.sh` trước code FAIL 7 ca mới đúng kỳ vọng (unit 12/12, integration 10/17); sau code PASS 12/12 +17/17 ×2; bổ sung rollback/CLI/expired/inactive/blank-name → cuối PASS 12/12 +18/18 ×2, exit 0.
+- Kiểm tra khác: Spec Kit create/setup/prerequisites PASS sau sửa prefix CWD khi ghi tasks; checklist 4/4, 5 FR/9 tasks coverage 100%, không conflict/hook; diff/snapshot/auth-controller/frontend/Compose/link preservation PASS, containers dọn hết.
+- Cần bạn xem: migration DB cũ lỗi nếu duplicate/invalid membership/hash, không tự sửa dữ liệu; `npm run db:bootstrap` dùng env opt-in theo runbook. Session enforcement/login controller/public signup removal chưa làm (BE-08–10); teammate/full-stack review pending.
+- Trạng thái/Push: BE-07 REVIEW trên `feat/staff-identity` từ `e0aa1c4`; chưa commit/push BE-07, BE-00–06 vẫn đã push; không sửa controller hoặc 0001.
+- Tiếp theo: dừng tại BE-07; BE-08 khi người dùng yêu cầu, không tự mở task mới hoặc push.
+
+### 2026-10-05 06:56 +07:00 — BE-08 — Codex hoàn thiện login/identity
+- Đã làm: ghi nhận người dùng chấp nhận BE-07 và cho phép làm cộng dồn đến BE-10; mở rộng feature004, login strict/normalized/real bcrypt, session/token transaction, /me allowlist; bỏ public registration.
+- File chính: auth.service/routes/security, migration0003 (backfill/NOT NULL refresh session + DB login limiter10/socket-IP/15min HMAC), auth tests/helpers và contract feature004.
+- Kiểm tra: new cookie-policy unit trước code FAIL do thiếu module (12/13); first implementation PASS13/13unit +26/26integration ×2; final cumulative suite PASS13/13unit +30/30integration ×2.
+- Cần xem: rate dùng socket IP vì trust proxy off, không dựa X-Forwarded-For; uniform credential401, validation400, rate429/Retry-After; atomic issuance failure rollback đã kiểm tra.
+- Trạng thái/Push: BE-08 DONE để chuyển bước theo scope người dùng; chưa commit/push BE-07–10 trên feat/staff-identity, HEAD e0aa1c4.
+- Tiếp theo: BE-09 trong lượt cộng dồn đã được yêu cầu; không tự merge/deploy.
+
+### 2026-10-05 06:56 +07:00 — BE-09 — Codex hoàn thiện session/password lifecycle
+- Đã làm: refresh rotation nguyên tử trong cùng absolute7-day session; ordered locks user→session→token; logout idempotent thu hồi đúng session/access, đổi password verify old + revoke tất cả trong một transaction.
+- File chính: auth.service.js, auth.routes.js, integration/auth.test.js, contracts/auth.md; strict oldPassword/newPassword, new password12chars/72UTF-8bytes; success204/re-login.
+- Kiểm tra: final Docker suite PASS13/13unit +30/30integration ×2; one-winner refresh, replacement/hash-revocation rollback, concurrent refresh/logout/stale-password login và expiry đều PASS.
+- Cần xem: cookie clearing không phải bằng chứng revoke; test gọi lại /me/private/refresh sau mutation đã bị401. Sai mật khẩu cũ/input lỗi không đổi state; secret/hash không đi vào response/log.
+- Trạng thái/Push: BE-09 DONE để chuyển BE-10 theo scope đã duyệt; chưa commit/push, giữ lịch sử BE-07 và hai migration trước.
+- Tiếp theo: BE-10 trong lượt cộng dồn; permission/account-admin flows BE-11–13 chưa làm.
+
+### 2026-10-05 06:56 +07:00 — BE-10 — Codex hoàn thiện trusted authentication
+- Đã làm: middleware JWT HS256/issuer/audience/sub/sid + DB current active user/session; không lấy role/team từ JWT/client. Cookie Origin/CSRF marker và secure policy, allowlisted /me, shared private guard/health public.
+- File chính: middleware/auth.js, auth.security/routes.js, unit/integration tests; cập nhật runbook/contract/roadmap/feature004 tại chỗ, không tạo feature/evidence mới.
+- Kiểm tra: root bash src/backend/scripts/test-docker.sh cuối PASS13/13unit +30/30integration ×2 exit0; forged/expired/legacy/wrong-owner/revoked/inactive/deleted token, stale role downgrade, tất cả private groups, CSRF/CORS/cookie và log redaction PASS.
+- Kiểm tra khác: feature prerequisites, checklist4/4, FR001–011→T001–018 coverage100%/không constitution conflict/hook; diff/links/immutable0001–0002/lock/frontend/Compose preservation PASS; DB test containers dọn hết.
+- Cần xem: FE cần X-CSRF-Protection:1 cho login/refresh/logout; FE integration/full-stack/live AI/NFR benchmark NOT RUN. Sessionless JWT cũ cần re-login; resource permission/scope BE-11+ còn pending.
+- Trạng thái/Push: BE-10 REVIEW; BE-07–09 DONE theo chuyển bước; chưa commit/push BE-07–10, branch feat/staff-identity HEAD e0aa1c4.
+- Tiếp theo: dừng để bàn giao; BE-11 khi người dùng yêu cầu.
+
+### 2026-10-05 17:13 +07:00 — Pre-push BE-07–10 — Codex
+- Đã làm: ghi nhận yêu cầu test lần cuối và push; rà diff/source/tests/fixtures/runbook/feature004, xác minh origin và đích refs/heads/feat/staff-identity chưa tồn tại trên remote.
+- Kiểm tra: root `bash src/backend/scripts/test-docker.sh` PASS13/13 unit +30/30 integration ×2, exit0; schema/bootstrap/hash/token/identity/CSRF/race/rollback cases đều PASS; containers test đã dọn.
+- Kiểm tra khác: git diff --check, immutable0001/frontend/Compose preservation, feature prerequisites/links/checklist18tasks, package-lock và ignore .env/node_modules/feature.json PASS. Không đổi code sau test.
+- File chính: phạm vi BE-07–10 và tài liệu đi kèm, không có thay đổi của teammate hoặc credentials thật trong commit; FE CSRF integration và full-stack review vẫn pending.
+- Trạng thái: BE-07–10 DONE theo yêu cầu bàn giao/push; branch feat/staff-identity, chưa commit; BE-11–58 TODO.
+- Push: chuẩn bị commit/push đúng nhánh chức năng; chưa ghi thành công trước xác nhận remote; không merge/main/deploy.
+- Tiếp theo: verify SHA/upstream và ghi commit thực tế; BE-11 khi người dùng yêu cầu.

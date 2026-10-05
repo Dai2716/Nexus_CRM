@@ -9,15 +9,18 @@ export async function seedDemo(dbPool) {
   const client = await dbPool.connect();
   try {
     await client.query('BEGIN');
-    await client.query("SELECT pg_advisory_xact_lock(hashtext('nexus_crm_demo_seed'))");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('nexus_crm_staff_provisioning'))");
+    await client.query('LOCK TABLE organizations,users IN SHARE ROW EXCLUSIVE MODE');
     const emails = ['admin@demo.vn', 'manager@demo.vn', 'tvv@demo.vn'];
-    const existing = await client.query('SELECT email,org_id FROM users WHERE email=ANY($1)', [emails]);
+    const existing = await client.query('SELECT email,org_id FROM users WHERE lower(btrim(email))=ANY($1)', [emails]);
     if (existing.rows.length) {
       if (existing.rows.length !== 3 || new Set(existing.rows.map((row) => row.org_id)).size !== 1) {
         throw new Error('Partial/conflicting demo accounts; refuse automatic repair');
       }
       await client.query('COMMIT'); return false; // never reset existing passwords/roles
     }
+    const { rows: [{ populated }] } = await client.query('SELECT EXISTS(SELECT 1 FROM organizations) AS populated');
+    if (populated) throw new Error('Existing organization; refuse creating a demo organization');
     const { rows: [org] } = await client.query("INSERT INTO organizations(name) VALUES ('Synthetic Demo Organization') RETURNING id");
     const { rows: [team] } = await client.query("INSERT INTO teams(org_id,name) VALUES ($1,'Synthetic Team A') RETURNING id", [org.id]);
     const hash = await bcrypt.hash('synthetic-demo-password', 10);

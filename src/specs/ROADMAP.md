@@ -1,6 +1,6 @@
 # Backend roadmap → specifications
 
-Generated features: `001-backend-spec-workflow` (BE-02), `002-backend-api-contract` (BE-03), `003-backend-foundation` (BE-04–06). Other names are planned logical destinations; assign the next free number when creating them. Feature specs/plans/tasks precede implementation; mapping does not change task acceptance.
+Generated features: `001-backend-spec-workflow` (BE-02), `002-backend-api-contract` (BE-03), `003-backend-foundation` (BE-04–06), `004-staff-identity` (BE-07–10; BE-11–17 not yet implemented). Other names are planned logical destinations; assign the next free number when creating them. Feature specs/plans/tasks precede implementation; mapping does not change task acceptance.
 
 | BE task / title | Dependencies | Artifact destination / state |
 |---|---|---|
@@ -11,17 +11,17 @@ Generated features: `001-backend-spec-workflow` (BE-02), `002-backend-api-contra
 | BE-04 — Cấu hình runtime và health checks | BE-03 | [003 spec](003-backend-foundation/spec.md) / [plan](003-backend-foundation/plan.md) / [tasks](003-backend-foundation/tasks.md) — generated |
 | BE-05 — Thiết lập vòng đời DB và migration | BE-04 | [003 spec](003-backend-foundation/spec.md) / [plan](003-backend-foundation/plan.md) / [tasks](003-backend-foundation/tasks.md) — generated |
 | BE-06 — Test harness và fixtures độc lập | BE-05 | [003 spec](003-backend-foundation/spec.md) / [plan](003-backend-foundation/plan.md) / [tasks](003-backend-foundation/tasks.md) — generated |
-| BE-07 — Schema staff và phiên đăng nhập | BE-06 | staff-identity — planned (not generated) |
-| BE-08 — Đăng nhập và nhận diện người dùng hiện tại | BE-07 | staff-identity — planned (not generated) |
-| BE-09 — Đăng xuất và đổi mật khẩu | BE-08 | staff-identity — planned (not generated) |
-| BE-10 — Middleware xác thực và tài khoản inactive | BE-09 | staff-identity — planned (not generated) |
-| BE-11 — Permission và data scope dùng chung | BE-10, BE-01 | staff-identity — planned (not generated) |
-| BE-12 — Quản lý tài khoản và hồ sơ nhân viên | BE-11 | staff-identity — planned (not generated) |
-| BE-13 — Teams và membership | BE-12 | staff-identity — planned (not generated) |
-| BE-14 — Audit cho mutation thành công và sự kiện auth | BE-13 | staff-identity — planned (not generated) |
-| BE-15 — API đọc và lọc audit | BE-14 | staff-identity — planned (not generated) |
-| BE-16 — Cấu hình hệ thống tối thiểu đã được chốt | BE-15, BE-01 | staff-identity — planned (not generated) |
-| BE-17 — Bàn giao G1 và kiểm tra full stack cho PA3 | BE-16 | staff-identity — planned (not generated) |
+| BE-07 — Schema staff và phiên đăng nhập | BE-06 | [004 spec](004-staff-identity/spec.md) / [plan](004-staff-identity/plan.md) / [tasks](004-staff-identity/tasks.md) — generated |
+| BE-08 — Đăng nhập và nhận diện người dùng hiện tại | BE-07 | [004 spec](004-staff-identity/spec.md) / [plan](004-staff-identity/plan.md) / [tasks](004-staff-identity/tasks.md) — generated |
+| BE-09 — Đăng xuất và đổi mật khẩu | BE-08 | [004 spec](004-staff-identity/spec.md) / [plan](004-staff-identity/plan.md) / [tasks](004-staff-identity/tasks.md) — generated |
+| BE-10 — Middleware xác thực và tài khoản inactive | BE-09 | [004 spec](004-staff-identity/spec.md) / [plan](004-staff-identity/plan.md) / [tasks](004-staff-identity/tasks.md) — generated |
+| BE-11 — Permission và data scope dùng chung | BE-10, BE-01 | staff-identity — future extension of 004; not implemented |
+| BE-12 — Quản lý tài khoản và hồ sơ nhân viên | BE-11 | staff-identity — future extension of 004; not implemented |
+| BE-13 — Teams và membership | BE-12 | staff-identity — future extension of 004; not implemented |
+| BE-14 — Audit cho mutation thành công và sự kiện auth | BE-13 | staff-identity — future extension of 004; not implemented |
+| BE-15 — API đọc và lọc audit | BE-14 | staff-identity — future extension of 004; not implemented |
+| BE-16 — Cấu hình hệ thống tối thiểu đã được chốt | BE-15, BE-01 | staff-identity — future extension of 004; not implemented |
+| BE-17 — Bàn giao G1 và kiểm tra full stack cho PA3 | BE-16 | staff-identity — future extension of 004; not implemented |
 | BE-18 — Course và program CRUD | BE-11, BE-14, BE-05 | catalog-intakes — planned (not generated) |
 | BE-19 — Class intake và capacity | BE-18 | catalog-intakes — planned (not generated) |
 | BE-20 — Tìm course và gợi ý bằng luật | BE-19 | catalog-intakes — planned (not generated) |
