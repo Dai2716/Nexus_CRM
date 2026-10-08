@@ -5,18 +5,24 @@ Stack: **React (Vite)** · **Node.js + Express (REST)** · **PostgreSQL 16** · 
 ## Chạy thử
 ```bash
 docker compose up -d                      # PostgreSQL
-cd backend && cp .env.example .env && npm install
-npm run db:migrate && npm run db:seed     # tạo bảng + dữ liệu mẫu
+cd src/backend && cp .env.example .env && npm ci
+# Set JWT_SECRET (at least 32 random characters) and verify DATABASE_URL in .env
+npm run db:migrate                       # fresh DB; versioned migrations
+ALLOW_DEMO_SEED=true npm run db:seed      # synthetic dev/test data only
 npm run dev                               # API :4000
-cd ../frontend && npm install && npm run dev   # Web :5173
+cd ../frontend && npm ci && npm run dev   # Web :5173
 ```
-Tài khoản mẫu (mật khẩu `123456`): `admin@demo.vn`, `manager@demo.vn`, `tvv@demo.vn`.
+Tài khoản mẫu mới (mật khẩu `synthetic-demo-password`; seed chạy lại không đổi mật khẩu đã có): `admin@demo.vn`, `manager@demo.vn`, `tvv@demo.vn`.
+
+Backend cần Node ≥22. Hướng dẫn runtime, baseline DB cũ và test guard: [backend README](src/backend/README.md).
+DB cũ chưa có ledger phải được review rồi dùng `npm run db:migrate -- --baseline-existing`; không reset dữ liệu.
 
 ## Cấu trúc
 ```
 backend/src
   config/env.js            biến môi trường
-  db/schema.sql            TOÀN BỘ schema (nguồn sự thật cho DB) · migrate.js · seed.js
+  db/migrations/           versioned schema snapshots/upgrades · migrate.js · seed.js
+  db/schema.sql            legacy reference (không chạy trực tiếp)
   middleware/              auth (JWT + authorize RBAC) · audit (ghi audit log) · error
   utils/crud.js            factory CRUD + router dùng chung · scope.js (lọc dữ liệu theo role)
   modules/auth             đăng ký tổ chức, login, refresh (rotation), logout, me

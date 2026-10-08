@@ -1,4 +1,5 @@
 import { query } from '../db/pool.js';
+import { log } from '../utils/logger.js';
 
 const SENSITIVE = ['password', 'password_hash', 'refreshToken'];
 
@@ -10,7 +11,7 @@ export const auditable = (entityType, action) => (req, res, next) => {
     query(
       `INSERT INTO audit_logs(org_id,user_id,action,entity_type,entity_id,changes,ip) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
       [req.user.orgId, req.user.id, action, entityType, res.locals.entityId ?? req.params.id ?? null, JSON.stringify(changes), req.ip],
-    ).catch((e) => console.error('audit failed', e.message));
+    ).catch(() => log('audit_failed', { requestId: req.requestId }));
   });
   next();
 };
