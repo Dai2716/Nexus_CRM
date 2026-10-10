@@ -265,70 +265,64 @@ Edited by: [Name or names]
 
 # 3 Team Contract
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: Le Duy Tai, Lam Tuan Khanh, Phan Le Thanh Nhan, Tran Ngoc Truc Ly, Nguyen Quang Huy  
+Reviewed by: Le Duy Tai, Lam Tuan Khanh, Phan Le Thanh Nhan, Tran Ngoc Truc Ly, Nguyen Quang Huy  
+Edited by: Le Duy Tai
 
 ## 3.1 Team Roles and Responsibilities
 
-All team members are expected to participate as full stack engineers. The roles below define leadership responsibilities for specific areas, not exclusive work boundaries.
+All members work as full-stack engineers and participate in requirements, design, implementation, testing, and documentation. The primary responsibilities for each member are as follows:
 
-| Member | Role | Primary Responsibilities | Expected Deliverables |
-|---|---|---|---|
-| [Name] | Project Manager | [Responsibilities] | [Deliverables] |
-| [Name] | UI UX Lead | [Responsibilities] | [Deliverables] |
-| [Name] | Requirements Lead | [Responsibilities] | [Deliverables] |
-| [Name] | Development Lead | [Responsibilities] | [Deliverables] |
-| [Name] | QA and Documentation Lead | [Responsibilities] | [Deliverables] |
+| Member | Role | Primary Responsibilities |
+|---|---|---|
+| Lê Duy Tài | Team Leader / Full-stack Developer | Coordinate tasks, monitor progress, support both frontend and backend development, and oversee integration and submission. |
+| Trần Ngọc Trúc Ly | Frontend Developer | Lead UI layout and reusable interface components; ensure consistent presentation across screen sizes. |
+| Nguyễn Quang Huy | Frontend Developer | Implement user interactions, connect interfaces to APIs, and test frontend workflows. |
+| Lâm Tuấn Khanh | Backend Developer | Lead database design and implement core APIs and data validation. |
+| Phan Lê Thành Nhân | Backend Developer | Implement authentication and access control, support API integration, and test backend functionality. |
+
+These roles indicate primary responsibilities. All members work as full-stack engineers and participate in requirements, design, implementation, testing, and documentation.
 
 ## 3.2 Communication Plan
 
+Zalo is the main communication channel. Members check messages daily and respond within 24 hours. The team meets 2–3 times per week, with times agreed according to members’ availability. Each sprint includes one Sprint Planning meeting, two Scrum meetings spread across the sprint, and one Sprint Review meeting. Decisions and action items are recorded after meetings.
+
 | Topic | Agreement |
 |---|---|
-| Main communication tool | [Tool name and channel] |
-| Meeting frequency | [Frequency] |
-| Expected response time | [Response time] |
-| Decision announcement method | [Where decisions are recorded] |
-| Emergency contact method | [Method] |
+| Main communication tool | Zalo (members check messages daily and respond within 24 hours) |
+| Meeting frequency | 2–3 times per week (times agreed according to members' availability) |
+| Sprint meetings | 1 Sprint Planning meeting, 2 Scrum meetings, 1 Sprint Review meeting per sprint |
+| Decision & action item recording | Decisions and action items are recorded after meetings |
 
 ## 3.3 Work Schedule and Deadlines
 
-| Milestone | Owner | Planned Date | Output | Backup Plan |
-|---|---|---|---|---|
-| Group registration | [Name] | [Date] | Registration submitted | [Backup plan] |
-| Project proposal draft | [Name] | [Date] | Draft proposal | [Backup plan] |
-| Existing app survey | [Name] | [Date] | Screenshots and comparison | [Backup plan] |
-| Team contract | [Name] | [Date] | Contract section | [Backup plan] |
-| Tool setup evidence | [Name] | [Date] | Screenshots and links | [Backup plan] |
-| Final review | [Name] | [Date] | Final Markdown and PDF | [Backup plan] |
+The PA1 internal deadline is 00:00 (12:00 AM, UTC+7) on Oct 9, 2026, two days before the official deadline of Oct 11, 2026 supplied by the team. The remaining time is reserved for review, corrections, and submission.
+
+At Sprint Planning, the team sets task deadlines and milestones for drafting, peer review, and final integration. Each task is recorded in the agreed task-management tool before work begins, with one owner, creation and assignment dates, and its actual completion date when finished.
+
+Members share their availability before meetings and report delay risks as soon as possible, preferably at least 24 hours before the task deadline. The leader arranges support or reassigns work and records a revised internal deadline without changing the official submission deadline.
 
 ## 3.4 Code and Documentation Standards
 
-[Describe coding conventions, branch naming, commit message style, pull request or merge request rules, code review expectations, testing expectations, and documentation requirements.]
+Code and documentation are version-controlled in a private Git repository. Members follow consistent naming and formatting, use separate branches and descriptive commits, and obtain at least one teammate’s review before merging. Changes must pass relevant functional and integration checks. Secrets and credentials must not be committed.
 
-Suggested agreements:
-
-- Branch naming: `[feature/fix/docs]-short-description`
-- Commit message format: `[type]: short description`
-- Every major change must include a task board item.
-- Documentation must be stored in the `docs` directory using Markdown.
-- Mermaid syntax should be used for diagrams whenever possible.
+Reports are written in English using Markdown and submitted alongside with PDF versions. Each section identifies its author, reviewer, and editor. AI-assisted content must be checked and its use disclosed.
 
 ## 3.5 Accountability and Performance
 
-[Define how the team measures contribution and quality. Include rules for late tasks, missing meetings, unresponsive members, and repeated low-quality work.]
+Contribution is assessed through completed tasks, work quality, reviews, and meeting participation. Missed commitments lead to a discussion and an agreed recovery deadline. Repeated non-participation is documented, reflected honestly in contribution reports, and escalated to the TA or instructor when necessary.
 
 ## 3.6 Decision Making Process
 
-[Describe whether the team uses consensus, majority vote, or leader decision after discussion. State who has the final say if the team cannot agree.]
+The team seeks consensus; otherwise, a majority vote decides. The leader coordinates implementation within the agreed scope.
 
 ## 3.7 Conflict Resolution
 
-[Describe the steps for resolving conflicts. Include private discussion, team meeting, written record, and escalation to TA or instructor when necessary.]
+Disagreements are first discussed respectfully by the members involved, then mediated by the leader. Unresolved issues are referred to the TA or instructor.
 
 ## 3.8 Review and Update Process
 
-[Describe when the team contract will be reviewed and how updates will be approved.]
+The contract is reviewed at each Sprint Review or when team circumstances change. Amendments require all members’ agreement and are recorded in the document history.
 
 # 4 Development Tools and Process Setup
 
