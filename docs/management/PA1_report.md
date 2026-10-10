@@ -25,126 +25,133 @@ Project name: Nexus_CRM
 
 # 1 Project Proposal
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: Tran Ngoc Truc Ly, Nguyen Quang Huy  
+Reviewed by: Tran Ngoc Truc Ly, Nguyen Quang Huy  
+Edited by: Tran Ngoc Truc Ly, Nguyen Quang Huy
 
 ## 1.1 Introduction
 
-[Write 1 to 2 paragraphs introducing the project idea. Explain what problem the application solves, why the problem matters, and what value the application gives to its users.]
+Performed by: Tran Ngoc Truc Ly  
+Reviewed by: Nguyen Quang Huy  
+Edited by: Tran Ngoc Truc Ly
 
-Example focus:
+Nexus CRM is a web-based application designed to help educational organizations manage their admissions processes through a centralized platform. During admissions, educational organizations need to collect and manage prospective student information from multiple sources, assign counselors, track application progress, manage communication activities, and evaluate admissions outcomes. Relying on separate tools or manual management methods can lead to fragmented information, difficulties in monitoring work progress, an increased risk of overlooking prospective students, and challenges in evaluating admissions performance.
 
-- What real problem or need does the app address?
-- Why is this problem worth solving?
-- What makes the proposed app useful or different?
+Nexus CRM aims to centralize data and support the entire admissions process, from collecting prospective student information, classifying and assigning leads, tracking interactions, and updating admissions progress to managing course enrollment outcomes. The system provides tools for managing information, organizing tasks, searching for courses, and generating reports, while integrating an AI-powered email draft assistant to support consultation activities. Through these capabilities, Nexus CRM helps reduce the risk of overlooking prospective students, improve collaboration, and support data-driven decision-making for educational organizations.
 
 ## 1.2 Target Users and Usage Environments
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: Nguyen Quang Huy  
+Reviewed by: Tran Ngoc Truc Ly  
+Edited by: Nguyen Quang Huy
 
 ### Target Users
 
 | Actor | Description | Main Goals |
 |---|---|---|
-| [Actor 1] | [Who this user is] | [What this user wants to do] |
-| [Actor 2] | [Who this user is] | [What this user wants to do] |
-| [Optional Actor 3] | [Who this user is] | [What this user wants to do] |
+| Manager | The head of the admissions or consulting team at an educational organization. | Manage staff accounts and permissions, organize counseling teams, assign leads to counselors, manage course information, and monitor admissions results. |
+| Counselor | A consulting staff member who works directly with prospective students. | Receive assigned leads, search for suitable courses, consult leads, update admission progress, record activities and follow-up tasks, convert enrolled leads into students, and draft emails with AI support. |
 
 ### Usage Environments
 
-[Describe where and how users will use the application. Mention whether it is a web application or mobile application, supported devices, browsers, operating systems, and important context such as classroom use, workplace use, public use, or home use.]
+Nexus CRM is a **web application**. Users access it on desktop computers, laptops, or tablets through a modern web browser with a stable Internet connection. The application is mainly used in the workplace, at the admissions office of an educational organization. A separate mobile app is not needed. The system has no public registration: Managers create the accounts of all staff members.
 
 ## 1.3 Functional Groups
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: Tran Ngoc Truc Ly  
+Reviewed by: Nguyen Quang Huy  
+Edited by: Tran Ngoc Truc Ly
 
-The application contains [8 to 10] functional groups. Each functional group includes related use cases that support one common purpose.
+Nexus CRM consists of eight functional groups designed to support educational organizations in managing prospective student information, organizing admissions processes, assigning and tracking tasks, managing course enrollments, and evaluating admissions performance. The application supports two main user roles: Manager and Counselor, with access permissions based on their respective responsibilities. In addition to these functional groups, the system includes an AI Email Draft Assistant for counselors, which is described in Section 1.4.
 
 | No | Functional Group | Main Actor or Actors | Related Use Cases | User Value |
 |---:|---|---|---|---|
-| 1 | Authentication and Account Access | [Actor] | Sign up, log in, log out, reset password | [Explain why this is useful] |
-| 2 | [Functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 3 | [Functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 4 | [Functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 5 | [Functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 6 | [Functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 7 | [Functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 8 | [Functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 9 | [Optional functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
-| 10 | [Optional functional group] | [Actor] | [Use case 1, use case 2, use case 3] | [Explain why this is useful] |
+| 1 | Authentication & Account Management | Manager, Counselor | Log in, log out, update personal profile, change password, create/edit/deactivate/reactivate user accounts, manage role-based permissions | Secures user information and controls access based on assigned roles. |
+| 2 | Team & Assignment Management | Manager, Counselor | Manage counseling teams, view counselors, assign leads, reassign leads, view assigned leads | Establishes clear responsibilities, improves workload coordination, and reduces the risk of overlooked leads. |
+| 3 | Lead Management | Manager, Counselor | Enter information through a standardized form, automatically create lead records, view/edit leads, search, filter, classify leads, detect duplicates | Centralizes prospective student information, simplifies data entry, and improves information retrieval. |
+| 4 | Admission Pipeline Management | Manager, Counselor | View leads by stage, update admission status, manage pipeline stages, view status history, record lost reasons | Provides clear visibility into admission progress and helps identify leads requiring attention. |
+| 5 | Course Management | Manager, Counselor | Create/edit/deactivate courses, manage tuition fees, duration, class schedules, enrollment capacity, search and filter courses | Provides accurate course information and helps counselors identify suitable courses for prospective students. |
+| 6 | Activity & Task Management | Manager, Counselor | Record calls and consultations, view interaction timelines, create/update tasks, set deadlines and priorities, track overdue tasks, monitor progress | Reduces missed follow-up activities and improves task management. |
+| 7 | Student & Enrollment Management | Manager, Counselor | Convert leads into student records, manage student and guardian information, record course enrollments, view enrollment history | Maintains consistent student information and supports enrollment record management. |
+| 8 | Admissions Dashboard & Reporting | Manager, Counselor | View lead statistics, track admission progress, calculate conversion rates, report enrollments by course, monitor counselor performance, view personal reports | Supports performance evaluation, work progress monitoring, and data-driven decision-making. |
 
 ### Detailed Feature Descriptions
 
-#### 1.3.1 [Functional Group Name]
+#### 1.3.1 Authentication & Account Management
 
-[Write 2 to 3 sentences. Describe what this functional group allows users to do and why it improves the user experience.]
+This functional group allows users to log in, log out, update their personal information, and change their passwords. Managers can create, edit, deactivate, or reactivate employee accounts and manage access permissions based on the Manager and Counselor roles within their authorized scope. The system enforces role-based access control to ensure users can only perform operations appropriate to their responsibilities.
 
-#### 1.3.2 [Functional Group Name]
+#### 1.3.2 Team & Assignment Management
 
-[Write 2 to 3 sentences.]
+This functional group enables Managers to organize counseling teams, manage team members, and assign prospective students to Counselors. Managers can monitor workloads and reassign leads when necessary, while Counselors can view the leads assigned to them. Clear assignment of responsibilities improves collaboration and reduces the risk of overlooking prospective students during admissions.
 
-#### 1.3.3 [Functional Group Name]
+#### 1.3.3 Lead Management
 
-[Write 2 to 3 sentences.]
+This functional group allows users to enter prospective student information through a standardized form, from which the system automatically creates and stores a lead record without requiring duplicate data entry. Users can view, edit, search, filter, and classify leads based on their sources, learning needs, or courses of interest. The system also supports duplicate detection to reduce the creation of multiple records for the same prospective student.
 
-#### 1.3.4 [Functional Group Name]
+#### 1.3.4 Admission Pipeline Management
 
-[Write 2 to 3 sentences.]
+This functional group tracks each lead's progress through defined admission stages, such as New, Contacted, Consulting, Enrolled, and Lost. Counselors can update admission statuses, record reasons for unsuccessful enrollments, and review status change histories, while Managers can manage pipeline stages and monitor overall team progress. Organizing the admissions process into clearly defined stages helps users identify the current status of each lead and determine which cases require attention.
 
-#### 1.3.5 [Functional Group Name]
+#### 1.3.5 Course Management
 
-[Write 2 to 3 sentences.]
+This functional group allows Managers to create, edit, and manage course information, including learning levels, duration, class schedules, tuition fees, enrollment months, and enrollment capacity. Counselors can search and filter courses based on criteria such as class schedules, tuition ranges, starting months, and learning levels to identify options that match prospective students' needs. These capabilities improve information accessibility and support more accurate course consultations.
 
-#### 1.3.6 [Functional Group Name]
+#### 1.3.6 Activity & Task Management
 
-[Write 2 to 3 sentences.]
+This functional group allows Counselors to record communication activities, consultation details, and notes associated with each lead in a chronological interaction timeline. Users can create follow-up tasks, set deadlines and priorities, update completion statuses, and identify overdue tasks. Managers can monitor their teams' task progress to identify prospective students who have not received timely follow-up or support.
 
-#### 1.3.7 [Functional Group Name]
+#### 1.3.7 Student & Enrollment Management
 
-[Write 2 to 3 sentences.]
+This functional group supports converting leads into official student records after successful course enrollment while preserving previously collected information. Users can update student profiles, manage contact or guardian information, and record enrolled courses. The system also provides access to enrollment histories, ensuring data consistency and reducing repetitive data entry.
 
-#### 1.3.8 [Functional Group Name]
+#### 1.3.8 Admissions Dashboard & Reporting
 
-[Write 2 to 3 sentences.]
-
-#### 1.3.9 [Optional Functional Group Name]
-
-[Write 2 to 3 sentences.]
-
-#### 1.3.10 [Optional Functional Group Name]
-
-[Write 2 to 3 sentences.]
+This functional group provides summarized reports on prospective student numbers, admission progress, conversion rates, and course enrollment results. Managers can monitor workloads, task progress, and counselor performance, while Counselors can view statistics related to their assigned responsibilities. These reports help educational organizations evaluate admissions performance, identify operational issues, and make data-driven decisions.
 
 ## 1.4 AI Powered Feature
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: Nguyen Quang Huy  
+Reviewed by: Tran Ngoc Truc Ly  
+Edited by: Nguyen Quang Huy
 
 ### Feature Name
 
-[Name of the AI feature]
+AI Email Draft Assistant
 
 ### Problem Addressed
 
-[Explain the specific user problem this AI feature solves.]
+Counselors write many similar emails every day: course consultation emails, follow-up emails after a consultation, updates about course schedules, tuition, or starting months, and messages to leads who have not responded. Writing each email by hand takes a lot of time, and the quality and tone often differ between counselors. Counselors also need to look up the lead's name, courses of interest, and course details every time, which can cause mistakes and delayed follow-ups.
 
 ### User Experience
 
-[Explain how the user interacts with the AI feature. Describe the input, output, and expected benefit.]
+The counselor uses the feature in five steps:
+
+1. The counselor opens a lead, for example a prospective student who is interested in an English communication course, and chooses to draft an email.
+2. The counselor selects the purpose of the email (course consultation, follow-up after consultation, course information update, or re-contacting an inactive lead), the language, and the tone.
+3. The system automatically collects the needed data: the lead's name, courses of interest, learning needs, related course information (tuition, class schedule, starting month), and recent notes from the lead's interaction timeline.
+4. The AI generates a draft with a subject, greeting, main content, and closing.
+5. The counselor reviews and edits the draft, can regenerate it if needed, and then copies it to send through their own email account.
+
+```mermaid
+flowchart LR
+    A[Counselor selects lead] --> B[Choose email purpose, language, tone]
+    B --> C[System collects lead, course, and timeline data]
+    C --> D[AI generates subject and body]
+    D --> E{Counselor reviews}
+    E -->|Edit or regenerate| D
+    E -->|Approve| F[Copy draft and send from personal email]
+```
+
+The counselor remains responsible for checking the information before sending. The system does not send emails automatically.
 
 ### Practical Value
 
-[Explain why this is a meaningful AI feature, not only a simple keyword suggestion or decorative enhancement.]
+This is a meaningful AI feature and not a simple keyword suggestion. The AI produces a complete, personalized email by combining structured CRM data (lead information, course details, and the interaction history) with the chosen purpose, language, and tone. It saves counselors time on repetitive writing, keeps the content and tone of messages consistent, reduces mistakes caused by copying information by hand, and helps counselors follow up on leads on time. Because the counselor reviews every draft, the feature supports the counselor and does not replace human judgment.
 
 ### Initial Technical Direction
 
-[Briefly describe the possible AI technique or integration, such as chatbot search, recommendation, vector search, content generation, summarization, classification, or intelligent matching.]
+The feature will use a Large Language Model (LLM) through an API for content generation. The backend will build a prompt from a template for each email type and fill it with the selected lead's data, such as name, courses of interest, course details, and recent timeline notes. The model returns a subject and body, which the web interface shows in an editable form. To protect privacy, the system sends only the data needed for the email. The API key is stored in server-side environment variables and is never committed to the repository.
 
 # 2 Existing App Survey
 
