@@ -66,7 +66,7 @@ Nexus CRM consists of eight functional groups designed to support educational or
 
 | No | Functional Group | Main Actor or Actors | Related Use Cases | User Value |
 |---:|---|---|---|---|
-| 1 | Authentication & Account Management | Manager, Counselor | Log in, log out, update personal profile, change password, create/edit/deactivate/reactivate user accounts, manage role-based permissions | Secures user information and controls access based on assigned roles. |
+| 1 | Authentication & Account Management | Manager, Counselor | Log in, log out, update personal profile, create/edit/deactivate/reactivate user accounts, manage role-based permissions | Secures user information and controls access based on assigned roles. |
 | 2 | Team & Assignment Management | Manager, Counselor | Manage counseling teams, view counselors, assign leads, reassign leads, view assigned leads | Establishes clear responsibilities, improves workload coordination, and reduces the risk of overlooked leads. |
 | 3 | Lead Management | Manager, Counselor | Enter information through a standardized form, automatically create lead records, view/edit leads, search, filter, classify leads, detect duplicates | Centralizes prospective student information, simplifies data entry, and improves information retrieval. |
 | 4 | Admission Pipeline Management | Manager, Counselor | View leads by stage, update admission status, manage pipeline stages, view status history, record lost reasons | Provides clear visibility into admission progress and helps identify leads requiring attention. |
@@ -79,7 +79,7 @@ Nexus CRM consists of eight functional groups designed to support educational or
 
 #### 1.3.1 Authentication & Account Management
 
-This functional group allows users to log in, log out, update their personal information, and change their passwords. Managers can create, edit, deactivate, or reactivate employee accounts and manage access permissions based on the Manager and Counselor roles within their authorized scope. The system enforces role-based access control to ensure users can only perform operations appropriate to their responsibilities.
+This functional group allows users to log in, log out, and update their personal information. Managers can create, edit, deactivate, or reactivate employee accounts and manage access permissions based on the Manager and Counselor roles within their authorized scope. The system enforces role-based access control to ensure users can only perform operations appropriate to their responsibilities.
 
 #### 1.3.2 Team & Assignment Management
 
@@ -267,8 +267,8 @@ Nexus CRM adapts the useful follow-up and pipeline ideas from OnePageCRM to the 
 
 # 3 Team Contract
 
-Performed by: Lam Tuan Khanh, Phan Le Thanh Nhan
-Reviewed by: Tran Ngoc Truc Ly, Nguyen Quang Huy
+Performed by: Lam Tuan Khanh, Phan Le Thanh Nhan  
+Reviewed by: Tran Ngoc Truc Ly, Nguyen Quang Huy  
 Edited by: Lam Tuan Khanh, Phan Le Thanh Nhan
 
 ## 3.1 Team Roles and Responsibilities
@@ -464,9 +464,7 @@ Our team used AI tools as support tools only. We reviewed, edited, validated, an
 
 | Tool Name and Version | Platform | Access Time | Prompt or Usage Summary | Purpose of Use | AI Generated Content | Student Work and Validation | Evidence |
 |---|---|---|---|---|---|---|---|
-| Claude (version not recorded) | Anthropic Claude | September 30, 2026 (time not recorded) | Generate captions for the selected OnePageCRM screenshots in the App 2 survey. | Draft screenshot captions. | Initial captions for the Action Stream, contact record, and pipeline screenshots. | The team selected and edited captions to match the screenshots and the report's admissions context. | N/A, September 30, 2026. |
-| Claude (version not recorded) | Anthropic Claude | September 30, 2026 (time not recorded) | Generate draft report content for the OnePageCRM App 2 survey. | Prepare an initial survey draft. | Draft overview, observations, strengths, limitations, and adaptation ideas. | The team revised the draft, kept only relevant content, and checked it against the selected screenshots and Nexus CRM requirements. | N/a, September 30, 2026. |
-| OpenAI Codex (GPT-5) | OpenAI Codex | October 10, 2026 (current session) | Review the report; refine the OnePageCRM App 2 survey; reduce the screenshot set; restore the project-provided image links; and draft applicable content for Section 2.4. | Edit and integrate the existing-app survey. | A concise App 2 survey using three screenshots; revised captions and observations; the Nexus CRM differentiation paragraph; and three OnePageCRM-derived UI/UX patterns. | The report content was checked against Sections 1 and 2.3. The three image links were validated against the project files; the team remains responsible for final review and approval. | Codex chat history, October 10, 2026. |
+| ChatGPT (model version not recorded) | ChatGPT | October 10, 2026 (time not recorded) | Help draft and revise Sections 1.1 and 1.3 based on the team's requirements, using English and Markdown. | Complete the introduction and functional groups of Nexus CRM. | Draft introduction, draft functionality, and detailed descriptions of the functional groups. | The student defined the requirements, reviewed the draft, requested revisions to match the project scope, and selected and adjusted the content included in the report. | [Chat history](https://chatgpt.com/share/6acaead7-3ee8-83ec-8c37-7078ff288bdf) |
 
 # 7 Submission Checklist
 
