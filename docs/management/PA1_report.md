@@ -66,7 +66,7 @@ Nexus CRM consists of eight functional groups designed to support educational or
 
 | No | Functional Group | Main Actor or Actors | Related Use Cases | User Value |
 |---:|---|---|---|---|
-| 1 | Authentication & Account Management | Manager, Counselor | Log in, log out, update personal profile, change password, create/edit/deactivate/reactivate user accounts, manage role-based permissions | Secures user information and controls access based on assigned roles. |
+| 1 | Authentication & Account Management | Manager, Counselor | Log in, log out, update personal profile, create/edit/deactivate/reactivate user accounts, manage role-based permissions | Secures user information and controls access based on assigned roles. |
 | 2 | Team & Assignment Management | Manager, Counselor | Manage counseling teams, view counselors, assign leads, reassign leads, view assigned leads | Establishes clear responsibilities, improves workload coordination, and reduces the risk of overlooked leads. |
 | 3 | Lead Management | Manager, Counselor | Enter information through a standardized form, automatically create lead records, view/edit leads, search, filter, classify leads, detect duplicates | Centralizes prospective student information, simplifies data entry, and improves information retrieval. |
 | 4 | Admission Pipeline Management | Manager, Counselor | View leads by stage, update admission status, manage pipeline stages, view status history, record lost reasons | Provides clear visibility into admission progress and helps identify leads requiring attention. |
@@ -79,7 +79,7 @@ Nexus CRM consists of eight functional groups designed to support educational or
 
 #### 1.3.1 Authentication & Account Management
 
-This functional group allows users to log in, log out, update their personal information, and change their passwords. Managers can create, edit, deactivate, or reactivate employee accounts and manage access permissions based on the Manager and Counselor roles within their authorized scope. The system enforces role-based access control to ensure users can only perform operations appropriate to their responsibilities.
+This functional group allows users to log in, log out, and update their personal information. Managers can create, edit, deactivate, or reactivate employee accounts and manage access permissions based on the Manager and Counselor roles within their authorized scope. The system enforces role-based access control to ensure users can only perform operations appropriate to their responsibilities.
 
 #### 1.3.2 Team & Assignment Management
 
@@ -205,45 +205,47 @@ Edited by: [Name or names]
 - [Limitation or opportunity 2]
 - [Limitation or opportunity 3]
 
-## 2.3 Existing App 2 [App Name]
+## 2.3 Existing App 2 OnePageCRM
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: Lam Tuan Khanh, Phan Le Thanh Nhan  
+Reviewed by: Lam Tuan Khanh, Phan Le Thanh Nhan 
+Edited by: Lam Tuan Khanh, Phan Le Thanh Nhan
 
 ### Overview
 
-[Write a short overview of the app, its target users, and its main purpose.]
+OnePageCRM is a web-based CRM for small sales teams and solo sellers. Its central idea is the **Next Action**: every contact has one clearly identified follow-up with a due date. The system turns these actions into a daily agenda, while contact records retain relationship details and deal progress can be monitored in a pipeline.
+
+The app is relevant to Nexus CRM because admissions counselors likewise need to identify the next student follow-up, preserve interaction context, and track each lead through a defined process.
 
 ### Key Screenshots and Observations
 
-![Screenshot 1 caption: [screen name and purpose]](images/app2-screen1.png)
+![OnePageCRM Action Stream: contacts are ordered by their next follow-up and due date.](images/app2-screen1.png)
 
-[Explain what this screen shows, what user flow it supports, and what the team learned from it.]
+The Action Stream is the home agenda. It lists contacts with their next task, due-date status, value, and lead status, helping users begin the day with the most urgent follow-up. Nexus CRM can apply this pattern to show counselors the leads that need attention without requiring them to search through the full activity history.
 
-![Screenshot 2 caption: [screen name and purpose]](images/app2-screen2.png)
+![OnePageCRM contact record: relationship details and the current action are kept in one place.](images/app2-screen2.png)
 
-[Explain what this screen shows, what user flow it supports, and what the team learned from it.]
+The contact record centralizes identity and organization information, status, tags, background notes, and actions. This supports a focused follow-up workflow: a user opens the person from the agenda, reviews the context, records the interaction, and schedules the next action. Nexus CRM should similarly keep prospective-student details, consultation notes, and follow-up tasks together on a lead record.
 
-![Screenshot 3 caption: [screen name and purpose]](images/app2-screen3.png)
+![OnePageCRM pipeline: deals are displayed as cards across weighted sales stages.](images/app2-screen18.png)
 
-[Explain what this screen shows, what user flow it supports, and what the team learned from it.]
+The Pipeline presents deals as movable cards across stages, with a probability and weighted value visible for each stage. It provides a quick view of progress and stalled work. Nexus CRM can adapt the same visual model for admission stages such as New, Contacted, Consulting, Enrolled, and Lost.
 
 ### Strengths
 
-- [Strength 1]
-- [Strength 2]
-- [Strength 3]
+- The Action Stream makes the next follow-up and its urgency immediately visible.
+- A single contact view keeps relationship context and follow-up work connected.
+- The stage-based pipeline gives a clear, scannable view of progress.
 
 ### Limitations or Opportunities
 
-- [Limitation or opportunity 1]
-- [Limitation or opportunity 2]
-- [Limitation or opportunity 3]
+- The general sales terminology and deal fields must be adapted to admissions concepts such as leads, courses, and enrollments.
+- The contact page can become long when it contains many kinds of information; Nexus CRM should use clear sections and concise summaries.
+- The workflow is primarily designed for individual sales follow-ups, so Nexus CRM needs explicit support for counselor assignment and team oversight.
 
 ## 2.4 Comparison Summary
 
-Performed by: [Name or names]  
+Performed by: Lam Tuan Khanh
 Reviewed by: [Name or names]  
 Edited by: [Name or names]
 
@@ -253,21 +255,21 @@ Edited by: [Name or names]
 
 ### Differentiation of Our Proposed App
 
-[Explain what your proposed app will do differently or better.]
+Nexus CRM adapts the useful follow-up and pipeline ideas from OnePageCRM to the admissions domain. Instead of general sales contacts and deals, it manages prospective students, courses, counseling activities, enrollments, and the conversion of successful leads into student records. Managers can organize counseling teams, assign or reassign leads, and monitor counselor workloads, while Counselors can search course information and record consultation outcomes. The system also adds an AI Email Draft Assistant that prepares a reviewable, personalized email from the lead's information, course details, and recent interaction history; it does not send emails automatically.
 
 ### UI and UX Patterns to Adopt
 
 | Pattern | Source App | Why We Will Adopt It | How We Will Adapt It |
 |---|---|---|---|
-| [Pattern] | [App name] | [Reason] | [Adaptation for your app] |
-| [Pattern] | [App name] | [Reason] | [Adaptation for your app] |
-| [Pattern] | [App name] | [Reason] | [Adaptation for your app] |
+| Prioritized follow-up agenda | OnePageCRM | It makes the next task and its urgency visible immediately. | Show assigned leads with follow-up deadlines, priorities, and overdue status for each counselor. |
+| Contextual lead record | OnePageCRM | Users can review relationship context before taking the next action. | Keep lead details, courses of interest, consultation notes, and task history together in a clear lead profile. |
+| Stage-based pipeline | OnePageCRM | A board view makes progress and stalled work easy to scan. | Use admission stages such as New, Contacted, Consulting, Enrolled, and Lost; retain status history and lost reasons. |
 
 # 3 Team Contract
 
-Performed by: Le Duy Tai, Lam Tuan Khanh, Phan Le Thanh Nhan, Tran Ngoc Truc Ly, Nguyen Quang Huy  
-Reviewed by: Le Duy Tai, Lam Tuan Khanh, Phan Le Thanh Nhan, Tran Ngoc Truc Ly, Nguyen Quang Huy  
-Edited by: Le Duy Tai
+Performed by: Lam Tuan Khanh, Phan Le Thanh Nhan  
+Reviewed by: Tran Ngoc Truc Ly, Nguyen Quang Huy  
+Edited by: Lam Tuan Khanh, Phan Le Thanh Nhan
 
 ## 3.1 Team Roles and Responsibilities
 
@@ -285,11 +287,11 @@ These roles indicate primary responsibilities. All members work as full-stack en
 
 ## 3.2 Communication Plan
 
-Zalo is the main communication channel. Members check messages daily and respond within 24 hours. The team meets 2–3 times per week, with times agreed according to members’ availability. Each sprint includes one Sprint Planning meeting, two Scrum meetings spread across the sprint, and one Sprint Review meeting. Decisions and action items are recorded after meetings.
+Zalo is the main communication channel. Members check messages daily and respond within 6 hours. The team meets 2–3 times per week, with times agreed according to members’ availability. Each sprint includes one Sprint Planning meeting, two Scrum meetings spread across the sprint, and one Sprint Review meeting. Decisions and action items are recorded after meetings.
 
 | Topic | Agreement |
 |---|---|
-| Main communication tool | Zalo (members check messages daily and respond within 24 hours) |
+| Main communication tool | Zalo (members check messages daily and respond within 6 hours) |
 | Meeting frequency | 2–3 times per week (times agreed according to members' availability) |
 | Sprint meetings | 1 Sprint Planning meeting, 2 Scrum meetings, 1 Sprint Review meeting per sprint |
 | Decision & action item recording | Decisions and action items are recorded after meetings |
@@ -363,7 +365,7 @@ Edited by: Le Duy Tai
 | AI coding accounts | ChatGPT Plus | Four of the five members have obtained a one-month free ChatGPT Plus subscription. | Partial: 4/5 members confirmed |
 | Spec Kit | Spec Kit | Le Duy Tai will set up and initialize Spec Kit starting from PA2. | Planned for PA2 |
 
-Team members check the Zalo group every two hours to stay informed about task updates and discussions. Le Duy Tai manages GitHub access for instructors and teaching assistants when requested.
+Team members check the Zalo group every 6 hours to stay informed about task updates and discussions. Le Duy Tai manages GitHub access for instructors and teaching assistants when requested.
 
 Tool setup evidence is stored in [PA1_images](PA1_images/). Jira screenshots have been captured and will be added to this directory.
 
@@ -462,8 +464,7 @@ Our team used AI tools as support tools only. We reviewed, edited, validated, an
 
 | Tool Name and Version | Platform | Access Time | Prompt or Usage Summary | Purpose of Use | AI Generated Content | Student Work and Validation | Evidence |
 |---|---|---|---|---|---|---|---|
-| [ChatGPT GPT version] | [OpenAI ChatGPT] | [Date and hour] | [Prompt summary] | [Report structure grammar checking translation coding support etc] | [What AI produced] | [How students revised checked tested or validated it] | [Screenshot or chat history path] |
-| [GitHub Copilot Cursor Gemini etc] | [Platform] | [Date and hour] | [Prompt summary] | [Purpose] | [What AI produced] | [How students revised checked tested or validated it] | [Evidence path] |
+| ChatGPT (model version not recorded) | ChatGPT | October 10, 2026 (time not recorded) | Help draft and revise Sections 1.1 and 1.3 based on the team's requirements, using English and Markdown. | Complete the introduction and functional groups of Nexus CRM. | Draft introduction, draft functionality, and detailed descriptions of the functional groups. | The student defined the requirements, reviewed the draft, requested revisions to match the project scope, and selected and adjusted the content included in the report. | [Chat history](https://chatgpt.com/share/6acaead7-3ee8-83ec-8c37-7078ff288bdf) |
 
 # 7 Submission Checklist
 
