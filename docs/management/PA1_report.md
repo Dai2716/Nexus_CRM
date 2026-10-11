@@ -155,107 +155,192 @@ The feature will use a Large Language Model (LLM) through an API for content gen
 
 # 2 Existing App Survey
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: Phan Le Thanh Nhan, Lam Tuan Khanh, Nguyen Quang Huy, Tran Ngoc Truc Ly
+Reviewed by: Le Duy Tai
+Edited by: Le Duy Tai
 
 ## 2.1 Survey Scope
 
-[Briefly explain which existing applications were selected and why they are relevant to the proposed project.]
+We surveyed OnePageCRM and HubSpot because both support contact management, follow-up activities, record ownership, and sales pipelines. These workflows are relevant to Edu CRM, where admissions counselors manage prospective students, record consultations, schedule follow-ups, and track enrollment progress. The survey draws on Part C of *Report PA1 SE7* and all nine supplied screenshots for each application (18 screenshots in total). The platform column identifies the web interfaces surveyed; mobile interfaces were not evaluated.
 
 | No | Existing App or Website | Platform | Link | Reason for Selection |
 |---:|---|---|---|---|
-| 1 | [App name] | Web Mobile Both | [URL] | [Why this app is similar or useful to survey] |
-| 2 | [App name] | Web Mobile Both | [URL] | [Why this app is similar or useful to survey] |
-| 3 | [Optional app name] | Web Mobile Both | [URL] | [Why this app is similar or useful to survey] |
+| 1 | OnePageCRM | Web | [Official features page](https://www.onepagecrm.com/features/) | Its Action Stream, Next Action, contact profiles, and sales pipeline provide useful references for daily counseling and lead follow-up. |
+| 2 | HubSpot | Web | [Official CRM page](https://www.hubspot.com/products/crm) | Its contact records, task management, configurable properties, and pipeline tools provide references for organizing admissions data and team responsibilities. |
 
-## 2.2 Existing App 1 [App Name]
+## 2.2 Existing App 1 OnePageCRM
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
-
-### Overview
-
-[Write a short overview of the app, its target users, and its main purpose.]
-
-### Key Screenshots and Observations
-
-![Screenshot 1 caption: [screen name and purpose]](images/app1-screen1.png)
-
-[Explain what this screen shows, what user flow it supports, and what the team learned from it.]
-
-![Screenshot 2 caption: [screen name and purpose]](images/app1-screen2.png)
-
-[Explain what this screen shows, what user flow it supports, and what the team learned from it.]
-
-![Screenshot 3 caption: [screen name and purpose]](images/app1-screen3.png)
-
-[Explain what this screen shows, what user flow it supports, and what the team learned from it.]
-
-### Strengths
-
-- [Strength 1]
-- [Strength 2]
-- [Strength 3]
-
-### Limitations or Opportunities
-
-- [Limitation or opportunity 1]
-- [Limitation or opportunity 2]
-- [Limitation or opportunity 3]
-
-## 2.3 Existing App 2 OnePageCRM
-
-Performed by: Lam Tuan Khanh, Phan Le Thanh Nhan  
-Reviewed by: Lam Tuan Khanh, Phan Le Thanh Nhan 
-Edited by: Lam Tuan Khanh, Phan Le Thanh Nhan
+Performed by:  Lam Tuan Khanh, Phan Le Thanh Nhan
+Reviewed by: Le Duy Tai
+Edited by:  Le Duy Tai
 
 ### Overview
 
-OnePageCRM is a web-based CRM for small sales teams and solo sellers. Its central idea is the **Next Action**: every contact has one clearly identified follow-up with a due date. The system turns these actions into a daily agenda, while contact records retain relationship details and deal progress can be monitored in a pipeline.
-
-The app is relevant to Nexus CRM because admissions counselors likewise need to identify the next student follow-up, preserve interaction context, and track each lead through a defined process.
+OnePageCRM is a sales CRM for users and teams that manage contacts, follow-ups, and sales opportunities. Its Action Stream and Next Action emphasize what the user should do next for each contact. Part C also documents activity records, a sales pipeline, dashboards, AI contact summaries, email connection, and Autoflow configuration.
 
 ### Key Screenshots and Observations
 
-![OnePageCRM Action Stream: contacts are ordered by their next follow-up and due date.](images/app2-screen1.png)
+**Screenshot 1: Login — accessing the CRM workspace**
 
-The Action Stream is the home agenda. It lists contacts with their next task, due-date status, value, and lead status, helping users begin the day with the most urgent follow-up. Nexus CRM can apply this pattern to show counselors the leads that need attention without requiring them to search through the full activity history.
+![OnePageCRM login form](/docs/management/img/OnePageCRM/login.png)
 
-![OnePageCRM contact record: relationship details and the current action are kept in one place.](images/app2-screen2.png)
+The login page offers email and password fields, a Google sign-in option, password visibility, and a password-recovery link. This is the entry point for returning users. Edu CRM can adopt clearly labeled fields and a prominent login button, while keeping its planned administrator-created staff accounts.
 
-The contact record centralizes identity and organization information, status, tags, background notes, and actions. This supports a focused follow-up workflow: a user opens the person from the agenda, reviews the context, records the interaction, and schedules the next action. Nexus CRM should similarly keep prospective-student details, consultation notes, and follow-up tasks together on a lead record.
+**Screenshot 2: Users — managing staff and user groups**
 
-![OnePageCRM pipeline: deals are displayed as cards across weighted sales stages.](images/app2-screen18.png)
+![OnePageCRM users and user groups](/docs/management/img/OnePageCRM/user_and_team.png)
 
-The Pipeline presents deals as movable cards across stages, with a probability and weighted value visible for each stage. It provides a quick view of progress and stalled work. Nexus CRM can adapt the same visual model for admission stages such as New, Contacted, Consulting, Enrolled, and Lost.
+The Users tab lists the account owner and provides Add user and Add user group buttons, with Plans and Billing in separate tabs. This screen supports locating staff accounts and starting user or group management. Edu CRM can use a similarly distinct administration area for staff accounts, counseling teams, and roles.
+
+**Screenshot 3: Catalog items — browsing products and prices**
+
+![OnePageCRM catalog items](/docs/management/img/OnePageCRM/product_management.png)
+
+The Items page displays a searchable table containing item names, descriptions, costs, and prices, alongside a Create Item button and a Bundles navigation option. This supports browsing the catalog and starting item creation. Edu CRM can adapt the table structure for courses, showing level, duration, tuition, and upcoming classes instead of general sales items.
+
+**Screenshot 4: Contact profile — reviewing information before a consultation**
+
+![OnePageCRM contact profile](/docs/management/img/OnePageCRM/Prospect_Lead_Management.png)
+
+The profile groups contact details, organization, status, tags, and background information in one view. Sidebar options include status, tags, lead source, and filters. This supports selecting a contact and reviewing their context before an interaction. Edu CRM can use a similar layout to present a prospective student's learning needs, course interest, and contact information.
+
+**Screenshot 5: Next Action — planning and completing follow-ups**
+
+![OnePageCRM Next Action and follow-up tasks](/docs/management/img/OnePageCRM/tasks.png)
+
+The Actions panel highlights a follow-up due today and lists later actions with dates and completion checkboxes. Note, Call, Meeting, and Deal controls appear nearby. This supports reviewing the next task, recording an interaction, and planning subsequent contact. Edu CRM should make the next follow-up and due date prominent and keep activity controls close to the lead record.
+
+**Screenshot 6: Activity — reviewing interactions and record changes**
+
+![OnePageCRM activity history](/docs/management/img/OnePageCRM/activity.png)
+
+The Activity page combines team and date-range filters with categories such as Notes, Calls, Meetings, Deals, Actions, Emails, and Logs. Visible entries include a deal-stage change, a deleted deal, a meeting, and a call, with the acting user and relative time. Edu CRM can adopt a chronological activity view to help counselors review previous consultations and managers trace important changes.
+
+**Screenshot 7: Sales pipeline — reviewing opportunities by stage**
+
+![OnePageCRM sales pipeline](/docs/management/img/OnePageCRM/deals.png)
+
+The pipeline arranges deal cards under stages such as Qualified, Demo scheduled, Trial started, Proposal sent, Negotiation, and Payment
+
+**Screenshot 8: Dashboard — monitoring activity and sales outcomes**
+
+![OnePageCRM dashboard](/docs/management/img/OnePageCRM/dashboard.png)
+
+The dashboard presents totals for contacts, actions, notes, and deals, followed by new, won, and pending deal summaries. Team and date-range filters appear above charts for lost reasons and won deals versus target. Edu CRM can use the same summary-card and chart structure for new leads, enrollments, counselor outcomes, and Lost Reasons.
+
+**Screenshot 9: Weekly report — reviewing results for a defined period**
+
+![OnePageCRM weekly sales report](/docs/management/img/OnePageCRM/report.png)
+
+The Weekly Sales Report shows its reporting period and a table of contacts, deals, and actions organized by user and weekly segment. This supports reviewing activity and outcomes within a defined time window. Edu CRM can adapt this structure to compare assigned leads and enrollment outcomes by counselor, with the selected period clearly stated.
 
 ### Strengths
 
-- The Action Stream makes the next follow-up and its urgency immediately visible.
-- A single contact view keeps relationship context and follow-up work connected.
-- The stage-based pipeline gives a clear, scannable view of progress.
+- Action Stream and Next Action give follow-up work a clear visual priority.
+- Contact information and nearby activity controls support continuity between interactions.
+- The survey documents capabilities beyond Edu CRM's planned scope, including AI contact summaries, mailbox connection, and configurable Autoflow.
 
 ### Limitations or Opportunities
 
-- The general sales terminology and deal fields must be adapted to admissions concepts such as leads, courses, and enrollments.
-- The contact page can become long when it contains many kinds of information; Nexus CRM should use clear sections and concise summaries.
-- The workflow is primarily designed for individual sales follow-ups, so Nexus CRM needs explicit support for counselor assignment and team oversight.
+- The surveyed workflow uses general sales concepts. Edu CRM can provide dedicated course, placement-test, trial-class, and student–guardian records.
+- Sales stages and deal values need interpretation for admissions work. Edu CRM can present enrollment stages and course-related outcomes directly.
+- The captured email and Autoflow screens show setup options, not completed integrations or verified automation. Edu CRM's planned scope should remain explicit: counselors review AI email drafts and send them manually.
+
+## 2.3 Existing App 2 HubSpot
+
+Performed by:  Nguyen Quang Huy, Tran Ngoc Truc Ly
+Reviewed by:  Le Duy Tai
+Edited by:  Le Duy Tai
+
+### Overview
+
+HubSpot is a broader CRM platform for teams managing contacts, companies, tasks, and deals. Part C highlights configurable contact properties, task assignment, priorities and reminders, property history, search and filtering, pipeline setup, and calendar connection. These features provide references for managing admissions records and coordinating counselors.
+
+### Key Screenshots and Observations
+
+**Screenshot 1: Sign-in — starting account authentication**
+
+![HubSpot sign-in page](/docs/management/img/Hubspot/auth.png)
+
+The sign-in screen asks for an email address and provides a Continue button, along with an account-creation link. The capture shows the first authentication step only. Edu CRM can adopt the focused layout and clear primary action, while using its own staff login flow without public self-registration.
+
+**Screenshot 2: Users and Teams — administering staff access**
+
+![HubSpot Users and Teams settings](/docs/management/img/Hubspot/user_and_team.png)
+
+The settings page separates Users, Seats, and Teams and provides views for active users, pending invitations, bounced invitations, and deactivated users. Search, filters, an Add users control, and a visible administrator role support account administration. Edu CRM can adapt these patterns to manage staff status, counseling teams, and Admin, Manager, and Counselor roles.
+
+**Screenshot 3: Object setup — explaining an inactive feature**
+
+![HubSpot inactive Projects object setup](/docs/management/img/Hubspot/product_management.png)
+
+Although the file is named product_management.png, the selected object in the screenshot is Projects. The page explains that this object is deactivated and offers an action to activate it in the Data Model Builder; it does not show a product catalog. The useful pattern for Edu CRM is a clear explanation and next action when a setup prerequisite is missing.
+
+**Screenshot 4: Contacts — browsing records and identifying ownership**
+
+![HubSpot contacts and ownership](/docs/management/img/Hubspot/Lead_Management.png)
+
+The Contacts page displays a table of names, email addresses, phone numbers, and contact owners. Tabs separate all, personal, and unassigned contacts, while filters include owner, creation date, last activity date, and lead status. This supports finding records and identifying ownership. Edu CRM can adapt these patterns to help counselors find assigned leads and managers review unassigned enquiries.
+
+**Screenshot 5: Tasks — organizing follow-ups by due date**
+
+![HubSpot task views and filters](/docs/management/img/Hubspot/tasks.png)
+
+The Tasks page provides All tasks, Due today, Overdue, and Upcoming views, with filters for assignee, task type, stage, and due date. The captured view reports that no tasks match the current filters. A banner offers calendar connection, but does not demonstrate a completed connection. Edu CRM can adopt the due-date views and clear empty-state messages to help counselors manage follow-ups.
+
+**Screenshot 6: Deals — viewing pipeline stages and starting data entry**
+
+![HubSpot deals pipeline](/docs/management/img/Hubspot/deals.png)
+
+The Deals page shows a pipeline board with named stages, owner and date filters, and options to add or import deals. The captured board contains no deals, so it illustrates the layout and onboarding flow rather than actual progress. Edu CRM can use clear admissions-stage labels and offer relevant actions when its lead or pipeline views are empty.
+
+**Screenshot 7: Audit Log — inspecting account actions**
+
+![HubSpot audit log and login history](/docs/management/img/Hubspot/auditlog.png)
+
+The Audit Log page provides All Logs, Login History, and Security Activity tabs, together with filters for category, action, user, and date. Visible rows identify login events, the acting user, the date of change, and the source. Edu CRM can adopt a filterable audit table to make important staff actions traceable.
+
+**Screenshot 8: Dashboard — reviewing CRM data at a glance**
+
+![HubSpot CRM Data Overview dashboard](/docs/management/img/Hubspot/dashboard.png)
+
+The CRM Data Overview dashboard arranges reports into cards, including new contacts, contacts over time, contact sources, and deals by stage. Owner and date-range filters apply context to the overview, and the contact-sources card explicitly reports no data for the selected period. Edu CRM can adapt this layout for admissions metrics and use clear messages when a reporting period has no results.
+
+**Screenshot 9: Reports — finding and organizing analyses**
+
+![HubSpot reports list](/docs/management/img/Hubspot/report.png)
+
+The Reports page lists analyses such as total activity count, activity type breakdown, activities over time, and calls by outcome. Tabs, favorites, search, and filters for dashboard, owner, and update information help users locate reports. Edu CRM can adopt clear report names and a compact list for lead sources, pipeline progress, counselor outcomes, and Lost Reasons.
+
+### Strengths
+
+- Configurable contact properties and pipeline stages offer flexibility beyond Edu CRM's predefined admissions workflow.
+- Task ownership, priorities, reminders, and due-date views provide useful references for coordinating follow-up work.
+- Searchable records, detailed property history, and guided setup previews support navigation and traceability.
+
+### Limitations or Opportunities
+
+- The surveyed contacts, companies, and deals require adaptation to an education context. Edu CRM can organize its workflow around learners, courses, and admissions.
+- General configuration offers flexibility but still requires decisions about fields and stages. Edu CRM can provide predefined admissions terminology and a required Lost Reason.
+- Empty views and connection setup screens do not establish successful end-to-end use. The survey supports UI observations, while Edu CRM's completed lead, scheduling, and enrollment flows will require their own validation.
 
 ## 2.4 Comparison Summary
 
-Performed by: Lam Tuan Khanh
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by:  Lam Tuan Khanh
+Reviewed by:  Phan Le Thanh Nhan 
+Edited by:  Lam Tuan Khanh
 
 ### Common Features
 
-[Summarize the features that the surveyed apps have in common.]
+Both applications support contact information management, follow-up activities, responsibility assignment, pipeline stages, search and filtering, and access to historical context. OnePageCRM emphasizes the next action and logged interactions, while HubSpot provides configurable records, task controls, and property-change history. Part C also documents communication-related setup in both applications; these setup screens should not be treated as evidence of successful integration.
 
 ### Differentiation of Our Proposed App
 
-Nexus CRM adapts the useful follow-up and pipeline ideas from OnePageCRM to the admissions domain. Instead of general sales contacts and deals, it manages prospective students, courses, counseling activities, enrollments, and the conversion of successful leads into student records. Managers can organize counseling teams, assign or reassign leads, and monitor counselor workloads, while Counselors can search course information and record consultation outcomes. The system also adds an AI Email Draft Assistant that prepares a reviewable, personalized email from the lead's information, course details, and recent interaction history; it does not send emails automatically.
+Edu CRM will focus on admissions for educational organizations. It will connect prospective-student records with courses, placement tests, trial classes, student–guardian information, and admissions reporting. Its predefined stages will be New, Contacted, Consulting, Trial, Enrolled, and Lost. A Lost Reason will be required to help staff understand unsuccessful enrollment opportunities.
+
+The AI Email Draft Assistant will use lead, course, and relevant schedule information to draft consultation, appointment-confirmation, trial-reminder, or follow-up emails. Counselors will review, edit, and copy the text into their own email client for manual sending. Course suggestions will remain rule-based; automatic email sending and enrollment predictions are outside the proposed AI scope.
+
+These differences define a focused education workflow. They do not establish that Edu CRM is generally superior to either surveyed application.
 
 ### UI and UX Patterns to Adopt
 
@@ -359,7 +444,7 @@ Edited by: Le Duy Tai
 |---|---|---|---|
 | Moodle | Moodle | All five members can access the course Moodle page for assignment announcements and submissions. | Done |
 | Class notification channel | Discord | The class Discord channel is used for general notifications, discussions, and questions. | In use |
-| Communication tools | Zalo and Google Meet | The Zalo group is named "nhom 7" and includes all five members. Google Meet is used for online meetings. | Done |
+| Communication tools | Zalo and Google Meet | The Zalo group is named "Nhom 7 SE" and includes all five members. Google Meet is used for online meetings. | Done |
 | Task management | Jira | Project: SE-G07. [Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1?filter=&groupBy=none). | Done |
 | Git repository | GitHub | [Nexus_CRM repository](https://github.com/Dai2716/Nexus_CRM). The repository is private, and all five members have been invited. | Done |
 | AI coding accounts | ChatGPT Plus | Four of the five members have obtained a one-month free ChatGPT Plus subscription. | Partial: 4/5 members confirmed |
@@ -464,7 +549,8 @@ Our team used AI tools as support tools only. We reviewed, edited, validated, an
 
 | Tool Name and Version | Platform | Access Time | Prompt or Usage Summary | Purpose of Use | AI Generated Content | Student Work and Validation | Evidence |
 |---|---|---|---|---|---|---|---|
-| ChatGPT (model version not recorded) | ChatGPT | October 10, 2026 (time not recorded) | Help draft and revise Sections 1.1 and 1.3 based on the team's requirements, using English and Markdown. | Complete the introduction and functional groups of Nexus CRM. | Draft introduction, draft functionality, and detailed descriptions of the functional groups. | The student defined the requirements, reviewed the draft, requested revisions to match the project scope, and selected and adjusted the content included in the report. | [Chat history](https://chatgpt.com/share/6acaead7-3ee8-83ec-8c37-7078ff288bdf) |
+| [ChatGPT GPT version] | [OpenAI ChatGPT] | [Date and hour] | [Prompt summary] | [Report structure grammar checking translation coding support etc] | [What AI produced] | [How students revised checked tested or validated it] | [Screenshot or chat history path] |
+| [GitHub Copilot Cursor Gemini etc] | [Platform] | [Date and hour] | [Prompt summary] | [Purpose] | [What AI produced] | [How students revised checked tested or validated it] | [Evidence path] |
 
 # 7 Submission Checklist
 

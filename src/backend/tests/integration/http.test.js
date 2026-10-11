@@ -4,7 +4,7 @@ import { pool } from '../../src/db/pool.js';
 import { runMigrations } from '../../src/db/migration-runner.js';
 import { assertTestDatabase, validateTestTarget } from '../helpers/guard.js';
 import { staffFixture } from '../helpers/fixtures.js';
-import { requestApp, loginFixture } from '../helpers/http.js';
+import { requestApp, loginFixture, cookieHeaders } from '../helpers/http.js';
 
 test.before(async () => { await assertTestDatabase(pool); await runMigrations(pool); });
 test.after(() => pool.end());
@@ -15,8 +15,10 @@ test('real DB health, synthetic login/private request and fixture cleanup', asyn
     assert.equal((await http.request('/api/health/ready')).status, 200);
     const denied = await http.request('/api/leads'); assert.equal(denied.status, 401);
     assert.equal(denied.data.code, 'UNAUTHENTICATED');
-    const wrong = await http.request('/api/auth/login', { method: 'POST', body: { email: fixture.users.counselorA.email, password: 'wrong-synthetic' } });
+    const wrong = await http.request('/api/auth/login', { method: 'POST', headers: cookieHeaders, body: { email: fixture.users.counselorA.email, password: 'wrong-synthetic' } });
     assert.equal(wrong.status, 401);
+    const inactive = await http.request('/api/auth/login', { method: 'POST', headers: cookieHeaders, body: { email: fixture.users.inactiveCounselor.email, password: fixture.password } });
+    assert.equal(inactive.status, 401);
     const token = await loginFixture(http, fixture);
     const identity = await http.request('/api/auth/me', { token });
     assert.equal(identity.status, 200); assert.equal(identity.data.id, fixture.users.counselorA.id);

@@ -15,7 +15,7 @@ SIGTERM/SIGINT drains HTTP and closes pool; exceeded SHUTDOWN_TIMEOUT_MS forces 
 ## Database lifecycle
 
 - Fresh DB: `npm run db:migrate`. Applies existing-schema snapshot 0001 transactionally,
-  then future ordered migrations. No automatic reset/drop or production demo seed.
+  then 0002 staff/session constraints, 0003 auth lifecycle and later migrations. No automatic reset/drop or production demo seed.
 - Existing unversioned DB: review/backup its data first; run
   `npm run db:migrate -- --baseline-existing`. Adoption compares columns, constraints and
   indexes against a temporary expected schema; incompatible/extra/partial tables fail.
@@ -30,7 +30,7 @@ SIGTERM/SIGINT drains HTTP and closes pool; exceeded SHUTDOWN_TIMEOUT_MS forces 
   Snapshot preserves preexisting tables, not new business functionality; later BE tasks refine schema.
 - Demo only: `ALLOW_DEMO_SEED=true npm run db:seed` with NODE_ENV=development/test and a
   synthetic DB. Known demo emails from the existing app are retained; demo password is
-  `synthetic-demo-password`. Repeat preserves accounts/passwords; partial account set fails.
+  `synthetic-demo-password`. Repeat preserves accounts/passwords; partial account set fails. A preexisting non-demo organization blocks new demo creation.
   Never run seed against real data; production mode refuses it even with ALLOW_DEMO_SEED=true.
 
 ## Tests — BE-06
@@ -66,3 +66,50 @@ Fixtures include two teams/Admin/Manager/Counselors; HTTP login uses real bcrypt
 issuance. Helpers are under tests/helpers. AI keys are disabled in the runner; no auth bypass,
 full DB mocks, real contacts or live AI. Unit tests isolate readiness failure/timing only.
 These are foundation checks, not BE-07+ auth/RBAC/CRM or full-stack acceptance.
+
+## Staff/session foundation — BE-07
+
+Migration 0002 keeps valid legacy account/token data, rejects normalized duplicate emails, invalid
+identity/hash/time fields, and missing/cross-org Manager/Counselor teams. A failure leaves 0001 and
+its data intact; review legacy data securely, do not reset or rewrite an applied migration. Teams
+have active state; users retain the fixed Admin/Manager/Counselor roles and one team membership.
+
+For the initial administrator, fill the local `.env` bootstrap fields from `.env.example`, explicitly
+set `ALLOW_ADMIN_BOOTSTRAP=true`, then run `npm run db:bootstrap`. Requires current migrations and
+normal runtime config; works in production when deliberately enabled. Email is trim/lowercase;
+names nonblank/max 200 chars; password ≥12 chars and ≤72 UTF-8 bytes. Do not pass secrets as command
+arguments. Disable the flag and remove bootstrap password afterward. The CLI prints fixed outcomes
+only; errors are redacted. It never creates another organization alongside existing staff or chooses
+among multiple organizations. An existing empty organization is reused without renaming it. Repeat
+keeps an existing matching active Admin and password unchanged; conflicts need manual review.
+Bootstrap and demo seed share a transaction lock; errors roll back all new rows.
+
+`auth_sessions` stores owner/expiry/revocation; existing refresh rows link to sessions with their
+original hashes and timestamps. The BE-07 nullable bridge is closed by 0003. All refresh rows now require session_id;
+BE-08–10 enforce active identity/session and implement the lifecycle below.
+
+## Staff authentication — BE-08–10
+
+Run migrations before starting this code. Public registration is removed; use bootstrap for the
+initial Admin. `/api/auth/login` takes strict `{email,password}`, normalized email and ≤72-byte
+password. `/me` returns an allowlisted current DB identity. JWT HS256 access 15m has sub/sid with
+fixed issuer/audience; every private request checks current account/session, not JWT role/team.
+Legacy access tokens without sid require re-login. Existing valid refresh cookies may rotate.
+
+Login/refresh/logout require exact configured `Origin` and `X-CSRF-Protection: 1`; missing or
+untrusted values return403. Frontend must add the marker to these requests; FE integration and
+full-stack verification are pending. Cookies are HttpOnly/SameSite=Lax/Path=/api/auth; Secure in
+production or non-local/HTTPS environments, insecure only local HTTP development/test. Logout
+clears the same attributes and revokes its session, including access tokens; repeated logout204.
+Refresh rotates once atomically and preserves absolute 7-day session expiry. Invalid/expired/
+revoked/inactive/deleted identity401. Logout can use a rotated cookie to revoke its own session.
+
+`POST /api/auth/change-password` requires Bearer and `{oldPassword,newPassword}`; new password
+≥12 chars/≤72 UTF-8 bytes. Correct old password updates the hash and revokes all sessions/tokens
+atomically;204 clears cookie and requires re-login. Wrong old401/invalid input400 leaves state intact.
+Login rate is 10 attempts/socket IP/15min, successes included;429 supplies Retry-After. PostgreSQL
+shares atomic counters across processes, expired counters clean lazily, and stored IP keys are
+HMAC hashes. Proxy trust stays disabled; forwarded headers cannot bypass the limit.
+Responses use no-store. Details: [auth contract](../specs/004-staff-identity/contracts/auth.md).
+BE-11–13 still own full permissions/resource scope, account-admin mutation/session revocation and
+team lifecycle; this task does not claim those safeguards or full-stack acceptance.

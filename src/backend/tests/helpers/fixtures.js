@@ -16,11 +16,12 @@ export async function staffFixture(pool) {
     }
     const users = {};
     for (const [key, role, team] of [['admin','admin',null], ['manager','manager',teams[0]],
-      ['counselorA','counselor',teams[0]], ['counselorB','counselor',teams[1]]]) {
+      ['counselorA','counselor',teams[0]], ['counselorB','counselor',teams[1]], ['inactiveCounselor','counselor',teams[0]]]) {
       const email = `${key.toLowerCase()}-${randomUUID()}@example.test`;
       users[key] = (await client.query('INSERT INTO users(org_id,team_id,email,password_hash,full_name,role) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id,email,role',
         [org.id, team, email, hash, `Synthetic ${key}`, role])).rows[0];
     }
+    await client.query('UPDATE users SET is_active=false WHERE id=$1', [users.inactiveCounselor.id]);
     await client.query('COMMIT');
     return { orgId: org.id, teams, users, password,
       cleanup: async () => {

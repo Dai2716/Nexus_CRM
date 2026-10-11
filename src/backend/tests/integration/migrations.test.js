@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import pg from 'pg';
+import bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -40,16 +41,16 @@ test.after(async () => {
 });
 test('clean migration and replay preserve data and version count', async () => {
   const name = await schema(); const options = { schema: name };
-  assert.deepEqual(await runMigrations(pool, options), ['0001']);
+  assert.deepEqual(await runMigrations(pool, options), ['0001', '0002', '0003']);
   await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic preserved row')`);
   assert.deepEqual(await runMigrations(pool, options), []);
   assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.organizations`)).rows[0].count, 1);
-  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.schema_migrations`)).rows[0].count, 1);
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.schema_migrations`)).rows[0].count, 3);
 });
 test('concurrent migrators apply a version exactly once', async () => {
   const options = { schema: await schema() };
   const results = await Promise.all([runMigrations(pool, options), runMigrations(pool, options)]);
-  assert.equal(results.flat().length, 1);
+  assert.equal(results.flat().length, 3);
 });
 test('failed migration rolls back DDL/ledger then recovers', async () => {
   const name = await schema(); const dir = await directory(); const options = { schema: name, directory: pathToFileURL(dir + '/') };
@@ -74,7 +75,7 @@ test('legacy adoption is explicit, compatible and preserves rows', async () => {
   const name = await schema(); await legacy(name);
   await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic legacy')`);
   await assert.rejects(runMigrations(pool, { schema: name }), /Unversioned schema/);
-  assert.deepEqual(await runMigrations(pool, { schema: name, baselineExisting: true }), ['0001']);
+  assert.deepEqual(await runMigrations(pool, { schema: name, baselineExisting: true }), ['0001', '0002', '0003']);
   assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.organizations`)).rows[0].count, 1);
 });
 test('incompatible/partial legacy schema rejects baseline without data loss', async () => {
@@ -111,4 +112,24 @@ test('seed repeats without password resets; partial accounts fail; production re
     if (previous === undefined) delete process.env.ALLOW_DEMO_SEED; else process.env.ALLOW_DEMO_SEED = previous;
     await seededPool.end();
   }
+});
+
+
+test('0003 links refresh rows from the 0002 bridge before enforcing session_id NOT NULL', async () => {
+  const name=await schema(),dir=await directory();
+  await writeFile(dir+'/0002_staff_identity.sql',await readFile(new URL('0002_staff_identity.sql',migrationsDirectory),'utf8'));
+  await runMigrations(pool,{schema:name,directory:pathToFileURL(dir+'/')});
+  const db=new pg.Pool({connectionString:process.env.TEST_DATABASE_URL,options:`-c search_path=${name},public`});
+  try {
+    const org=(await db.query("INSERT INTO organizations(name) VALUES ('Synthetic Bridge') RETURNING id")).rows[0];
+    const user=(await db.query("INSERT INTO users(org_id,email,password_hash,full_name,role) VALUES ($1,'bridge@example.test',$2,'Synthetic Bridge','admin') RETURNING id",[org.id,await bcrypt.hash('synthetic-bridge-password',10)])).rows[0];
+    const before=(await db.query("INSERT INTO refresh_tokens(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 day') RETURNING *",[user.id,'e'.repeat(64)])).rows[0];
+    assert.equal(before.session_id,null);
+    assert.deepEqual(await runMigrations(pool,{schema:name}),['0003']);
+    const after=(await db.query('SELECT * FROM refresh_tokens WHERE id=$1',[before.id])).rows[0];
+    assert.equal(after.session_id,before.id);
+    const {session_id,...original}=after,{session_id:oldSession,...oldOriginal}=before;
+    assert.deepEqual(original,oldOriginal);
+    await assert.rejects(db.query("INSERT INTO refresh_tokens(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 day')",[user.id,'f'.repeat(64)]),{code:'23502'});
+  } finally { await db.end(); }
 });

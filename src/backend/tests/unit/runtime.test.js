@@ -41,7 +41,7 @@ test('HTTP validation, auth, missing route and body limit use safe error envelop
         ['/api/auth/login', 413, 'PAYLOAD_TOO_LARGE', JSON.stringify({ email: 'private', blob: 'x'.repeat(1024 * 1024) })],
       ];
       for (const [path, status, code, body] of cases) {
-        const res = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        const res = await fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:5173', 'X-CSRF-Protection': '1' }, body });
         assert.equal(res.status, status); const data = await res.json(); assert.equal(data.code, code);
         assert.equal(data.requestId, res.headers.get('x-request-id')); assert.ok(!JSON.stringify(data).includes('private'));
       }

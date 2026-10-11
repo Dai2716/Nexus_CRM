@@ -23,9 +23,9 @@ backend/src
   config/env.js            biến môi trường
   db/migrations/           versioned schema snapshots/upgrades · migrate.js · seed.js
   db/schema.sql            legacy reference (không chạy trực tiếp)
-  middleware/              auth (JWT + authorize RBAC) · audit (ghi audit log) · error
+  middleware/              auth (JWT + current session + authorize RBAC) · audit (ghi audit log) · error
   utils/crud.js            factory CRUD + router dùng chung · scope.js (lọc dữ liệu theo role)
-  modules/auth             đăng ký tổ chức, login, refresh (rotation), logout, me
+  modules/auth             login, refresh (rotation), logout, me, change-password
   modules/users            users + teams (admin)
   modules/crm              courses, guardians, students, leads(+convert), pipeline, enrollments, activities, tasks
   modules/ai               sinh email nháp (Claude) -> sửa -> xác nhận

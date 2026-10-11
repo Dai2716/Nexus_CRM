@@ -9,7 +9,8 @@
     "db:seed": "node src/db/seed.js",
     "test": "npm run test:unit",
     "test:unit": "node tests/run.js unit",
-    "test:integration": "node tests/run.js integration"
+    "test:integration": "node tests/run.js integration",
+    "db:bootstrap": "node src/db/bootstrap.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.40.0",
