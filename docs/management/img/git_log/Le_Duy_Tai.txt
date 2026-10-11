@@ -1,0 +1,419 @@
+*   commit a590ba6f8458e946a96d38711532dc25788fd622
+|\  Merge: f242362 d66133d
+| | Author: Lê Duy Tài <dtai2716@gmail.com>
+| | Date:   Sun Oct 11 09:28:25 2026 +0700
+| | 
+| |     Merge branch 'main' into docs/nhan/report
+| |   
+| *   commit d66133dc21cad598f81c17f8164d9fa934c85bfb
+| |\  Merge: c434d08 246a1e1
+| | | Author: Lê Duy Tài <dtai2716@gmail.com>
+| | | Date:   Sun Oct 11 09:18:23 2026 +0700
+| | | 
+| | |     Merge pull request #6 from Dai2716/truc-ly/pa1-update
+| | |     
+| | |     Truc ly/pa1 update Update PA1 scope and AI usage notes
+| | | 
+| | * commit 246a1e12c61439b0881c9b1de38eba137aaec109
+| | | Author: unknown <24120376@student.hcmus.edu.vn>
+| | | Date:   Sun Oct 11 09:05:56 2026 +0700
+| | | 
+| | |     Update PA1 scope and AI usage evidence
+| | | 
+| | |  docs/management/PA1_report.md           |  12 +++++-------
+| | |  docs/management/images/codex_trucly.png | Bin 0 -> 97683 bytes
+| | |  2 files changed, 5 insertions(+), 7 deletions(-)
+| | | 
+| | * commit 507e9953b624c28dfe7e31f673cce6a220ba6444
+| |/  Author: ltk6 <ltk54264@gmail.com>
+| |   Date:   Sat Oct 10 23:19:32 2026 +0700
+| |   
+| |       docs: complete some more of pa1 report
+| |   
+| |    docs/management/PA1_report.md                   |  63 +++----
+| |    docs/management/images/OnePageCRM/10.png        | Bin 0 -> 199391 bytes
+| |    docs/management/images/OnePageCRM/11.png        | Bin 0 -> 184654 bytes
+| |    docs/management/images/OnePageCRM/12.png        | Bin 0 -> 144215 bytes
+| |    docs/management/images/OnePageCRM/13.png        | Bin 0 -> 129422 bytes
+| |    docs/management/images/OnePageCRM/14.png        | Bin 0 -> 370798 bytes
+| |    docs/management/images/OnePageCRM/15.png        | Bin 0 -> 367179 bytes
+| |    docs/management/images/OnePageCRM/16.png        | Bin 0 -> 142056 bytes
+| |    docs/management/images/OnePageCRM/17.png        | Bin 0 -> 129192 bytes
+| |    docs/management/images/OnePageCRM/19.png        | Bin 0 -> 146595 bytes
+| |    docs/management/images/OnePageCRM/20.png        | Bin 0 -> 106315 bytes
+| |    docs/management/images/OnePageCRM/21.png        | Bin 0 -> 168317 bytes
+| |    docs/management/images/OnePageCRM/22.png        | Bin 0 -> 121711 bytes
+| |    docs/management/images/OnePageCRM/23.png        | Bin 0 -> 113459 bytes
+| |    docs/management/images/OnePageCRM/24.png        | Bin 0 -> 117208 bytes
+| |    docs/management/images/OnePageCRM/25.png        | Bin 0 -> 181086 bytes
+| |    docs/management/images/OnePageCRM/26.png        | Bin 0 -> 105382 bytes
+| |    docs/management/images/OnePageCRM/27.png        | Bin 0 -> 111903 bytes
+| |    docs/management/images/OnePageCRM/28.png        | Bin 0 -> 163253 bytes
+| |    docs/management/images/OnePageCRM/29.png        | Bin 0 -> 130663 bytes
+| |    docs/management/images/OnePageCRM/3.png         | Bin 0 -> 257721 bytes
+| |    docs/management/images/OnePageCRM/30.png        | Bin 0 -> 384866 bytes
+| |    docs/management/images/OnePageCRM/4.png         | Bin 0 -> 243491 bytes
+| |    docs/management/images/OnePageCRM/5.png         | Bin 0 -> 189901 bytes
+| |    docs/management/images/OnePageCRM/6.png         | Bin 0 -> 211998 bytes
+| |    docs/management/images/OnePageCRM/7.png         | Bin 0 -> 248947 bytes
+| |    docs/management/images/OnePageCRM/9.png         | Bin 0 -> 178151 bytes
+| |    docs/management/images/app2-screen1.png         | Bin 0 -> 143777 bytes
+| |    docs/management/images/app2-screen18.png        | Bin 0 -> 169176 bytes
+| |    docs/management/images/app2-screen2.png         | Bin 0 -> 206603 bytes
+| |    .../images/lam-tuan-khanh-ai-account.png        | Bin 0 -> 97434 bytes
+| |    .../images/lam-tuan-khanh-git-log.png           | Bin 0 -> 174865 bytes
+| |    docs/management/oct-10th-codex-chat-history.md  | 169 ++++++++++++++++++
+| |    33 files changed, 202 insertions(+), 30 deletions(-)
+| | 
+* | commit f242362781a3109284234519faf45af04332b60f
+| | Author: congahoccode <thanhnhan01081209@gmail.com>
+| | Date:   Sun Oct 11 09:24:21 2026 +0700
+| | 
+| |     (docs): update saved Codex backend chat log
+| | 
+| |  docs/management/codex_chat_log_backend.md | 409 ++++++++++++++++++++++++++
+| |  1 file changed, 409 insertions(+)
+| | 
+* | commit 1cdfffc6515bacd67c9b817bd062687dec54c30f
+| | Author: congahoccode <thanhnhan01081209@gmail.com>
+| | Date:   Sun Oct 11 09:23:12 2026 +0700
+| | 
+| |     (docs): add Nhan evidence images and Codex chat log
+| | 
+| |  docs/management/codex_chat_log_backend.md          |   0
+| |  .../img/phan_le_thanh_nhan_AI_account.png          | Bin 0 -> 65053 bytes
+| |  docs/management/img/phan_le_thanh_nhan_gitlog.png  | Bin 0 -> 137411 bytes
+| |  3 files changed, 0 insertions(+), 0 deletions(-)
+| | 
+* | commit 30d986baf07f417b4b5ead27f708cd9825543e45
+| | Author: congahoccode <thanhnhan01081209@gmail.com>
+| | Date:   Sun Oct 11 09:08:09 2026 +0700
+| | 
+| |     (edit): edit something part 2 PA1 report
+| | 
+| |  docs/management/PA1_report.md                    | 572 +++++++++++++++++++
+| |  docs/management/img/Hubspot/Lead_Management.png  | Bin 0 -> 486791 bytes
+| |  docs/management/img/Hubspot/auditlog.png         | Bin 0 -> 550471 bytes
+| |  docs/management/img/Hubspot/auth.png             | Bin 0 -> 278091 bytes
+| |  docs/management/img/Hubspot/dashboard.png        | Bin 0 -> 503920 bytes
+| |  docs/management/img/Hubspot/deals.png            | Bin 0 -> 517805 bytes
+| |  .../img/Hubspot/product_management.png           | Bin 0 -> 511153 bytes
+| |  docs/management/img/Hubspot/report.png           | Bin 0 -> 513254 bytes
+| |  docs/management/img/Hubspot/tasks.png            | Bin 0 -> 475388 bytes
+| |  docs/management/img/Hubspot/user_and_team.png    | Bin 0 -> 572668 bytes
+| |  .../img/OnePageCRM/Prospect_Lead_Management.png  | Bin 0 -> 276434 bytes
+| |  docs/management/img/OnePageCRM/activity.png      | Bin 0 -> 168317 bytes
+| |  docs/management/img/OnePageCRM/dashboard.png     | Bin 0 -> 146595 bytes
+| |  docs/management/img/OnePageCRM/deals.png         | Bin 0 -> 169176 bytes
+| |  docs/management/img/OnePageCRM/login.png         | Bin 0 -> 239589 bytes
+| |  .../img/OnePageCRM/product_management.png        | Bin 0 -> 113459 bytes
+| |  docs/management/img/OnePageCRM/report.png        | Bin 0 -> 121711 bytes
+| |  docs/management/img/OnePageCRM/tasks.png         | Bin 0 -> 243491 bytes
+| |  docs/management/img/OnePageCRM/user_and_team.png | Bin 0 -> 111903 bytes
+| |  19 files changed, 572 insertions(+)
+| | 
+* | commit 183aa66d2cc5a34cafedfeb07fa9492202a89881
+| | Author: congahoccode <thanhnhan01081209@gmail.com>
+| | Date:   Mon Oct 5 17:15:52 2026 +0700
+| | 
+| |     docs(backend): record verified BE-07–10 push
+| | 
+| |  BACKEND_WORKLOG.md | 12 ++++++------
+| |  1 file changed, 6 insertions(+), 6 deletions(-)
+| | 
+* | commit 34d8305acaf96f62d1716aa1591e411dfedad829
+| | Author: congahoccode <thanhnhan01081209@gmail.com>
+| | Date:   Mon Oct 5 17:15:23 2026 +0700
+| | 
+| |     feat(backend): implement BE-07–10 staff authentication and sessions
+| | 
+| |  BACKEND_WORKLOG.md                               |  61 ++++-
+| |  README.md                                        |   4 +-
+| |  docs/backend/API_CONTRACT.md                     |   2 +
+| |  src/backend/.env.example                         |   8 +
+| |  src/backend/README.md                            |  51 +++-
+| |  src/backend/package.json                         |   3 +-
+| |  src/backend/src/db/bootstrap-service.js          |  42 ++++
+| |  src/backend/src/db/bootstrap.js                  |  11 +
+| |  .../src/db/migrations/0002_staff_identity.sql    |  42 ++++
+| |  .../src/db/migrations/0003_auth_lifecycle.sql    |  13 +
+| |  src/backend/src/db/seed-service.js               |   7 +-
+| |  src/backend/src/middleware/auth.js               |  36 ++-
+| |  src/backend/src/modules/auth/auth.routes.js      |  43 ++--
+| |  src/backend/src/modules/auth/auth.security.js    |  32 +++
+| |  src/backend/src/modules/auth/auth.service.js     | 109 ++++++---
+| |  src/backend/tests/helpers/fixtures.js            |   3 +-
+| |  src/backend/tests/helpers/http.js                |   8 +-
+| |  src/backend/tests/integration/auth.test.js       | 243 +++++++++++++++++++
+| |  src/backend/tests/integration/http.test.js       |   6 +-
+| |  src/backend/tests/integration/migrations.test.js |  29 ++-
+| |  src/backend/tests/integration/staff.test.js      | 193 +++++++++++++++
+| |  src/backend/tests/unit/auth.test.js              |  14 ++
+| |  src/backend/tests/unit/runtime.test.js           |   2 +-
+| |  .../checklists/requirements.md                   |  10 +
+| |  src/specs/004-staff-identity/contracts/auth.md   |  23 ++
+| |  .../004-staff-identity/contracts/bootstrap.md    |  13 +
+| |  src/specs/004-staff-identity/data-model.md       |  26 ++
+| |  src/specs/004-staff-identity/plan.md             |  46 ++++
+| |  src/specs/004-staff-identity/quickstart.md       |  53 ++++
+| |  src/specs/004-staff-identity/research.md         |  25 ++
+| |  src/specs/004-staff-identity/spec.md             |  96 ++++++++
+| |  src/specs/004-staff-identity/tasks.md            |  50 ++++
+| |  src/specs/ROADMAP.md                             |  24 +-
+| |  33 files changed, 1217 insertions(+), 111 deletions(-)
+| |     
+| | *   commit f4b0053ca18999e80bec9e08d254dfd0d78cae09
+| | |\  Merge: 89b52de c434d08
+| | |/  Author: Lê Duy Tài <dtai2716@gmail.com>
+| |/|   Date:   Sat Oct 10 21:19:13 2026 +0700
+| | |   
+| | |       Merge pull request #5 from Dai2716/main
+| | |       
+| | |       Merge pull request #4 from Dai2716/docs/team-contract
+| | | 
+| * | commit c434d087726bf9a723e870c370debafbe800e7f8
+| |\| Merge: d60cd40 89b52de
+| | | Author: Lê Duy Tài <dtai2716@gmail.com>
+| | | Date:   Sat Oct 10 21:18:15 2026 +0700
+| | | 
+| | |     Merge pull request #4 from Dai2716/docs/team-contract
+| | |     
+| | |     docs: complete team contract section of pa1 report
+| | | 
+| | * commit 89b52de8f33068b36d4de92b7f79c48d0a42530a
+| |/  Author: ltk6 <ltk54264@gmail.com>
+| |   Date:   Sat Oct 10 21:13:40 2026 +0700
+| |   
+| |       docs: complete team contract section of pa1 report
+| |   
+| |    docs/management/PA1_report.md | 66 +++++++++++++++++--------------------
+| |    1 file changed, 30 insertions(+), 36 deletions(-)
+| |   
+| *   commit d60cd40a4ee2911ecea762cee1e0f96b73b5e168
+| |\  Merge: 3bebfc3 40b1d4a
+| | | Author: Lê Duy Tài <dtai2716@gmail.com>
+| | | Date:   Sat Oct 10 20:51:06 2026 +0700
+| | | 
+| | |     Merge pull request #3 from Dai2716/docs/pa1-proposal-users-ai
+| | |     
+| | |     docs: add PA1 project proposal (section 1)
+| | | 
+| | * commit 40b1d4ab8c95306d78ed72e6c3e1780236f47ec3
+| |/  Author: nang6264 <nqh6264@gmail.com>
+| |   Date:   Sat Oct 10 15:41:28 2026 +0700
+| |   
+| |       docs: add PA1 project proposal (section 1)
+| |   
+| |    docs/management/PA1_report.md | 129 +++++++++++++++++++-----------------
+| |    1 file changed, 68 insertions(+), 61 deletions(-)
+| |   
+| | * commit cbdccc15d19851c3f7d8069c235f7826e6038664
+| |/  Author: unknown <24120376@student.hcmus.edu.vn>
+| |   Date:   Fri Oct 9 09:58:00 2026 +0700
+| |   
+| |       only test for demo Github
+| |   
+| |    docs/backend/test.md | 0
+| |    1 file changed, 0 insertions(+), 0 deletions(-)
+| |   
+| *   commit 3bebfc33ac8057fa08cba6919aaecec068f6df21
+| |\  Merge: d474148 439ebdd
+| | | Author: Lê Duy Tài <dtai2716@gmail.com>
+| | | Date:   Thu Oct 8 17:54:30 2026 +0700
+| | | 
+| | |     Merge pull request #2 from Dai2716/docs/PA1report
+| | |     
+| | |     docs: update A E
+| | | 
+| | * commit 439ebdd91ac190f1a295aa7b0b04402aca7b131b
+| | | Author: dt <dtai2716@gmail.com>
+| | | Date:   Thu Oct 8 17:49:54 2026 +0700
+| | | 
+| | |     docs: update A E
+| | | 
+| | |  docs/management/PA1_report.md | 481 ++++++++++++++++++++++++++++++++++++
+| | |  1 file changed, 481 insertions(+)
+| | |   
+| * |   commit d474148c7baaee547518fa304d21165ad6348e90
+| |\ \  Merge: 1befc79 e0aa1c4
+| |/ /  Author: Lê Duy Tài <dtai2716@gmail.com>
+|/| /   Date:   Thu Oct 8 16:36:50 2026 +0700
+| |/    
+| |         Merge pull request #1 from Dai2716/feat/backend-foundation
+| |         
+| |         Feat/backend foundation
+| | 
+* | commit e0aa1c485c2f94b76024146fbd2e3cd7fba0ea3e
+| | Author: congahoccode <thanhnhan01081209@gmail.com>
+| | Date:   Sun Oct 4 21:08:43 2026 +0700
+| | 
+| |     docs(backend): record verified BE-00–06 push
+| | 
+| |  BACKEND_WORKLOG.md | 10 +++++-----
+| |  1 file changed, 5 insertions(+), 5 deletions(-)
+| | 
+* | commit e9db8ae9a53b22d10840b85dda09b8c121dfd59a
+|/  Author: congahoccode <thanhnhan01081209@gmail.com>
+|   Date:   Sun Oct 4 21:08:08 2026 +0700
+|   
+|       feat(backend): establish BE-00–06 foundation and verification
+|   
+|    .dockerignore                                    |   8 +
+|    BACKEND_VIBECODE_CONTRACT.md                     | 439 +++++++++
+|    BACKEND_WORKLOG.md                               | 153 +++
+|    README.md                                        |  16 +-
+|    docs/backend/API_CONTRACT.md                     |   9 +
+|    docs/backend/BASELINE.md                         |  93 ++
+|    docs/backend/REQUIREMENTS.md                     |  67 ++
+|    src/.agents/skills/speckit-analyze/SKILL.md      | 259 +++++
+|    src/.agents/skills/speckit-checklist/SKILL.md    | 383 ++++++++
+|    src/.agents/skills/speckit-clarify/SKILL.md      | 291 ++++++
+|    src/.agents/skills/speckit-constitution/SKILL.md | 179 ++++
+|    src/.agents/skills/speckit-converge/SKILL.md     | 283 ++++++
+|    src/.agents/skills/speckit-implement/SKILL.md    | 226 +++++
+|    src/.agents/skills/speckit-plan/SKILL.md         | 166 ++++
+|    src/.agents/skills/speckit-specify/SKILL.md      | 345 +++++++
+|    src/.agents/skills/speckit-tasks/SKILL.md        | 215 +++++
+|    .../skills/speckit-taskstoissues/SKILL.md        | 109 +++
+|    src/.gitignore                                   |   2 +
+|    src/.specify/.gitignore                          |   9 +
+|    src/.specify/init-options.json                   |   9 +
+|    src/.specify/integration.json                    |  15 +
+|    src/.specify/integrations/codex.manifest.json    |  17 +
+|    src/.specify/integrations/speckit.manifest.json  |  19 +
+|    src/.specify/memory/.constitution-template.json  |   4 +
+|    src/.specify/memory/constitution.md              |  54 ++
+|    src/.specify/scripts/bash/check-prerequisites.sh | 243 +++++
+|    src/.specify/scripts/bash/common.sh              | 942 +++++++++++++++++++
+|    src/.specify/scripts/bash/create-new-feature.sh  | 504 ++++++++++
+|    src/.specify/scripts/bash/resolve-template.sh    |  57 ++
+|    src/.specify/scripts/bash/setup-plan.sh          |  85 ++
+|    src/.specify/scripts/bash/setup-tasks.sh         |  94 ++
+|    src/.specify/templates/checklist-template.md     |  45 +
+|    src/.specify/templates/constitution-template.md  |  50 +
+|    src/.specify/templates/plan-template.md          | 113 +++
+|    src/.specify/templates/spec-template.md          | 131 +++
+|    src/.specify/templates/tasks-template.md         | 252 +++++
+|    src/.specify/workflows/speckit/workflow.yml      |  74 ++
+|    src/.specify/workflows/workflow-registry.json    |  13 +
+|    src/backend/.env.example                         |  11 +-
+|    src/backend/README.md                            |  68 ++
+|    src/backend/package-lock.json                    |   3 +
+|    src/backend/package.json                         |   8 +-
+|    src/backend/scripts/test-docker.sh               |  35 +
+|    src/backend/src/app.js                           |  77 +-
+|    src/backend/src/config/env.js                    |  12 +-
+|    src/backend/src/config/settings.js               |  35 +
+|    src/backend/src/db/migrate.js                    |  17 +-
+|    src/backend/src/db/migration-runner.js           |  92 ++
+|    .../src/db/migrations/0001_legacy_baseline.sql   | 201 ++++
+|    src/backend/src/db/pool.js                       |  16 +-
+|    src/backend/src/db/schema.sql                    |   1 +
+|    src/backend/src/db/seed-service.js               |  36 +
+|    src/backend/src/db/seed.js                       |  33 +-
+|    src/backend/src/middleware/audit.js              |   3 +-
+|    src/backend/src/middleware/error.js              |  36 +-
+|    src/backend/src/middleware/request.js            |  14 +
+|    src/backend/src/server.js                        |  48 +-
+|    src/backend/src/utils/logger.js                  |   8 +
+|    src/backend/tests/helpers/fixtures.js            |  32 +
+|    src/backend/tests/helpers/guard.js               |  25 +
+|    src/backend/tests/helpers/http.js                |  24 +
+|    src/backend/tests/integration/http.test.js       |  37 +
+|    src/backend/tests/integration/migrations.test.js | 114 +++
+|    src/backend/tests/run.js                         |  21 +
+|    src/backend/tests/unit/guard.test.js             |  14 +
+|    src/backend/tests/unit/runtime.test.js           | 105 +++
+|    src/backend/tests/unit/settings.test.js          |  28 +
+|    .../checklists/requirements.md                   |  11 +
+|    .../001-backend-spec-workflow/data-model.md      |  11 +
+|    src/specs/001-backend-spec-workflow/plan.md      |  47 +
+|    .../001-backend-spec-workflow/quickstart.md      |  19 +
+|    src/specs/001-backend-spec-workflow/research.md  |  15 +
+|    src/specs/001-backend-spec-workflow/spec.md      |  62 ++
+|    src/specs/001-backend-spec-workflow/tasks.md     |  35 +
+|    .../checklists/requirements.md                   |  10 +
+|    .../002-backend-api-contract/contracts/api.md    | 153 +++
+|    src/specs/002-backend-api-contract/data-model.md |   9 +
+|    src/specs/002-backend-api-contract/plan.md       |  35 +
+|    src/specs/002-backend-api-contract/quickstart.md |  15 +
+|    src/specs/002-backend-api-contract/research.md   |  18 +
+|    src/specs/002-backend-api-contract/spec.md       |  61 ++
+|    src/specs/002-backend-api-contract/tasks.md      |  32 +
+|    .../checklists/requirements.md                   |   8 +
+|    src/specs/003-backend-foundation/data-model.md   |  10 +
+|    src/specs/003-backend-foundation/evidence.md     |  43 +
+|    src/specs/003-backend-foundation/plan.md         |  29 +
+|    src/specs/003-backend-foundation/quickstart.md   |  11 +
+|    src/specs/003-backend-foundation/research.md     |  11 +
+|    src/specs/003-backend-foundation/spec.md         |  58 ++
+|    src/specs/003-backend-foundation/tasks.md        |  25 +
+|    src/specs/README.md                              |  45 +
+|    src/specs/ROADMAP.md                             |  67 ++
+|    92 files changed, 7876 insertions(+), 91 deletions(-)
+| 
+* commit 1befc795c27b196623b77d48f80ae999cd40543d
+| Author: Lê Duy Tài <dtai2716@gmail.com>
+| Date:   Sat Oct 3 16:17:04 2026 +0700
+| 
+|     Create PA1_report.md
+| 
+|  docs/management/PA1_report.md | 1 +
+|  1 file changed, 1 insertion(+)
+| 
+* commit 00449039f6b619ecedbec51eb98899fbcbc582e9
+  Author: dt <dtai2716@gmail.com>
+  Date:   Thu Oct 1 14:54:25 2026 +0700
+  
+      chore: initial project setup
+  
+   .DS_Store                                         |  Bin 0 -> 6148 bytes
+   README.md                                         |   52 +
+   docker-compose.yml                                |   11 +
+   docs/.DS_Store                                    |  Bin 0 -> 6148 bytes
+   src/.DS_Store                                     |  Bin 0 -> 6148 bytes
+   src/.gitignore                                    |    3 +
+   src/backend/.DS_Store                             |  Bin 0 -> 8196 bytes
+   src/backend/.env.example                          |    6 +
+   src/backend/package-lock.json                     | 1473 +++++++++++++
+   src/backend/package.json                          |   24 +
+   src/backend/src/.DS_Store                         |  Bin 0 -> 6148 bytes
+   src/backend/src/app.js                            |   46 +
+   src/backend/src/config/env.js                     |   12 +
+   src/backend/src/db/migrate.js                     |    7 +
+   src/backend/src/db/pool.js                        |   20 +
+   src/backend/src/db/schema.sql                     |  201 ++
+   src/backend/src/db/seed.js                        |   24 +
+   src/backend/src/middleware/audit.js               |   16 +
+   src/backend/src/middleware/auth.js                |   19 +
+   src/backend/src/middleware/error.js               |   12 +
+   src/backend/src/modules/.DS_Store                 |  Bin 0 -> 8196 bytes
+   src/backend/src/modules/ai/ai.routes.js           |  104 +
+   src/backend/src/modules/audit/audit.routes.js     |   24 +
+   src/backend/src/modules/auth/auth.routes.js       |   38 +
+   src/backend/src/modules/auth/auth.service.js      |   63 +
+   src/backend/src/modules/crm/crm.routes.js         |  133 ++
+   .../src/modules/dashboard/dashboard.routes.js     |   53 +
+   src/backend/src/modules/users/users.routes.js     |   50 +
+   src/backend/src/server.js                         |    4 +
+   src/backend/src/utils/crud.js                     |   88 +
+   src/backend/src/utils/errors.js                   |    8 +
+   src/backend/src/utils/scope.js                    |   14 +
+   src/frontend/.DS_Store                            |  Bin 0 -> 6148 bytes
+   src/frontend/index.html                           |    5 +
+   src/frontend/package-lock.json                    | 2047 +++++++++++++++++++
+   src/frontend/package.json                         |   14 +
+   src/frontend/src/App.jsx                          |   29 +
+   src/frontend/src/api/client.js                    |   32 +
+   src/frontend/src/auth/AuthContext.jsx             |   24 +
+   src/frontend/src/auth/ProtectedRoute.jsx          |   10 +
+   src/frontend/src/components/DataTable.jsx         |   35 +
+   src/frontend/src/components/Layout.jsx            |   35 +
+   src/frontend/src/index.css                        |   19 +
+   src/frontend/src/main.jsx                         |   10 +
+   src/frontend/src/pages/Dashboard.jsx              |   29 +
+   src/frontend/src/pages/Login.jsx                  |   27 +
+   src/frontend/src/pages/Pipeline.jsx               |   32 +
+   src/frontend/src/pages/pages.jsx                  |   48 +
+   src/frontend/vite.config.js                       |    7 +
+   49 files changed, 4908 insertions(+)
