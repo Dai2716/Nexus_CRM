@@ -66,7 +66,7 @@ Nexus CRM consists of eight functional groups designed to support educational or
 
 | No | Functional Group | Main Actor or Actors | Related Use Cases | User Value |
 |---:|---|---|---|---|
-| 1 | Authentication & Account Management | Manager, Counselor | Log in, log out, update personal profile, change password, create/edit/deactivate/reactivate user accounts, manage role-based permissions | Secures user information and controls access based on assigned roles. |
+| 1 | Authentication & Account Management | Manager, Counselor | Log in, log out, update personal profile, create/edit/deactivate/reactivate user accounts, manage role-based permissions | Secures user information and controls access based on assigned roles. |
 | 2 | Team & Assignment Management | Manager, Counselor | Manage counseling teams, view counselors, assign leads, reassign leads, view assigned leads | Establishes clear responsibilities, improves workload coordination, and reduces the risk of overlooked leads. |
 | 3 | Lead Management | Manager, Counselor | Enter information through a standardized form, automatically create lead records, view/edit leads, search, filter, classify leads, detect duplicates | Centralizes prospective student information, simplifies data entry, and improves information retrieval. |
 | 4 | Admission Pipeline Management | Manager, Counselor | View leads by stage, update admission status, manage pipeline stages, view status history, record lost reasons | Provides clear visibility into admission progress and helps identify leads requiring attention. |
@@ -79,7 +79,7 @@ Nexus CRM consists of eight functional groups designed to support educational or
 
 #### 1.3.1 Authentication & Account Management
 
-This functional group allows users to log in, log out, update their personal information, and change their passwords. Managers can create, edit, deactivate, or reactivate employee accounts and manage access permissions based on the Manager and Counselor roles within their authorized scope. The system enforces role-based access control to ensure users can only perform operations appropriate to their responsibilities.
+This functional group allows users to log in, log out, and update their personal information. Managers can create, edit, deactivate, or reactivate employee accounts and manage access permissions based on the Manager and Counselor roles within their authorized scope. The system enforces role-based access control to ensure users can only perform operations appropriate to their responsibilities.
 
 #### 1.3.2 Team & Assignment Management
 
@@ -346,18 +346,15 @@ These differences define a focused education workflow. They do not establish tha
 
 | Pattern | Source App | Why We Will Adopt It | How We Will Adapt It |
 |---|---|---|---|
-| Prominent next action and due date | OnePageCRM | Helps users identify which follow-up needs attention. | Display the next follow-up and due date beside each lead, with clear counselor ownership. |
-| Activity controls near the record | OnePageCRM and HubSpot | Keeps interaction logging and task creation close to relevant information. | Allow counselors to add notes and follow-up tasks from the learner's lead record. |
-| Pipeline board with clear stage names | OnePageCRM and HubSpot | Makes progress and stalled opportunities easier to inspect. | Use the six admissions stages, retain stage-change history, and require a Lost Reason. |
-| Searchable lists and history | HubSpot and OnePageCRM | Helps staff find records and understand previous work. | Filter leads by counselor, course, status, and due date, and provide access to activity and change history. |
-| Guided setup with previews | HubSpot | Helps users understand configuration before saving. | Use previews where course-field setup is needed and explain the predefined admissions stages. |
-| Clear empty states with useful actions | HubSpot and OnePageCRM | Explains missing records or incomplete setup and indicates the next step. | Distinguish no records from no filter matches and offer actions such as adding a lead or clearing filters. |
+| Prioritized follow-up agenda | OnePageCRM | It makes the next task and its urgency visible immediately. | Show assigned leads with follow-up deadlines, priorities, and overdue status for each counselor. |
+| Contextual lead record | OnePageCRM | Users can review relationship context before taking the next action. | Keep lead details, courses of interest, consultation notes, and task history together in a clear lead profile. |
+| Stage-based pipeline | OnePageCRM | A board view makes progress and stalled work easy to scan. | Use admission stages such as New, Contacted, Consulting, Enrolled, and Lost; retain status history and lost reasons. |
 
 # 3 Team Contract
 
-Performed by: Le Duy Tai, Lam Tuan Khanh, Phan Le Thanh Nhan, Tran Ngoc Truc Ly, Nguyen Quang Huy  
-Reviewed by: Le Duy Tai, Lam Tuan Khanh, Phan Le Thanh Nhan, Tran Ngoc Truc Ly, Nguyen Quang Huy  
-Edited by: Le Duy Tai
+Performed by: Lam Tuan Khanh, Phan Le Thanh Nhan  
+Reviewed by: Tran Ngoc Truc Ly, Nguyen Quang Huy  
+Edited by: Lam Tuan Khanh, Phan Le Thanh Nhan
 
 ## 3.1 Team Roles and Responsibilities
 
@@ -453,7 +450,7 @@ Edited by: Le Duy Tai
 | AI coding accounts | ChatGPT Plus | Four of the five members have obtained a one-month free ChatGPT Plus subscription. | Partial: 4/5 members confirmed |
 | Spec Kit | Spec Kit | Le Duy Tai will set up and initialize Spec Kit starting from PA2. | Planned for PA2 |
 
-Team members check the Zalo group every six hours to stay informed about task updates and discussions. Le Duy Tai manages GitHub access for instructors and teaching assistants when requested.
+Team members check the Zalo group every 6 hours to stay informed about task updates and discussions. Le Duy Tai manages GitHub access for instructors and teaching assistants when requested.
 
 Tool setup evidence is stored in [PA1_images](PA1_images/). Jira screenshots have been captured and will be added to this directory.
 
