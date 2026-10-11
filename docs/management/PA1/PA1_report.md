@@ -1,7 +1,11 @@
-# PA1 Project Report Template
+# PA1 Project Report
+
 Course: CS300 - CSC13002 Introduction to Software Engineering  
+
 Assignment: Project Assignment 1 PA1 2026  
+
 Group ID: Group 07 
+
 Project name: Nexus_CRM 
 
 ## Group Members
@@ -182,55 +186,55 @@ OnePageCRM is a sales CRM for users and teams that manage contacts, follow-ups, 
 
 **Screenshot 1: Login — accessing the CRM workspace**
 
-![OnePageCRM login form](/docs/management/img/OnePageCRM/login.png)
+![OnePageCRM login form](img/OnePageCRM/login.png)
 
 The login page offers email and password fields, a Google sign-in option, password visibility, and a password-recovery link. This is the entry point for returning users. Edu CRM can adopt clearly labeled fields and a prominent login button, while keeping its planned administrator-created staff accounts.
 
 **Screenshot 2: Users — managing staff and user groups**
 
-![OnePageCRM users and user groups](/docs/management/img/OnePageCRM/user_and_team.png)
+![OnePageCRM users and user groups](img/OnePageCRM/user_and_team.png)
 
 The Users tab lists the account owner and provides Add user and Add user group buttons, with Plans and Billing in separate tabs. This screen supports locating staff accounts and starting user or group management. Edu CRM can use a similarly distinct administration area for staff accounts, counseling teams, and roles.
 
 **Screenshot 3: Catalog items — browsing products and prices**
 
-![OnePageCRM catalog items](/docs/management/img/OnePageCRM/product_management.png)
+![OnePageCRM catalog items](img/OnePageCRM/product_management.png)
 
 The Items page displays a searchable table containing item names, descriptions, costs, and prices, alongside a Create Item button and a Bundles navigation option. This supports browsing the catalog and starting item creation. Edu CRM can adapt the table structure for courses, showing level, duration, tuition, and upcoming classes instead of general sales items.
 
 **Screenshot 4: Contact profile — reviewing information before a consultation**
 
-![OnePageCRM contact profile](/docs/management/img/OnePageCRM/Prospect_Lead_Management.png)
+![OnePageCRM contact profile](img/OnePageCRM/Prospect_Lead_Management.png)
 
 The profile groups contact details, organization, status, tags, and background information in one view. Sidebar options include status, tags, lead source, and filters. This supports selecting a contact and reviewing their context before an interaction. Edu CRM can use a similar layout to present a prospective student's learning needs, course interest, and contact information.
 
 **Screenshot 5: Next Action — planning and completing follow-ups**
 
-![OnePageCRM Next Action and follow-up tasks](/docs/management/img/OnePageCRM/tasks.png)
+![OnePageCRM Next Action and follow-up tasks](img/OnePageCRM/tasks.png)
 
 The Actions panel highlights a follow-up due today and lists later actions with dates and completion checkboxes. Note, Call, Meeting, and Deal controls appear nearby. This supports reviewing the next task, recording an interaction, and planning subsequent contact. Edu CRM should make the next follow-up and due date prominent and keep activity controls close to the lead record.
 
 **Screenshot 6: Activity — reviewing interactions and record changes**
 
-![OnePageCRM activity history](/docs/management/img/OnePageCRM/activity.png)
+![OnePageCRM activity history](img/OnePageCRM/activity.png)
 
 The Activity page combines team and date-range filters with categories such as Notes, Calls, Meetings, Deals, Actions, Emails, and Logs. Visible entries include a deal-stage change, a deleted deal, a meeting, and a call, with the acting user and relative time. Edu CRM can adopt a chronological activity view to help counselors review previous consultations and managers trace important changes.
 
 **Screenshot 7: Sales pipeline — reviewing opportunities by stage**
 
-![OnePageCRM sales pipeline](/docs/management/img/OnePageCRM/deals.png)
+![OnePageCRM sales pipeline](img/OnePageCRM/deals.png)
 
 The pipeline arranges deal cards under stages such as Qualified, Demo scheduled, Trial started, Proposal sent, Negotiation, and Payment
 
 **Screenshot 8: Dashboard — monitoring activity and sales outcomes**
 
-![OnePageCRM dashboard](/docs/management/img/OnePageCRM/dashboard.png)
+![OnePageCRM dashboard](img/OnePageCRM/dashboard.png)
 
 The dashboard presents totals for contacts, actions, notes, and deals, followed by new, won, and pending deal summaries. Team and date-range filters appear above charts for lost reasons and won deals versus target. Edu CRM can use the same summary-card and chart structure for new leads, enrollments, counselor outcomes, and Lost Reasons.
 
 **Screenshot 9: Weekly report — reviewing results for a defined period**
 
-![OnePageCRM weekly sales report](/docs/management/img/OnePageCRM/report.png)
+![OnePageCRM weekly sales report](img/OnePageCRM/report.png)
 
 The Weekly Sales Report shows its reporting period and a table of contacts, deals, and actions organized by user and weekly segment. This supports reviewing activity and outcomes within a defined time window. Edu CRM can adapt this structure to compare assigned leads and enrollment outcomes by counselor, with the selected period clearly stated.
 
@@ -260,55 +264,55 @@ HubSpot is a broader CRM platform for teams managing contacts, companies, tasks,
 
 **Screenshot 1: Sign-in — starting account authentication**
 
-![HubSpot sign-in page](/docs/management/img/Hubspot/auth.png)
+![HubSpot sign-in page](img/Hubspot/auth.png)
 
 The sign-in screen asks for an email address and provides a Continue button, along with an account-creation link. The capture shows the first authentication step only. Edu CRM can adopt the focused layout and clear primary action, while using its own staff login flow without public self-registration.
 
 **Screenshot 2: Users and Teams — administering staff access**
 
-![HubSpot Users and Teams settings](/docs/management/img/Hubspot/user_and_team.png)
+![HubSpot Users and Teams settings](img/Hubspot/user_and_team.png)
 
 The settings page separates Users, Seats, and Teams and provides views for active users, pending invitations, bounced invitations, and deactivated users. Search, filters, an Add users control, and a visible administrator role support account administration. Edu CRM can adapt these patterns to manage staff status, counseling teams, and Admin, Manager, and Counselor roles.
 
 **Screenshot 3: Object setup — explaining an inactive feature**
 
-![HubSpot inactive Projects object setup](/docs/management/img/Hubspot/product_management.png)
+![HubSpot inactive Projects object setup](img/Hubspot/product_management.png)
 
 Although the file is named product_management.png, the selected object in the screenshot is Projects. The page explains that this object is deactivated and offers an action to activate it in the Data Model Builder; it does not show a product catalog. The useful pattern for Edu CRM is a clear explanation and next action when a setup prerequisite is missing.
 
 **Screenshot 4: Contacts — browsing records and identifying ownership**
 
-![HubSpot contacts and ownership](/docs/management/img/Hubspot/Lead_Management.png)
+![HubSpot contacts and ownership](img/Hubspot/Lead_Management.png)
 
 The Contacts page displays a table of names, email addresses, phone numbers, and contact owners. Tabs separate all, personal, and unassigned contacts, while filters include owner, creation date, last activity date, and lead status. This supports finding records and identifying ownership. Edu CRM can adapt these patterns to help counselors find assigned leads and managers review unassigned enquiries.
 
 **Screenshot 5: Tasks — organizing follow-ups by due date**
 
-![HubSpot task views and filters](/docs/management/img/Hubspot/tasks.png)
+![HubSpot task views and filters](img/Hubspot/tasks.png)
 
 The Tasks page provides All tasks, Due today, Overdue, and Upcoming views, with filters for assignee, task type, stage, and due date. The captured view reports that no tasks match the current filters. A banner offers calendar connection, but does not demonstrate a completed connection. Edu CRM can adopt the due-date views and clear empty-state messages to help counselors manage follow-ups.
 
 **Screenshot 6: Deals — viewing pipeline stages and starting data entry**
 
-![HubSpot deals pipeline](/docs/management/img/Hubspot/deals.png)
+![HubSpot deals pipeline](img/Hubspot/deals.png)
 
 The Deals page shows a pipeline board with named stages, owner and date filters, and options to add or import deals. The captured board contains no deals, so it illustrates the layout and onboarding flow rather than actual progress. Edu CRM can use clear admissions-stage labels and offer relevant actions when its lead or pipeline views are empty.
 
 **Screenshot 7: Audit Log — inspecting account actions**
 
-![HubSpot audit log and login history](/docs/management/img/Hubspot/auditlog.png)
+![HubSpot audit log and login history](img/Hubspot/auditlog.png)
 
 The Audit Log page provides All Logs, Login History, and Security Activity tabs, together with filters for category, action, user, and date. Visible rows identify login events, the acting user, the date of change, and the source. Edu CRM can adopt a filterable audit table to make important staff actions traceable.
 
 **Screenshot 8: Dashboard — reviewing CRM data at a glance**
 
-![HubSpot CRM Data Overview dashboard](/docs/management/img/Hubspot/dashboard.png)
+![HubSpot CRM Data Overview dashboard](img/Hubspot/dashboard.png)
 
 The CRM Data Overview dashboard arranges reports into cards, including new contacts, contacts over time, contact sources, and deals by stage. Owner and date-range filters apply context to the overview, and the contact-sources card explicitly reports no data for the selected period. Edu CRM can adapt this layout for admissions metrics and use clear messages when a reporting period has no results.
 
 **Screenshot 9: Reports — finding and organizing analyses**
 
-![HubSpot reports list](/docs/management/img/Hubspot/report.png)
+![HubSpot reports list](img/Hubspot/report.png)
 
 The Reports page lists analyses such as total activity count, activity type breakdown, activities over time, and calls by outcome. Tabs, favorites, search, and filters for dashboard, owner, and update information help users locate reports. Edu CRM can adopt clear report names and a compact list for lead sources, pipeline progress, counselor outcomes, and Lost Reasons.
 
@@ -414,13 +418,13 @@ The contract is reviewed at each Sprint Review or when team circumstances change
 # 4 Development Tools and Process Setup
 
 Performed by: Le Duy Tai  
-Reviewed by:   
+Reviewed by: Le Duy Tai
 Edited by: Le Duy Tai
 
 ## 4.1 Scrum Process
 
 Performed by: Le Duy Tai  
-Reviewed by:   
+Reviewed by: Le Duy Tai
 Edited by: Le Duy Tai
 
 Group 07 follows Scrum, with each project assignment treated as one Sprint. The PA1 Sprint runs from September 21 to October 10, 2026, and includes one Sprint Planning meeting, two Scrum meetings, and one Sprint Review. The team uses Zalo and Google Meet to discuss progress, coordinate tasks, and resolve issues.
@@ -432,12 +436,12 @@ All five members attended the first three meetings: Le Duy Tai, Lam Tuan Khanh, 
 | Sprint Planning | September 21, 2026 | Zalo | Agree on the initial project idea and PA1 direction. | All five members | Completed | |
 | Scrum Meeting 1 | September 28, 2026 | Google Meet | Finalize the project idea and agree on the report content. | All five members | Completed | |
 | Scrum Meeting 2 | September 29, 2026 | Google Meet | Finalize the tasks for surveying existing applications. | All five members | Completed | |
-| Sprint Review | October 10, 2026 | Google Meet | Review the PA1 deliverables and discuss lessons learned. | All five members | Planned | |
+| Sprint Review | October 10, 2026 | Google Meet | Review the PA1 deliverables and discuss lessons learned. | All five members | Completed | |
 
 ## 4.2 Required Tools
 
 Performed by: Le Duy Tai  
-Reviewed by:   
+Reviewed by: Le Duy Tai
 Edited by: Le Duy Tai
 
 | Tool Type | Selected Tool | Link or Evidence | Setup Status |
@@ -446,20 +450,20 @@ Edited by: Le Duy Tai
 | Class notification channel | Discord | The class Discord channel is used for general notifications, discussions, and questions. | In use |
 | Communication tools | Zalo and Google Meet | The Zalo group is named "Nhom 7 SE" and includes all five members. Google Meet is used for online meetings. | Done |
 | Task management | Jira | Project: SE-G07. [Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1?filter=&groupBy=none). | Done |
-| Git repository | GitHub | [Nexus_CRM repository](https://github.com/Dai2716/Nexus_CRM). The repository is private, and all five members have been invited. | Done |
+| Git repository | GitHub | [Nexus_CRM repository](https://github.com/Dai2716/Nexus_CRM.git). The repository is private, and all five members have been invited. | Done |
 | AI coding accounts | ChatGPT Plus | Four of the five members have obtained a one-month free ChatGPT Plus subscription. | Partial: 4/5 members confirmed |
 | Spec Kit | Spec Kit | Le Duy Tai will set up and initialize Spec Kit starting from PA2. | Planned for PA2 |
 
 Team members check the Zalo group every 6 hours to stay informed about task updates and discussions. Le Duy Tai manages GitHub access for instructors and teaching assistants when requested.
 
-Tool setup evidence is stored in [PA1_images](PA1_images/). Jira screenshots have been captured and will be added to this directory.
+Tool setup evidence is stored in [evidences](evidences). Jira screenshots have been captured and will be added to this directory.
 
 The current AI account status records access to ChatGPT Plus; registration for free educational AI coding accounts for all five members has not yet been confirmed. The team is considering a shared paid subscription after the free period, but this remains a future plan rather than a completed setup.
 
 ## 4.3 Task Management Rules
 
 Performed by: Le Duy Tai  
-Reviewed by:   
+Reviewed by: Le Duy Tai
 Edited by: Le Duy Tai
 
 The team uses Jira project SE-G07 to manage project work. The board contains three task statuses: To Do, In Review, and Done. Tasks move to In Review when they are ready for checking and to Done when the work is actually complete. The team records the actual creation, assignment, and completion dates for each task.
@@ -476,7 +480,7 @@ The team follows these task management rules:
 ## 4.4 Git Repository Structure
 
 Performed by: Le Duy Tai  
-Reviewed by:   
+Reviewed by: Le Duy Tai
 Edited by: Le Duy Tai
 
 The private GitHub repository stores both source code and Markdown documentation. Source code is organized into frontend and backend directories under `src/`. Project reports and supporting evidence are stored under `docs/management/`.
@@ -489,8 +493,7 @@ The private GitHub repository stores both source code and Markdown documentation
 │   └── .gitignore
 ├── docs/
 │   ├── management/
-│   │   ├── PA1_report.md
-│   │   └── PA1_images/
+│   │   └── PA1
 │   ├── requirements/
 │   ├── analysis-and-design/
 │   └── test/
@@ -500,7 +503,7 @@ The private GitHub repository stores both source code and Markdown documentation
 ## 4.5 Security Rules
 
 Performed by: Le Duy Tai  
-Reviewed by:   
+Reviewed by:  Le Duy Tai 
 Edited by: Le Duy Tai
 
 The team must not commit API keys, passwords, access tokens, credentials, or private configuration values to the repository. Sensitive configuration is kept in local environment variables or `.env` files. The `src/.gitignore` file excludes `.env` files within the source directory from version control.
@@ -509,43 +512,95 @@ Before committing changes, team members check the files to be included and ensur
 
 # 5 Git Log and Evidence
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: [Le Duy Tai]  
+Reviewed by: [Le Duy Tai]  
 
 ## 5.1 Repository Evidence
 
-Repository link: [Private repository link]  
-Default branch: [main or master]  
-Documentation location: [docs path]
+Repository link: [https://github.com/Dai2716/Nexus_CRM.git]  
+Default branch: [main]  
 
 ## 5.2 Commit History
 
-![Git log screenshot caption: repository commit history](images/git-log.png)
+### 5.2.1 Truc Ly
+![[Git log showing PA1 scope updates, AI usage evidence, and report contributions.]](img/git_log/Tran_Ngoc_Truc_Ly.png)
 
-[Briefly explain the main commits and how they show team progress.]
+[The commits highlight updates to the PA1 project scope and AI usage evidence, alongside other team members' report contributions and merged pull requests.]
+### 5.2.2 Thanh Nhan
+![Git log showing backend development, staff authentication implementation, and worklog updates.](img/git_log/Phan_Le_Thanh_Nhan.png)
+
+[The commits demonstrate progress in establishing the backend foundation, implementing staff authentication and session management, and documenting verified backend work.]
+
+### 5.2.3 Quang Huy
+![Git commit showing the addition of Section 1 of the PA1 project proposal.](img/git_log/Nguyen_Quang_Huy.png)
+
+[The commit records the contribution of the PA1 project proposal, demonstrating progress in preparing the project's initial documentation.]
+### 5.2.4 Duy Tai
+The evidence can be found in [img/git_log/Le_Duy_Tai.txt](img/git_log/Le_Duy_Tai.txt).
+
+[The commits demonstrate the progression from initial project setup to backend integration and PA1 report development, highlighting the coordination and merging of contributions from multiple team members.]
+
+### 5.2.1 Tuan Khanh
+![Git log showing PA1 report updates, team contract documentation, and merged pull requests.](img/git_log/Lam_Tuan_Khanh.png)
+
+[The commits highlight contributions to the PA1 project proposal and team contract sections, demonstrating collaborative documentation development through Git branches and pull request merges.]
 
 ## 5.3 Task Board Evidence
 
-![Task board screenshot caption: sprint task board](images/task-board.png)
 
-[Briefly explain how the board follows the assignment rules.]
+### 5.3.1 Home
+
+![Jira SCRUM Sprint 0 task board showing the completion status of all three main tasks.](evidences/Jira/Home.png)
+
+[The board organizes the project into workflow columns and tracks three main tasks: Existing App Survey, PA1 Report Completion, and Report Summarization. All three tasks are marked as Done, with their subtasks completed, demonstrating task assignment, progress tracking, and completion within the sprint.]
+
+### 5.3.2 Task 1
+![Jira task details showing the completed existing application survey and its four subtasks.](evidences/Jira/Task1.png)
+
+[Task 1 (SCRUM-1) is marked as Done with the highest priority, and all four subtasks are completed. The survey work is distributed among team members, demonstrating collaborative research and task management.]
+
+### 5.3.3 Task 2
+![Jira task details showing the completed PA1 report and its five subtasks.](evidences/Jira/Task2.png)
+
+[Task 2 (SCRUM-9) is marked as Done, with all five subtasks completed by team members. This demonstrates collaborative task distribution and progress tracking in preparing the PA1 report.]
+
+### 5.3.4 Task 3
+![Jira task details showing the completion of Task 3: Summarize Reports.](evidences/Jira/Task3.png)
+
+[Task 3 (SCRUM-15) is assigned to Tai Duy in SCRUM Sprint 0, marked as Done with medium priority and a due date of October 11, 2026, demonstrating the completion of the report summarization task.]
+
+
+## 5.4 Communication Tool Evidence
+
+Performed by: Le Duy Tai  
+Reviewed by: Pending team review  
+Edited by: Le Duy Tai
+
+**Zalo group setup**
+
+![Zalo group information showing Nhom 7 SE and five members](evidences/zalo.png)
+
+The screenshot shows the team's Zalo group, "Nhom 7 SE", with five members. The group serves as the main channel for project discussions, task coordination, and sharing meeting links, as described in Section 3.2.
+
+**Google Meet coordination**
+
+![Message sharing a Google Meet link with the team](evidences/googlemeet.png)
+
+The screenshot shows a Google Meet link shared through the team's communication channel to coordinate an online meeting. It documents meeting-link sharing; attendance, meeting completion, and discussion outcomes are recorded separately in meeting minutes.
 
 # 6 Appendix AI Usage Notes
 
-Performed by: [Name or names]  
-Reviewed by: [Name or names]  
-Edited by: [Name or names]
+Performed by: [All of 5 members]  
+Reviewed by: [All of 5 members]  
+Edited by: [All of 5 members]
 
-Choose one declaration below and delete the other one before submission.
 
-## 6.1 Declaration of No AI Use
+## 6.1 Declaration of AI Use
 
-Throughout the entire project assignment, our team did not use any AI tools in any form.
+Our team used AI tools as support tools only. We reviewed, edited, validated, and took responsibility for all submitted content.
 
 ## 6.2 AI Usage Notes
 
-Our team used AI tools as support tools only. We reviewed, edited, validated, and took responsibility for all submitted content.
 
 | Name | Tool Name and Version | Platform | Access Time | Prompt or Usage Summary | Purpose of Use | AI Generated Content | Student Work and Validation | Evidence |
 |---|---|---|---|---|---|---|---|---|
@@ -556,22 +611,22 @@ Our team used AI tools as support tools only. We reviewed, edited, validated, an
 | Tran Ngoc Truc Ly | ChatGPT (model version not recorded) | ChatGPT | October 10, 2026 (time not recorded) | Help draft and revise Sections 1.1 and 1.3 based on the team's requirements, using English and Markdown. | Complete the introduction and functional groups of Nexus CRM. | Draft introduction, draft functionality, and detailed descriptions of the functional groups. | The student defined the requirements, reviewed the draft, requested revisions to match the project scope, and selected and adjusted the content included in the report. | [Chat history](https://chatgpt.com/share/6acaead7-3ee8-83ec-8c37-7078ff288bdf) |
 | Lam Tuan Khanh | Claude (version not recorded) | Anthropic Claude | September 30, 2026 (time not recorded) | Generate captions for the selected OnePageCRM screenshots in the App 2 survey. | Draft screenshot captions. | Initial captions for the Action Stream, contact record, and pipeline screenshots. | The team selected and edited captions to match the screenshots and the report's admissions context. | N/A, September 30, 2026. |
 | Lam Tuan Khanh | Claude (version not recorded) | Anthropic Claude | September 30, 2026 (time not recorded) | Generate draft report content for the OnePageCRM App 2 survey. | Prepare an initial survey draft. | Draft overview, observations, strengths, limitations, and adaptation ideas. | The team revised the draft, kept only relevant content, and checked it against the selected screenshots and Nexus CRM requirements. | N/a, September 30, 2026. |
-| Lam Tuan Khanh | OpenAI Codex (GPT-5) | OpenAI Codex | October 10, 2026 (current session) | Review the report; refine the OnePageCRM App 2 survey; reduce the screenshot set; restore the project-provided image links; and draft applicable content for Section 2.4. | Edit and integrate the existing-app survey. | A concise App 2 survey using three screenshots; revised captions and observations; the Nexus CRM differentiation paragraph; and three OnePageCRM-derived UI/UX patterns. | The report content was checked against Sections 1 and 2.3. The three image links were validated against the project files; the team remains responsible for final review and approval. | Codex chat history, October 10, 2026. |
+| Lam Tuan Khanh | OpenAI Codex (GPT-5) | OpenAI Codex | October 10, 2026 (current session) | Review the report; refine the OnePageCRM App 2 survey; reduce the screenshot set; restore the project-provided image links; and draft applicable content for Section 2.4. | Edit and integrate the existing-app survey. | A concise App 2 survey using three screenshots; revised captions and observations; the Nexus CRM differentiation paragraph; and three OnePageCRM-derived UI/UX patterns. | The report content was checked against Sections 1 and 2.3. The three image links were validated against the project files; the team remains responsible for final review and approval. | [evidences/Lam_Tuan_Khanh_ChatLog.md] |
 | Nguyen Quang Huy | Claude Sonnet 5.5 | Claude (claude.ai) | October 10-11, 2026 | Translate the Vietnamese draft of Sections 1.2 and 1.4 into English following the PA1 template; check the teammates' sections (1.1, 1.3, Team Contract, Development Tools) for errors and inconsistencies; translate sections into Vietnamese for reading; get guidance on the Git workflow, Git log, and the AI usage note format. | Complete the target users, usage environments, and AI feature sections of Nexus CRM, and support the review of the report. | English translation and formatting of Sections 1.2 and 1.4, the Mermaid diagram and technical direction text of the AI feature, small edits to Sections 1.1 and 1.3 (removed leftover Vietnamese text, added a reference to Section 1.4, rewrote one repeated phrase), review comments, and Vietnamese translations of other sections (for reading only, not included in the report). | The student wrote the original Vietnamese draft (project idea, functional scope, and the AI email assistant), adapted Sections 1.2 and 1.4 to the Nexus CRM scope with two actors, compared the content with the PA1-2026 requirements, edited the text manually, and submitted it through a Pull Request for team review. | https://claude.ai/share/1bece833-bfd1-4cbe-8c34-662d9d6066f3 |
 
 # 7 Submission Checklist
 
 Before submitting, confirm that the package includes:
 
-- [ ] Markdown report file.
-- [ ] PDF exported from the Markdown report.
-- [ ] Screenshots for at least two similar apps or websites.
-- [ ] Captions and explanations for all screenshots.
-- [ ] Team contract section.
-- [ ] Evidence of communication tool setup.
-- [ ] Evidence of task board setup with tasks assigned to exactly one member each.
-- [ ] Evidence of private Git repository setup.
-- [ ] Git log screenshot or exported log.
-- [ ] AI coding account evidence for each member.
-- [ ] Appendix with either Declaration of No AI Use or AI Usage Notes.
-- [ ] Zip file named `PA1-Group[GroupId].zip`.
+- [x] Markdown report file.
+- [x] PDF exported from the Markdown report.
+- [x] Screenshots for at least two similar apps or websites.
+- [x] Captions and explanations for all screenshots.
+- [x] Team contract section.
+- [x] Evidence of communication tool setup.
+- [x] Evidence of task board setup with tasks assigned to exactly one member each.
+- [x] Evidence of private Git repository setup.
+- [x] Git log screenshot or exported log.
+- [x] AI coding account evidence for each member.
+- [x] Appendix with either Declaration of No AI Use or AI Usage Notes.
+- [x] Zip file named `PA1-Group[GroupId].zip`.
