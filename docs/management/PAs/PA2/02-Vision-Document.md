@@ -94,20 +94,29 @@ Changes since PA1: [Changes and reason, or no changes with explanation].
 | [Product or existing process] | [Observed capabilities] | [Observed limitation] | [Planned distinction] | [Survey section or source] |
 
 ## 4 Product Overview
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Phan Le Thanh Nhan | Reviewed by: Nguyen Quang Huy | Edited by: Phan Le Thanh Nhan
 
 ### 4 1 Product Perspective
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
-[Explain the system boundary, main user interactions, external systems, and how the product fits into existing work. Identify whether it is standalone or part of a larger system.]
+Nexus_CRM is a web-based Customer Relationship Management (CRM) system intended to support educational admissions activities. It provides a centralized application for Managers and Counselors to manage prospective students (leads), track their progress through the admissions pipeline, maintain interaction histories, manage follow-up tasks, and access admissions-related information and reports.
+
+The system supports the existing admissions workflow; it is not intended to replace every process or system used by an educational institution. Managers are responsible for managing staff accounts and permissions, while Counselors use the system to manage assigned leads and related activities. The AI Email Draft Assistant can use lead, course, and interaction information to prepare contextual email drafts. A user must review and edit a draft as needed and send the email manually; the system is not intended to send AI-generated emails automatically.
+
+Nexus_CRM is planned as a web application with persistent data storage. If the team chooses to use an external AI API, the AI Email Draft Assistant will communicate with that service to generate drafts. The specific hosting environment, database technology, and AI provider remain subject to the team's technical decisions and should be confirmed before the design is finalized.
 
 ### 4 2 Assumptions and Dependencies
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
 | ID | Type | Description | Validation or dependency owner | Impact |
 | --- | --- | --- | --- | --- |
-| A01 | Assumption | [Assumption] | [Check and owner] | [Impact if false] |
-| D01 | Dependency | [External service, system, or resource] | [Owner or provider] | [Impact if unavailable] |
+| A01 | Assumption | Managers and Counselors can access the application using a supported web browser and an available network connection. | Validate during requirements review and application testing; project team. | If false, users may be unable to access the system reliably, and the supported environment may need to be revised. |
+| A02 | Assumption | Managers will create or manage staff accounts, and users will access functions according to their assigned roles and permissions. | Confirm with the team and validate against the agreed requirements; project team. | If false, account-management and access-control requirements may need to be changed. |
+| A03 | Assumption | The team can obtain access to an appropriate AI service if an external API is selected for the AI Email Draft Assistant. | Confirm the selected approach, API access, usage limits, and terms; BE1/technical team. | If false, the team may need to select another service, use a mock service for the demo, or revise the AI feature's scope. |
+| A04 | Assumption | The features and requirements agreed upon by the team will serve as the initial development baseline and may be refined after feedback. | Review the PA1 proposal and confirm the baseline with the team; project leader. | If false, inconsistent requirements may cause rework, schedule delays, or scope changes. |
+| D01 | Dependency | A compatible web browser and a running application hosting environment are required to access and use Nexus_CRM. | Application/deployment team; hosting details to be confirmed. | If unavailable, users will not be able to access the application. |
+| D02 | Dependency | A database or other agreed persistent-storage solution is required to retain leads, courses, interactions, tasks, student records, and enrollment information. | Backend team; database technology to be confirmed. | If unavailable, the application may not be able to persist or retrieve operational data. |
+| D03 | Dependency | If an external AI API is used, the AI Email Draft Assistant depends on that provider's availability, valid credentials, usage limits, and API requirements. | Backend/AI integration owner; provider to be selected. | If unavailable or over its usage limit, AI draft generation may fail; other CRM functions should remain usable where feasible. |
 
 ## 5 Product Features
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
