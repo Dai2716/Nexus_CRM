@@ -3,8 +3,8 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
 | Field | Value |
 | --- | --- |
-| Project | [Project name] |
-| Group | [Group ID] |
+| Project | Nexus_CRM |
+| Group | Group 07 |
 | Assignment | PA2 2026 |
 | Version and date | [Version] / [Date] |
 
@@ -24,9 +24,9 @@ Performed by: [Tran Ngoc Truc Ly] | Reviewed by: [Different name] | Edited by: [
 
 | ID | Source | Location | Relevance |
 | --- | --- | --- | --- |
-| REF01 | PA1 project proposal | [Path or URL] | Original key features |
-| REF02 | PA1 existing app survey | [Path or URL and version] | Alternatives and competition |
-| REF03 | [Source] | [Location] | [Use] |
+| REF01 | Group 07 PA1 Project Proposal (2026) | Submitted PA1 Project Report, Section 1 (verify repository path before submission) | Original eight functional groups, user roles, and AI Email Draft Assistant. |
+| REF02 | Group 07 PA1 Existing App Survey (2026 submitted version) | Submitted PA1 Project Report, Sections 2.1–2.4; see PA2 Vision Section 3.5 for disclosed wording clarifications (verify repository path) | Observed OnePageCRM and HubSpot screenshots, capabilities, and limitations. |
+| REF03 | Nexus_CRM backend implementation plan and approved decision log | `BACKEND_VIBECODE_CONTRACT.md` v2.0 (2026-10-04), `BACKEND_WORKLOG.md`; see BE-12, BE-24, BE-31, BE-43 and G1–G9 | Approved Admin access model, fixed stages, placement/trial appointments, CSV/Excel import, AI draft scope, and proposed delivery milestones. |
 
 ## 2 Positioning
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
@@ -109,16 +109,21 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 | N09 | Counselor (U02) | Prepare relevant consultation and follow-up emails efficiently while retaining control over their accuracy, wording, and sending. | Repeatedly writing similar emails and gathering lead and course details takes time and can produce inconsistent or inaccurate messages. | Required | Related feature: F09. Evaluate sample AI-generated drafts against the permitted lead and course context, and verify that Counselors can review, edit, and copy drafts for manual sending. |
 
 ### 3 5 Alternatives and Competition
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
 
-> Reference the PA1 existing app survey. If project understanding has changed, update that survey and identify the updated version here. Fill the table using verified observations.
+The PA1 existing-application survey examined the web interfaces of **OnePageCRM** and **HubSpot CRM** as references for contact management, lead ownership, follow-up tasks, sales pipelines, activity history, and reporting. The findings below are based on the observations and screenshots recorded in the submitted PA1 report, rather than on an independent reassessment of the vendors' current products. Both applications offer useful general CRM patterns, while Nexus_CRM is designed specifically around education admissions, courses, student and guardian records, and the lead-to-enrollment workflow.
 
-PA1 survey reference and version: [Path or URL].
-Changes since PA1: [Changes and reason, or no changes with explanation].
+**PA1 survey reference and version:** REF02, the submitted Group 07 PA1 Existing App Survey (2026), Sections 2.1–2.4. The PA2 clarifications below supersede two wording errors in that submitted survey without altering the original PA1 submission.
 
-| Alternative | Relevant capabilities | Limitation for target users | Proposed difference | Evidence |
+**Changes since PA1:** OnePageCRM and HubSpot remain the two surveyed alternatives (REF02); no new competitor comparison is claimed. The PA2 baseline reflects decisions in the backend plan (REF03): Admin is an additional role and **staff-account creation, editing, deactivation, reactivation, and permission administration move from Manager to Admin**; placement-test/trial-class scheduling is treated as G6; and lead management includes CSV/Excel bulk import. The six predefined admissions stages are **New, Contacted, Consulting, Trial, Enrolled, and Lost**, with permitted transitions and a required Lost Reason; Managers can oversee pipeline activity but cannot add or redefine stages through the application. The four supported AI draft purposes are refined to consultation, follow-up, appointment confirmation, and trial reminder, while manual sending remains unchanged. This Vision corrects the abbreviated five-stage UI-pattern list in PA1 Section 2.4, which conflicts with its own six-stage Comparison Summary, and does not rely on the incomplete wording of the OnePageCRM Screenshot 7 description in PA1 Section 2.2. These are disclosed PA2 clarifications to the submitted survey, not an assertion that the submitted PA1 file was retroactively edited.
+
+| Alternative | Relevant capabilities observed in PA1 | Limitation or adaptation needed for our target users | Proposed Nexus_CRM distinction | Evidence |
 | --- | --- | --- | --- | --- |
-| [Product or existing process] | [Observed capabilities] | [Observed limitation] | [Planned distinction] | [Survey section or source] |
+| **OnePageCRM** | Contact profiles, Action Stream and Next Action, logged activities, sales pipeline, catalog items, dashboards, and weekly reports. | The observed screens use general sales contacts, deals, and items; these concepts need adaptation to educational counseling, class intakes, and student enrollment. The survey does not establish that the product lacks education-specific features. | Provide lead records tied to learning needs and courses, counselor-specific follow-up tasks, a predefined six-stage admissions pipeline, placement/trial records, and student–guardian enrollment history. | REF02, Section 2.2, especially screenshots 3–9 and the Strengths / Limitations paragraphs. |
+| **HubSpot CRM** | Contact ownership and filters, staff/team settings, task views, configurable pipelines, audit logs, dashboards, and reports. | The observed sales-oriented records and flexible configuration require adaptation to admissions terminology and relationships; setup or empty-state screenshots do not demonstrate completed integrations. | Provide a focused admissions workflow with course and intake information, assigned counselors, required Lost Reasons, appointment outcomes, and education-specific enrollment reporting rather than a general sales process. | REF02, Section 2.3, especially screenshots 2, 4–9 and the Strengths / Limitations paragraphs. |
+
+The team intends to adapt clear record layouts, owner and status filters, visible follow-up deadlines, chronological activity histories, and understandable empty states from the surveyed interfaces. **Nexus_CRM is positioned as a focused educational admissions CRM, not as a product proven superior to either alternative.** Its AI Email Draft Assistant prepares drafts using authorized CRM context, but counselors must review and manually send the resulting emails; automatic email sending is outside the agreed scope.
+
 
 ## 4 Product Overview
 Performed by: Phan Le Thanh Nhan | Reviewed by: Nguyen Quang Huy | Edited by: Phan Le Thanh Nhan
@@ -146,46 +151,148 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 | D03 | Dependency | If an external AI API is used, the AI Email Draft Assistant depends on that provider's availability, valid credentials, usage limits, and API requirements. | Backend/AI integration owner; provider to be selected. | If unavailable or over its usage limit, AI draft generation may fail; other CRM functions should remain usable where feasible. |
 
 ## 5 Product Features
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
 
 ### 5 1 Feature Summary
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
 
-| Feature ID | Feature | Benefiting users | Related needs | Priority | Change from PA1 |
-| --- | --- | --- | --- | --- | --- |
-| F01 | [Feature name] | [U IDs] | [N IDs] | [Priority] | [Retained, refined, added, or removed with reason] |
-| F02 | [Feature name] | [U IDs] | [N IDs] | [Priority] | [Change and reason] |
+The submitted PA1 proposal (REF01) defines **eight functional groups** and describes the **AI Email Draft Assistant** separately. This Vision retains the eight original functional-group headings as F01–F08 and uses F09 for the AI feature. The backend plan (REF03) groups the same scope differently: teams sit under G1, assignment under G3, and placement-test and trial-class scheduling forms a separate group (G6). This Vision keeps PA1's eight functional-group headings and covers G6 through F04, F06, and F07. The confirmed PA2 refinements also add an Admin role, CSV/Excel lead import, a fixed six-stage pipeline, and the four backend-supported email draft purposes.
 
-### 5 2 F01 Feature Name
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+| Feature ID | Feature | Benefiting roles | User need addressed | Priority | Indicative backend delivery (REF03) | Change from PA1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| F01 | Authentication & Account Management | Admin, Manager, Counselor | Secure sign-in, staff lifecycle, and scoped access | Required | PA3: G1 foundation | **Refined:** Admin role added; staff-account creation, editing, deactivation, reactivation, and permission administration move from Manager to **Admin**. |
+| F02 | Team & Assignment Management | Admin, Manager, Counselor | Clear lead ownership, team coordination, and workloads | Required | PA3: G1 teams; G3 assignment by PA5 | **Refined:** team operations and counselor assignment follow the three-role, ownership-scoped model. |
+| F03 | Lead Management | Admin, Manager, Counselor | Centralized lead data, efficient entry and retrieval, duplicate prevention | Required | By PA5: G3 | **Extended:** standardized manual entry plus validated CSV/Excel bulk import. |
+| F04 | Admission Pipeline Management | Admin, Manager, Counselor | Visible admissions progress, controlled transitions, trial outcomes | Required | PA4: G4 stages; G6 by PA5 | **Refined:** six fixed stages including Trial, G6 appointments, required Lost Reason; **Managers cannot add or redefine stages** (unlike PA1 Section 1.3.4). |
+| F05 | Course Management | Admin, Manager, Counselor | Accurate options, intakes, seat availability, and suitable courses | Required | PA4: G2 | **Refined:** explicit intakes, capacity, and rule-based course suggestions. |
+| F06 | Activity & Task Management | Admin, Manager, Counselor | Interaction continuity, punctual follow-ups, appointment visibility | Required | By PA5: G6–G7 | **Refined:** placement/trial schedules and outcomes appear in relevant lead context. |
+| F07 | Student & Enrollment Management | Admin, Manager, Counselor | Reliable lead conversion, guardian links, and registration history | Required | By PA5: G5–G6 | **Refined:** enrollment validation, intake capacity, and placement/trial context. |
+| F08 | Admissions Dashboard & Reporting | Admin, Manager, Counselor | Role-appropriate admissions KPIs and personal/team oversight | Required | By PA5: G8 | **Retained and scoped:** organization, team, and personal reporting according to permissions. |
+| F09 | AI Email Draft Assistant | Counselor | Contextual email preparation with human oversight | Required | By PA5: G9 | **Refined:** purposes align with consultation, follow-up, appointment confirmation, and trial reminder (rather than every example in PA1 Section 1.4); appointment-schedule context is added; edit/copy/manual send are retained. |
 
-[Write one paragraph of 3 to 5 sentences in the team's own words. Explain what the feature does, why it is needed, and who benefits. Add scope or a meaningful rule where helpful.]
+All nine features are within the **agreed PA5 demonstration scope**, so their Priority is listed as *Required* rather than as an unsupported internal ranking. The delivery column reflects the **proposed** G1 (PA3), G2/G4 (PA4), and full G1–G9 (PA5) milestones in REF03, not verified Jira dates. Benefiting roles and need descriptions remain readable until the owning FE1 sections supply actual `U` and `N` identifiers for cross-references.
 
-### 5 3 F02 Feature Name
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+**Traceability to the backend feature groups**
 
-[Write one paragraph of 3 to 5 sentences describing this feature, its purpose, and the users who benefit. Duplicate this subsection for every additional feature and keep IDs consistent.]
+| Backend group | Vision feature coverage | Scope boundary |
+| --- | --- | --- |
+| G1 — Auth, staff, teams, roles, audit | F01, F02 | Admin/Manager/Counselor permissions; no public staff registration. |
+| G2 — Courses and intakes | F05 | Rule-based suggestions, not predictive AI recommendations. |
+| G3 — Leads, import, assignment | F02, F03, F07 | Standardized form and approved CSV/Excel import; duplicate controls. |
+| G4 — Pipeline and history | F04, F07 | Six stages, controlled transitions, Lost Reason, enrollment conditions. |
+| G5 — Students, guardians, enrollments | F07 | No student/guardian login; enrollment respects available capacity. |
+| G6 — Placement and trial scheduling | F04, F06, F07 | Schedule/reschedule/cancel appointments and record results; a completed trial is not automatic enrollment. |
+| G7 — Interactions, timeline, tasks | F06 | Calls, consultations, notes, deadlines, priorities, completed and overdue tasks. |
+| G8 — Dashboard and reports | F08 | Organization/team/personal views limited by permissions. |
+| G9 — AI email drafts | F09 | Subject/body generation and human review; no automatic email sending. |
 
-### 5 4 Important User Workflows
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+### 5 2 F01 Authentication & Account Management
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
 
-> Include 1 or 2 representative Mermaid workflow diagrams. The diagram below is a syntax scaffold only. Replace its nodes, decisions, and paths with the application's actual workflow; add a second diagram if needed.
+Authentication and Account Management allows staff to sign in, sign out, and update permitted personal profile fields. The system has three roles—**Admin, Manager, and Counselor**—and enforces access based on role, team, and record ownership. **Only Admins** can create, edit, deactivate, or reactivate staff accounts and administer staff access permissions; Managers and Counselors cannot perform these account-administration operations (REF03, BE-12). Managers coordinate counseling work within their authorized teams, while Counselors handle leads and tasks assigned to them. These controls protect admissions data, preserve traceability of important account changes, and exclude public self-registration or student/guardian login.
 
-Workflow name: [Name].
-User and goal: [User type and goal].
-Related features: [Feature IDs].
+### 5 3 F02 Team & Assignment Management
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+Team and Assignment Management lets authorized staff organize counseling teams and identify the counselors responsible for prospective-student leads. Managers can review workload within their teams and assign or reassign leads to eligible counselors, while Admins can supervise team configuration and assignments at the organization level. Counselors can view and work with the leads assigned to them, subject to record-level access restrictions. This feature helps distribute counseling work clearly, supports accountability when ownership changes, and reduces the risk of uncontacted leads.
+
+### 5 4 F03 Lead Management
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+Lead Management allows authorized staff to create prospective-student records from a standardized form containing contact details, lead source, learning needs, proficiency information, and courses of interest. In addition to manual entry, the system supports approved **CSV and Excel bulk imports**, with validation and duplicate checks to help avoid inaccurate or repeated records. Authorized users can view, edit, search, filter, and classify leads within their permitted data scope. Lead information remains linked to its assigned counselor and subsequent admissions activities so staff can follow up without repeatedly entering the same details. Centralizing these records improves information retrieval and gives managers and counselors a consistent starting point for admissions work.
+
+### 5 5 F04 Admission Pipeline Management
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+Admission Pipeline Management organizes leads into six **predefined stages**: **New, Contacted, Consulting, Trial, Enrolled, and Lost**. Authorized staff can request transitions permitted by the approved rules, review stage histories, and must record a Lost Reason when closing a lead as Lost. Stages are fixed: Managers can oversee the pipeline and authorized transitions but **cannot add or redefine pipeline stages** (REF03, BE-24). Where relevant, authorized staff can schedule, reschedule, or cancel placement-test and trial-class appointments and record results as part of the admissions journey. A completed trial does not automatically enroll a lead; the approved registration and capacity requirements must be met before the Enrolled outcome.
+
+### 5 6 F05 Course Management
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+Course Management allows authorized managers to maintain course information such as learning level, duration, tuition, and enrollment availability. The system also organizes class intakes with relevant starting dates, schedules, and seat capacities so that course options can be checked before registration. Counselors can search and filter available courses by learning needs, level, schedule, starting period, and other supported criteria when advising prospective students. Where sufficient information is available, **rule-based course suggestions** can help staff identify suitable options without using an AI prediction model. This feature improves the accuracy and consistency of course consultation and reduces the risk of recommending unsuitable or unavailable classes.
+
+### 5 7 F06 Activity & Task Management
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+Activity and Task Management lets counselors record calls, consultation notes, and other interactions associated with each lead. A chronological lead timeline helps authorized users review communication history together with relevant stage changes and placement or trial appointment outcomes. Users can create and update follow-up tasks with assigned owners, priorities, deadlines, and completion status, and identify tasks that have become overdue. Managers can monitor follow-up progress within their teams, while counselors focus on tasks and leads they are authorized to handle. These functions reduce missed follow-ups and help staff continue consultations with the necessary context.
+
+### 5 8 F07 Student & Enrollment Management
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+Student and Enrollment Management supports the conversion of an eligible lead into a student record when the approved enrollment requirements are met. The system preserves relevant information collected during counseling and allows authorized users to manage student profiles and associated guardian or contact details. Staff can register a student for an appropriate course intake and review enrollment history, subject to available seat capacity and applicable permissions. Enrollment processing must avoid duplicate registrations and incomplete records when an operation fails; placement/trial results remain contextual information rather than enrollment triggers, and **enrollment is not a payment transaction** (REF03). This feature supports accurate student records and a consistent transition from prospective lead to enrolled learner.
+
+### 5 9 F08 Admissions Dashboard & Reporting
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+Admissions Dashboard and Reporting provides summarized information about lead volume, admissions stages, follow-up work, conversion rates, and enrollments by course or intake. It can also present Lost Reasons and counselor outcomes to help staff understand where admissions opportunities are progressing or being lost. Admins can access organization-level views, Managers can monitor authorized team results, and Counselors can view statistics related to their own assigned work. Reporting information is filtered by the user's permissions and supported time periods rather than exposing other teams' records. These insights help educational organizations evaluate progress, coordinate staff effort, and make informed operational decisions without treating conversion metrics as AI predictions.
+
+### 5 10 F09 AI Email Draft Assistant
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+The AI Email Draft Assistant allows an authorized Counselor to select an email purpose—**consultation, follow-up, appointment confirmation, or trial reminder**—together with a language and tone (REF03, BE-43). The system retrieves only permitted lead details, course/intake information, relevant **appointment schedules**, and recent consultation context to request an email **subject and body** from an AI service. The Counselor can review, edit, regenerate, and copy the draft into their own email client. The application does **not** send emails automatically; the Counselor checks the draft and sends it manually. This feature reduces repetitive writing while preserving human control, and an AI service failure must not block core CRM functions.
+
+### 5 11 Important User Workflows
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+#### 5 11 1 Workflow A — Lead Intake, Consultation, Trial, and Enrollment
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+**Primary users:** Admin, Manager, and authorized Counselor.  
+**Goal:** Handle a prospective student's journey from lead intake to a valid enrollment or a documented alternative outcome.  
+**Related features:** F02, F03, F04, F05, F06, F07. **Backend groups:** G2–G7 (REF03).
 
 ```mermaid
 flowchart TD
-    A[User starts the workflow] --> B[User performs the main action]
-    B --> C{Required condition satisfied}
-    C -->|Yes| D[System completes the action]
-    C -->|No| E[System explains the issue]
-    E --> B
-    D --> F[User receives the result]
+    A[Authorized staff enters a lead or imports a CSV/Excel file] --> B[Validate data and check duplicates]
+    B --> C{Data accepted without unresolved duplicates?}
+    C -->|No| D[Show validation or duplicate result for correction]
+    D --> A
+    C -->|Yes| E[Create or confirm lead record]
+    E --> F[Manager or authorized staff assigns a counselor]
+    F --> G[Counselor contacts lead and records consultation]
+    G --> H[Update pipeline through allowed stage transitions]
+    H --> I{Placement test or trial needed?}
+    I -->|Yes| J[Schedule appointment and record result]
+    J --> K[Continue counseling and follow-up]
+    I -->|No| K
+    K --> L{Lead proceeds to enrollment?}
+    L -->|No| M{Continue follow-up or close as Lost?}
+    M -->|Follow up| G
+    M -->|Lost| N[Record Lost Reason and permitted stage transition]
+    L -->|Yes| O[Check eligible intake, capacity, and enrollment rules]
+    O --> P{Validation succeeds?}
+    P -->|No| Q[Explain issue and keep enrollment data consistent]
+    Q --> K
+    P -->|Yes| R[Create or reuse student and save registration atomically]
+    R --> S[Record Enrolled outcome and enrollment history]
 ```
 
-[Explain the workflow briefly, including any important alternative path.]
+The workflow is a representative user journey, **not** a complete stage-transition matrix: each stage change follows the approved transition rules in REF03 (BE-24). The placement/trial branch is included when appropriate; completing an appointment never by itself changes a lead to Enrolled. Failed or repeated enrollment requests must not create duplicate student registrations, consume unavailable seats, or leave partial records.
+
+#### 5 11 2 Workflow B — AI-assisted Email Drafting with Human Review
+Performed by: Nguyen Quang Huy | Reviewed by: [Complete after actual peer review] | Edited by: Nguyen Quang Huy
+
+**Primary user:** Counselor.  
+**Goal:** Prepare a context-aware admissions email draft while keeping the decision to send with the counselor.  
+**Related features:** F03, F04, F05, F06, F09. **Backend groups:** G2, G3, G4, G6, G7, G9 (REF03; BE-43 depends on BE-31 for appointment schedules).
+
+```mermaid
+flowchart TD
+    A[Counselor opens an authorized lead] --> B[Select email purpose, language, and tone]
+    B --> C[System selects permitted lead, course, appointment schedule, and consultation context]
+    C --> D[Request AI draft with subject and body]
+    D --> E{Draft successfully generated?}
+    E -->|No| F[Show timeout, quota, or provider error]
+    F --> G[Counselor may retry later or continue other CRM work]
+    E -->|Yes| H[Counselor reviews generated text]
+    H --> I{Draft accurate and appropriate?}
+    I -->|No| J[Edit draft or request regeneration]
+    J --> H
+    I -->|Yes| K[Copy approved email draft]
+    K --> L[Counselor sends manually using external email account]
+```
+
+The four draft purposes supported in the backend implementation plan (REF03, BE-43) are **consultation, follow-up, appointment confirmation, and trial reminder**. The server uses only the necessary lead, course, and appointment-schedule data the requesting counselor is authorized to access, and provider errors do not imply successful draft creation. Sending remains a manual action in the counselor's own email client; automatic delivery, enrollment prediction, and additional email-service integration are not part of this feature.
 
 ## 6 Non Functional Requirements
 Performed by: Lam Tuan Khanh | Reviewed by: [Different name] | Edited by: Lam Tuan Khanh
