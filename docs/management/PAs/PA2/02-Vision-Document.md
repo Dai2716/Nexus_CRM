@@ -19,15 +19,16 @@ Performed by: [Tran Ngoc Truc Ly] | Reviewed by: [Different name] | Edited by: [
 
 This document presents the overall vision of **Nexus CRM**, a web application that helps educational organizations manage their admissions activities. It defines the problem to be solved, the stakeholders and target users, their main needs, the intended product features, and the quality requirements. The document is intended to give clients an overview of the product, help users assess how well it addresses their needs, and help the development team agree on a common direction. Within the scope of this course project, the five team members primarily use it to establish a shared understanding of the product and guide requirements analysis, design, development, and testing. It also helps the instructor and teaching assistants understand the team's direction, evaluate the project, and provide feedback for further improvement.
 
-### 1 2 References
+### 1.2 References
+
 Performed by: [Tran Ngoc Truc Ly] | Reviewed by: [Different name] | Edited by: [Tran Ngoc Truc Ly]
 
 | ID | Source | Location | Relevance |
-| --- | --- | --- | --- |
-| REF01 | PA1 project proposal | [Path or URL] | Original key features |
-| REF02 | PA1 existing app survey | [Path or URL and version] | Alternatives and competition |
-| REF03 | [Source] | [Location] | [Use] |
-
+|---|---|---|---|
+| REF01 | PA1 Project Proposal | [PA1 Report – Section 1](../PA1/PA1_report.md) | Defines the original project objectives, target users, scope, and proposed features of Nexus CRM. |
+| REF02 | PA1 Existing App Survey | [PA1 Report – Section 2](../PA1/PA1_report.md) | Provides the survey results of OnePageCRM and HubSpot CRM, including their features, strengths, limitations, and differences relevant to Nexus CRM. |
+| REF03 | OnePageCRM Official Website | [OnePageCRM Features](https://www.onepagecrm.com/features/) | Provides information about contact management, follow-up activities, task management, and sales pipelines. |
+| REF04 | HubSpot CRM Official Website | [HubSpot CRM](https://www.hubspot.com/products/crm) | Provides information about contact management, task assignment, sales pipelines, and CRM reporting capabilities. |
 ## 2 Positioning
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
