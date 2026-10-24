@@ -1,144 +1,82 @@
 # Weekly Report
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Field | Value |
 | --- | --- |
-| Project and group | [Project name] / [Group ID] |
+| Project and group | Nexus_CRM / Group 07 |
 | Sprint | Sprint 2 |
-| Sprint reporting period | [Start date] to [End date] |
-| Sprint goal | [Goal] |
-| Jira board | [URL] |
-
-> Keep this as one document for the sprint, including both weekly Scrum meetings. Each sprint lasts 2 to 3 weeks and includes one Sprint Planning meeting, two weekly Scrum meetings, and one Sprint Review or Retrospective meeting. Replace placeholders with actual meeting records.
+| Sprint reporting period | 2026-10-12 to 2026-10-25 |
+| Sprint goal | Complete and review the PA2 submission package by preparing the initial Project Plan and Vision Document, verifying the Spec Kit setup and artifacts, and documenting AI usage, sprint meetings, and supporting evidence. |
+| Jira board | [SE-G07 Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1) |
 
 ## 1 Sprint Planning
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-> Hold this meeting at the end of the current sprint and before the next sprint. Identify and prioritize tasks, user stories, or part of a use case for the next sprint, then assign the work.
+**Date:** 2026-10-12.
 
-Sprint being planned: [Next sprint number and dates].
+**Sprint:** Sprint 2, 2026-10-12 to 2026-10-25.
 
-| Item | Record |
-| --- | --- |
-| Meeting date and time | [Date, time, timezone] |
-| Location or meeting link | [Location or URL] |
-| Participants and absences | [Names] |
-| Next sprint dates | [Start and end] |
-| Sprint goal | [Agreed goal] |
-| Available capacity | [Actual capacity and constraints] |
+**Participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh. All five members attended.
 
-[Record decisions, selected scope, and dependencies discussed.]
-
-| Jira key | Selected task | Performer | Reviewer | Due date | Completion criterion |
-| --- | --- | --- | --- | --- | --- |
-| [Key] | [Task] | [One member] | [Different member] | [Date] | [Criterion] |
+**Discussion:** The team discussed the PA2 report contents and the work needed to prepare the Project Plan, Vision Document, Spec Kit section, AI usage notes, and Weekly Report. No issues were reported.
 
 ## 2 Scrum Meetings
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 ### 2 1 Weekly Scrum Meeting One
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+**Date:** 2026-10-17.
 
-Date and time: [Date, time, timezone].
-Members present: [Names].
-Members absent: [Names and reason if known].
+**Participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh. All five members attended.
 
-| Member | Completed since last week | Planned until next week | Issues or obstacles | Jira references |
-| --- | --- | --- | --- | --- |
-| [Name] | [Actual work] | [Next tasks] | [Blocker or none] | [Keys] |
-| [Name] | [Actual work] | [Next tasks] | [Blocker or none] | [Keys] |
+**Discussion:** The team discussed the PA2 report sections and the report tasks assigned to each member. No issues or blockers were reported.
 
-Decisions and follow up actions: [Actual decisions, action owner, reviewer, due date, and Jira key].
-
-Evidence: [Meeting notes or screenshot path if available or required].
-
-Meeting summary: [Agreed summary].
+| Member | PA2 report task discussed | Jira key | Due date |
+| --- | --- | --- | --- |
+| Le Duy Tai | Set up the Jira board and manage PA2 tasks; prepare the sprint schedule and build plan; initialize Spec Kit and verify generated artifacts; approve the project scope and feature baseline. | SCRUM-22, SCRUM-23, SCRUM-24, SCRUM-25 | 2026-10-21 to 2026-10-25 |
+| Tran Ngoc Truc Ly | Define user needs and product positioning. | SCRUM-16 | 2026-10-21 |
+| Nguyen Quang Huy | Analyze alternatives and describe product features; create representative user workflows in Mermaid. | SCRUM-17, SCRUM-18 | 2026-10-21 |
+| Phan Le Thanh Nhan | Draft the project overview, team organization, and risk management; describe product perspective, assumptions, and dependencies. | SCRUM-19, SCRUM-20 | 2026-10-21 |
+| Lam Tuan Khanh | Define measurable non-functional requirements. | SCRUM-21 | 2026-10-21 |
 
 ### 2 2 Weekly Scrum Meeting Two
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+**Date:** 2026-10-24.
 
-Date and time: [Date, time, timezone].
-Members present: [Names].
-Members absent: [Names and reason if known].
+**Participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh. All five members attended.
 
-| Member | Completed since last week | Planned until next week | Issues or obstacles | Jira references |
+**Discussion:** The team discussed the remaining PA2 report and submission preparation tasks. No issues or blockers were reported.
+
+| Member | Task(s) discussed for report completion | Jira key(s) | Due date(s) | Jira status in screenshot captured 2026-10-23 |
 | --- | --- | --- | --- | --- |
-| [Name] | [Actual work] | [Next tasks] | [Issue or none] | [Keys] |
-| [Name] | [Actual work] | [Next tasks] | [Issue or none] | [Keys] |
-
-Actions: [Action, performer, different reviewer, due date, and Jira key, or none].
-Meeting summary: [Agreed summary].
-Evidence: [Path or link if available].
-
-> Keep both weekly Scrum records in this document. Add further dated records here if the team holds additional meetings.
+| Le Duy Tai | Check the submission documents and supporting evidence; integrate the documents, export PDFs, and prepare the submission; manage PA2 tasks on Jira. | SCRUM-28, SCRUM-29, SCRUM-22 | 2026-10-24 to 2026-10-25 | In Review |
+| Tran Ngoc Truc Ly | Consolidate the AI Usage Report and evidence; consolidate the Weekly Report and meeting records. | SCRUM-27, SCRUM-26 | 2026-10-24 | In Review |
+| Nguyen Quang Huy | Continue the assigned product feature and Mermaid workflow report tasks. | SCRUM-17, SCRUM-18 | 2026-10-21 | In Review |
+| Phan Le Thanh Nhan | Continue the assigned project overview, organization, risk, assumptions, and dependencies report tasks. | SCRUM-19, SCRUM-20 | 2026-10-21 | In Review |
+| Lam Tuan Khanh | Continue the assigned measurable non-functional requirements report task. | SCRUM-21 | 2026-10-21 | In Review |
 
 ## 3 Sprint Review and Retrospective
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-> Hold this meeting at the end of the sprint. Record the actual results and the discussion of the five questions below.
+**Status:** Planned for 2026-10-25; this meeting has not yet taken place.
 
-| Item | Record |
-| --- | --- |
-| Meeting date and time | [Date, time, timezone] |
-| Participants | [Names and roles] |
-| Sprint goal outcome | [Actual result and supporting evidence] |
-| Demonstrated build or documents | [Tag, commit, file, or link] |
+**Planned participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh.
 
-### 3 1 Reviewed Work
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-| Task or feature | Planned outcome | Actual result | Reviewer | Feedback | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| [Jira key or feature ID] | [Plan] | [Observed result] | [Name] | [Actual feedback] | [Link] |
-
-### 3 2 Incomplete Work and Follow Up
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-| Jira key | Remaining work | Reason | Next action | Performer | Reviewer | Due date |
-| --- | --- | --- | --- | --- | --- | --- |
-| [Key] | [Work] | [Reason] | [Action] | [Name] | [Different name] | [Date] |
-
-### 3 3 Retrospective Discussion
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-| Required question | Team discussion and actual observations |
-| --- | --- |
-| What went well | [Observation and evidence] |
-| What went wrong | [Observation and evidence] |
-| What problems occurred and what caused them | [Problem and root cause] |
-| What can be done differently in the next sprint | [Specific improvement] |
-| What lessons can we learn | [Lesson from this sprint] |
-
-| Improvement action | Performer | Reviewer | Due date | Jira key or follow up evidence |
-| --- | --- | --- | --- | --- |
-| [Action agreed by the team] | [Name] | [Different name] | [Date] | [Reference] |
+**Planned discussion:** Review the PA2 report package and discuss the sprint outcome and retrospective questions. Meeting results and retrospective answers will be recorded after the meeting.
 
 ## 4 Jira Task Evidence
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-> Include screenshots showing actual task assignments and progress in this sprint. Use readable screenshots, captions, and capture dates. Add images only after creating the referenced files, and confirm they appear in the final PDF.
+**Jira status captured 2026-10-23 at 15:43 ICT:** The Sprint 2 - PA2 backlog shows 14 work items, all currently **In Review**. The team plans to transition the work items to **Done** after the final submission package is finalized. This is a planned status update; the attached screenshot records the current Jira state.
+
+**Jira avatar initials in the screenshot (matched to the Group 07 roster):** TD — Le Duy Tai; LK — Lam Tuan Khanh; N — Nguyen Quang Huy; PN — Phan Le Thanh Nhan; TN — Tran Ngoc Truc Ly.
 
 | Evidence ID | Capture date | Screenshot file | What is shown | Related Jira keys |
 | --- | --- | --- | --- | --- |
-| J01 | [Date] | [Relative path] | [Assignments] | [Keys] |
-| J02 | [Date] | [Relative path] | [Progress and status] | [Keys] |
+| J01 | 2026-10-23 15:43 ICT (UTC+07:00) | evidence/jira/J01-jira-sprint-2-2026-10-23.png | Sprint 2 - PA2 dates (12-25 Oct), 14 work items, all In Review | SCRUM-16 to SCRUM-29 |
 
-[Insert a Markdown image for each screenshot using the pattern below, then remove the code fence.]
-
-```markdown
-![J01 Jira task assignments captured YYYY-MM-DD](evidence/jira/your-screenshot.png)
-```
+![J01 Jira Sprint 2 backlog captured 2026-10-23](evidence/jira/J01-jira-sprint-2-2026-10-23.png)
 
 ## 5 Progress and Issues
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-[Summarize verified progress against the sprint goal. Explain material schedule differences, blockers, and agreed responses. Keep the status consistent with Jira and the Project Plan.]
+The team meetings held during Sprint 2 focused on discussing the contents to prepare for the PA2 report. All five members attended each meeting, and no issues or blockers were reported. The Sprint Review and Retrospective is planned for 2026-10-25 and has not yet taken place. The Jira screenshot captured on 2026-10-23 shows all 14 Sprint 2 work items in **In Review**.
 
-| Issue or risk | Effect on sprint | Response | Performer | Reviewer | Due date |
-| --- | --- | --- | --- | --- | --- |
-| [Issue] | [Impact] | [Action] | [Name] | [Different name] | [Date] |
-
-## Appendix A AI Usage Notes
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-[Identify AI assistance, the relevant entry IDs in 04-AI-Usage-Report.md, independently written meeting records, validation, and evidence.]
