@@ -19,15 +19,16 @@ Performed by: [Tran Ngoc Truc Ly] | Reviewed by: [Different name] | Edited by: [
 
 This document presents the overall vision of **Nexus CRM**, a web application that helps educational organizations manage their admissions activities. It defines the problem to be solved, the stakeholders and target users, their main needs, the intended product features, and the quality requirements. The document is intended to give clients an overview of the product, help users assess how well it addresses their needs, and help the development team agree on a common direction. Within the scope of this course project, the five team members primarily use it to establish a shared understanding of the product and guide requirements analysis, design, development, and testing. It also helps the instructor and teaching assistants understand the team's direction, evaluate the project, and provide feedback for further improvement.
 
-### 1 2 References
+### 1.2 References
+
 Performed by: [Tran Ngoc Truc Ly] | Reviewed by: [Different name] | Edited by: [Tran Ngoc Truc Ly]
 
 | ID | Source | Location | Relevance |
-| --- | --- | --- | --- |
-| REF01 | Group 07 PA1 Project Proposal (2026) | Submitted PA1 Project Report, Section 1 (verify repository path before submission) | Original eight functional groups, user roles, and AI Email Draft Assistant. |
-| REF02 | Group 07 PA1 Existing App Survey (2026 submitted version) | Submitted PA1 Project Report, Sections 2.1–2.4; see PA2 Vision Section 3.5 for disclosed wording clarifications (verify repository path) | Observed OnePageCRM and HubSpot screenshots, capabilities, and limitations. |
-| REF03 | Nexus_CRM backend implementation plan and approved decision log | `BACKEND_VIBECODE_CONTRACT.md` v2.0 (2026-10-04), `BACKEND_WORKLOG.md`; see BE-12, BE-24, BE-31, BE-43 and G1–G9 | Approved Admin access model, fixed stages, placement/trial appointments, CSV/Excel import, AI draft scope, and proposed delivery milestones. |
-
+|---|---|---|---|
+| REF01 | PA1 Project Proposal | [PA1 Report – Section 1](../PA1/PA1_report.md) | Defines the original project objectives, target users, scope, and proposed features of Nexus CRM. |
+| REF02 | PA1 Existing App Survey | [PA1 Report – Section 2](../PA1/PA1_report.md) | Provides the survey results of OnePageCRM and HubSpot CRM, including their features, strengths, limitations, and differences relevant to Nexus CRM. |
+| REF03 | OnePageCRM Official Website | [OnePageCRM Features](https://www.onepagecrm.com/features/) | Provides information about contact management, follow-up activities, task management, and sales pipelines. |
+| REF04 | HubSpot CRM Official Website | [HubSpot CRM](https://www.hubspot.com/products/crm) | Provides information about contact management, task assignment, sales pipelines, and CRM reporting capabilities. |
 ## 2 Positioning
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
