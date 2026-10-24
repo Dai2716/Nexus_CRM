@@ -24,9 +24,7 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
 | Entry ID | Member | Tool and provider | Version or model | Platform | Access date and hour with timezone | Purpose | Affected files or sections | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AI01 | [Requesting member] | Codex / OpenAI | [Verify displayed model or record if unavailable] | Codex desktop app | 2026-10-19 00:38 ICT UTC+07:00 | Suggest PA2 report structure and formatting | Initial Markdown report templates | [Saved chat or screenshots] |
-| AI02 | [Requesting member] | Codex / OpenAI | [Verify displayed model] | Codex desktop app | 2026-10-19 [Verify hour from chat history] ICT UTC+07:00 | Read Weekly Reports and identify PA2 resource files | Explanation in this conversation | [Saved chat or screenshots] |
-| AI03 | [Requesting member] | Codex / OpenAI | [Verify displayed model] | Codex desktop app | 2026-10-19 01:02 ICT UTC+07:00 | Prepare submission folder and update blank templates | This folder structure, Weekly Report template, and supporting templates | [Saved chat or screenshots] |
+| AI01 | Tran Ngoc Truc Ly | ChatGPT / OpenAI | GPT-6 Astra | ChatGPT web | 20260-10-22;  21:38 ICT UTC+07:00  | Understand PA2 requirements, draft and revise the FE1 sections of the Vision Document, and translate the content into English Markdown. | 02-Vision-Document.md: Sections 1.1, 1.2, 2.1, 2.2, and 3.1–3.4. | [Chat history](https://chatgpt.com/share/6adc5281-29bc-83ec-8b9d-bac93a6235d7) |
 
 ### A2 AI01 Detailed Record
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
@@ -58,37 +56,39 @@ Initial section headings, blank tables, fill in prompts, a generic Mermaid workf
 ### A3 Additional Usage Record
 Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
-Entry ID: [AI02, AI03, or another usage].
+Entry ID: AI01
 
-Tool, provider, version, and platform: [Details].
+Tool, provider, version, and platform: ChatGPT / OpenAI / GPT-6 Astra / ChatGPT web.
 
-Access date and hour with timezone: [Timestamp].
+Access date and hour with timezone: 20260-10-22; 21:38 ICT UTC+07:00.
 
-User or member: [Name].
+User or member: Tran Ngoc Truc Ly.
 
-Purpose and affected sections: [Details].
+Purpose and affected sections: Understand the PA2 requirements and prepare the FE1 sections of 02-Vision-Document.md, including Sections 1.1, 1.2, 2.1, 2.2, and 3.1–3.4.
 
 **Exact prompt**
 
 ```text
-[Paste the exact prompt. Preserve follow up prompts in the linked history.]
+vậy việc của tôi là trả lời các câu hỏi việc của bạn là diễn đạt lại để tôi xem xét
 ```
+
+This excerpt records the student's instruction for the collaboration. The full prompts, follow-up requests, and AI responses are available in the linked chat history.
 
 **AI generated content**
 
-[Describe the exact contribution and link the saved output.]
+The AI explained the assignment requirements, suggested draft content and tables, rephrased the student's ideas, and translated the revised content into English Markdown.
 
 **Independent student contribution**
 
-[State what the member did independently.]
+The student supplied project information and initial ideas, defined the intended users and product scope, provided the team's PA1 report and Vision draft, and selected the content to include in the report.
 
 **Student editing and validation**
 
-[Record revisions, authoritative references, actual tests or checks, and reviewer.]
+The student reviewed the drafts against the supplied project documents, requested changes to the scope and wording, and checked the revised content before selecting it for the report. Revisions included the intended audience, user roles, competitor comparison, and supported usage environment.
 
 **Evidence**
 
-[Chat export, screenshot, or history link.]
+[Chat history](https://chatgpt.com/share/6adc5281-29bc-83ec-8b9d-bac93a6235d7)
 
 > Duplicate this record for all usages and all members. Remove unused records before submission.
 
@@ -104,5 +104,4 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 
 | Evidence ID | Related usage | File or link | What it demonstrates |
 | --- | --- | --- | --- |
-| EAI01 | AI01 | [Path or URL] | Template request and generated output |
-| [ID] | [Usage ID] | [Path or URL] | [Description] |
+| EAI01 | AI01 | [Chat history](https://chatgpt.com/share/6adc5281-29bc-83ec-8b9d-bac93a6235d7) | Prompts, AI-generated drafts, student feedback, revisions, and English Markdown content for the FE1 sections of the Vision Document. |
