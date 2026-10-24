@@ -1,145 +1,18 @@
 # AI Usage Report
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai | Reviewed by: All of 5 members | Edited by: Le Duy Tai
 
 | Field | Value |
 | --- | --- |
-| Project and group | [Project name] / [Group ID] |
-| Reporting period | [Sprint start] to [Sprint end] |
-| Report date | [Date] |
+| Project and group | Nexus CRM / Group 07 |
+| Reporting period | 2026-10-12 to 2026-10-25 |
+| Report date | 2026-10-24 |
 
-## 1 Declaration
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-The team used AI assistance to prepare the report template structure and to draft measurable non-functional requirements for the PA2 vision document. Team members must add any other AI usage and complete the unknown fields below before submission.
-
-> Keep this declaration truthful. This template itself involved AI assistance. Include all actual usages, preserve prompts and outputs, and have the team review and validate the material before submitting.
-
-## Appendix A AI Usage Notes
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-### A1 Usage Register
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-> Add one entry per actual usage. The first entry records the template preparation in this conversation. Complete unknown fields from the interface and saved history rather than guessing.
-
-| Entry ID | Member | Tool and provider | Version or model | Platform | Access date and hour with timezone | Purpose | Affected files or sections | Evidence |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AI01 | [Requesting member] | Codex / OpenAI | [Verify displayed model or record if unavailable] | Codex desktop app | 2026-10-19 00:38 ICT UTC+07:00 | Suggest PA2 report structure and formatting | Initial Markdown report templates | [Saved chat or screenshots] |
-| AI02 | [Requesting member] | Codex / OpenAI | [Verify displayed model] | Codex desktop app | 2026-10-19 [Verify hour from chat history] ICT UTC+07:00 | Read Weekly Reports and identify PA2 resource files | Explanation in this conversation | [Saved chat or screenshots] |
-| AI03 | [Requesting member] | Codex / OpenAI | [Verify displayed model] | Codex desktop app | 2026-10-19 01:02 ICT UTC+07:00 | Prepare submission folder and update blank templates | This folder structure, Weekly Report template, and supporting templates | [Saved chat or screenshots] |
-| AI04 | Lam Tuan Khanh | Codex / OpenAI | GPT-6 (verify displayed model) | Codex desktop app | 2026-10-21 13:09 ICT UTC+07:00 | Draft measurable non-functional requirements and record AI use | 02-Vision-Document.md, Section 6; this report, declaration and usage register | https://chatgpt.com/s/cx_6ad8575d03308191b3227a93d29715a8 |
-
-### A2 AI01 Detailed Record
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-**Prompt used**
-
-```text
-đây là PA2, tôi cần bạn tạo template cho report lần này
-```
-
-Attached context: PA2-2026.pdf and AI Usage Guidelines.pdf.
-
-**AI generated content**
-
-Initial section headings, blank tables, fill in prompts, a generic Mermaid workflow scaffold, and packaging instructions for PA2 report templates.
-
-**Independent student work**
-
-[Identify the project facts, planning decisions, feature descriptions, requirements, implementation, meeting records, and evidence independently supplied by team members. Complete this after the work occurs.]
-
-**Editing and validation**
-
-[State who compared the template with the assignment, what was changed, and how the completed report content was validated. Do not claim checks that have not occurred.]
-
-**Prompt and output evidence**
-
-[Path or link to a genuine export or screenshots of the conversation, including the generated output.]
-
-### A3 Additional Usage Record
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-Entry ID: [AI02, AI03, or another usage].
-
-Tool, provider, version, and platform: [Details].
-
-Access date and hour with timezone: [Timestamp].
-
-User or member: [Name].
-
-Purpose and affected sections: [Details].
-
-**Exact prompt**
-
-```text
-[Paste the exact prompt. Preserve follow up prompts in the linked history.]
-```
-
-**AI generated content**
-
-[Describe the exact contribution and link the saved output.]
-
-**Independent student contribution**
-
-[State what the member did independently.]
-
-**Student editing and validation**
-
-[Record revisions, authoritative references, actual tests or checks, and reviewer.]
-
-**Evidence**
-
-[Chat export, screenshot, or history link.]
-
-> Duplicate this record for all usages and all members. Remove unused records before submission.
-
-### A3 Additional Usage Record
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-Entry ID: AI04.
-
-Tool, provider, version, and platform: Codex, OpenAI, GPT-6 (verify displayed model), Codex desktop app.
-
-Access date and hour with timezone: 2026-10-21 13:09 ICT (UTC+07:00).
-
-User or member: [Requesting member; complete from team records].
-
-Purpose and affected sections: Prepare an initial set of measurable non-functional requirements for PA2 Section 6, using the project vision and backend requirements as context; update this report to disclose the assistance.
-
-**Exact prompt**
-
-```text
-Define measurable non functional requirements in C:\Users\Khanh\source\repos\Nexus_CRM\docs\management\PAs\PA2\02-Vision-Document.md
-create first draft, fill in the .mds
-```
-
-**AI generated content**
-
-Drafted NFR01–NFR07 for accessibility, performance, security/access control, browser compatibility, reliability/data integrity, AI responsiveness, and auditability. Proposed verification methods and rationales, and updated the declaration and register in this report. The exact contribution is in Section 6 of 02-Vision-Document.md and the AI04 entry here.
-
-**Independent student contribution**
-
-[Identify project facts, targets selected or revised by the team, and other independent work. The draft used the existing project vision and BE-01 requirements as context; team ownership and review are pending.]
-
-**Student editing and validation**
-
-[Have the team check feasibility, scope, test environment, standards applicability, and each target; record reviewer, changes, and actual verification. No implementation tests are claimed by this draft.]
-
-**Evidence**
-
-https://chatgpt.com/s/cx_6ad8575d03308191b3227a93d29715a8
-
-### A4 Team Review
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-| Member | Own AI usages recorded | Own content checked and understood | Reviewer | Review date | Outstanding corrections |
-| --- | --- | --- | --- | --- | --- |
-| [Name] | [Entry IDs] | [Actual check] | [Different name] | [Date] | [Items or none] |
-
-## Appendix B Evidence Index
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-| Evidence ID | Related usage | File or link | What it demonstrates |
-| --- | --- | --- | --- |
-| EAI01 | AI01 | [Path or URL] | Template request and generated output |
-| [ID] | [Usage ID] | [Path or URL] | [Description] |
+| Entry ID | Member | Tool and provider | Version or model | Platform and access time | Purpose | Affected files or sections | AI contribution | Student contribution and validation | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AI01 | Tran Ngoc Truc Ly | ChatGPT / OpenAI | GPT-6 Astra | ChatGPT web; 2026-10-22 21:38 ICT (UTC+07:00) | Understand PA2 requirements, draft and revise the FE1 sections of the Vision Document, and translate the content into English Markdown. | `02-Vision-Document.md`: Sections 1.1, 1.2, 2.1, 2.2, and 3.1–3.4. | Explained requirements, suggested and rephrased draft content, and translated student-provided ideas into English Markdown. | Ly supplied project information, initial ideas, PA1 report, and Vision draft; requested revisions and selected the content for the report. | [Chat history](https://chatgpt.com/share/6adc5281-29bc-83ec-8b9d-bac93a6235d7) |
+| AI02 | Nguyen Quang Huy | ChatGPT / OpenAI | Model version not shown in evidence | OpenAI ChatGPT; individual access time not shown. PDF export header: 2026-10-24 14:46; timezone not shown. | Compare F01 with Vision Section 4.1 and review Manager/Counselor permissions and assumptions A01/A02. | Vision Document, Section 4.1 and assumptions A01/A02; Project Plan role and pipeline-stage consistency. | Identified inconsistencies and proposed replacement wording and a permission matrix. It also suggested retaining Admin; that suggestion was not adopted. | Huy supplied the project materials and later confirmed the two-role model: Manager and Counselor. | Shared conversation, pages 1–5: [link](https://chatgpt.com/share/6adc6091-ce7c-83ec-b710-c28207a8f15d) |
+| AI03 | Nguyen Quang Huy | ChatGPT / OpenAI | Model version not shown in evidence | OpenAI ChatGPT; individual access time not shown. PDF export header: 2026-10-24 14:46; timezone not shown. | Review the Product Features draft for feature coverage, business rules, enrollment workflow, and Alternatives and Competition wording. | Product Features draft; nine feature groups and related workflow and competitor descriptions. | Suggested corrections about roles, imports, pipeline stages, courses/intakes, placement or trial appointments, enrollment conditions, AI email purposes, workflow order, and competitor claims. | Huy provided the draft and directed revisions to retain the two-role model; the AI suggestions were treated as review input. | Shared conversation, pages 5–9: [link](https://chatgpt.com/share/6adc6091-ce7c-83ec-b710-c28207a8f15d) |
+| AI04 | Le Duy Tai | Codex / OpenAI | Not available in the saved history | Codex desktop app; 2026-10-19 00:38 ICT (UTC+07:00), as shown in the conversation | Analyze the team assignment and plan Jira tasks with assignees, reviewers, deadlines, deliverables, dependencies, and acceptance criteria; review the Jira sprint and task details, identify incorrect statuses or assignees, and recommend corrections. | `PA2_Phan_cong_nhom_5_thanh_vien.pdf`; Jira Sprint 2 board and task descriptions, especially SCRUM-26 to SCRUM-29. | Analyzed the assignment, provided step-by-step task planning guidance, reviewed Jira task details, and recommended corrective actions for status and assignee discrepancies. | Tai provided the assignment and Jira screenshot and used the guidance to plan and check the Jira work items. | [Conversation](https://chatgpt.com/s/cx_6adc808b5e208191950f9e5a8edbc6d0); assignment PDF and Jira screenshot supplied by the user. |
+| AI05 | Lam Tuan Khanh | Codex / OpenAI | GPT-6 | Codex desktop app; 2026-10-21 13:09 ICT (UTC+07:00) | Draft measurable non-functional requirements and record AI use. | `02-Vision-Document.md`, Section 6; `04-AI-Usage-Report.md`. | Drafted measurable non-functional requirements for the Vision Document and documented the assistance in the AI usage report. | The available usage record does not specify which proposed requirements Khanh revised or how the final targets were validated. | [Chat history](https://chatgpt.com/s/cx_6ad8575d03308191b3227a93d29715a8) |
+| AI06 | Phan Le Thanh Nhan | ChatGPT / OpenAI | GPT-6 | ChatGPT web; 2026-10-14 20:57 ICT (UTC+07:00) | Explore assignment requirements and define the project scope, functional groups, target users, and appropriate AI features. | `PA2-2026.pdf`; `01-Project-Plan.md`, Sections 2 and 3. | Analyzed the assignment and discussed project scope, functional groups, target users, and AI features. | Independent edits and validation are not detailed in the supplied usage record. | [Chat history](https://chatgpt.com/share/6adc7e70-48a4-83ec-a855-d927a05fa9fa) |
+| AI07 | Phan Le Thanh Nhan | ChatGPT / OpenAI | GPT-6 | ChatGPT web; 2026-10-17 22:58 ICT (UTC+07:00) | Analyze and evaluate project features based on user needs, emphasizing practical value over basic CRUD functionality. | `02-Vision-Document.md`, Section 4. | Analyzed project features in relation to user needs and practical value. | Independent edits and validation are not detailed in the supplied usage record. | [Chat history](https://chatgpt.com/share/6adc7e70-48a4-83ec-a855-d927a05fa9fa) |

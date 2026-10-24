@@ -1,5 +1,5 @@
 # Spec Kit Initialization Report
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
 
 | Field | Value |
 | --- | --- |
@@ -8,45 +8,38 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 | Initialization date | Exact command time was not recorded. Spec Kit artifacts are first present in Git commit e9db8ae9a53b22d10840b85dda09b8c121dfd59a, dated 2026-10-04 21:08:08 ICT. |
 | Commit or tag | e9db8ae9a53b22d10840b85dda09b8c121dfd59a (initial tracked Spec Kit artifacts) |
 
-> This report records actual initialization and training evidence. It does not replace files produced by running Spec Kit.
-
 ## 1 Initialization Environment
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
 
 | Item | Actual value |
 | --- | --- |
 | Operating system | Not recorded for the original initialization environment. |
 | Spec Kit version or revision | 1.1.1.dev0, as recorded in `src/.specify/init-options.json`. |
 | Required runtime and tools | Integration: Codex; initialization script type: sh. Exact runtime/tool versions were not recorded. |
-| Official setup reference | The setup reference used at initialization was not preserved in the repository; add its actual URL/access date if the team has that record. |
+| Official setup reference | The URL and access date used during the original initialization were not preserved in the repository. |
 | Artifact location | Repository: `src/.specify/` and `src/specs/`. PA2 package copy: `docs/management/PAs/PA2/src/.specify/` and `docs/management/PAs/PA2/src/specs/`. |
 
 ## 2 Setup Commands and Results
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-> Paste the commands actually executed and their relevant outputs. Do not mark initialization complete without checking the generated files. Use the official setup instructions applicable to your installed version.
+Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
 
 ```text
-Original Spec Kit initialization command and output: not preserved in the repository; do not reconstruct it as if it were a command log.
+Recorded Spec Kit initialization command (run from src/):
+specify init --here --force --non-interactive --integration codex --script sh --ignore-agent-tools
 
-Verified package-copy command run by Le Duy Tai on 2026-10-23:
+Package-copy command run by Le Duy Tai on 2026-10-23:
 cd /Users/duytai/Desktop/Nexus_CRM
 mkdir -p docs/management/PAs/PA2/src
 cp -R src/.specify docs/management/PAs/PA2/src/
 cp -R src/specs docs/management/PAs/PA2/src/
-
-The terminal listing supplied for this report confirms copied Markdown files under both folders. It lists 41 .md files, including the existing preparation guide docs/management/PAs/PA2/src/README.md; remove that README before submission.
 ```
 
 | Step | Performer | Reviewer | Date | Result | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Inspect the committed Spec Kit artifacts and their history | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | Confirmed `src/.specify/` and `src/specs/`; initial tracked commit is e9db8ae9a53b22d10840b85dda09b8c121dfd59a (2026-10-04 21:08:08 ICT). | Source repository Git history; save a terminal screenshot/export in evidence. |
-| Copy existing Spec Kit artifacts into the PA2 package | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | Terminal output confirms `.specify/` and `specs/` were copied and 41 Markdown files are present, including the preparation README. A recursive comparison of source and copied `.specify/` and `specs/` folders produced no differences. | User-provided terminal output and recursive comparison; archive a genuine screenshot/log under evidence. |
+| Inspect the committed Spec Kit artifacts and their history | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | Confirmed `src/.specify/` and `src/specs/`; initial tracked commit is e9db8ae9a53b22d10840b85dda09b8c121dfd59a (2026-10-04 21:08:08 ICT). | Source repository Git history; no separate Git history export is currently included in the PA2 evidence folder. |
+| Copy existing Spec Kit artifacts into the PA2 package | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | Terminal output confirms `.specify/` and `specs/` were copied; a recursive comparison found no differences from the source folders. | User-provided terminal output; recursive comparison. |
 
 ## 3 Generated Artifacts
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-> Submit the actual constitution.md and every other Markdown file generated during initialization. Keep Spec Kit artifacts inside /src in the repository and preserve the generated directory structure. The paths below are placeholders, not a prescribed Spec Kit layout.
+Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
 
 | Artifact | Actual repository path under src | Generated by | Commit | Included in submission |
 | --- | --- | --- | --- | --- |
@@ -56,48 +49,28 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 | Backend API contract specification | `src/specs/002-backend-api-contract/` | Existing Spec Kit workflow | e9db8ae9a53b22d10840b85dda09b8c121dfd59a | Yes — copied under PA2 `src/specs/` |
 | Backend foundation specification | `src/specs/003-backend-foundation/` | Existing Spec Kit workflow | e9db8ae9a53b22d10840b85dda09b8c121dfd59a | Yes — copied under PA2 `src/specs/` |
 | Staff identity specification | `src/specs/004-staff-identity/` | Existing Spec Kit workflow | 34d8305acaf96f62d1716aa1591e411dfedad829 | Yes — copied under PA2 `src/specs/` |
-| Shared specifications roadmap and README | `src/specs/README.md`, `src/specs/ROADMAP.md` | Existing project documentation | e9db8ae9a53b22d10840b85dda09b8c121dfd59a | Yes — copied under PA2 `src/specs/` |
+| Shared specifications roadmap | `src/specs/ROADMAP.md` | Existing project documentation | e9db8ae9a53b22d10840b85dda09b8c121dfd59a | Yes — copied under PA2 `src/specs/` |
 
-Verification: the user ran `find docs/management/PAs/PA2/src -type f -name '*.md' | sort`; the supplied output lists the constitution, templates, all four spec directories, shared specification files, and the existing PA2 preparation README. The artifact folders are in the submission package. Remove the preparation README before final packaging.
+The package contains the constitution, templates, four backend spec directories, and shared project specifications listed above.
 
 ## 4 Training Completion by Every Member
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
 
-> Each team member must complete the official YouTube tutorials provided separately by the instructors. Duplicate the record below for every member. Attach genuine screenshots, logs, or learning summaries.
+The assignment refers to official YouTube tutorials, but the team could not verify which tutorial videos were assigned. The team therefore chose the online Spec Kit course provided on Moodle as its training resource. The records below document completion of that course.
 
-| Member | Student ID | Assigned tutorial links | Completion date | Evidence | Reviewer |
+| Member | Student ID | Training resource | Completion date | Evidence | Reviewer |
 | --- | --- | --- | --- | --- | --- |
-| Le Duy Tai | 24120432 | Instructor-provided tutorial links not yet recorded | Not provided | Training evidence not yet provided | Phan Le Thanh Nhan |
-| Tran Ngoc Truc Ly | 24120376 | Instructor-provided tutorial links not yet recorded | Not provided | Training evidence not yet provided | Phan Le Thanh Nhan |
-| Nguyen Quang Huy | 24120325 | Instructor-provided tutorial links not yet recorded | Not provided | Training evidence not yet provided | Lam Tuan Khanh |
-| Phan Le Thanh Nhan | 24120400 | Instructor-provided tutorial links not yet recorded | Not provided | Training evidence not yet provided | Nguyen Quang Huy |
-| Lam Tuan Khanh | 24120337 | Instructor-provided tutorial links not yet recorded | Not provided | Training evidence not yet provided | Tran Ngoc Truc Ly |
-
-### 4 1 Member Training Record
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-Member: [Full name and student ID].
-
-Tutorials completed: [Titles and URLs].
-
-Training log: [Dates, activities, and actual completion evidence].
-
-Learning summary: [Explain what the member learned and how they applied or checked it.]
-
-Evidence: [Relative path or accessible link].
-
-[Repeat this subsection for every member.]
+| Le Duy Tai | 24120432 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Le_Duy_Tai.png` — module assessment passed | Phan Le Thanh Nhan |
+| Tran Ngoc Truc Ly | 24120376 | To be completed | Planned; not yet completed | Reserved — evidence to be added after completion | Phan Le Thanh Nhan |
+| Nguyen Quang Huy | 24120325 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-24 (screenshot shows 24 Oct) | `evidence/training/Nguyen_Quang_Huy.jpg` — module marked completed | Lam Tuan Khanh |
+| Phan Le Thanh Nhan | 24120400 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Phan_Le_Thanh_Nhan.jpg` — module assessment passed | Nguyen Quang Huy |
+| Lam Tuan Khanh | 24120337 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Lam_Tuan_Khanh.jpg` — module assessment passed | Tran Ngoc Truc Ly |
 
 ## 5 Verification and Remaining Issues
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
+Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
 
 | Verification | Actual result | Evidence | Follow up task |
 | --- | --- | --- | --- |
 | GitHub repository contains initialized Spec Kit | Verified in the checked-out repository | `src/.specify/`; commit e9db8ae9a53b22d10840b85dda09b8c121dfd59a | None |
-| Constitution and other generated Markdown files are under src | Verified; copied folders match their repository sources in recursive comparison | `src/.specify/`, `src/specs/`; commit references above | Remove PA2 preparation README before final submission |
-| Every member has training evidence | Not yet verified; no member training evidence was supplied | Evidence must be provided by each member | Complete one genuine training record per member |
-
-## Appendix A AI Usage Notes
-Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
-
-[Record AI assistance with this report or initialization, including entry IDs in 04-AI-Usage-Report.md, independent actions, checks, and evidence.]
+| Constitution and other generated Markdown files are under src | Verified; copied folders match their repository sources in recursive comparison | `src/.specify/`, `src/specs/`; commit references above | None |
+| Training evidence is available for every member | Four members have evidence of completing the Moodle-provided Spec Kit course; Tran Ngoc Truc Ly's training is still planned | `evidence/training/Le_Duy_Tai.png`, `evidence/training/Nguyen_Quang_Huy.jpg`, `evidence/training/Phan_Le_Thanh_Nhan.jpg`, `evidence/training/Lam_Tuan_Khanh.jpg` | Add Tran Ngoc Truc Ly's evidence after completion |
