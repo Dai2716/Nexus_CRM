@@ -24,8 +24,8 @@ Performed by: [Tran Ngoc Truc Ly] | Reviewed by: [Different name] | Edited by: [
 
 | ID | Source | Location | Relevance |
 | --- | --- | --- | --- |
-| REF01 | Group 07 PA1 Project Proposal (2026) | Submitted PA1 Project Report, Section 1 (verify repository path before submission) | Original eight functional groups, user roles, and AI Email Draft Assistant. |
-| REF02 | Group 07 PA1 Existing App Survey (2026 submitted version) | Submitted PA1 Project Report, Sections 2.1–2.4; see PA2 Vision Section 3.5 for disclosed wording clarifications (verify repository path) | Observed OnePageCRM and HubSpot screenshots, capabilities, and limitations. |
+| REF01 | Group 07 PA1 Project Proposal (2026) | `docs/management/PAs/PA1/PA1_report.md`, Section 1 (Project Proposal); exported copy at `docs/management/PAs/PA1/PA1_report.pdf` | Original eight functional groups, user roles, and AI Email Draft Assistant. |
+| REF02 | Group 07 PA1 Existing App Survey (2026 submitted version) | `docs/management/PAs/PA1/PA1_report.md`, Sections 2.1–2.4, with supporting screenshots under `docs/management/PAs/PA1/img/OnePageCRM/` and `docs/management/PAs/PA1/img/Hubspot/`; see PA2 Vision Section 3.5 for disclosed wording clarifications | Observed OnePageCRM and HubSpot screenshots, capabilities, and limitations. |
 | REF03 | Nexus_CRM backend implementation plan and approved decision log | `BACKEND_VIBECODE_CONTRACT.md` v2.0 (2026-10-04), `BACKEND_WORKLOG.md`; see BE-12, BE-24, BE-31, BE-43 and G1–G9 | Approved Admin access model, fixed stages, placement/trial appointments, CSV/Excel import, AI draft scope, and proposed delivery milestones. |
 
 ## 2 Positioning
@@ -144,7 +144,7 @@ Performed by: [Name] | Reviewed by: [Different name] | Edited by: [Name]
 | --- | --- | --- | --- | --- |
 | A01 | Assumption | Managers and Counselors can access the application using a supported web browser and an available network connection. | Validate during requirements review and application testing; project team. | If false, users may be unable to access the system reliably, and the supported environment may need to be revised. |
 | A02 | Assumption | Managers will create or manage staff accounts, and users will access functions according to their assigned roles and permissions. | Confirm with the team and validate against the agreed requirements; project team. | If false, account-management and access-control requirements may need to be changed. |
-| A03 | Assumption | The team can obtain access to an appropriate AI service if an external API is selected for the AI Email Draft Assistant. | Confirm the selected approach, API access, usage limits, and terms; BE1/technical team. | If false, the team may need to select another service, use a mock service for the demo, or revise the AI feature's scope. |
+| A03 | Assumption | The team can obtain access to an appropriate AI service if an external API is selected for the AI Email Draft Assistant. | Confirm the selected approach, API access, usage limits, and terms; Phan Le Thanh Nhan/technical team. | If false, the team may need to select another service, use a mock service for the demo, or revise the AI feature's scope. |
 | A04 | Assumption | The features and requirements agreed upon by the team will serve as the initial development baseline and may be refined after feedback. | Review the PA1 proposal and confirm the baseline with the team; project leader. | If false, inconsistent requirements may cause rework, schedule delays, or scope changes. |
 | D01 | Dependency | A compatible web browser and a running application hosting environment are required to access and use Nexus_CRM. | Application/deployment team; hosting details to be confirmed. | If unavailable, users will not be able to access the application. |
 | D02 | Dependency | A database or other agreed persistent-storage solution is required to retain leads, courses, interactions, tasks, student records, and enrollment information. | Backend team; database technology to be confirmed. | If unavailable, the application may not be able to persist or retrieve operational data. |
@@ -170,7 +170,7 @@ The submitted PA1 proposal (REF01) defines **eight functional groups** and descr
 | F08 | Admissions Dashboard & Reporting | Admin, Manager, Counselor | Role-appropriate admissions KPIs and personal/team oversight | Required | By PA5: G8 | **Retained and scoped:** organization, team, and personal reporting according to permissions. |
 | F09 | AI Email Draft Assistant | Counselor | Contextual email preparation with human oversight | Required | By PA5: G9 | **Refined:** purposes align with consultation, follow-up, appointment confirmation, and trial reminder (rather than every example in PA1 Section 1.4); appointment-schedule context is added; edit/copy/manual send are retained. |
 
-All nine features are within the **agreed PA5 demonstration scope**, so their Priority is listed as *Required* rather than as an unsupported internal ranking. The delivery column reflects the **proposed** G1 (PA3), G2/G4 (PA4), and full G1–G9 (PA5) milestones in REF03, not verified Jira dates. Benefiting roles and need descriptions remain readable until the owning FE1 sections supply actual `U` and `N` identifiers for cross-references.
+All nine features are within the **agreed PA5 demonstration scope**, so their Priority is listed as *Required* rather than as an unsupported internal ranking. The delivery column reflects the **proposed** G1 (PA3), G2/G4 (PA4), and full G1–G9 (PA5) milestones in REF03, not verified Jira dates. Benefiting roles and need descriptions remain readable until the owning Tran Ngoc Truc Ly sections supply actual `U` and `N` identifiers for cross-references.
 
 **Traceability to the backend feature groups**
 
