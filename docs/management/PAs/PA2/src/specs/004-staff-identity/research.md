@@ -1,7 +1,9 @@
 # Design decisions — BE-07
 
-- Reuse users.role CHECK and users.team_id for three fixed roles/one membership; separate role/
-  membership tables add no required capability. Add same-org FK and mandatory staff membership.
+- PA2 target: retain only Manager and Counselor, each with one same-organization team. Update the
+  users.role constraint and migrate any legacy Admin record to Manager through an explicit,
+  verified migration; do not silently preserve a third application role. Separate role/membership
+  tables add no required capability. Add same-org FK and mandatory staff membership.
 - Unique expression index on lower(btrim(email)) preserves original email strings; no bulk rewrite.
   Invalid/duplicate legacy data fails transactionally rather than silently changing accounts.
 - Retain bcrypt (existing cost 10); validate encoded hashes rather than invent another credential

@@ -1,0 +1,8 @@
+Member: Lam Tuan Khanh
+Author: ltk54264@gmail.com
+Period: 2026-10-12 to 2026-10-24 (Asia/Ho_Chi_Minh)
+
+781d1ec | ltk6 <ltk54264@gmail.com> | 2026-10-21T13:14:19+07:00 | docs: draft and polish vision document non functional requirements
+ docs/management/PAs/PA2/02-Vision-Document.md | 16 ++++++-----
+ docs/management/PAs/PA2/04-AI-Usage-Report.md | 39 ++++++++++++++++++++++++++-
+ 2 files changed, 47 insertions(+), 8 deletions(-)

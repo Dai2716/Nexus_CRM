@@ -1,0 +1,16 @@
+Member: Tran Ngoc Truc Ly
+Author: 24120376@student.hcmus.edu.vn
+Period: 2026-10-12 to 2026-10-24 (Asia/Ho_Chi_Minh)
+
+d7cfd29 | unknown <24120376@student.hcmus.edu.vn> | 2026-10-24T14:53:26+07:00 | doc: add AI usage documentation to 04-AI-Usage
+ docs/management/PAs/PA2/04-AI-Usage-Report.md |  29 +++++++++++++-------------
+ tran_ngoc_truc_ly.txt                         | Bin 0 -> 82434 bytes
+ 2 files changed, 14 insertions(+), 15 deletions(-)
+
+3225c35 | unknown <24120376@student.hcmus.edu.vn> | 2026-10-23T11:54:02+07:00 | hoàn thành 1.2
+ docs/management/PAs/PA2/02-Vision-Document.md | 13 +++++++------
+ 1 file changed, 7 insertions(+), 6 deletions(-)
+
+d3f1863 | unknown <24120376@student.hcmus.edu.vn> | 2026-10-23T02:12:22+07:00 | fe1: Hoan thanh phan 1.1, 2, 3.1-3.4 trong file 02-vision (pa2)
+ docs/management/PAs/PA2/02-Vision-Document.md | 69 +++++++++++++++++++--------
+ 1 file changed, 48 insertions(+), 21 deletions(-)

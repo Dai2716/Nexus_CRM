@@ -2,8 +2,9 @@
 
 - `users`: existing IDs/org/email/password_hash/full_name/role/is_active unchanged. Email nonblank,
   trimmed identity has no whitespace and exactly one @; globally unique lower(trim(email)).
-  full_name nonblank; bcrypt encoded hash cost 04–31 with 53 payload characters. Roles remain
-  admin/manager/counselor; Manager/Counselor require team_id. `(org_id,team_id)` references teams.
+  full_name nonblank; bcrypt encoded hash cost 04–31 with 53 payload characters. PA2 target roles are
+  Manager and Counselor only; both require team_id. Legacy Admin records require an explicit,
+  verified migration to Manager. `(org_id,team_id)` references teams.
 - `teams`: existing rows plus is_active boolean NOT NULL default true, updated_at NOT NULL;
   nonblank name; unique `(org_id,id)` supports the membership FK. Deleting an assigned staff
   team fails; no implicit handover or membership deletion.

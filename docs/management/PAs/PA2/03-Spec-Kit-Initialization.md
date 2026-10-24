@@ -35,8 +35,8 @@ cp -R src/specs docs/management/PAs/PA2/src/
 
 | Step | Performer | Reviewer | Date | Result | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Inspect the committed Spec Kit artifacts and their history | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | Confirmed `src/.specify/` and `src/specs/`; initial tracked commit is e9db8ae9a53b22d10840b85dda09b8c121dfd59a (2026-10-04 21:08:08 ICT). | Source repository Git history; no separate Git history export is currently included in the PA2 evidence folder. |
-| Copy existing Spec Kit artifacts into the PA2 package | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | Terminal output confirms `.specify/` and `specs/` were copied; a recursive comparison found no differences from the source folders. | User-provided terminal output; recursive comparison. |
+| Inspect the committed Spec Kit artifacts and their history | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | Confirmed `src/.specify/` and `src/specs/`; initial tracked commit is e9db8ae9a53b22d10840b85dda09b8c121dfd59a (2026-10-04 21:08:08 ICT). | Source repository Git history; member-specific exports are in `evidence/git/`. |
+| Copy existing Spec Kit artifacts into the PA2 package | Le Duy Tai | Phan Le Thanh Nhan | 2026-10-23 | `.specify/` and `specs/` were copied into the package. On 2026-10-24, the PA2 copy's staff-identity artifacts were aligned to the approved Manager/Counselor role baseline; the source repository was not changed. | User-provided terminal output; PA2 package copy. |
 
 ## 3 Generated Artifacts
 Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
@@ -51,7 +51,7 @@ Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nha
 | Staff identity specification | `src/specs/004-staff-identity/` | Existing Spec Kit workflow | 34d8305acaf96f62d1716aa1591e411dfedad829 | Yes — copied under PA2 `src/specs/` |
 | Shared specifications roadmap | `src/specs/ROADMAP.md` | Existing project documentation | e9db8ae9a53b22d10840b85dda09b8c121dfd59a | Yes — copied under PA2 `src/specs/` |
 
-The package contains the constitution, templates, four backend spec directories, and shared project specifications listed above.
+The package contains the constitution, templates, four backend spec directories, and shared project specifications listed above. The included staff-identity artifacts record the PA2 two-role target; they do not claim that the repository's older Admin-based backend permissions have already been migrated.
 
 ## 4 Training Completion by Every Member
 Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
