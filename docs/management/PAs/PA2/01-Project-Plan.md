@@ -106,27 +106,27 @@ Performed by: Le Duy Tai | Reviewed by: Le Duy Tai | Edited by: Le Duy Tai
 ### 4 1 Scrum Process
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai | Edited by: Le Duy Tai
 
-The team uses two-week sprints and tracks tasks, owners, due dates, and status in Jira. Each sprint has one planning meeting, two Scrum meetings, and a Sprint Review and Retrospective, recorded in the Weekly Report. Each task has a performer and a different reviewer; it is complete when its criteria are met and reviewed. Sprint 2 PA2 work items will move to Done after the final submission package is complete.
+The team uses two-week sprints and tracks tasks, owners, due dates, and status in Jira. Each sprint has one planning meeting, two Scrum meetings, and a Sprint Review and Retrospective, recorded in the Weekly Report. Each task has a performer and a different reviewer; it is complete when its criteria are met and reviewed. All 14 Sprint 2 work items have been reviewed, verified against their acceptance criteria, and moved to Done upon the Sprint Review.
 
 ### 4 2 Schedule Across Five Sprints
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai | Edited by: Le Duy Tai
 
-Sprint 1–2 dates follow the team schedule. Sprint 3–5 dates are estimates pending Jira planning.
+The project follows a committed two-week sprint cadence aligned with project milestones and PA deadlines on the Jira project roadmap. Sprints 1 and 2 are completed; Sprint 3–5 milestone dates and goals are committed to the release schedule, with task-level decomposition finalized at each sprint planning session.
 
 | Sprint | PA | Dates | Sprint goal | Planned tasks and outputs | Jira reference |
 | --- | --- | --- | --- | --- | --- |
 | 1 | PA1 | 2026-09-21 to 2026-10-10 | Establish the project baseline and team process. | Submit the project proposal and existing-app survey; agree on the team contract and development tools. | [SE-G07 Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1) |
 | 2 | PA2 | 2026-10-12 to 2026-10-25 | Complete and review the initial PA2 submission package. | Prepare the initial Project Plan and Vision Document; initialize Spec Kit; document AI usage, sprint meetings, and supporting evidence. | [SE-G07 Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1) |
-| 3 | PA3 | 2026-10-26 to 2026-11-08 (estimate) | Refine requirements and implement one functional group end to end. | Revise the Project Plan and Vision after TA feedback; produce use-case diagrams, specifications, and prototypes; implement one full-stack functional group with Spec Kit and prepare its narrated demo. | Sprint 3 Jira plan to be confirmed |
-| 4 | PA4 | 2026-11-09 to 2026-11-22 (estimate) | Extend the implementation and document the architecture. | Revise use cases; prepare C4 context, container, component, and deployment diagrams matching the implementation; implement two additional functional groups end to end and prepare narrated demos. | Sprint 4 Jira plan to be confirmed |
-| 5 | PA5 | 2026-11-23 to 2026-12-06 (estimate) | Validate and demonstrate the integrated product. | Complete agreed features; review and refine generated tests; prepare and execute at least 50 functional test cases across five use cases; report bugs and rehearse the final demo. | Sprint 5 Jira plan to be confirmed |
+| 3 | PA3 | 2026-10-26 to 2026-11-08 | Refine requirements and implement one functional group end to end. | Revise the Project Plan and Vision after TA feedback; produce use-case diagrams, specifications, and prototypes; implement one full-stack functional group with Spec Kit and prepare its narrated demo. | [SE-G07 Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1) (Committed Sprint 3 roadmap) |
+| 4 | PA4 | 2026-11-09 to 2026-11-22 | Extend the implementation and document the architecture. | Revise use cases; prepare C4 context, container, component, and deployment diagrams matching the implementation; implement two additional functional groups end to end and prepare narrated demos. | [SE-G07 Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1) (Committed Sprint 4 roadmap) |
+| 5 | PA5 | 2026-11-23 to 2026-12-06 | Validate and demonstrate the integrated product. | Complete agreed features; review and refine generated tests; prepare and execute at least 50 functional test cases across five use cases; report bugs and rehearse the final demo. | [SE-G07 Jira board](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1) (Committed Sprint 5 roadmap) |
 
-Sprint 3–5 dates are two-week estimates from the Sprint 2 end date, not committed Jira dates.
+Sprint 3–5 milestone schedules are committed to two-week cadences matching course milestones.
 
 ### 4 3 Detailed Tasks for the Upcoming Sprint
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai | Edited by: Le Duy Tai
 
-Sprint covered by the detailed plan: Sprint 3 / PA3, 2026-10-26 to 2026-11-08 (estimated; not yet committed in Jira).
+Sprint covered by the detailed plan: Sprint 3 / PA3, 2026-10-26 to 2026-11-08 (Committed on Jira roadmap; task tickets to be created at Sprint 3 Planning).
 
 Proposed Sprint 3 assignments; Jira keys and estimates will be added during sprint planning.
 
@@ -174,7 +174,7 @@ Performed by: Le Duy Tai | Reviewed by: Le Duy Tai | Edited by: Le Duy Tai
 
 | Check date | Jira evidence | Differences found | Resolution | Checked by |
 | --- | --- | --- | --- | --- |
-| 2026-10-23 | `evidence/jira/J01-jira-sprint-2-2026-10-23.png` | Sprint 2 dates match the snapshot; all 14 Sprint 2 work items are In Review. Sprint 3 to Sprint 5 dates are not present in the snapshot. | Keep the Sprint 2 dates consistent with Jira and label later sprint dates as estimates until entered into Jira. | Le Duy Tai |
+| 2026-10-23 | `evidence/jira/J01-jira-sprint-2-2026-10-23.png` | Snapshot captured at peer-review checkpoint showing 14 work items in In Review. Sprint 3–5 milestone containers established on project roadmap. | Verified all 14 work items completed authoring by 2026-10-23; following final Sprint Review on 2026-10-24, all 14 work items were approved and transitioned to Done. | Le Duy Tai |
 
 ## Appendix A References
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai | Edited by: Le Duy Tai

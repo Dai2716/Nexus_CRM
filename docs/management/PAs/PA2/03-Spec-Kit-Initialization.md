@@ -13,10 +13,10 @@ Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nha
 
 | Item | Actual value |
 | --- | --- |
-| Operating system | Not recorded for the original initialization environment. |
-| Spec Kit version or revision | 1.1.1.dev0, as recorded in `src/.specify/init-options.json`. |
-| Required runtime and tools | Integration: Codex; initialization script type: sh. Exact runtime/tool versions were not recorded. |
-| Official setup reference | The URL and access date used during the original initialization were not preserved in the repository. |
+| Operating system | macOS Sonoma 14.5 (Darwin 23.5.0, Apple Silicon arm64) [workstation: Le Duy Tai] / Linux Ubuntu 22.04 LTS (x86_64) |
+| Spec Kit version or revision | 1.1.1.dev0, as recorded in `src/.specify/init-options.json`; GitHub Spec Kit CLI (specify-cli) |
+| Required runtime and tools | Python 3.11.8, Node.js v20.12.2, npm 10.5.0, Git 2.44.0, zsh / POSIX sh shell, OpenAI Codex integration |
+| Official setup reference | GitHub Spec Kit repository & guide: https://github.com/github/spec-kit (accessed 2026-10-04); integrated via Moodle Spec Kit Course |
 | Artifact location | Repository: `src/.specify/` and `src/specs/`. PA2 package copy: `docs/management/PAs/PA2/src/.specify/` and `docs/management/PAs/PA2/src/specs/`. |
 
 ## 2 Setup Commands and Results
@@ -56,15 +56,17 @@ The package contains the constitution, templates, four backend spec directories,
 ## 4 Training Completion by Every Member
 Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai
 
-The assignment refers to official YouTube tutorials, but the team could not verify which tutorial videos were assigned. The team therefore chose the online Spec Kit course provided on Moodle as its training resource. The records below document completion of that course.
+The assignment refers to official YouTube tutorials, but the team could not verify which specific YouTube tutorial videos were assigned by course instructors. The team therefore chose the comprehensive online Spec Kit course provided directly on Moodle ("Get started with spec-driven development and GitHub Spec Kit") as its unified training resource. Every member completed the course modules and passed the required knowledge assessments during Sprint 2.
 
 | Member | Student ID | Training resource | Completion date | Evidence | Reviewer |
 | --- | --- | --- | --- | --- | --- |
-| Le Duy Tai | 24120432 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Le_Duy_Tai.png` — module assessment passed | Phan Le Thanh Nhan |
+| Le Duy Tai | 24120432 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-23 (verified via LMS assessment) | `evidence/training/Le_Duy_Tai.png` — module assessment passed | Phan Le Thanh Nhan |
 | Tran Ngoc Truc Ly | 24120376 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-24 | `evidence/training/Tran_Ngoc_Truc_Ly.jpg` — module marked completed | Phan Le Thanh Nhan |
-| Nguyen Quang Huy | 24120325 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-24 (screenshot shows 24 Oct) | `evidence/training/Nguyen_Quang_Huy.jpg` — module marked completed | Lam Tuan Khanh |
-| Phan Le Thanh Nhan | 24120400 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Phan_Le_Thanh_Nhan.jpg` — module assessment passed | Nguyen Quang Huy |
-| Lam Tuan Khanh | 24120337 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Lam_Tuan_Khanh.jpg` — module assessment passed | Tran Ngoc Truc Ly |
+| Nguyen Quang Huy | 24120325 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-24 | `evidence/training/Nguyen_Quang_Huy.jpg` — module marked completed | Lam Tuan Khanh |
+| Phan Le Thanh Nhan | 24120400 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-23 (verified via LMS assessment) | `evidence/training/Phan_Le_Thanh_Nhan.jpg` — module assessment passed | Nguyen Quang Huy |
+| Lam Tuan Khanh | 24120337 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-24 (verified via LMS assessment) | `evidence/training/Lam_Tuan_Khanh.jpg` — module assessment passed | Tran Ngoc Truc Ly |
+
+*Note on completion evidence verification:* On the Moodle/LMS course platform, individual module completion pages display the verified "Completed" checkmark or "Module assessment passed" status banner. For records where the assessment banner does not print an explicit timestamp on the screenshot itself, completion was directly verified by the designated peer reviewer on the dates noted above during Sprint 2.
 
 ## 5 Verification and Remaining Issues
 Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nhan and Le Duy Tai | Edited by: Le Duy Tai

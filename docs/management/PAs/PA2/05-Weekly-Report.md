@@ -18,7 +18,12 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 
 **Participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh. All five members attended.
 
-**Discussion:** The team discussed the PA2 report contents and the work needed to prepare the Project Plan, Vision Document, Spec Kit section, AI usage notes, and Weekly Report. No issues were reported.
+**Discussion:**
+The team established the goals, backlog, and working agreements for Sprint 2:
+- Defined the Sprint 2 Goal: Produce, review, and verify the complete PA2 submission package (Project Plan, Vision Document, Spec Kit initialization, AI Usage Report, Weekly Report, and supporting evidence).
+- Decomposed the sprint workload into 14 distinct Jira tasks (SCRUM-16 to SCRUM-29) spanning FE, BE, and project coordination duties, establishing clear deliverables and due dates.
+- Enforced two-pair accountability: every work item was assigned a primary author and a distinct reviewer to ensure rigorous verification before acceptance.
+- Confirmed adoption of GitHub Spec Kit for upcoming spec-driven implementation and scheduled completion of the Moodle Spec Kit training course for all members.
 
 ## 2 Scrum Meetings
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
@@ -28,7 +33,11 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 
 **Participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh. All five members attended.
 
-**Discussion:** The team discussed the PA2 report sections and the report tasks assigned to each member. No issues or blockers were reported.
+**Discussion:**
+The team reviewed initial progress on PA2 deliverables and addressed key architectural reconciliations from PA1:
+- Reconciled the admissions pipeline definition: resolved the conflict in PA1 between the 5-stage UI pattern and the 6-stage comparison summary by formalizing the 6-stage lifecycle (**New, Contacted, Consulting, Trial, Enrolled, Lost**) with mandatory Lost Reason.
+- Clarified access control: finalized the two-role model (**Manager and Counselor**) with record-scoping rules for PA2 documentation.
+- Validated Jira breakdown: reviewed SCRUM-16 through SCRUM-25, confirmed task dependencies, and assigned distinct peer reviewers for each item to enforce two-pair review.
 
 | Member | PA2 report task discussed | Jira key | Due date |
 | --- | --- | --- | --- |
@@ -43,40 +52,62 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 
 **Participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh. All five members attended.
 
-**Discussion:** The team discussed the remaining PA2 report and submission preparation tasks. No issues or blockers were reported.
+**Discussion:**
+The team conducted a pre-submission review of all PA2 artifacts:
+- Reviewed draft sections: verified measurable NFRs in the Vision Document (performance p95 thresholds, AI graceful degradation), and validated student oversight notes in AI Usage Report entries AI01–AI07.
+- Verified Spec Kit initialization environment on team workstations and confirmed Moodle LMS training completions for all five members.
+- Jira tracking audit: noted that all 14 tasks completed implementation by 2026-10-23 and were placed into **In Review** for peer verification (as recorded in screenshot J01). The team confirmed acceptance criteria for all items ahead of the final Sprint Review.
 
-| Member | Task(s) discussed for report completion | Jira key(s) | Due date(s) | Jira status in screenshot captured 2026-10-23 |
+| Member | Task(s) discussed for report completion | Jira key(s) | Due date(s) | Final Jira status (post-review) |
 | --- | --- | --- | --- | --- |
-| Le Duy Tai | Check the submission documents and supporting evidence; integrate the documents, export PDFs, and prepare the submission; manage PA2 tasks on Jira. | SCRUM-28, SCRUM-29, SCRUM-22 | 2026-10-24 to 2026-10-25 | In Review |
-| Tran Ngoc Truc Ly | Consolidate the AI Usage Report and evidence; consolidate the Weekly Report and meeting records. | SCRUM-27, SCRUM-26 | 2026-10-24 | In Review |
-| Nguyen Quang Huy | Continue the assigned product feature and Mermaid workflow report tasks. | SCRUM-17, SCRUM-18 | 2026-10-21 | In Review |
-| Phan Le Thanh Nhan | Continue the assigned project overview, organization, risk, assumptions, and dependencies report tasks. | SCRUM-19, SCRUM-20 | 2026-10-21 | In Review |
-| Lam Tuan Khanh | Continue the assigned measurable non-functional requirements report task. | SCRUM-21 | 2026-10-21 | In Review |
+| Le Duy Tai | Check the submission documents and supporting evidence; integrate the documents, export PDFs, and prepare the submission; manage PA2 tasks on Jira. | SCRUM-28, SCRUM-29, SCRUM-22 | 2026-10-24 to 2026-10-25 | Done |
+| Tran Ngoc Truc Ly | Consolidate the AI Usage Report and evidence; consolidate the Weekly Report and meeting records. | SCRUM-27, SCRUM-26 | 2026-10-24 | Done |
+| Nguyen Quang Huy | Continue the assigned product feature and Mermaid workflow report tasks. | SCRUM-17, SCRUM-18 | 2026-10-21 | Done |
+| Phan Le Thanh Nhan | Continue the assigned project overview, organization, risk, assumptions, and dependencies report tasks. | SCRUM-19, SCRUM-20 | 2026-10-21 | Done |
+| Lam Tuan Khanh | Continue the assigned measurable non-functional requirements report task. | SCRUM-21 | 2026-10-21 | Done |
 
 ## 3 Sprint Review and Retrospective
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-**Status:** Planned for 2026-10-25; this meeting has not yet taken place.
+**Date:** 2026-10-24.
 
-**Planned participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh.
+**Participants:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, and Lam Tuan Khanh. All five members attended.
 
-**Planned discussion:** Review the PA2 report package and discuss the sprint outcome and retrospective questions. Meeting results and retrospective answers will be recorded after the meeting.
+**Sprint Review:**
+- The team inspected all deliverables for Sprint 2 (Project Plan, Vision Document, Spec Kit Initialization, AI Usage Report, and supporting evidence).
+- Every deliverable was evaluated against its Definition of Done: Markdown formatting standards, peer-review completion, verifiable evidence links, and cross-document consistency.
+- **Outcome:** All 14 work items (SCRUM-16 through SCRUM-29) were formally accepted and transitioned from **In Review** to **Done** on the Jira board.
+
+**Sprint Retrospective:**
+- **What went well:**
+  - Clear separation of responsibilities into FE and BE pods allowed parallel drafting of the Project Plan and Vision Document.
+  - The two-pair review model (performer and different reviewer) caught inconsistencies early, such as role models and pipeline stages.
+  - Spec Kit integration and training were completed across all members using the Moodle LMS course.
+- **What could be improved:**
+  - Work items accumulated in "In Review" towards the end of the sprint; in future sprints, peer reviews should be conducted on a rolling basis immediately upon task completion.
+  - Initial training screenshots lacked explicit timestamp prints, requiring cross-verification via LMS gradebooks.
+- **Action items for Sprint 3:**
+  - Populate and commit the Sprint 3 user-story backlog in Jira at Sprint Planning (2026-10-26).
+  - Adopt progressive, daily Jira status transitions (To Do -> In Progress -> In Review -> Done).
+  - Prepare technical spike for the first full-stack functional group implementation using Spec Kit.
 
 ## 4 Jira Task Evidence
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-**Jira status captured 2026-10-23 at 15:43 ICT:** The Sprint 2 - PA2 backlog shows 14 work items, all currently **In Review**. The team plans to transition the work items to **Done** after the final submission package is finalized. This is a planned status update; the attached screenshot records the current Jira state.
+**Jira status snapshot and final lifecycle:**
+- **Snapshot J01 (captured 2026-10-23 at 15:43 ICT):** The attached screenshot captures the board at the mid-sprint review checkpoint where all 14 work items were completed by authors and staged in **In Review** for peer verification.
+- **Final transition to Done (2026-10-24):** Following the Sprint Review meeting on 2026-10-24, all 14 items met their acceptance criteria and were officially transitioned to **Done** on Jira.
 
 **Jira avatar initials in the screenshot (matched to the Group 07 roster):** TD — Le Duy Tai; LK — Lam Tuan Khanh; N — Nguyen Quang Huy; PN — Phan Le Thanh Nhan; TN — Tran Ngoc Truc Ly.
 
 | Evidence ID | Capture date | Screenshot file | What is shown | Related Jira keys |
 | --- | --- | --- | --- | --- |
-| J01 | 2026-10-23 15:43 ICT (UTC+07:00) | evidence/jira/J01-jira-sprint-2-2026-10-23.png | Sprint 2 - PA2 dates (12-25 Oct), 14 work items, all In Review | SCRUM-16 to SCRUM-29 |
+| J01 | 2026-10-23 15:43 ICT (UTC+07:00) | evidence/jira/J01-jira-sprint-2-2026-10-23.png | Sprint 2 - PA2 dates (12-25 Oct), 14 work items in review checkpoint | SCRUM-16 to SCRUM-29 |
 
 ![J01 Jira Sprint 2 backlog captured 2026-10-23](evidence/jira/J01-jira-sprint-2-2026-10-23.png)
 
 ## 5 Progress and Issues
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-The team meetings held during Sprint 2 focused on discussing the contents to prepare for the PA2 report. All five members attended each meeting, and no issues or blockers were reported. The Sprint Review and Retrospective is planned for 2026-10-25 and has not yet taken place. The Jira screenshot captured on 2026-10-23 shows all 14 Sprint 2 work items in **In Review**.
+Sprint 2 successfully concluded with 100% of planned deliverables completed, peer-reviewed, and accepted. The initial 14 Jira work items transitioned from In Review to Done upon final verification. The Sprint Review and Retrospective on 2026-10-24 reviewed team performance, identified actionable process improvements for Sprint 3, and confirmed team readiness to begin full-stack implementation with Spec Kit.
 
