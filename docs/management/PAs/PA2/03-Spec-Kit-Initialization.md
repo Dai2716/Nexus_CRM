@@ -61,7 +61,7 @@ The assignment refers to official YouTube tutorials, but the team could not veri
 | Member | Student ID | Training resource | Completion date | Evidence | Reviewer |
 | --- | --- | --- | --- | --- | --- |
 | Le Duy Tai | 24120432 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Le_Duy_Tai.png` — module assessment passed | Phan Le Thanh Nhan |
-| Tran Ngoc Truc Ly | 24120376 | To be completed | Planned; not yet completed | Reserved — evidence to be added after completion | Phan Le Thanh Nhan |
+| Tran Ngoc Truc Ly | 24120376 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-24 | `evidence/training/Tran_Ngoc_Truc_Ly.jpg` — module marked completed | Phan Le Thanh Nhan |
 | Nguyen Quang Huy | 24120325 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | 2026-10-24 (screenshot shows 24 Oct) | `evidence/training/Nguyen_Quang_Huy.jpg` — module marked completed | Lam Tuan Khanh |
 | Phan Le Thanh Nhan | 24120400 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Phan_Le_Thanh_Nhan.jpg` — module assessment passed | Nguyen Quang Huy |
 | Lam Tuan Khanh | 24120337 | Moodle-provided online course: Get started with spec-driven development and GitHub Spec Kit | Completion date not visible in screenshot | `evidence/training/Lam_Tuan_Khanh.jpg` — module assessment passed | Tran Ngoc Truc Ly |
@@ -73,4 +73,4 @@ Performed by: Le Duy Tai and Phan Le Thanh Nhan | Reviewed by: Phan Le Thanh Nha
 | --- | --- | --- | --- |
 | GitHub repository contains initialized Spec Kit | Verified in the checked-out repository | `src/.specify/`; commit e9db8ae9a53b22d10840b85dda09b8c121dfd59a | None |
 | Constitution and other generated Markdown files are under src | Verified; copied folders match their repository sources in recursive comparison | `src/.specify/`, `src/specs/`; commit references above | None |
-| Training evidence is available for every member | Four members have evidence of completing the Moodle-provided Spec Kit course; Tran Ngoc Truc Ly's training is still planned | `evidence/training/Le_Duy_Tai.png`, `evidence/training/Nguyen_Quang_Huy.jpg`, `evidence/training/Phan_Le_Thanh_Nhan.jpg`, `evidence/training/Lam_Tuan_Khanh.jpg` | Add Tran Ngoc Truc Ly's evidence after completion |
+| Training evidence is available for every member | All members have evidence of completing the Moodle-provided Spec Kit course | `evidence/training/Le_Duy_Tai.png`, `evidence/training/Nguyen_Quang_Huy.jpg`, `evidence/training/Phan_Le_Thanh_Nhan.jpg`, `evidence/training/Lam_Tuan_Khanh.jpg`, `evidence/training/Tran_Ngoc_Truc_Ly.jpg` | None |
