@@ -78,7 +78,7 @@ Target errors retain existing `message/details` compatibility and add stable `co
 | 401 | UNAUTHENTICATED | Missing/invalid/expired/revoked session, inactive identity or invalid login; refresh private request once, then login |
 | 403 | FORBIDDEN | Authenticated role/action denied, or rejected cookie origin/marker; no refresh retry |
 | 404 | NOT_FOUND | Missing or outside-scope resource, or unknown route; no existence disclosure |
-| 409 | CONFLICT | Duplicate/stale state/last Admin/capacity invariant; refetch or correct input, no automatic mutation retry |
+| 409 | CONFLICT | Duplicate/stale state/last active Manager/capacity invariant; refetch or correct input, no automatic mutation retry |
 | 413 | PAYLOAD_TOO_LARGE | Body/upload limit exceeded |
 | 429 | RATE_LIMITED | Login/AI quota; bounded Retry-After in seconds |
 | 500 | INTERNAL_ERROR | Generic message plus request ID; filtered server log |

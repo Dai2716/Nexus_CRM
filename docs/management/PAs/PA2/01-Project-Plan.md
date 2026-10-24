@@ -32,7 +32,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Nguyen Quang Huy and Le Duy Tai 
 | ID | Project goal | Success measure |
 | --- | --- | --- |
 | G01 | Centralize lead and student-related information for admissions activities. | Authorized users can create, view, and update records according to their permissions.                                                  |
-| G02 | Support the tracking of leads through the admissions pipeline.             | Users can track records across the defined admission stages: New, Contacted, Consulting, Enrolled, and Lost.                           |
+| G02 | Support the tracking of leads through the admissions pipeline.             | Users can track records across the six predefined admission stages: New, Contacted, Consulting, Trial, Enrolled, and Lost.              |
 | G03 | Improve the efficiency of admissions communication and follow-up.          | Users can record interactions, manage follow-up tasks, and use the AI Email Draft Assistant to prepare email drafts for manual review. |
 | G04 | Provide an integrated web application for admissions management.           | The agreed project features can be demonstrated and checked against their acceptance criteria by PA5.                                  |
 
@@ -40,7 +40,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Nguyen Quang Huy and Le Duy Tai 
 Performed by: Phan Le Thanh Nhan | Reviewed by: Nguyen Quang Huy and Le Duy Tai | Edited by: Phan Le Thanh Nhan
 
 **In scope:** 
-- User authentication and account management for Managers and Counselors.
+- User authentication and account management for the two application roles only: Managers and Counselors. Managers administer staff accounts and permissions within their authorized scope.
 - Team and assignment management.
 - Lead management and admissions pipeline tracking.
 - Course management.

@@ -1,15 +1,17 @@
 # Feature Specification: Staff identity foundation
 
-**Branch:** `feat/staff-identity` | **Created:** 2026-10-04 | **Status:** Implemented; user review pending
-**Scope:** BE-07–10; depends on accepted BE-06. Sources: backend contract BE-07,
-approved DEC-01/02/08, and the BE-03 session contract. BE-11–17 remain future work.
+**Branch:** `feat/staff-identity` | **Created:** 2026-10-04 | **Status:** Existing baseline implemented; PA2 role alignment pending
+**Scope:** BE-07–10; depends on accepted BE-06. This PA2 copy follows the approved two-role target:
+Manager and Counselor only. It supersedes the earlier Admin/Manager/Counselor model in the referenced
+backend contract; backend permissions and legacy role data require migration before implementation
+can claim alignment. BE-11–17 remain future work.
 
 ## User Scenarios & Testing
 
 ### US1 — Preserve and validate staff identity (P1)
-As an administrator, I need one identifiable staff account per email and valid team membership.
-Acceptance: case/space variants cannot create another account; Manager/Counselor require one
-team from their organization; Admin may have none. Existing IDs, passwords and business rows
+As a Manager, I need one identifiable staff account per email and valid team membership.
+Acceptance: case/space variants cannot create another account; Manager and Counselor accounts require one
+team from their organization. Existing IDs, passwords and business rows
 survive upgrade. Invalid legacy accounts stop the upgrade without partial changes.
 
 ### US2 — Prepare revocable sessions (P1)
@@ -19,8 +21,8 @@ to sessions; a credential cannot link to another user's session. Credentials are
 BE-07 prepares storage; BE-08–10 implement issuance and enforcement below.
 
 ### US3 — Bootstrap safely (P1)
-As the operator, I need to create the initial administrator deliberately, without public signup.
-Acceptance: explicit opt-in and valid credentials create one Admin; a repeat preserves identity
+As the authorized operator, I need to bootstrap the initial Manager deliberately, without public signup.
+Acceptance: explicit opt-in and valid credentials create one Manager; a repeat preserves identity
 and password; conflicting/partial/multiple-organization states fail without creating rows.
 Synthetic demo/role fixtures remain repeatable and never overwrite real credentials.
 
@@ -43,16 +45,16 @@ secure policy, matching clearing attributes, and responses/logs expose no creden
 ### Edge cases
 Duplicate normalized legacy email; blank email/name; malformed password/token hash;
 missing or cross-organization team; expired/revoked refresh credentials; concurrent bootstrap;
-existing staff without the requested Admin; demo seed alongside existing non-demo organization.
+existing staff without the requested Manager; demo seed alongside existing non-demo organization.
 
 ## Requirements
 
 - **FR-001:** Enforce normalized unique account email, nonblank identity, supported roles,
   password hashes and active state; preserve valid legacy data. No automatic conflict repair.
-- **FR-002:** Manager/Counselor require one same-organization team; Admin team is optional.
+- **FR-002:** Manager and Counselor are the only application roles; both require one same-organization team.
 - **FR-003:** Store session owner/expiry/revocation and associate existing hashed refresh credentials
   without losing data; reject malformed hashes and mismatched session owners.
-- **FR-004:** Explicit bootstrap creates only the initial active Admin with operator credentials;
+- **FR-004:** Explicit bootstrap creates only the initial active Manager with operator credentials;
   repeats are no-ops, conflicts and invalid input leave no partial data and reveal no secrets.
 - **FR-005:** Demo seed and multi-role/two-team/inactive fixtures stay isolated and repeatable;
   no password resets, extra organizations in a populated application, or shared-data test cleanup.
@@ -71,13 +73,15 @@ existing staff without the requested Admin; demo seed alongside existing non-dem
 
 ## Key Entities
 Staff account, team membership (one team on the account), session, hashed refresh credential,
-organization boundary. Three fixed roles; no editable role catalog or new tenant management.
+organization boundary. Two fixed application roles, Manager and Counselor; no Admin application role,
+editable role catalog, or new tenant management. Legacy Admin records require an explicit, verified
+migration to Manager before the role model can be considered aligned.
 
 ## Success Criteria
 - **SC-001:** All specified invalid identities/memberships/credentials are rejected in isolated tests.
 - **SC-002:** Valid legacy identity and credential fields compare equal before/after upgrade;
   a failed upgrade leaves earlier data and applied-version history unchanged.
-- **SC-003:** Repeated/concurrent bootstrap produces one Admin and preserves the original password.
+- **SC-003:** Repeated/concurrent bootstrap produces one Manager and preserves the original password.
 
 - **SC-004:** Real-password integration cases cover login/identity/rate/refresh/logout/password
   change, expiry/inactive/stale-role and CSRF/cookies with no auth bypass; repeat suite cleans up.
