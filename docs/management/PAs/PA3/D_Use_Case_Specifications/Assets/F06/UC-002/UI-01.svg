@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; fill-opacity: 0.45; }
+      .modal { fill: #ffffff; rx: 8px; stroke: #e2e8f0; stroke-width: 1; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+      .input-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .primary-btn { fill: #4f46e5; rx: 6px; }
+      .primary-btn-text { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .cancel-btn { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .cancel-btn-text { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .text-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      .text-val { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1e293b; }
+      .text-hint { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Dimmed Background Overlay -->
+  <rect width="960" height="620" class="bg" />
+
+  <!-- Modal Dialog -->
+  <rect x="230" y="70" width="500" height="480" class="modal" />
+
+  <!-- Header -->
+  <text x="260" y="108" class="text-title">Tạo công việc theo dõi (Follow-up Task)</text>
+  <text x="700" y="106" font-family="sans-serif" font-size="16" fill="#94a3b8" cursor="pointer">✕</text>
+  <line x1="230" y1="126" x2="730" y2="126" stroke="#f1f5f9" stroke-width="1" />
+
+  <!-- Field 1: Task Title -->
+  <text x="260" y="152" class="text-label">Tiêu đề công việc <tspan fill="#ef4444">*</tspan></text>
+  <rect x="260" y="162" width="440" height="36" class="input-box" />
+  <text x="272" y="185" class="text-val">Gọi điện xác nhận lịch thi Placement Test IELTS</text>
+
+  <!-- Field 2: Assignee & Priority -->
+  <text x="260" y="222" class="text-label">Người thực hiện (Assignee)</text>
+  <rect x="260" y="232" width="210" height="36" class="input-box" />
+  <text x="272" y="255" class="text-val">TVV Quang Huy (Tôi)</text>
+
+  <text x="490" y="222" class="text-label">Mức độ ưu tiên <tspan fill="#ef4444">*</tspan></text>
+  <rect x="490" y="232" width="210" height="36" class="input-box" />
+  <rect x="502" y="242" width="56" height="18" rx="3" fill="#fee2e2" />
+  <text x="510" y="255" fill="#b91c1c" font-family="sans-serif" font-size="11" font-weight="600">Cao (High)</text>
+
+  <!-- Field 3: Deadline Date & Time -->
+  <text x="260" y="292" class="text-label">Hạn chót hoàn thành (Due Date &amp; Time) <tspan fill="#ef4444">*</tspan></text>
+  <rect x="260" y="302" width="210" height="36" class="input-box" />
+  <text x="272" y="325" class="text-val">06/11/2026</text>
+
+  <rect x="490" y="302" width="210" height="36" class="input-box" />
+  <text x="502" y="325" class="text-val">10:00 (Sáng)</text>
+  <text x="260" y="352" class="text-hint">Múi giờ hệ thống: Asia/Ho_Chi_Minh (GMT+7). Task quá hạn sẽ tự động cảnh báo.</text>
+
+  <!-- Field 4: Description -->
+  <text x="260" y="378" class="text-label">Ghi chú hướng dẫn chi tiết</text>
+  <rect x="260" y="388" width="440" height="60" class="input-box" />
+  <text x="272" y="410" class="text-val">Nhắc học viên mang theo CMND/CCCD và bút chì để làm bài viết.</text>
+
+  <!-- Footer Actions -->
+  <line x1="230" y1="472" x2="730" y2="472" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="496" y="490" width="100" height="38" class="cancel-btn" />
+  <text x="546" y="514" class="cancel-btn-text">Hủy bỏ</text>
+  <rect x="610" y="490" width="90" height="38" class="primary-btn" />
+  <text x="655" y="514" class="primary-btn-text">Tạo việc</text>
+</svg>
