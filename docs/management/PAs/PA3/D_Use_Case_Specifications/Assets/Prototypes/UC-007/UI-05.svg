@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <!-- Backdrop -->
+  <rect width="1000" height="640" fill="#0f172a" fill-opacity="0.45"/>
+
+  <!-- Modal Container -->
+  <rect x="200" y="80" width="600" height="460" rx="12" fill="#ffffff" filter="drop-shadow(0 20px 25px rgba(0,0,0,0.15))"/>
+
+  <!-- Modal Header -->
+  <path d="M 200 92 Q 200 80 212 80 L 788 80 Q 800 80 800 92 L 800 135 L 200 135 Z" fill="#ffffff"/>
+  <text x="230" y="115" font-size="18" font-weight="700" fill="#dc2626">Từ chối truy cập — Vượt quá thẩm quyền (403 Forbidden)</text>
+  <text x="765" y="112" font-size="20" font-weight="600" fill="#94a3b8" cursor="pointer">×</text>
+  <line x1="200" y1="135" x2="800" y2="135" stroke="#fee2e2" stroke-width="1"/>
+
+  <!-- Big Shield Error Icon -->
+  <circle cx="500" cy="190" r="32" fill="#fee2e2"/>
+  <text x="500" y="202" font-size="30" text-anchor="middle">🛡️</text>
+
+  <text x="500" y="250" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Thao tác bị chặn bởi chính sách phân quyền (RBAC - DEC-02)</text>
+  <text x="500" y="275" font-size="13" fill="#64748b" text-anchor="middle">Bạn không có quyền phân công học viên cho nhân sự thuộc đội ngũ khác.</text>
+
+  <!-- Error Details Card -->
+  <rect x="230" y="295" width="540" height="90" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
+  <text x="250" y="320" font-size="12" font-weight="700" fill="#9f1239">RÀNG BUỘC PHÂN QUYỀN TRONG HỆ THỐNG:</text>
+  <text x="250" y="340" font-size="12" fill="#881337">• Vai trò của bạn: <tspan font-weight="700">Trưởng nhóm tư vấn (Manager) — Phụ trách Đội ngũ Tuyển sinh 1</tspan>.</text>
+  <text x="250" y="358" font-size="12" fill="#881337">• Nhân viên được chọn: <tspan font-weight="700">Đặng Văn Khoa</tspan> thuộc <tspan font-weight="700">Đội ngũ Tuyển sinh 2</tspan> (Nằm ngoài phạm vi quản lý).</text>
+  <text x="250" y="375" font-size="11" fill="#475569">ℹ️ Chỉ Quản trị viên hệ thống (Admin) mới có quyền điều chuyển lead giữa các Team khác nhau.</text>
+
+  <!-- Modal Footer -->
+  <line x1="200" y1="440" x2="800" y2="440" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="520" y="460" width="85" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="562" y="482" font-size="13" font-weight="600" fill="#64748b" text-anchor="middle">Đóng</text>
+
+  <rect x="615" y="460" width="155" height="34" rx="6" fill="#2563eb"/>
+  <text x="692" y="482" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">← Quay lại chọn lại TVV</text>
+</svg>

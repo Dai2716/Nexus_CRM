@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <!-- Backdrop -->
+  <rect width="1000" height="640" fill="#0f172a" fill-opacity="0.45"/>
+
+  <!-- Modal Container -->
+  <rect x="200" y="45" width="600" height="550" rx="12" fill="#ffffff" filter="drop-shadow(0 20px 25px rgba(0,0,0,0.15))"/>
+
+  <!-- Modal Header with Warning Color -->
+  <path d="M 200 57 Q 200 45 212 45 L 788 45 Q 800 45 800 57 L 800 100 L 200 100 Z" fill="#ffffff"/>
+  <text x="230" y="80" font-size="18" font-weight="700" fill="#0f172a">Chuyển giao Lead đặc biệt (Đã Nhập học / Đã Thất bại)</text>
+  <text x="765" y="78" font-size="20" font-weight="600" fill="#94a3b8" cursor="pointer">×</text>
+  <line x1="200" y1="100" x2="800" y2="100" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Warning Banner -->
+  <rect x="230" y="115" width="540" height="52" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+  <text x="245" y="136" font-size="12" font-weight="700" fill="#b45309">⚠️ Lưu ý quy trình nghiệp vụ (DEC-04 &amp; DEC-08):</text>
+  <text x="245" y="153" font-size="11" fill="#92400e">Học viên này đã ở giai đoạn kết thúc (<tspan font-weight="700">Enrolled</tspan> hoặc <tspan font-weight="700">Lost</tspan>). Bắt buộc phải nhập lý do chuyển giao trách nhiệm.</text>
+
+  <!-- Lead Info Box -->
+  <rect x="230" y="177" width="540" height="60" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="245" y="198" font-size="11" font-weight="700" fill="#64748b">THÔNG TIN HỌC VIÊN CẦN CHUYỂN GIAO:</text>
+  <text x="245" y="222" font-size="14" font-weight="700" fill="#0f172a">Phan Quốc Đạt</text>
+  <text x="360" y="222" font-size="12" fill="#64748b">(SĐT: 0933 221 100 • Khóa: IELTS Foundation)</text>
+  <rect x="650" y="206" width="105" height="22" rx="11" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+  <text x="702" y="221" font-size="11" font-weight="700" fill="#15803d" text-anchor="middle">Stage: Enrolled</text>
+
+  <!-- Handover Counselor Selector -->
+  <text x="230" y="260" font-size="13" font-weight="700" fill="#1e293b">Người phụ trách hiện tại ➔ Tư vấn viên tiếp nhận mới: <tspan fill="#ef4444">*</tspan></text>
+  
+  <rect x="230" y="272" width="250" height="40" rx="6" fill="#f1f5f9"/>
+  <text x="245" y="297" font-size="12" fill="#475569">Hiện tại: <tspan font-weight="700" fill="#0f172a">Nguyễn Văn An</tspan></text>
+
+  <text x="495" y="297" font-size="16" font-weight="700" fill="#64748b">➔</text>
+
+  <rect x="520" y="272" width="250" height="40" rx="6" fill="#ffffff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="535" y="297" font-size="12" font-weight="600" fill="#1d4ed8">Lê Thị C (Tải: 8 leads) ▼</text>
+
+  <!-- Mandatory Reason Field -->
+  <text x="230" y="338" font-size="13" font-weight="700" fill="#1e293b">Lý do chuyển giao trách nhiệm chăm sóc (Bắt buộc tối thiểu 10 ký tự): <tspan fill="#ef4444">*</tspan></text>
+  <rect x="230" y="348" width="540" height="75" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="245" y="372" font-size="12" fill="#0f172a">Học viên đã nhập học nhưng tư vấn viên Nguyễn Văn An chuyển công tác sang cơ sở khác.</text>
+  <text x="245" y="392" font-size="12" fill="#0f172a">Bàn giao lại cho Lê Thị C tiếp tục chăm sóc dịch vụ sau nhập học và nhắc lịch khai giảng.</text>
+  <text x="750" y="415" font-size="10" fill="#16a34a" text-anchor="end">✓ Đã nhập 164 ký tự (Hợp lệ)</text>
+
+  <!-- Audit & Integrity Notice -->
+  <rect x="230" y="435" width="540" height="50" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="245" y="455" font-size="11" font-weight="700" fill="#475569">Chính sách bảo toàn toàn vẹn (DEC-08 Atomic):</text>
+  <text x="245" y="472" font-size="11" fill="#64748b">• Lý do bàn giao sẽ được lưu vĩnh viễn vào Audit Log và Activity Timeline của học viên.</text>
+
+  <!-- Modal Footer -->
+  <line x1="200" y1="500" x2="800" y2="500" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="545" y="515" width="80" height="34" rx="6" fill="#f1f5f9"/>
+  <text x="585" y="537" font-size="13" font-weight="600" fill="#64748b" text-anchor="middle">Hủy</text>
+
+  <rect x="635" y="515" width="135" height="34" rx="6" fill="#2563eb"/>
+  <text x="702" y="537" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">Xác nhận chuyển giao ➔</text>
+</svg>

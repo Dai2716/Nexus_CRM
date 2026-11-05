@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <!-- Backdrop -->
+  <rect width="1000" height="640" fill="#0f172a" fill-opacity="0.55"/>
+
+  <!-- Modal Container -->
+  <rect x="150" y="70" width="700" height="500" rx="12" fill="#ffffff" filter="drop-shadow(0 20px 25px rgba(0,0,0,0.25))"/>
+
+  <!-- Modal Header -->
+  <path d="M 150 82 Q 150 70 162 70 L 838 70 Q 850 70 850 82 L 850 120 L 150 120 Z" fill="#ffffff"/>
+  <text x="180" y="102" font-size="18" font-weight="700" fill="#0f172a">Xem trước dữ liệu — Hết hạn phiên làm việc</text>
+  <text x="815" y="100" font-size="20" font-weight="600" fill="#94a3b8" cursor="pointer">×</text>
+  <line x1="150" y1="120" x2="850" y2="120" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Expired Center Card -->
+  <rect x="200" y="150" width="600" height="300" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  
+  <circle cx="500" cy="220" r="35" fill="#fef3c7"/>
+  <text x="500" y="232" font-size="32" text-anchor="middle">⏱️</text>
+
+  <text x="500" y="285" font-size="18" font-weight="700" fill="#0f172a" text-anchor="middle">Phiên xem trước dữ liệu đã hết hạn (Session Expired)</text>
+  <text x="500" y="312" font-size="13" fill="#64748b" text-anchor="middle">Bản sao lưu tạm thời của đợt nhập đã tồn tại quá 15 phút hoặc mã băm dữ liệu không còn khớp.</text>
+
+  <rect x="240" y="335" width="520" height="65" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1"/>
+  <text x="255" y="357" font-size="12" font-weight="700" fill="#92400e">Tại sao phiên xem trước lại bị hết hạn?</text>
+  <text x="255" y="375" font-size="11" fill="#78350f">• Theo chính sách bảo vệ toàn vẹn (DEC-07), dữ liệu tạm thời chỉ được giữ trong bộ nhớ cache tối đa 15 phút.</text>
+  <text x="255" y="390" font-size="11" fill="#78350f">• Điều này nhằm đảm bảo không ghi nhận thông tin đã cũ nếu cơ sở dữ liệu có sự thay đổi giữa chừng.</text>
+
+  <!-- Modal Footer -->
+  <line x1="150" y1="480" x2="850" y2="480" stroke="#e2e8f0" stroke-width="1"/>
+  <rect x="520" y="505" width="90" height="36" rx="6" fill="#f1f5f9"/>
+  <text x="565" y="528" font-size="13" font-weight="600" fill="#64748b" text-anchor="middle">Hủy bỏ</text>
+
+  <rect x="625" y="505" width="195" height="36" rx="6" fill="#2563eb"/>
+  <text x="722" y="528" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">🔄 Tải lại tệp và kiểm tra lại</text>
+</svg>

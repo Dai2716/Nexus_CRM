@@ -4,14 +4,14 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 | Field | Value |
 |---|---|
 | Project / group | Nexus_CRM / Group 07 |
-| Version / date | 1.0 / 2026-11-04 |
+| Version / date | 1.1 / 2026-11-04 (Updated per Leader Review) |
 | Primary actor | Admissions Manager (Trưởng nhóm tuyển sinh), System Admin (Quản trị viên) |
 | Related functional requirements | F03 (Lead Management), DEC-03, DEC-07, G3 (BE-36–38) |
 
 ## 1. Brief description
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-Chức năng này cho phép Trưởng nhóm tuyển sinh (Manager) hoặc Quản trị viên (Admin) nhập hàng loạt hồ sơ học viên tiềm năng (leads) vào hệ thống thông qua tệp tin văn bản định dạng CSV hoặc bảng tính Microsoft Excel (`.xlsx`). Hệ thống cung cấp cơ chế tự động phân tích và đối soát cột dữ liệu (Column Mapping), kiểm tra hợp lệ cú pháp (họ tên, chuẩn hóa số điện thoại Việt Nam +84, định dạng email), phát hiện các bản ghi trùng lặp với dữ liệu hiện hành, và hiển thị giao diện xem trước (Preview) trước khi thực hiện lưu dữ liệu theo nguyên tắc nguyên tử (All-or-nothing).
+Chức năng này cho phép Trưởng nhóm tuyển sinh (Manager) hoặc Quản trị viên (Admin) nhập hàng loạt hồ sơ học viên tiềm năng (leads) vào hệ thống thông qua tệp tin văn bản định dạng CSV hoặc bảng tính Microsoft Excel (`.xlsx`). Hệ thống cung cấp cơ chế tự động phân tích và đối soát cột dữ liệu (Column Mapping), kiểm tra tính hợp lệ cú pháp theo từng loại cột, phát hiện công thức ô tính không được hỗ trợ, cảnh báo các bản ghi trùng lặp với dữ liệu hiện hành, và hiển thị giao diện xem trước (Preview) trước khi thực hiện lưu dữ liệu theo nguyên tắc nguyên tử (All-or-nothing).
 
 ## 2. Actors
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
@@ -71,13 +71,15 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 2. **System:** Từ chối xử lý tệp tin, hiển thị thông báo lỗi màu đỏ tại vùng tải: *"Tệp tin không hợp lệ. Vui lòng chọn tệp .csv hoặc .xlsx có dung lượng dưới 5MB và không quá 1.000 dòng"*. Vô hiệu hóa nút *"Tiếp tục"*.
 - **Resolution:** Người dùng chọn tệp tin khác hợp lệ hoặc nhấn *"Hủy"* để đóng hộp thoại và kết thúc Use Case.
 
-### 6.2 Phát hiện mã độc hoặc ký tự công thức nguy hiểm (CSV Formula Injection)
+### 6.2 Tệp chứa công thức hoặc nội dung ô không được hỗ trợ (Formula and Unsupported Cell Content)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 - **Branch point:** Bước 4 của Luồng chính (Basic Flow).
-1. **System:** Trong quá trình phân tích nội dung các ô tính, phát hiện có ô bắt đầu bằng các ký tự công thức nguy hiểm (`=`, `+`, `-`, `@`) có khả năng kích hoạt tấn công CSV/Formula Injection theo tiêu chuẩn bảo mật DEC-07.
-2. **System:** Lập tức ngừng quá trình phân tích, hiển thị cảnh báo an toàn: *"Tệp dữ liệu bị từ chối do chứa ký tự công thức tính toán không an toàn. Vui lòng chuyển toàn bộ nội dung trong tệp về dạng văn bản thuần túy (Plain Text) trước khi tải lên"*.
-- **Resolution:** Giao dịch bị hủy bỏ hoàn toàn; người dùng chỉnh sửa tệp và tải lại từ Bước 3.
+1. **System:** Trong quá trình phân tích nội dung các ô tính theo tiêu chuẩn kỹ thuật DEC-07, hệ thống kiểm tra các ký tự khởi đầu ô tính theo từng loại cột dữ liệu:
+   - *Đối với các cột dạng văn bản (Họ tên, Ghi chú, Nguồn, Địa chỉ):* Từ chối nếu ô bắt đầu bằng các ký tự công thức Excel như `=`, `@`, hoặc bắt đầu bằng dấu `+`, `-`.
+   - *Đối với cột Số điện thoại:* Cho phép chuỗi ký tự bắt đầu bằng dấu `+` nếu theo sau là mã quốc gia và các chữ số hợp lệ (ví dụ: `+84912345678`), tránh chặn nhầm số điện thoại hợp lệ của người dùng.
+2. **System:** Khi phát hiện ô tính vi phạm quy tắc công thức (ví dụ: ô ghi chú chứa `=HYPERLINK(...)` hoặc họ tên bắt đầu bằng `@`), hệ thống dừng tiến trình và hiển thị thông báo: *"Tệp chứa công thức hoặc nội dung ô không được hỗ trợ: Vui lòng chuyển các ô tính về dạng văn bản thuần túy (Plain Text) trước khi tải lên"*.
+- **Resolution:** Quá trình tải tệp bị dừng lại; người dùng chỉnh sửa nội dung trong file nguồn và quay lại Bước 3.
 
 ### 6.3 Tệp chứa dòng dữ liệu lỗi hoặc thiếu thông tin bắt buộc (Validation Errors)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
@@ -108,9 +110,9 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 
 - **Branch point:** Bước 8 của Luồng chính (Basic Flow).
 1. **Actor:** Để màn hình xem trước quá lâu (vượt quá 15 phút) hoặc phiên đăng nhập của người dùng hết hạn.
-2. **System:** Khi nhấn *"Xác nhận nhập"*, hệ thống kiểm tra mã băm checksum của phiên xem trước không còn hợp lệ trong bộ nhớ đệm (Cache Expired).
-3. **System:** Báo lỗi: *"Phiên làm việc xem trước dữ liệu đã hết hạn. Vui lòng tải lại tệp tin để đảm bảo tính toàn vẹn"*.
-- **Resolution:** Hệ thống hủy bỏ đợt xử lý tạm thời và đưa người dùng trở lại Bước 2.
+2. **System:** Khi nhấn *"Xác nhận nhập"*, hệ thống kiểm tra mã băm checksum của phiên xem trước không còn hợp lệ trong bộ nhớ đệm (Cache Expired theo DEC-07).
+3. **System:** Hiển thị màn hình cảnh báo hết hạn phiên làm việc: *"Phiên làm việc xem trước dữ liệu đã hết hạn (Quá 15 phút). Vui lòng tải lại tệp tin để đảm bảo tính toàn vẹn dữ liệu"*.
+- **Resolution:** Người dùng nhấn nút *"🔄 Tải lại tệp và kiểm tra lại"* để quay lại Bước 2.
 
 ## 7. Postconditions
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
@@ -148,13 +150,15 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 ## 10. UI prototype evidence
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-Các màn hình giao diện mẫu được thiết kế dựa trên quy chuẩn UI của Nexus CRM, thể hiện đầy đủ luồng chính thành công và các tình huống ngoại lệ/cảnh báo dữ liệu.
+Bộ ảnh Prototype bao phủ toàn diện cả Luồng chính (Basic Flow) và tất cả các Luồng thay thế/ngoại lệ (Alternative Flows 6.1 – 6.5) theo đúng yêu cầu đánh giá của PA3.
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot path | Prototype source |
 |---|---|---|---|---|
 | **UI-01** | Hộp thoại Tải tệp & Ánh xạ cột dữ liệu | Basic Flow Bước 2, 3, 4, 5 | `../Assets/Prototypes/UC-006/UI-01.svg` | Nexus CRM Design System (Figma / Vector) |
 | **UI-02** | Xem trước dữ liệu & Xác nhận nhập (Hợp lệ) | Basic Flow Bước 7, 8 | `../Assets/Prototypes/UC-006/UI-02.svg` | Nexus CRM Design System (Figma / Vector) |
 | **UI-03** | Xem trước khi có Lỗi định dạng & Cảnh báo trùng | Alternative Flow 6.3, 6.4 | `../Assets/Prototypes/UC-006/UI-03.svg` | Nexus CRM Design System (Figma / Vector) |
+| **UI-04** | Từ chối tệp tải lên (Sai định dạng, Quá 5MB, Chứa công thức) | Alternative Flow 6.1, 6.2 | `../Assets/Prototypes/UC-006/UI-04.svg` | Nexus CRM Design System (Figma / Vector) |
+| **UI-05** | Cảnh báo hết hạn phiên làm việc xem trước dữ liệu | Alternative Flow 6.5 | `../Assets/Prototypes/UC-006/UI-05.svg` | Nexus CRM Design System (Figma / Vector) |
 
 ### 10.1 UI-01 — Hộp thoại Tải tệp & Ánh xạ cột dữ liệu (Basic Flow 2–5)
 ![UI-01 — Hộp thoại Tải tệp và Đối soát cột dữ liệu](../Assets/Prototypes/UC-006/UI-01.svg)
@@ -164,6 +168,12 @@ Các màn hình giao diện mẫu được thiết kế dựa trên quy chuẩn 
 
 ### 10.3 UI-03 — Màn hình Cảnh báo lỗi dữ liệu và Trùng lặp SĐT (Alternative Flow 6.3 & 6.4)
 ![UI-03 — Màn hình Cảnh báo lỗi dữ liệu và trùng lặp](../Assets/Prototypes/UC-006/UI-03.svg)
+
+### 10.4 UI-04 — Màn hình Từ chối tệp tải lên: Sai định dạng hoặc chứa công thức (Alternative Flow 6.1 & 6.2)
+![UI-04 — Từ chối tệp tải lên do sai định dạng hoặc chứa công thức](../Assets/Prototypes/UC-006/UI-04.svg)
+
+### 10.5 UI-05 — Màn hình Cảnh báo phiên xem trước hết hạn (Alternative Flow 6.5)
+![UI-05 — Hết hạn phiên xem trước dữ liệu](../Assets/Prototypes/UC-006/UI-05.svg)
 
 ## 11. Open questions / glossary (optional)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
