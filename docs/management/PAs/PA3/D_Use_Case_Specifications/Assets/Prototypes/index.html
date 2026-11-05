@@ -35,50 +35,32 @@
       <p>Group 07 • CS300 Nhập môn CNPM • PA3</p>
     </div>
     <div class="nav-list">
+      
       <div class="uc-group">
-        <div class="uc-title">UC-006: Nhập Lead CSV/Excel</div>
-        <div class="screen-item active" onclick="showScreen('UC-006/UI-01.svg', 'UI-01: Hộp thoại Tải tệp & Ánh xạ cột', 'Basic Flow (Bước 2–5): Kiểm tra định dạng, kích thước và tự động map cột dữ liệu.')">
-          <span>UI-01: Upload & Map</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-02.svg', 'UI-02: Xem trước dữ liệu & Phân công', 'Basic Flow (Bước 7–8): Dữ liệu 100% hợp lệ, chọn TVV tiếp nhận và xác nhận commit.')">
-          <span>UI-02: Preview Clean</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-03.svg', 'UI-03: Cảnh báo Lỗi & Trùng lặp', 'Alternative Flow 6.3 & 6.4: Phát hiện dòng thiếu họ tên, sai SĐT, cảnh báo trùng SĐT (DEC-07 All-or-nothing).')">
-          <span>UI-03: Validation Errors</span>
-          <span class="badge">Alt / Error</span>
-        </div>
-      </div>
-
-      <div class="uc-group">
-        <div class="uc-title">UC-007: Phân công & Chuyển giao Lead</div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-01.svg', 'UI-01: Danh sách Lead & Bộ lọc Chưa phân công', 'Basic Flow (Bước 1–2): Chọn nhiều lead chưa phân công và mở modal gán hàng loạt.')">
-          <span>UI-01: Lead List Assign</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-02.svg', 'UI-02: Modal Phân công & Tải công việc TVV', 'Basic Flow (Bước 3–4): Đánh giá Workload của từng TVV, chọn người tải thấp và nhập ghi chú bàn giao.')">
-          <span>UI-02: Assign Modal</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-03.svg', 'UI-03: Lỗi Nhân sự vô hiệu hóa & Xung đột', 'Alternative Flow 6.1 & 6.3: Xử lý ngoại lệ khi TVV bị vô hiệu hóa hoặc lead bị gán đồng thời (409 Conflict).')">
-          <span>UI-03: Conflict & Error</span>
-          <span class="badge">Alt / Error</span>
-        </div>
-      </div>
-    </div>
+        <div class="uc-title">Lead Management (UC-LM)</div>
+        <div class="screen-item" onclick="showScreen('UC-LM-01/UI-01.svg', 'Create Lead', 'Basic flow: enter prospective student contact details and learning needs.')"><span>UC-LM-01 · Create Lead</span><span class="badge">Basic</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-01/UI-02.svg', 'Create Lead — Validation', 'Alternative flow: invalid or missing contact information.')"><span>UI-02 · Validation</span><span class="badge">Alt</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-01/UI-03.svg', 'Create Lead — Duplicate warning', 'Alternative flow: matching phone or email; confirm before continuing.')"><span>UI-03 · Duplicate</span><span class="badge">Alt</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-02/UI-01.svg', 'View Lead List', 'List, filters, and counselor-scoped results.')"><span>UC-LM-02 · Lead List</span><span class="badge">Basic</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-03/UI-01.svg', 'View Lead Detail', 'Review contact information, activity, and stage history.')"><span>UC-LM-03 · Lead Detail</span><span class="badge">Basic</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-04/UI-01.svg', 'Edit Lead', 'Update lead information with duplicate detection for changed contact data.')"><span>UC-LM-04 · Edit Lead</span><span class="badge">Basic</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-05/UI-01.svg', 'Update Pipeline Stage', 'Choose a new stage and record a transition note.')"><span>UC-LM-05 · Stage Update</span><span class="badge">Basic</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-05/UI-02.svg', 'Update Pipeline Stage — Lost', 'Alternative flow: provide a reason when marking a lead Lost.')"><span>UI-02 · Lost Reason</span><span class="badge">Alt</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-06/UI-01.svg', 'Archive Lead', 'Manager archives a lead with a confirmation step.')"><span>UC-LM-06 · Archive</span><span class="badge">Basic</span></div>
+        <div class="screen-item" onclick="showScreen('UC-LM-07/UI-01.svg', 'Quick Search Lead', 'Search leads from the global quick search bar.')"><span>UC-LM-07 · Quick Search</span><span class="badge">Basic</span></div>
+      </div>    </div>
   </div>
 
   <div id="main">
     <div id="topbar">
       <div id="screen-info">
-        <h2 id="cur-title">UI-01: Hộp thoại Tải tệp & Ánh xạ cột</h2>
-        <p id="cur-desc">Basic Flow (Bước 2–5): Kiểm tra định dạng, kích thước và tự động map cột dữ liệu.</p>
+        <h2 id="cur-title">Create Lead</h2>
+        <p id="cur-desc">Lead intake form with privacy-safe duplicate confirmation.</p>
       </div>
     </div>
     <div id="preview-area">
       <div id="preview-container">
-        <img id="cur-img" src="UC-006/UI-01.svg" alt="Prototype Screenshot">
+        <img id="cur-img" src="UC-LM-01/UI-01.svg" alt="Prototype Screenshot">
       </div>
     </div>
   </div>
@@ -96,3 +78,4 @@
   </script>
 </body>
 </html>
+

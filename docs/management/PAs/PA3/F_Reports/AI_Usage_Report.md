@@ -1,35 +1,42 @@
 # PA3 AI Usage Report
-Performed by: [name(s)] | Reviewed by: [name(s)] | Edited by: [name(s)]
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Khanh
 
 ## Sprint declaration
-Performed by: [name(s)] | Reviewed by: [name(s)] | Edited by: [name(s)]
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Khanh
 
-Select and complete the truthful declaration for this sprint. If AI was used, provide the complete log below; do not use the no-use declaration.
+AI tools were used during this sprint. The entries below record all AI interactions, specific tasks performed, and corresponding verification evidence in accordance with course guidelines.
 
-### Declaration of no AI use
-Performed by: [name(s)] | Reviewed by: [name(s)] | Edited by: [name(s)]
+## AI Usage Notes
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Khanh
 
-> Throughout the entire project/assignment, the student did not use any AI tools in any form.
-
-[Retain this declaration only if it is true for the entire project/assignment and consistent with all team members' work. Otherwise remove it and complete AI Usage Notes.]
-
-### AI Usage Notes
-Performed by: [name(s)] | Reviewed by: [name(s)] | Edited by: [name(s)]
-
-[Retain this section if any AI tools were used. Add one record for each use. Preserve chat history or screenshots as evidence.]
-
-| Log ID | Team member | Tool, version, platform | Access date and time | Prompt(s) / task | Purpose and affected deliverable section | AI-generated contribution | Student-authored work, edits, and validation | Evidence path |
+| Log ID | Team member | Tool, version, platform | Access date and time | Task | Purpose and affected deliverable section | AI-generated contribution | Student-authored work, edits, and validation | Evidence path |
 |---|---|---|---|---|---|---|---|---|
-| AI-01 | [name] | [tool/version/platform] | [date/time + timezone] | [exact prompt or concise log reference] | [purpose; file/section] | [what AI produced] | [what member independently wrote, edited, checked, or tested] | `Evidence/AI/AI-01/` |
+| PA3-AI-01 | Lam Tuan Khanh | OpenAI Codex, GPT-6 (Codex) | Codex desktop, 2026-11-04 | Create the final use case specifications into the provided format using use case specifications draft. | Part D — Lead Management use-case specifications. | Reorganized the source use cases into the required specification sections; structured flows of events, alternative flows, preconditions, and postconditions. | Student supplied source use cases and specification template, specified Markdown formatting, and validated document structure. | https://chatgpt.com/s/cx_6aead94e5124819194a8721550fb4389 |
+| PA3-AI-02 | Lam Tuan Khanh | Antigravity (Google), Claude 3.7 Sonnet / Gemini 3.8 Flash | Antigravity IDE, 2026-11-04 | Verify the use case specifications against PA1 PA2 docs, PA3 reqs and formats. | Part C & Part D — Lead Management specifications and requirements alignment. | Cross-referenced use cases against system requirements (UC-G3-01–04), PA3 rubric, design decisions (DEC-01–06), and role-based permissions. | Student provided PA1/PA2 baseline documents, task scope, and grading rubric; directed cross-check criteria and verified findings. | [History screenshots](Evidence/AI/PA3-AI-02/History/) |
+| PA3-AI-03 | Lam Tuan Khanh | Antigravity (Google), Claude 3.7 Sonnet / Gemini 3.8 Flash | Antigravity IDE, 2026-11-04 | Create an interactive browser-based prototype viewer and mockup screens for Lead Management UI. | Part D — Lead Management prototype screens and UI evidence. | Generated interactive HTML prototype viewer and mockup screens covering basic and alternative flows for Lead Management use cases. | Student specified UI layout, workflows, and form fields; captured prototype screenshots and verified flow accuracy. | [History screenshots](Evidence/AI/PA3-AI-03/History/) |
+| PA3-AI-04 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Generate the feature specification for Lead Management covering lead CRUD, filtering, pipeline transitions, duplicate detection, and role-based scoping. | Create feature specification at `src/specs/005-lead-management/spec.md`. | Drafted feature specification detailing user stories, acceptance criteria, stage history, and role-based access rules. | Student defined functional scope, roles, and duplicate warning requirements, then validated criteria against project goals. | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b |
+| PA3-AI-05 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Generate the implementation plan and technical architecture design for Lead Management. | Create implementation plan at `src/specs/005-lead-management/plan.md`. | Drafted implementation plan outline, component dependencies, and technical risk mitigations. | Student guided backend-first architecture approach and reviewed dependency gates. | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b |
+| PA3-AI-06 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Generate implementation tasks and dependency sequencing for Lead Management. | Create task list at `src/specs/005-lead-management/tasks.md`. | Generated phased task breakdown organized by user stories and backend prerequisites. | Student checked task sequencing against project milestones and validated task granularity. | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b |
+| PA3-AI-07 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Analyze consistency among specification, implementation plan, and task breakdown for Lead Management. | Pre-implementation consistency check for `src/specs/005-lead-management/`. | Reviewed alignment across spec, plan, and tasks; flagged areas requiring alignment before doc migration. | Student directed prioritization toward completing PA3 document structure before continuing deep analysis. | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b |
+| PA3-AI-08 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Migrate Lead Management use-case documents into individual PA3 specification files and generate matching vector UI prototypes. | Part C and Part D — Use-Case Model and Use-Case Specifications in `docs/management/PAs/PA3/`. | Decomposed combined use case document into standardized individual markdown files, generated SVG vector mockups, and updated prototype index. | Student supplied source document, verified naming conventions and asset structure, and validated generated vector assets. | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b |
+| PA3-AI-09 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Perform gap analysis comparing migrated PA3 use-case specifications against the feature specification. | Quality audit for Part D use cases against `src/specs/005-lead-management/`. | Identified gaps including duplicate-warning privacy, explicit source-filter flows, shared guardian contacts, and functional requirement traceability. | Student reviewed findings, scoped adjustments to Lead Management boundary, and approved reconciliation plan. | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b |
+| PA3-AI-10 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Reconcile gap analysis findings across the Lead Management use-case specifications and prototype viewer. | Refinement of Part C model, Part D specifications, and prototype documentation. | Updated privacy-safe duplicate handling, source filtering, stage-history logging, and requirement traceability across specification files. | Student validated duplicate confirmation behavior, verified functional coverage, and confirmed final document consistency. | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b |
+| PA3-AI-11 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Verify whether the lead-management dependency gate was based on current evidence after the student identified the roadmap as stale. | Review of T001 dependency verification for `src/specs/005-lead-management/tasks.md`. | Initially treated an out-of-date roadmap/worklog as authoritative and stopped before creating the migration; then inspected PA2 materials and current backend source when redirected. | Student flagged the stale global documentation and directed review toward PA2 and current repository artifacts. Current source showed legacy team/course/audit features, but did not establish completion of the lead task's required team scope, atomic audit, or course/intake recommendation dependencies. | https://chatgpt.com/s/cx_6aec193ba5fc8191a29233fa281cb8e5 |
+| PA3-AI-12 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Review the legacy lead-stage conversion decision before schema migration. | T002 review for `src/specs/005-lead-management/tasks.md`, `research.md`, and `data-model.md`. | Identified the six legacy `leads.status` values and recorded a no-conversion compatibility decision; did not infer mappings or create migration SQL because T001 remained gated. | Student reviewed the migration gate and clarified that stale global documentation should not control the work. No live database values were queried. | https://chatgpt.com/s/cx_6aec193ba5fc8191a29233fa281cb8e5 |
+| PA3-AI-13 | Lam Tuan Khanh | OpenAI Codex, GPT-6 | Codex desktop, 2026-11-05 | Discuss the effect of stale Spec Kit planning and the student's intention to restart Spec Kit from scratch. | Lead-management Spec Kit workflow and implementation planning. | Explained that PA2 records the setup/submission sprint but does not prove completion of the upstream backend dependencies; acknowledged the stale-roadmap issue and the student's stated need to restart Spec Kit from scratch. | Student stated that Spec Kit would need to be restarted from scratch. This entry records the stated plan only; a restart was not performed in this chat. | https://chatgpt.com/s/cx_6aec193ba5fc8191a29233fa281cb8e5 |
 
 ## Evidence index
-Performed by: [name(s)] | Reviewed by: [name(s)] | Edited by: [name(s)]
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Khanh
 
 | Evidence ID | Related log ID | Evidence file / link | Description |
 |---|---|---|---|
-| AI-E01 | AI-01 | [path] | [chat history / screenshot / other record] |
+| EV-AI-01 | PA3-AI-01 | https://chatgpt.com/s/cx_6aead94e5124819194a8721550fb4389 | Shared chat transcript for formatting use-case specifications into the provided template. |
+| EV-AI-02 | PA3-AI-02 | Evidence/AI/PA3-AI-02/History/ | Chat history screenshots for verifying specifications against PA1/PA2/PA3 requirements. |
+| EV-AI-03 | PA3-AI-03 | Evidence/AI/PA3-AI-03/History/ | Chat history screenshots for prototype viewer and UI mockup generation. |
+| EV-AI-04 | PA3-AI-04 – PA3-AI-10 | https://chatgpt.com/s/cx_6aec0a7766e88191bb24966e5cc88c9b | Shared chat transcript covering Spec Kit artifacts, PA3 document migration, gap analysis, and reconciliation. |
+| EV-AI-05 | PA3-AI-11 – PA3-AI-13 | https://chatgpt.com/s/cx_6aec193ba5fc8191a29233fa281cb8e5 | Review of stale dependency documentation, PA2/current-source verification, legacy stage compatibility, and the student's stated Spec Kit restart plan. |
 
 ## Team validation
-Performed by: [name(s)] | Reviewed by: [name(s)] | Edited by: [name(s)]
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Khanh
 
-[Confirm that all members reviewed the report, understand AI-assisted content, and checked facts and code against reliable sources or actual behavior.]
+All members have reviewed this report, verified the recorded tasks and contributions, and confirmed that AI was used strictly in compliance with course guidelines. All submitted code, designs, and specifications were reviewed, verified, and validated by team members.
