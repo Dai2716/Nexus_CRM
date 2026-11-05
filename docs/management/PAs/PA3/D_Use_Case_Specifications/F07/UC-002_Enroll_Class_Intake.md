@@ -116,18 +116,18 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Hộp thoại Đăng ký lớp học & Kiểm tra sức chứa (Intake Selection) | Basic Flow Bước 1, 2 | `../Assets/Prototypes/F07/UC-002/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-02** | Màn hình Hồ sơ học viên & Lịch sử ghi danh thành công | Basic Flow Bước 4 | `../Assets/Prototypes/F07/UC-002/UI-02.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-03** | Hộp thoại Từ chối nhập học do lớp đã đủ sĩ số (DEC-06) | Alternative Flow 6.1 | `../Assets/Prototypes/F07/UC-002/UI-03.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-04** | Hộp thoại Cảnh báo trùng lặp đăng ký lớp học (409 Conflict) | Alternative Flow 6.2 | `../Assets/Prototypes/F07/UC-002/UI-04.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Hộp thoại Đăng ký lớp học & Kiểm tra sức chứa (Intake Selection) | Basic Flow Bước 1, 2 | `../Assets/F07/UC-002/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-02** | Màn hình Hồ sơ học viên & Lịch sử ghi danh thành công | Basic Flow Bước 4 | `../Assets/F07/UC-002/UI-02.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-03** | Hộp thoại Từ chối nhập học do lớp đã đủ sĩ số (DEC-06) | Alternative Flow 6.1 | `../Assets/F07/UC-002/UI-03.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-04** | Hộp thoại Cảnh báo trùng lặp đăng ký lớp học (409 Conflict) | Alternative Flow 6.2 | `../Assets/F07/UC-002/UI-04.svg` | Nexus CRM Design System (Vector SVG) |
 
-![UI-01 — Hộp thoại Đăng ký lớp học & Kiểm tra sức chứa](../Assets/Prototypes/F07/UC-002/UI-01.svg)
+![UI-01 — Hộp thoại Đăng ký lớp học & Kiểm tra sức chứa](../Assets/F07/UC-002/UI-01.svg)
 
-![UI-02 — Màn hình Hồ sơ học viên & Lịch sử ghi danh thành công](../Assets/Prototypes/F07/UC-002/UI-02.svg)
+![UI-02 — Màn hình Hồ sơ học viên & Lịch sử ghi danh thành công](../Assets/F07/UC-002/UI-02.svg)
 
-![UI-03 — Hộp thoại Từ chối nhập học do lớp đã đủ sĩ số](../Assets/Prototypes/F07/UC-002/UI-03.svg)
+![UI-03 — Hộp thoại Từ chối nhập học do lớp đã đủ sĩ số](../Assets/F07/UC-002/UI-03.svg)
 
-![UI-04 — Hộp thoại Cảnh báo trùng lặp đăng ký lớp học](../Assets/Prototypes/F07/UC-002/UI-04.svg)
+![UI-04 — Hộp thoại Cảnh báo trùng lặp đăng ký lớp học](../Assets/F07/UC-002/UI-04.svg)
 
 ---
 

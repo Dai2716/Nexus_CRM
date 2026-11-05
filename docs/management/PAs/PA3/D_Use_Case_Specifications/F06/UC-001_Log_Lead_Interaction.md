@@ -107,9 +107,9 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Chi tiết Lead & Dòng thời gian tương tác (Timeline Feed) | Basic Flow Bước 1, 2, 3, 5 | `../Assets/Prototypes/F06/UC-001/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Chi tiết Lead & Dòng thời gian tương tác (Timeline Feed) | Basic Flow Bước 1, 2, 3, 5 | `../Assets/F06/UC-001/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
 
-![UI-01 — Chi tiết Lead & Dòng thời gian tương tác](../Assets/Prototypes/F06/UC-001/UI-01.svg)
+![UI-01 — Chi tiết Lead & Dòng thời gian tương tác](../Assets/F06/UC-001/UI-01.svg)
 
 ---
 

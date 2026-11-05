@@ -110,12 +110,12 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Hộp thoại Xếp lịch Thi thử & Học thử (Placement/Trial Modal) | Basic Flow Bước 1, 2, 3, 5 | `../Assets/Prototypes/F06/UC-003/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-02** | Thông báo Xung đột lịch hẹn trùng giờ (409 Conflict) | Alternative Flow 6.1 | `../Assets/Prototypes/F06/UC-003/UI-02.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Hộp thoại Xếp lịch Thi thử & Học thử (Placement/Trial Modal) | Basic Flow Bước 1, 2, 3, 5 | `../Assets/F06/UC-003/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-02** | Thông báo Xung đột lịch hẹn trùng giờ (409 Conflict) | Alternative Flow 6.1 | `../Assets/F06/UC-003/UI-02.svg` | Nexus CRM Design System (Vector SVG) |
 
-![UI-01 — Hộp thoại Xếp lịch Thi thử & Học thử](../Assets/Prototypes/F06/UC-003/UI-01.svg)
+![UI-01 — Hộp thoại Xếp lịch Thi thử & Học thử](../Assets/F06/UC-003/UI-01.svg)
 
-![UI-02 — Thông báo Xung đột lịch hẹn trùng giờ](../Assets/Prototypes/F06/UC-003/UI-02.svg)
+![UI-02 — Thông báo Xung đột lịch hẹn trùng giờ](../Assets/F06/UC-003/UI-02.svg)
 
 ---
 

@@ -112,12 +112,12 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Hộp thoại Tạo công việc theo dõi (Follow-up Task Modal) | Basic Flow Bước 1, 2, 3, 5 | `../Assets/Prototypes/F06/UC-002/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-02** | Hộp thoại Cảnh báo & Gia hạn công việc quá hạn (Overdue Alert) | Alternative Flow 6.1 | `../Assets/Prototypes/F06/UC-002/UI-02.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Hộp thoại Tạo công việc theo dõi (Follow-up Task Modal) | Basic Flow Bước 1, 2, 3, 5 | `../Assets/F06/UC-002/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-02** | Hộp thoại Cảnh báo & Gia hạn công việc quá hạn (Overdue Alert) | Alternative Flow 6.1 | `../Assets/F06/UC-002/UI-02.svg` | Nexus CRM Design System (Vector SVG) |
 
-![UI-01 — Hộp thoại Tạo công việc theo dõi](../Assets/Prototypes/F06/UC-002/UI-01.svg)
+![UI-01 — Hộp thoại Tạo công việc theo dõi](../Assets/F06/UC-002/UI-01.svg)
 
-![UI-02 — Hộp thoại Cảnh báo & Gia hạn công việc quá hạn](../Assets/Prototypes/F06/UC-002/UI-02.svg)
+![UI-02 — Hộp thoại Cảnh báo & Gia hạn công việc quá hạn](../Assets/F06/UC-002/UI-02.svg)
 
 ---
 

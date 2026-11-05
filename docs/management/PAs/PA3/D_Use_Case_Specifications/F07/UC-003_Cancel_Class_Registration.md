@@ -114,9 +114,9 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Hộp thoại Hủy ghi danh lớp học kèm lý do bắt buộc | Basic Flow Bước 1, 2, 3, 4 | `../Assets/Prototypes/F07/UC-003/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Hộp thoại Hủy ghi danh lớp học kèm lý do bắt buộc | Basic Flow Bước 1, 2, 3, 4 | `../Assets/F07/UC-003/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
 
-![UI-01 — Hộp thoại Hủy ghi danh lớp học kèm lý do bắt buộc](../Assets/Prototypes/F07/UC-003/UI-01.svg)
+![UI-01 — Hộp thoại Hủy ghi danh lớp học kèm lý do bắt buộc](../Assets/F07/UC-003/UI-01.svg)
 
 ---
 

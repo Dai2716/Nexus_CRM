@@ -112,9 +112,9 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Hộp thoại Chuyển đổi Lead thành Học viên & Hồ sơ phụ huynh | Basic Flow Bước 1, 2, 3, 4 | `../Assets/Prototypes/F07/UC-001/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Hộp thoại Chuyển đổi Lead thành Học viên & Hồ sơ phụ huynh | Basic Flow Bước 1, 2, 3, 4 | `../Assets/F07/UC-001/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
 
-![UI-01 — Hộp thoại Chuyển đổi Lead thành Học viên](../Assets/Prototypes/F07/UC-001/UI-01.svg)
+![UI-01 — Hộp thoại Chuyển đổi Lead thành Học viên](../Assets/F07/UC-001/UI-01.svg)
 
 ---
 
