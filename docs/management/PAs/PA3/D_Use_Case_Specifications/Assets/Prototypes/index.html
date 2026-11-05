@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nexus CRM - UI Prototypes Viewer (F06 &amp; F07)</title>
+  <title>Nexus CRM - UI Prototypes Gallery (F06 &amp; F07)</title>
   <style>
     :root {
       --primary: #4f46e5;
@@ -36,137 +36,141 @@
 <body>
   <header>
     <h1>Nexus CRM — UI Prototype Gallery</h1>
-    <p class="desc">Tập hợp các màn hình Prototype Vector SVG cho <b>F06: Activity &amp; Task Management (UC-006)</b> và <b>F07: Student &amp; Enrollment Management (UC-007)</b> — Người thực hiện: Nguyễn Quang Huy (MSSV: 24120325).</p>
+    <p class="desc">Tập hợp các màn hình Prototype Vector SVG cho <b>F06: Activity &amp; Task Management</b> (3 UC) và <b>F07: Student &amp; Enrollment Management</b> (3 UC) — Người thực hiện: Nguyễn Quang Huy (MSSV: 24120325).</p>
   </header>
 
   <div class="filters">
     <button class="btn active" onclick="filterSelection('all')">Tất cả màn hình (11)</button>
-    <button class="btn" onclick="filterSelection('f06')">F06: UC-006 Quản lý hoạt động &amp; Task (5)</button>
-    <button class="btn" onclick="filterSelection('f07')">F07: UC-007 Quản lý học viên &amp; Nhập học (6)</button>
+    <button class="btn" onclick="filterSelection('f06')">F06: Activity &amp; Task Management (5)</button>
+    <button class="btn" onclick="filterSelection('f07')">F07: Student &amp; Enrollment Management (6)</button>
   </div>
 
   <div class="grid">
-    <!-- UC-006 (F06) Items -->
+    <!-- F06 UC-001 -->
     <div class="card f06">
       <div class="card-header">
-        <span class="card-title">UC-006 / UI-01: Dòng thời gian tương tác (Timeline)</span>
-        <span class="badge badge-f06">F06 — Basic Flow</span>
+        <span class="card-title">F06 / UC-001 — UI-01: Dòng thời gian tương tác (Timeline Feed)</span>
+        <span class="badge badge-f06">F06.UC-001</span>
       </div>
       <div class="preview-box">
-        <img src="UC-006/UI-01.svg" alt="UI-01" />
+        <img src="F06/UC-001/UI-01.svg" alt="F06 UC-001 UI-01" />
       </div>
-      <div class="card-footer">Hiển thị lịch sử tương tác cuộc gọi, thi thử và hộp ghi chú nhanh kết quả tư vấn.</div>
+      <div class="card-footer">Ghi cuộc gọi/tư vấn và xem lịch sử tương tác giảm dần thời gian thực.</div>
+    </div>
+
+    <!-- F06 UC-002 -->
+    <div class="card f06">
+      <div class="card-header">
+        <span class="card-title">F06 / UC-002 — UI-01: Hộp thoại Tạo công việc theo dõi</span>
+        <span class="badge badge-f06">F06.UC-002</span>
+      </div>
+      <div class="preview-box">
+        <img src="F06/UC-002/UI-01.svg" alt="F06 UC-002 UI-01" />
+      </div>
+      <div class="card-footer">Thiết lập Follow-up Task với hạn chót deadline và mức độ ưu tiên.</div>
     </div>
 
     <div class="card f06">
       <div class="card-header">
-        <span class="card-title">UC-006 / UI-02: Hộp thoại Tạo công việc theo dõi</span>
-        <span class="badge badge-f06">F06 — Basic Flow</span>
+        <span class="card-title">F06 / UC-002 — UI-02: Cảnh báo Công việc quá hạn</span>
+        <span class="badge badge-f06">F06.UC-002</span>
       </div>
       <div class="preview-box">
-        <img src="UC-006/UI-02.svg" alt="UI-02" />
-      </div>
-      <div class="card-footer">Form tạo Follow-up Task với hạn chót deadline, mức độ ưu tiên và hướng dẫn chi tiết.</div>
-    </div>
-
-    <div class="card f06">
-      <div class="card-header">
-        <span class="card-title">UC-006 / UI-03: Xếp lịch Thi thử &amp; Học thử</span>
-        <span class="badge badge-f06">F06 — Basic Flow</span>
-      </div>
-      <div class="preview-box">
-        <img src="UC-006/UI-03.svg" alt="UI-03" />
-      </div>
-      <div class="card-footer">Điều phối lịch Placement Test / Trial Class, chọn phòng và cán bộ coi thi.</div>
-    </div>
-
-    <div class="card f06">
-      <div class="card-header">
-        <span class="card-title">UC-006 / UI-04: Cảnh báo Công việc quá hạn</span>
-        <span class="badge badge-f06">F06 — Alt Flow 6.2</span>
-      </div>
-      <div class="preview-box">
-        <img src="UC-006/UI-04.svg" alt="UI-04" />
+        <img src="F06/UC-002/UI-02.svg" alt="F06 UC-002 UI-02" />
       </div>
       <div class="card-footer">Xử lý task quá hạn: chọn gia hạn thời gian (Reschedule) hoặc đánh dấu hoàn thành.</div>
     </div>
 
+    <!-- F06 UC-003 -->
     <div class="card f06">
       <div class="card-header">
-        <span class="card-title">UC-006 / UI-05: Xung đột lịch hẹn trùng giờ</span>
-        <span class="badge badge-f06">F06 — Alt Flow 6.1</span>
+        <span class="card-title">F06 / UC-003 — UI-01: Xếp lịch Thi thử &amp; Học thử</span>
+        <span class="badge badge-f06">F06.UC-003</span>
       </div>
       <div class="preview-box">
-        <img src="UC-006/UI-05.svg" alt="UI-05" />
+        <img src="F06/UC-003/UI-01.svg" alt="F06 UC-003 UI-01" />
       </div>
-      <div class="card-footer">Cảnh báo lỗi 409 Conflict khi khung giờ hẹn bị chồng lấn theo quy tắc DEC-09.</div>
+      <div class="card-footer">Điều phối lịch Placement Test / Trial Class, phân phòng thi và cán bộ coi thi.</div>
     </div>
 
-    <!-- UC-007 (F07) Items -->
-    <div class="card f07">
+    <div class="card f06">
       <div class="card-header">
-        <span class="card-title">UC-007 / UI-01: Chuyển đổi Lead thành Học viên</span>
-        <span class="badge badge-f07">F07 — Basic Flow</span>
+        <span class="card-title">F06 / UC-003 — UI-02: Xung đột lịch hẹn trùng giờ (409 Conflict)</span>
+        <span class="badge badge-f06">F06.UC-003</span>
       </div>
       <div class="preview-box">
-        <img src="UC-007/UI-01.svg" alt="UI-01" />
+        <img src="F06/UC-003/UI-02.svg" alt="F06 UC-003 UI-02" />
       </div>
-      <div class="card-footer">Form xác nhận thông tin học viên và nhập hồ sơ Người bảo hộ / Phụ huynh (Guardian).</div>
+      <div class="card-footer">Chặn trùng lặp lịch hẹn cho cán bộ coi thi và học viên theo quy tắc DEC-09.</div>
     </div>
 
+    <!-- F07 UC-001 -->
     <div class="card f07">
       <div class="card-header">
-        <span class="card-title">UC-007 / UI-02: Đăng ký lớp &amp; Kiểm tra sức chứa</span>
-        <span class="badge badge-f07">F07 — Basic Flow</span>
+        <span class="card-title">F07 / UC-001 — UI-01: Chuyển đổi Lead thành Học viên &amp; Phụ huynh</span>
+        <span class="badge badge-f07">F07.UC-001</span>
       </div>
       <div class="preview-box">
-        <img src="UC-007/UI-02.svg" alt="UI-02" />
+        <img src="F07/UC-001/UI-01.svg" alt="F07 UC-001 UI-01" />
+      </div>
+      <div class="card-footer">Chuyển lead đủ điều kiện thành học viên, nhập hồ sơ Người bảo hộ / Phụ huynh (DEC-03).</div>
+    </div>
+
+    <!-- F07 UC-002 -->
+    <div class="card f07">
+      <div class="card-header">
+        <span class="card-title">F07 / UC-002 — UI-01: Đăng ký lớp &amp; Kiểm tra sức chứa</span>
+        <span class="badge badge-f07">F07.UC-002</span>
+      </div>
+      <div class="preview-box">
+        <img src="F07/UC-002/UI-01.svg" alt="F07 UC-002 UI-01" />
       </div>
       <div class="card-footer">Danh sách đợt mở lớp kèm sức chứa thời gian thực; khóa các lớp đã đủ sĩ số (DEC-06).</div>
     </div>
 
     <div class="card f07">
       <div class="card-header">
-        <span class="card-title">UC-007 / UI-03: Hồ sơ học viên &amp; Lịch sử ghi danh</span>
-        <span class="badge badge-f07">F07 — Basic Flow</span>
+        <span class="card-title">F07 / UC-002 — UI-02: Hồ sơ học viên &amp; Lịch sử ghi danh</span>
+        <span class="badge badge-f07">F07.UC-002</span>
       </div>
       <div class="preview-box">
-        <img src="UC-007/UI-03.svg" alt="UI-03" />
+        <img src="F07/UC-002/UI-02.svg" alt="F07 UC-002 UI-02" />
       </div>
-      <div class="card-footer">Màn hình Student Profile thành công: mã học viên, liên kết phụ huynh và vị trí ghế đã cấp.</div>
+      <div class="card-footer">Giao diện Student Profile thành công: mã học viên, liên kết phụ huynh và vị trí ghế đã cấp.</div>
     </div>
 
     <div class="card f07">
       <div class="card-header">
-        <span class="card-title">UC-007 / UI-04: Từ chối nhập học do lớp đã đủ sĩ số</span>
-        <span class="badge badge-f07">F07 — Alt Flow 6.1</span>
+        <span class="card-title">F07 / UC-002 — UI-03: Từ chối nhập học do lớp đã đủ sĩ số</span>
+        <span class="badge badge-f07">F07.UC-002</span>
       </div>
       <div class="preview-box">
-        <img src="UC-007/UI-04.svg" alt="UI-04" />
+        <img src="F07/UC-002/UI-03.svg" alt="F07 UC-002 UI-03" />
       </div>
-      <div class="card-footer">Thông báo từ chối khi sĩ số chạm trần 20/20 và hướng dẫn chọn đợt mở lớp kế tiếp.</div>
+      <div class="card-footer">Từ chối ghi danh khi sĩ số lớp chạm trần 20/20 và hướng dẫn chọn lớp kế tiếp.</div>
     </div>
 
     <div class="card f07">
       <div class="card-header">
-        <span class="card-title">UC-007 / UI-05: Cảnh báo trùng lặp đăng ký lớp học</span>
-        <span class="badge badge-f07">F07 — Alt Flow 6.2</span>
+        <span class="card-title">F07 / UC-002 — UI-04: Cảnh báo trùng lặp đăng ký lớp học</span>
+        <span class="badge badge-f07">F07.UC-002</span>
       </div>
       <div class="preview-box">
-        <img src="UC-007/UI-05.svg" alt="UI-05" />
+        <img src="F07/UC-002/UI-04.svg" alt="F07 UC-002 UI-04" />
       </div>
-      <div class="card-footer">Chặn lỗi 409 Conflict khi học viên đã có một ghi danh đang hoạt động trong cùng 1 lớp.</div>
+      <div class="card-footer">Chặn lỗi 409 Conflict khi học viên đã có một ghi danh đang hoạt động trong cùng lớp.</div>
     </div>
 
+    <!-- F07 UC-003 -->
     <div class="card f07">
       <div class="card-header">
-        <span class="card-title">UC-007 / UI-06: Hủy ghi danh lớp học (Manager/Admin)</span>
-        <span class="badge badge-f07">F07 — Alt Flow 6.3</span>
+        <span class="card-title">F07 / UC-003 — UI-01: Hủy ghi danh lớp học (Manager/Admin)</span>
+        <span class="badge badge-f07">F07.UC-003</span>
       </div>
       <div class="preview-box">
-        <img src="UC-007/UI-06.svg" alt="UI-06" />
+        <img src="F07/UC-003/UI-01.svg" alt="F07 UC-003 UI-01" />
       </div>
-      <div class="card-footer">Hộp thoại hủy ghi danh bắt buộc nhập lý do, giải phóng 1 ghế trống trả lại cho đợt mở lớp.</div>
+      <div class="card-footer">Hủy ghi danh bắt buộc nhập lý do, giải phóng 1 ghế trống trả lại cho đợt mở lớp (DEC-06).</div>
     </div>
   </div>
 
