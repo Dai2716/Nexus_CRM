@@ -1,4 +1,4 @@
-# Use-Case Specification: UC-007 — Phân công và chuyển giao phụ trách Lead (Assign & Reassign Leads)
+# Use-Case Specification: UC-LM-08 — Phân công và chuyển giao phụ trách Lead (Assign & Reassign Leads)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 | Field | Value |
@@ -134,20 +134,20 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 ## 10. UI prototype evidence
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-| Screen ID | Screen name | Flow step(s) / branch | Screenshot path | Prototype source |
+| Screen ID | Screen name | Flow step(s) / branch | Editable prototype asset | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Danh sách Leads với nút Phân công & Bộ lọc | Basic Flow Bước 1, 2 | `../Assets/Prototypes/UC-007/UI-01.svg` | Nexus CRM Design System (Figma / Vector) |
-| **UI-02** | Hộp thoại Phân công Lead kèm Tải công việc | Basic Flow Bước 3, 4 | `../Assets/Prototypes/UC-007/UI-02.svg` | Nexus CRM Design System (Figma / Vector) |
-| **UI-03** | Thông báo Lỗi / Xung đột trạng thái nhân sự | Alternative Flow 6.1, 6.3 | `../Assets/Prototypes/UC-007/UI-03.svg` | Nexus CRM Design System (Figma / Vector) |
+| **UI-01** | Danh sách Leads với nút Phân công & Bộ lọc | Basic Flow Bước 1, 2 | `Assets/Prototypes/UC-LM-08/UI-01.svg` | Nexus CRM Design System (Figma / Vector) |
+| **UI-02** | Hộp thoại Phân công Lead kèm Tải công việc | Basic Flow Bước 3, 4 | `Assets/Prototypes/UC-LM-08/UI-02.svg` | Nexus CRM Design System (Figma / Vector) |
+| **UI-03** | Thông báo Lỗi / Xung đột trạng thái nhân sự | Alternative Flow 6.1, 6.3 | `Assets/Prototypes/UC-LM-08/UI-03.svg` | Nexus CRM Design System (Figma / Vector) |
 
 ### 10.1 UI-01 — Danh sách Leads với nút Phân công & Bộ lọc Chưa phân công (Basic Flow 1–2)
-![UI-01 — Danh sách Leads và thao tác chọn phân công hàng loạt](../Assets/Prototypes/UC-007/UI-01.svg)
+![UI-01 — Danh sách Leads và thao tác chọn phân công hàng loạt](Assets/Prototypes/UC-LM-08/UI-01.svg)
 
 ### 10.2 UI-02 — Hộp thoại Phân công phụ trách Lead kèm Tải công việc TVV (Basic Flow 3–4)
-![UI-02 — Hộp thoại Phân công Lead kèm thông số tải công việc](../Assets/Prototypes/UC-007/UI-02.svg)
+![UI-02 — Hộp thoại Phân công Lead kèm thông số tải công việc](Assets/Prototypes/UC-LM-08/UI-02.svg)
 
 ### 10.3 UI-03 — Thông báo Lỗi và Xung đột trạng thái phân công (Alternative Flow 6.1 & 6.3)
-![UI-03 — Thông báo Lỗi và Xung đột phân công](../Assets/Prototypes/UC-007/UI-03.svg)
+![UI-03 — Thông báo Lỗi và Xung đột phân công](Assets/Prototypes/UC-LM-08/UI-03.svg)
 
 ## 11. Open questions / glossary (optional)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy

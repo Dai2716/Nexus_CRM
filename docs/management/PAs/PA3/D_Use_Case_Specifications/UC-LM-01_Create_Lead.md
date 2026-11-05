@@ -46,10 +46,10 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex with s
    - If a phone number is provided, it is normalized to Vietnamese E.164 format (`+84XXXXXXXXX`).
    - If an email is provided, it is lowercased and trimmed.
    - Lead Source must be one of the allowed values.
-5. The system checks for duplicate leads by comparing the submitted phone/email against existing active leads in the same organization.
+5. The system checks for duplicate leads by comparing normalized learner and guardian phone/email values against all leads in the same organization, including archived leads.
 6. If no duplicates are found, the system creates the lead record in the database with:
    - `stage = 'New'`
-   - `assigned_to` = the currently authenticated user (if Counselor) or unassigned/selected counselor (if Manager)
+   - `owner_id` = the currently authenticated Counselor, or an active Counselor in the Manager's team selected by the Manager; an unassigned lead is not permitted
    - `created_by` = current authenticated user ID
    - `created_at` = current timestamp
 7. The system records an initial stage history entry: 

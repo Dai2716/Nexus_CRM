@@ -38,7 +38,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex with s
    - Full Name must be non-empty.
    - At least one of Phone or Email must remain.
    - Phone format must normalize to `+84XXXXXXXXX`.
-6. If the phone number or email address was changed, the system triggers duplicate checking against other active leads.
+6. If the phone number or email address was changed, the system normalizes it and checks all other leads in the organization, including archived leads, excluding the lead currently being edited.
 7. The system updates the lead record in the database, setting `updated_at` to the current timestamp.
 8. The system redirects the user back to the Lead Detail page (UC-LM-03) with updated values.
 9. The system displays a success toast: *"Lead updated successfully."*

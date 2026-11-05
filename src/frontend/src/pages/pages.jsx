@@ -1,0 +1,337 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import api from '../api/client';
+import DataTable from '../components/DataTable';
+import { useAuth } from '../auth/AuthContext';
+
+const SOURCES = ['Walk-in','Referral','Facebook','Website','Phone Call','Other'];
+const EMPTY_LEAD = {
+  full_name: '', dob: '', phone: '', email: '', guardian_name: '', guardian_phone: '', guardian_email: '',
+  source: 'Walk-in', course_ids: [], learning_needs: '', notes: '', owner_id: '',
+};
+
+export function Leads() {
+  const [rows, setRows] = useState([]);
+  const [filters, setFilters] = useState({ q: '', stage: '', source: '', createdFrom: '', createdTo: '', ownerId: '' });
+  const [applied, setApplied] = useState({ q: '', stage: '', source: '', createdFrom: '', createdTo: '', ownerId: '' });
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const [total, setTotal] = useState(0);
+  const [owners, setOwners] = useState([]);
+  const [quickQuery, setQuickQuery] = useState('');
+  const [quickMode, setQuickMode] = useState(false);
+  const [quickRows, setQuickRows] = useState([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setError('');
+    const params = Object.fromEntries(Object.entries({ ...applied, page, limit }).filter(([, value]) => value !== ''));
+    api.get('/leads', { params })
+      .then((response) => { setRows(response.data.data || []); setTotal(response.data.total || 0); })
+      .catch((reason) => { setRows([]); setTotal(0); setError(reason.response?.data?.message || 'Unable to load leads'); })
+      .finally(() => setLoading(false));
+  }, [applied, page, limit]);
+  useEffect(load, [load]);
+
+  useEffect(() => {
+    if (user.role !== 'manager') return;
+    api.get('/users').then((response) => setOwners((response.data.data || []).filter((person) =>
+      person.role === 'counselor' && person.is_active && person.team_id === user.teamId)))
+      .catch(() => setOwners([]));
+  }, [user.role, user.teamId]);
+
+  const updateFilter = (name, value) => setFilters((current) => ({ ...current, [name]: value }));
+  const applyFilters = (event) => {
+    event.preventDefault();
+    setQuickMode(false);
+    setPage(1);
+    setApplied({ ...filters });
+  };
+  const clearFilters = () => {
+    const cleared = { q: '', stage: '', source: '', createdFrom: '', createdTo: '', ownerId: '' };
+    setQuickMode(false); setFilters(cleared); setApplied(cleared); setPage(1);
+  };
+  const runQuickSearch = async (event) => {
+    event.preventDefault();
+    if (quickQuery.trim().length < 2) { setQuickMode(true); setQuickRows([]); setError('Enter at least two characters to search.'); return; }
+    setLoading(true); setError(''); setQuickMode(true);
+    try {
+      const response = await api.get('/leads/search', { params: { q: quickQuery.trim() } });
+      setQuickRows(response.data.data || []);
+    } catch (reason) {
+      setQuickRows([]);
+      setError(reason.response?.data?.message || 'Unable to search leads');
+    } finally { setLoading(false); }
+  };
+
+  return (
+    <section className="card">
+      <div className="page-heading">
+        <h2>Leads</h2>
+        <Link className="button-link" to="/leads/new">Create lead</Link>
+      </div>
+      <form className="lead-filters" onSubmit={applyFilters}>
+        <label className="field">Name, phone, or email
+          <input value={filters.q} onChange={(e) => updateFilter('q', e.target.value)} placeholder="Filter the lead list" />
+        </label>
+        <label className="field">Stage<select value={filters.stage} onChange={(e) => updateFilter('stage', e.target.value)}>
+          <option value="">All stages</option><option value="new">New</option><option value="contacted">Contacted</option>
+          <option value="consulting">Consulting</option><option value="trial">Trial</option><option value="enrolled">Enrolled</option><option value="lost">Lost</option>
+        </select></label>
+        <label className="field">Source<select value={filters.source} onChange={(e) => updateFilter('source', e.target.value)}>
+          <option value="">All sources</option>{SOURCES.map((source) => <option key={source} value={source}>{source}</option>)}
+        </select></label>
+        <label className="field">Created from<input type="date" value={filters.createdFrom} onChange={(e) => updateFilter('createdFrom', e.target.value)} /></label>
+        <label className="field">Created through<input type="date" value={filters.createdTo} onChange={(e) => updateFilter('createdTo', e.target.value)} /></label>
+        {user.role === 'manager' && <label className="field">Counselor<select value={filters.ownerId} onChange={(e) => updateFilter('ownerId', e.target.value)}>
+          <option value="">All Counselors</option>{owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.full_name}</option>)}
+        </select></label>}
+        <div className="filter-actions"><button type="submit">Apply filters</button><button type="button" className="button-secondary" onClick={clearFilters}>Clear</button></div>
+      </form>
+      <form className="quick-search" onSubmit={runQuickSearch}>
+        <label className="field">Quick search (up to 20 matches)
+          <input value={quickQuery} onChange={(e) => setQuickQuery(e.target.value)} placeholder="Search accessible active leads" />
+        </label>
+        <button type="submit">Quick search</button>
+        {quickMode && <button type="button" className="button-secondary" onClick={() => { setQuickMode(false); setError(''); }}>Back to filtered list</button>}
+      </form>
+      {error && <p className="error" role="alert">{error}</p>}
+      {loading ? <p>Loading leads…</p> : (() => {
+        const visibleRows = quickMode ? quickRows : rows;
+        if (!visibleRows.length) return <p>{quickMode || applied.q || applied.stage || applied.source || applied.createdFrom || applied.createdTo || applied.ownerId
+          ? 'No active leads match these search or filter criteria.' : 'No active leads found.'}</p>;
+        return <>
+          {quickMode && <p className="form-hint">Showing at most 20 quick-search matches.</p>}
+          <div className="table-scroll"><table>
+            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Stage</th><th>Source</th><th>Created</th><th /></tr></thead>
+            <tbody>{visibleRows.map((lead) => (
+              <tr key={lead.id}>
+                <td><Link to={`/leads/${lead.id}`}>{lead.full_name}</Link></td><td>{lead.phone || '—'}</td><td>{lead.email || '—'}</td>
+                <td>{lead.status}</td><td>{lead.source || '—'}</td>
+                <td>{lead.created_at ? new Date(lead.created_at).toLocaleDateString() : ''}</td>
+                <td><Link to={`/leads/${lead.id}/edit`}>Edit</Link></td>
+              </tr>
+            ))}</tbody>
+          </table></div>
+          {!quickMode && <div className="pagination">
+            <span>{total} leads · Page {page} of {Math.max(1, Math.ceil(total / limit))}</span>
+            <label>Rows per page<select value={limit} onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }}>
+              <option value={20}>20</option><option value={50}>50</option><option value={100}>100</option>
+            </select></label>
+            <button type="button" className="button-secondary" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <button type="button" disabled={page >= Math.max(1, Math.ceil(total / limit))} onClick={() => setPage((value) => value + 1)}>Next</button>
+          </div>}
+        </>;
+      })()}
+    </section>
+  );
+}
+
+export function LeadDetail() {
+  const { id } = useParams();
+  const [lead, setLead] = useState(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    api.get(`/leads/${id}`).then((response) => { if (active) setLead(response.data); })
+      .catch((reason) => { if (active) setError(reason.response?.data?.message || 'Lead not found or unavailable'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [id]);
+
+  if (loading) return <p>Loading lead details…</p>;
+  if (error) return <section className="card"><p className="error" role="alert">{error}</p><Link to="/leads">Back to leads</Link></section>;
+  if (!lead) return <section className="card"><p>Lead not found.</p><Link to="/leads">Back to leads</Link></section>;
+  const actions = lead.authorized_actions || {};
+  const date = (value) => value ? new Date(value).toLocaleString() : '—';
+
+  return (
+    <section className="card lead-detail">
+      <div className="page-heading"><div><Link to="/leads">← Back to leads</Link><h2>{lead.full_name}</h2></div>
+        {actions.edit && <Link className="button-link" to={`/leads/${lead.id}/edit`}>Edit lead</Link>}
+      </div>
+      <div className="action-metadata" aria-label="Available actions">
+        {actions.update_stage && <span>Stage update available</span>}
+        {actions.archive && <span>Archive available</span>}
+        {actions.assign && <span>Assignment available</span>}
+      </div>
+      <div className="detail-grid">
+        <section><h3>Lead</h3><dl>
+          <dt>Stage</dt><dd>{lead.status}</dd><dt>Source</dt><dd>{lead.source || '—'}</dd>
+          <dt>Date of birth</dt><dd>{lead.dob ? String(lead.dob).slice(0, 10) : '—'}</dd>
+          <dt>Created</dt><dd>{date(lead.created_at)}</dd><dt>Last updated</dt><dd>{date(lead.updated_at)}</dd>
+          <dt>Created by</dt><dd>{lead.created_by_name || '—'}</dd>
+        </dl></section>
+        <section><h3>Contact</h3><dl>
+          <dt>Phone</dt><dd>{lead.phone ? <a href={`tel:${lead.phone}`}>{lead.phone}</a> : '—'}</dd>
+          <dt>Email</dt><dd>{lead.email ? <a href={`mailto:${lead.email}`}>{lead.email}</a> : '—'}</dd>
+          <dt>Guardian</dt><dd>{lead.guardian_name || '—'}</dd>
+          <dt>Guardian phone</dt><dd>{lead.guardian_phone ? <a href={`tel:${lead.guardian_phone}`}>{lead.guardian_phone}</a> : '—'}</dd>
+          <dt>Guardian email</dt><dd>{lead.guardian_email ? <a href={`mailto:${lead.guardian_email}`}>{lead.guardian_email}</a> : '—'}</dd>
+        </dl></section>
+        <section><h3>Admissions context</h3><dl>
+          <dt>Courses</dt><dd>{lead.courses?.length ? lead.courses.map((course) => course.name).join(', ') : '—'}</dd>
+          <dt>Learning needs</dt><dd>{lead.learning_needs || '—'}</dd><dt>Notes</dt><dd>{lead.notes || '—'}</dd>
+        </dl></section>
+        <section><h3>Assignment</h3><dl>
+          <dt>Counselor</dt><dd>{lead.owner_name || '—'}</dd><dt>Team</dt><dd>{lead.owner_team_name || '—'}</dd>
+        </dl></section>
+      </div>
+      <section><h3>Stage history</h3>{lead.stage_history?.length ? <ol className="history-list">
+        {lead.stage_history.map((event) => <li key={event.id}>
+          <strong>{event.from_stage || '—'} → {event.to_stage}</strong><span>{date(event.occurred_at)} · {event.actor_name || 'Staff'}</span>
+          {event.reason && <p>{event.reason}</p>}
+        </li>)}
+      </ol> : <p>No stage history recorded.</p>}</section>
+      <section><h3>Assignment history</h3>{lead.assignment_history?.length ? <ol className="history-list">
+        {lead.assignment_history.map((event) => <li key={event.id}>
+          <strong>{event.from_owner_name || 'Unassigned'} → {event.to_owner_name || 'Counselor'}</strong>
+          <span>{date(event.occurred_at)} · {event.actor_name || 'Staff'}</span>
+          {event.note && <p>{event.note}</p>}
+        </li>)}
+      </ol> : <p>No handovers recorded.</p>}</section>
+    </section>
+  );
+}
+
+export function LeadForm() {
+  const { id } = useParams();
+  const editing = Boolean(id);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [form, setForm] = useState(EMPTY_LEAD);
+  const [version, setVersion] = useState(null);
+  const [courses, setCourses] = useState([]);
+  const [counselors, setCounselors] = useState([]);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [error, setError] = useState('');
+  const [duplicateToken, setDuplicateToken] = useState('');
+  const [duplicateWarning, setDuplicateWarning] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.get('/courses'),
+      user.role === 'manager' ? api.get('/users') : Promise.resolve({ data: { data: [] } }),
+      editing ? api.get(`/leads/${id}`) : Promise.resolve({ data: null }),
+    ]).then(([courseResponse, userResponse, leadResponse]) => {
+      if (!active) return;
+      setCourses(courseResponse.data.data || []);
+      setCounselors((userResponse.data.data || []).filter((person) =>
+        person.role === 'counselor' && person.is_active && person.team_id === user.teamId));
+      if (leadResponse.data) {
+        const lead = leadResponse.data;
+        setForm({
+          full_name: lead.full_name || '', dob: lead.dob ? String(lead.dob).slice(0, 10) : '',
+          phone: lead.phone || '', email: lead.email || '', guardian_name: lead.guardian_name || '',
+          guardian_phone: lead.guardian_phone || '', guardian_email: lead.guardian_email || '',
+          source: lead.source || 'Other', course_ids: lead.course_ids || [],
+          learning_needs: lead.learning_needs || '', notes: lead.notes || '', owner_id: lead.owner_id || '',
+        });
+        setVersion(lead.version);
+      }
+    }).catch((reason) => setError(reason.response?.data?.message || 'Unable to load the form data'))
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [editing, id, user.role, user.teamId]);
+
+  const update = (field, value) => {
+    setForm((current) => ({ ...current, [field]: value }));
+    setFieldErrors((current) => ({ ...current, [field]: undefined }));
+    setError('');
+    if (['phone','email','guardian_phone','guardian_email'].includes(field)) {
+      setDuplicateToken('');
+      setDuplicateWarning(false);
+    }
+  };
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setSaving(true); setError(''); setFieldErrors({});
+    const body = {
+      full_name: form.full_name, dob: form.dob, phone: form.phone, email: form.email,
+      guardian_name: form.guardian_name, guardian_phone: form.guardian_phone, guardian_email: form.guardian_email,
+      source: form.source, course_ids: form.course_ids, learning_needs: form.learning_needs, notes: form.notes,
+    };
+    if (user.role === 'manager' && !editing) body.owner_id = form.owner_id;
+    if (editing) body.expected_version = version;
+    if (duplicateToken) body.duplicate_confirmation_token = duplicateToken;
+    try {
+      if (editing) await api.patch(`/leads/${id}`, body);
+      else await api.post('/leads', body);
+      navigate('/leads', { replace: true });
+    } catch (reason) {
+      const response = reason.response?.data;
+      if (response?.code === 'DUPLICATE_CONFIRMATION_REQUIRED') {
+        setDuplicateToken(response.confirmationToken);
+        setDuplicateWarning(true);
+      } else {
+        setError(response?.message || 'Unable to save this lead');
+        setFieldErrors(response?.details?.fieldErrors || {});
+      }
+    } finally { setSaving(false); }
+  };
+
+  const fieldError = (name) => fieldErrors[name]?.[0] && <span className="field-error">{fieldErrors[name][0]}</span>;
+  if (loading) return <p>Loading lead form…</p>;
+
+  return (
+    <section className="card lead-form-card">
+      <h2>{editing ? 'Edit lead' : 'Create lead'}</h2>
+      {error && <p className="error" role="alert">{error}</p>}
+      {duplicateWarning && <div className="duplicate-warning" role="alert">
+        <p>A lead with matching contact information may already exist. No matching lead details are shown.</p>
+        <div className="form-actions">
+          <button type="button" onClick={() => { setDuplicateToken(''); setDuplicateWarning(false); }}>Cancel</button>
+          <button type="submit" form="lead-form" disabled={saving}>{saving ? 'Saving…' : 'Confirm and save'}</button>
+        </div>
+      </div>}
+      <form id="lead-form" className="lead-form" onSubmit={submit}>
+        <div className="lead-form-grid">
+          <label className="field">Full name<input required maxLength={200} value={form.full_name} onChange={(e) => update('full_name', e.target.value)} />{fieldError('full_name')}</label>
+          <label className="field">Date of birth<input type="date" value={form.dob} onChange={(e) => update('dob', e.target.value)} />{fieldError('dob')}</label>
+          <label className="field">Phone<input type="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} />{fieldError('phone')}</label>
+          <label className="field">Email<input type="email" value={form.email} onChange={(e) => update('email', e.target.value)} />{fieldError('email')}</label>
+          <label className="field">Guardian name<input value={form.guardian_name} onChange={(e) => update('guardian_name', e.target.value)} />{fieldError('guardian_name')}</label>
+          <label className="field">Guardian phone<input type="tel" value={form.guardian_phone} onChange={(e) => update('guardian_phone', e.target.value)} />{fieldError('guardian_phone')}</label>
+          <label className="field">Guardian email<input type="email" value={form.guardian_email} onChange={(e) => update('guardian_email', e.target.value)} />{fieldError('guardian_email')}</label>
+          <label className="field">Source<select required value={form.source} onChange={(e) => update('source', e.target.value)}>
+            {Array.from(new Set([...SOURCES, form.source])).map((source) => <option key={source} value={source}>{source}</option>)}
+          </select>{fieldError('source')}</label>
+          {user.role === 'manager' && <label className="field">Owner<select required value={form.owner_id} onChange={(e) => update('owner_id', e.target.value)}>
+            <option value="">Select a Counselor</option>
+            {counselors.map((counselor) => <option key={counselor.id} value={counselor.id}>{counselor.full_name}</option>)}
+          </select>{fieldError('owner_id')}</label>}
+          <label className="field full-width">Courses of interest<select multiple value={form.course_ids} onChange={(e) => update('course_ids', Array.from(e.target.selectedOptions, (option) => option.value))}>
+            {courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
+          </select>{fieldError('course_ids')}</label>
+          <label className="field full-width">Learning needs<textarea rows="3" value={form.learning_needs} onChange={(e) => update('learning_needs', e.target.value)} />{fieldError('learning_needs')}</label>
+          <label className="field full-width">Notes<textarea rows="3" value={form.notes} onChange={(e) => update('notes', e.target.value)} />{fieldError('notes')}</label>
+        </div>
+        <p className="form-hint">Provide at least one learner contact method. Phone numbers are saved in Vietnamese international format.</p>
+        {fieldError('course_ids')}
+        <div className="form-actions">
+          <Link to="/leads" className="button-secondary">Cancel</Link>
+          <button type="submit" disabled={saving}>{saving ? 'Saving…' : editing ? 'Save changes' : 'Create lead'}</button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+const GenericPage = ({ title, endpoint, columns }) => <DataTable title={title} endpoint={endpoint} columns={columns} />;
+export const Students = () => <GenericPage title="Students" endpoint="/students" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'status', label: 'Status' }]} />;
+export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
+export const Courses = () => <GenericPage title="Courses" endpoint="/courses" columns={[{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'status', label: 'Status' }]} />;
+export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[{ key: 'title', label: 'Task' }, { key: 'status', label: 'Status' }, { key: 'due_at', label: 'Due' }]} />;
+export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
+export const EmailDrafts = () => <GenericPage title="Email drafts" endpoint="/ai/email-drafts" columns={[{ key: 'subject', label: 'Subject' }, { key: 'purpose', label: 'Purpose' }, { key: 'status', label: 'Status' }]} />;
+export const Users = () => <GenericPage title="Users" endpoint="/users" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />;
+export const AuditLog = () => <GenericPage title="Audit log" endpoint="/audit-logs" columns={[{ key: 'entity_type', label: 'Entity' }, { key: 'action', label: 'Action' }, { key: 'created_at', label: 'Time' }]} />;

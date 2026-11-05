@@ -8,10 +8,11 @@ pool.on('error', () => log('db_idle_error'));
 export const query = (text, params) => pool.query(text, params);
 export const checkReady = () => pool.query({ text: 'SELECT 1', query_timeout: env.dbTimeoutMs });
 
-export async function tx(fn) {
+export async function tx(fn, { isolation = 'READ COMMITTED', readOnly = false } = {}) {
+  if (!['READ COMMITTED','REPEATABLE READ','SERIALIZABLE'].includes(isolation)) throw new Error('Unsupported transaction isolation level');
   const client = await pool.connect();
   try {
-    await client.query('BEGIN');
+    await client.query(`BEGIN ISOLATION LEVEL ${isolation}${readOnly ? ' READ ONLY' : ''}`);
     const out = await fn(client);
     await client.query('COMMIT');
     return out;

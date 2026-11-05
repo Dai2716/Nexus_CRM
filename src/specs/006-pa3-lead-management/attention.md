@@ -1,0 +1,45 @@
+# PA3 Inconsistencies Requiring Attention
+
+Review scope: PA3, PA1/PA2 supporting context, and current `src/`. Bulk import is excluded per user direction. No implementation or tests were performed.
+
+## Requirements and model
+
+1. **Eight specifications vs seven model use cases (resolved)** — Part D and Part C inventory, diagram, and coverage table include UC-LM-01–08.
+2. **Vision FR crosswalk (drafted; team review pending)** — The Vision document was still a template without populated FR IDs. The approved mapping uses feature FR-001–017 as Vision FR-001–017 and maps each to the use cases in `spec.md`; review it with the team before submission.
+3. **Parts A/B/F remain templates (high)** — Plan, vision, changes log, weekly reports, and submission evidence contain placeholders or need verified team content. The AI report has filled claims/evidence that require team validation. Do not infer completion from scaffold files.
+4. **Prototype format (review pending)** — Keep editable SVG mockups as the current prototype evidence. A teammate is reviewing whether they satisfy the rubric; do not convert them to screenshots unless that review requires it.
+5. **UC-LM-08 language (medium)** — UC-LM-08 remains in Vietnamese although PA3 asks for English. Its prototype references now use the existing `UC-LM-08/` asset folder. Translate the specification before packaging.
+
+## Business rules
+
+6. **Role set (resolved)** — Admin may assign across teams within the organization; Managers may assign only within their own team. Counselors cannot assign/reassign. Enforce this server-side for single and bulk operations.
+7. **Stages and transition rules (policy approved; data migration pending)** — Interpret approved option 1A as backfilling the existing `leads.status` column to canonical lowercase stage slugs (`new`, `contacted`, `consulting`, `trial`, `enrolled`, `lost`), with title-case labels in the UI; do not add a parallel stage column. Mapping: `new`→`new`, `contacted`→`contacted`, `qualified`→`consulting`, `trial_scheduled`→`trial`, `converted`→`enrolled`, `lost`→`lost`. Preserve conversion student links. Conversion should set Enrolled and write stage history in the student-creation transaction (recommended; confirm before implementation). Transitions follow UC-LM-05: New→Contacted/Lost; Contacted→Consulting/Lost; Consulting→Trial/Enrolled/Lost; Trial→Enrolled/Lost; Lost→New for Managers only. Lost entry and Lost reopening require reasons. Enrolled is terminal. Review live status counts and exceptional values before migration. Current pipeline UI/API moves enrollments, not PA3 lead stages.
+8. **Assignment capability (policy approved; dependencies checked)** — UC-LM-08 includes bulk assignment up to 50, workload display, atomic handover with note/history, transfer of open tasks/appointments, and in-app notifications. Workload is the count of a Counselor's active leads in New, Contacted, Consulting, and Trial, matching the UC-LM-08 glossary. Source review found task persistence but no appointment table or in-app notification service. Add the smallest appointment ownership support required and a post-commit notification outbox/worker with retry and delivery state. Enrolled/Lost handovers require a note of at least 10 characters, per UC-LM-08.
+9. **History/audit atomicity (policy approved)** — Every required audit event is written in the same transaction as its lead mutation. If audit persistence fails, roll back the business mutation and required history. The existing response-finish middleware is not sufficient for these workflows; use transaction-aware writes.
+10. **Archive policy (resolved)** — Soft archive only; Enrolled leads cannot be archived. Archived leads count in duplicate checks. No restore flow or specialized Admin history view is in scope; archived records remain retained and excluded from active views/search. Add archive actor/time attribution.
+11. **Course interest (resolved)** — Support multiple courses per lead to match UC-LM-01; use a lead-course relation rather than the current single FK.
+12. **Duplicate semantics (policy approved)** — Check all organization leads, including archived records, using Vietnamese E.164 phone normalization and lowercase/trimmed email. Exclude the current lead during edit checks. Treat shared guardian matches as warnings, not proof of duplicate learner identity. Require explicit continuation with a single-use token bound to actor, organization, operation, and normalized contact payload; five minutes is the proposed expiry. Do not disclose matching identities or contact details.
+13. **Create ownership (resolved)** — A lead must always have an owner. Counselors create for themselves; Managers may select an eligible active Counselor in their team during creation. Do not support unassigned leads.
+## Current source observations
+
+- Basic lead CRUD, organization/owner scope, single assignment, and lead-to-student conversion exist.
+- Generic lead update currently permits status and owner, unlike PA3's protected-field intent.
+- Lead list masking/filters, quick-search UX, lead detail UI, soft archive, lead-stage history, and bulk handover are not established by inspected source.
+- `Pipeline.jsx` is an enrollment board, not a lead pipeline.
+- `tasks` persistence exists with `todo`, `doing`, and `done` statuses; transfer open tasks assigned to the prior owner. The inspected backend/frontend source contains no appointment persistence or in-app notification delivery service.
+
+These are gaps in inspected source, not claims about work outside it.
+
+## T001 — migration data and conversion boundary review (2026-11-05; complete offline)
+
+- **Offline schema/vocabulary review:** `src/backend/src/db/migrations/0001_legacy_baseline.sql` constrains `leads.status` to `new`, `contacted`, `trial_scheduled`, `qualified`, `converted`, and `lost`. The approved mapping covers all six values: `new`→`new`, `contacted`→`contacted`, `qualified`→`consulting`, `trial_scheduled`→`trial`, `converted`→`enrolled`, and `lost`→`lost`. No additional schema-permitted status is specified. This completes T001 as specification validation; it is not a report of live database row counts or a live data scan.
+- **Source evidence:** `src/backend/src/modules/crm/crm.routes.js` conversion handler inserts the student (and optional guardian/link), updates the lead to `converted`, and returns from the callback passed to `tx`; these DB writes therefore share the student-creation transaction.
+- **Decision:** retain conversion as one transaction with student creation; when canonical stage/history work is implemented, set the lead to `enrolled` and append its stage-history event in that same transaction. Required audit persistence must also move into that transaction; the current `auditable` response-finish middleware is separate and does not satisfy atomic audit behavior.
+
+## T010 — migration and related-work schema review (2026-11-05; complete)
+
+- **Migration conventions:** `src/backend/README.md` and `src/backend/src/db/migration-runner.js` establish zero-padded sequential filenames (`NNNN_name.sql`), an immutable and checksummed ledger, rejection of missing/changed/out-of-order or destructive migrations, advisory-lock serialization, and a transaction per migration including its ledger record. `0001_legacy_baseline.sql` is the existing-schema snapshot; later changes append a new migration (next available sequence), never edit applied files. `schema.sql` is reference-only and is not the migration source.
+- **Tasks:** `tasks` already has `org_id`, nullable `assignee_id`, nullable `lead_id`, and statuses `todo`, `doing`, `done`. Assignment should transfer only open (`todo`/`doing`) tasks linked to a reassigned lead; preserve `done` records unchanged. Current foreign keys do not enforce that lead and task organization IDs match, so new/changed ownership writes must verify tenant consistency and the planned migration should add organization-safe constraints without invalidating existing valid rows.
+- **Appointments:** no appointment table or appointment persistence/service was found in `schema.sql`, migrations, or backend modules. Add the minimum appointment persistence needed to associate appointments with organization, lead, and assigned owner, with organization-safe relational constraints; assignment must transfer eligible open appointments atomically and preserve completed history.
+- **Notifications:** no in-app notification storage, delivery service, or outbox was found. Add a durable post-commit notification outbox with retry/delivery state and idempotent processing. Persist intents in the assignment transaction; perform delivery after commit so notification outages do not roll back a completed handover.
+- **Implementation prerequisites recorded:** use additive forward-only migrations; preserve completed task/appointment history; establish same-organization references; transfer open related work in the assignment transaction; enqueue notifications there and deliver/retry post-commit. This completes T010's source/design review; it does not claim these schema or runtime features already exist.
