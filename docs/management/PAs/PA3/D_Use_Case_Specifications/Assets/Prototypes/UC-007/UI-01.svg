@@ -1,58 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f1f5f9; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-  <rect x="0" y="0" width="220" height="640" fill="#0f172a"/>
-  <text x="25" y="45" font-size="18" font-weight="800" fill="#38bdf8">Nexus CRM</text>
-  <text x="125" y="45" font-size="11" font-weight="600" fill="#94a3b8">EDU EDITION</text>
-  <line x1="20" y1="65" x2="200" y2="65" stroke="#334155" stroke-width="1"/>
-  <rect x="15" y="80" width="190" height="34" rx="6" fill="#1e293b"/>
-  <text x="35" y="102" font-size="13" font-weight="500" fill="#94a3b8">📊 Tổng quan (Dashboard)</text>
-  <rect x="15" y="122" width="190" height="34" rx="6" fill="#2563eb"/>
-  <text x="35" y="144" font-size="13" font-weight="700" fill="#ffffff">🎯 Học viên tiềm năng (Leads)</text>
-  <rect x="15" y="164" width="190" height="34" rx="6" fill="#1e293b"/>
-  <text x="35" y="186" font-size="13" font-weight="500" fill="#94a3b8">📋 Pipeline tuyển sinh</text>
-  <rect x="15" y="206" width="190" height="34" rx="6" fill="#1e293b"/>
-  <text x="35" y="228" font-size="13" font-weight="500" fill="#94a3b8">🎓 Học viên (Students)</text>
-  <rect x="15" y="248" width="190" height="34" rx="6" fill="#1e293b"/>
-  <text x="35" y="270" font-size="13" font-weight="500" fill="#94a3b8">📚 Khóa học (Courses)</text>
-  <rect x="15" y="290" width="190" height="34" rx="6" fill="#1e293b"/>
-  <text x="35" y="312" font-size="13" font-weight="500" fill="#94a3b8">👥 Nhân sự &amp; Đội nhóm</text>
-  <rect x="220" y="0" width="780" height="60" fill="#ffffff" filter="drop-shadow(0 1px 2px rgba(0,0,0,0.05))"/>
-  <text x="250" y="36" font-size="17" font-weight="700" fill="#0f172a">Quản lý Học viên tiềm năng (Leads)</text>
-  <rect x="800" y="14" width="175" height="32" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <circle cx="818" cy="30" r="10" fill="#3b82f6"/>
-  <text x="818" y="34" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">M</text>
-  <text x="836" y="34" font-size="12" font-weight="600" fill="#1e293b">Trần Quản Lý</text>
-  <text x="925" y="34" font-size="10" font-weight="600" fill="#64748b">(Manager)</text>
-  <rect x="245" y="80" width="730" height="50" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="260" y="90" width="200" height="30" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="275" y="110" font-size="12" fill="#94a3b8">🔍 Tìm kiếm họ tên, SĐT...</text>
-  <rect x="475" y="90" width="170" height="30" rx="5" fill="#eff6ff" stroke="#3b82f6" stroke-width="1"/>
-  <text x="488" y="110" font-size="12" font-weight="600" fill="#1d4ed8">Bộ lọc: Chưa phân công (3) ▼</text>
-  <rect x="740" y="90" width="145" height="30" rx="5" fill="#2563eb"/>
-  <text x="812" y="110" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">👤 Phân công (3 lead) ➔</text>
-  <rect x="895" y="90" width="70" height="30" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-  <text x="930" y="110" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">+ Thêm</text>
-  <rect x="245" y="145" width="730" height="465" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="245" y="145" width="730" height="38" rx="8 8 0 0" fill="#f8fafc"/>
-  <rect x="262" y="157" width="14" height="14" rx="3" fill="#2563eb"/>
-  <text x="269" y="168" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">✓</text>
-  <text x="290" y="169" font-size="11" font-weight="700" fill="#475569">HỌ VÀ TÊN</text>
-  <text x="440" y="169" font-size="11" font-weight="700" fill="#475569">SĐT / EMAIL</text>
-  <text x="590" y="169" font-size="11" font-weight="700" fill="#475569">KHÓA QUAN TÂM</text>
-  <text x="730" y="169" font-size="11" font-weight="700" fill="#475569">NGƯỜI PHỤ TRÁCH</text>
-  <text x="880" y="169" font-size="11" font-weight="700" fill="#475569">THAO TÁC</text>
-  <line x1="245" y1="183" x2="975" y2="183" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="245" y="184" width="730" height="48" fill="#eff6ff"/>
-  <rect x="262" y="201" width="14" height="14" rx="3" fill="#2563eb"/>
-  <text x="269" y="212" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">✓</text>
-  <text x="290" y="208" font-size="13" font-weight="700" fill="#1e3a8a">Lê Hoàng Nam</text>
-  <text x="290" y="224" font-size="11" fill="#64748b">Tạo lúc: Hôm nay 09:15</text>
-  <text x="440" y="208" font-size="12" fill="#0f172a">0912 345 678</text>
-  <text x="440" y="224" font-size="11" fill="#64748b">nam.lh@gmail.com</text>
-  <text x="590" y="212" font-size="12" fill="#0f172a">IELTS Intensive 6.5</text>
-  <rect x="730" y="198" width="115" height="22" rx="11" fill="#fef3c7" stroke="#fde68a" stroke-width="1"/>
-  <text x="787" y="213" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">Chưa phân công</text>
-  <text x="895" y="213" font-size="12" font-weight="600" fill="#2563eb" cursor="pointer">Gán TVV</text>
-  <line x1="245" y1="560" x2="975" y2="560" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="260" y="585" font-size="12" fill="#64748b">Hiển thị 1-4 trong tổng số 28 học viên tiềm năng</text>
-  <text x="910" y="585" font-size="12" font-weight="600" fill="#2563eb">Trang 1 / 7 ❯</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; fill-opacity: 0.45; }
+      .modal { fill: #ffffff; rx: 8px; stroke: #e2e8f0; stroke-width: 1; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+      .input-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .primary-btn { fill: #4f46e5; rx: 6px; }
+      .primary-btn-text { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .cancel-btn { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .cancel-btn-text { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .text-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      .text-val { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1e293b; }
+      .text-hint { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #64748b; }
+      .section-badge { fill: #eff6ff; stroke: #bfdbfe; rx: 4px; }
+    </style>
+  </defs>
+
+  <rect width="960" height="620" class="bg" />
+
+  <!-- Modal Dialog -->
+  <rect x="210" y="50" width="540" height="520" class="modal" />
+
+  <!-- Header -->
+  <text x="240" y="88" class="text-title">Chuyển đổi Lead thành Học viên &amp; Hồ sơ phụ huynh</text>
+  <text x="720" y="86" font-family="sans-serif" font-size="16" fill="#94a3b8" cursor="pointer">✕</text>
+  <line x1="210" y1="106" x2="750" y2="106" stroke="#f1f5f9" stroke-width="1" />
+
+  <!-- Section 1: Student Profile -->
+  <rect x="240" y="120" width="130" height="20" class="section-badge" />
+  <text x="250" y="134" fill="#1d4ed8" font-family="sans-serif" font-size="11" font-weight="600">1. Thông tin học viên</text>
+
+  <text x="240" y="162" class="text-label">Họ và tên học viên <tspan fill="#ef4444">*</tspan></text>
+  <rect x="240" y="172" width="230" height="36" class="input-box" />
+  <text x="252" y="195" class="text-val">Nguyễn Văn An</text>
+
+  <text x="490" y="162" class="text-label">Ngày sinh (DOB)</text>
+  <rect x="490" y="172" width="220" height="36" class="input-box" />
+  <text x="502" y="195" class="text-val">15/08/2006</text>
+
+  <text x="240" y="230" class="text-label">Số điện thoại (+84 E.164) <tspan fill="#ef4444">*</tspan></text>
+  <rect x="240" y="240" width="230" height="36" class="input-box" fill="#f8fafc" />
+  <text x="252" y="263" class="text-val">+84 912 345 678</text>
+
+  <text x="490" y="230" class="text-label">Email học viên</text>
+  <rect x="490" y="240" width="220" height="36" class="input-box" fill="#f8fafc" />
+  <text x="502" y="263" class="text-val">vanan.nguyen@gmail.com</text>
+
+  <!-- Section 2: Guardian Information -->
+  <line x1="240" y1="292" x2="710" y2="292" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="240" y="306" width="134" height="20" class="section-badge" />
+  <text x="250" y="320" fill="#1d4ed8" font-family="sans-serif" font-size="11" font-weight="600">2. Hồ sơ Phụ huynh</text>
+
+  <text x="240" y="348" class="text-label">Họ tên Phụ huynh / Người bảo hộ <tspan fill="#ef4444">*</tspan></text>
+  <rect x="240" y="358" width="230" height="36" class="input-box" />
+  <text x="252" y="381" class="text-val">Nguyễn Văn Hùng</text>
+
+  <text x="490" y="348" class="text-label">Quan hệ với học viên <tspan fill="#ef4444">*</tspan></text>
+  <rect x="490" y="358" width="220" height="36" class="input-box" />
+  <text x="502" y="381" class="text-val">Bố (Father)</text>
+
+  <text x="240" y="416" class="text-label">Số điện thoại phụ huynh <tspan fill="#ef4444">*</tspan></text>
+  <rect x="240" y="426" width="470" height="36" class="input-box" />
+  <text x="252" y="449" class="text-val">+84 903 112 233</text>
+
+  <text x="240" y="478" class="text-hint">Quy tắc DEC-05: Chuyển đổi lead sang học viên diễn ra trong 1 giao dịch nguyên tử, kế thừa toàn bộ lịch sử tư vấn.</text>
+
+  <!-- Footer Actions -->
+  <line x1="210" y1="496" x2="750" y2="496" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="490" y="514" width="100" height="38" class="cancel-btn" />
+  <text x="540" y="538" class="cancel-btn-text">Hủy bỏ</text>
+  <rect x="604" y="514" width="106" height="38" class="primary-btn" />
+  <text x="657" y="538" class="primary-btn-text">Tiếp tục: Chọn lớp</text>
 </svg>

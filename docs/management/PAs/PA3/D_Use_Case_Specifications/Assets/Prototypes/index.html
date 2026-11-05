@@ -3,120 +3,187 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nexus CRM — UI Prototype Viewer (PA3 - Group 07)</title>
+  <title>Nexus CRM - UI Prototypes Viewer (F06 &amp; F07)</title>
   <style>
+    :root {
+      --primary: #4f46e5;
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --sub: #94a3b8;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; height: 100vh; overflow: hidden; }
-    #sidebar { width: 340px; background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; }
-    .brand { padding: 18px 20px; border-bottom: 1px solid #334155; }
-    .brand h1 { font-size: 17px; color: #38bdf8; font-weight: 800; }
-    .brand p { font-size: 11px; color: #94a3b8; margin-top: 3px; }
-    .nav-list { flex: 1; overflow-y: auto; padding: 12px 10px; }
-    .uc-group { margin-bottom: 18px; }
-    .uc-title { font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; padding: 6px 10px; letter-spacing: 0.5px; }
-    .screen-item { display: flex; align-items: center; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; color: #cbd5e1; margin-bottom: 3px; transition: all 0.15s; }
-    .screen-item:hover { background: #334155; color: #ffffff; }
-    .screen-item.active { background: #2563eb; color: #ffffff; font-weight: 600; }
-    .badge { margin-left: auto; font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #475569; }
-    .badge.alt { background: #b91c1c; color: #fff; }
-    .badge.warn { background: #d97706; color: #fff; }
-    .badge.admin { background: #7e22ce; color: #fff; }
-    .screen-item.active .badge { background: #1d4ed8; }
-    #main { flex: 1; display: flex; flex-direction: column; background: #0b1120; }
-    #topbar { padding: 14px 25px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; }
-    #screen-info h2 { font-size: 15px; color: #f8fafc; font-weight: 700; }
-    #screen-info p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    #preview-area { flex: 1; padding: 20px; display: flex; justify-content: center; align-items: center; overflow: auto; }
-    #preview-container { background: #ffffff; border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); overflow: hidden; max-width: 1000px; width: 100%; }
-    #preview-container img { width: 100%; height: auto; display: block; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
+    header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 24px; margin-bottom: 8px; color: #ffffff; }
+    p.desc { color: var(--sub); font-size: 14px; }
+    .filters { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+    .btn.active, .btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 14px; font-weight: 700; color: #fff; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 600; }
+    .badge-f06 { background: #312e81; color: #c7d2fe; }
+    .badge-f07 { background: #064e3b; color: #a7f3d0; }
+    .preview-box { background: #1e293b; padding: 12px; display: flex; justify-content: center; align-items: center; min-height: 280px; }
+    .preview-box img { width: 100%; height: auto; border-radius: 4px; border: 1px solid #475569; }
+    .card-footer { padding: 12px 16px; font-size: 12px; color: var(--sub); border-top: 1px solid var(--border); background: #182234; }
   </style>
 </head>
 <body>
-  <div id="sidebar">
-    <div class="brand">
-      <h1>Nexus CRM Prototypes</h1>
-      <p>Group 07 • CS300 Nhập môn CNPM • PA3</p>
-    </div>
-    <div class="nav-list">
-      <!-- UC-006 Group -->
-      <div class="uc-group">
-        <div class="uc-title">UC-006: Nhập Lead CSV/Excel (5 Màn hình)</div>
-        <div class="screen-item active" onclick="showScreen('UC-006/UI-01.svg', 'UI-01: Hộp thoại Tải tệp & Ánh xạ cột', 'Basic Flow (Bước 2–5): Kiểm tra định dạng, kích thước và tự động map cột dữ liệu.')">
-          <span>UI-01: Upload & Map</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-02.svg', 'UI-02: Xem trước dữ liệu & Phân công', 'Basic Flow (Bước 7–8): Dữ liệu 100% hợp lệ, chọn TVV tiếp nhận và xác nhận commit.')">
-          <span>UI-02: Preview Clean</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-03.svg', 'UI-03: Cảnh báo Lỗi & Trùng lặp SĐT', 'Alternative Flow 6.3 & 6.4: Phát hiện dòng trống họ tên, sai SĐT, cảnh báo trùng SĐT (DEC-07 All-or-nothing).')">
-          <span>UI-03: Validation Errors</span>
-          <span class="badge warn">Alt 6.3/6.4</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-04.svg', 'UI-04: Từ chối tệp tải lên (Sai định dạng / Chứa công thức)', 'Alternative Flow 6.1 & 6.2: Từ chối tệp .pdf, quá 5MB hoặc ô văn bản bắt đầu bằng =, @.')">
-          <span>UI-04: File Rejection</span>
-          <span class="badge alt">Alt 6.1/6.2</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-05.svg', 'UI-05: Cảnh báo Hết hạn phiên xem trước (15 phút)', 'Alternative Flow 6.5: Bộ nhớ đệm cache quá 15 phút hoặc mất đồng bộ checksum (DEC-07).')">
-          <span>UI-05: Stale Preview</span>
-          <span class="badge warn">Alt 6.5</span>
-        </div>
-      </div>
+  <header>
+    <h1>Nexus CRM — UI Prototype Gallery</h1>
+    <p class="desc">Tập hợp các màn hình Prototype Vector SVG cho <b>F06: Activity &amp; Task Management (UC-006)</b> và <b>F07: Student &amp; Enrollment Management (UC-007)</b> — Người thực hiện: Nguyễn Quang Huy (MSSV: 24120325).</p>
+  </header>
 
-      <!-- UC-007 Group -->
-      <div class="uc-group">
-        <div class="uc-title">UC-007: Phân công & Chuyển giao (6 Màn hình)</div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-01.svg', 'UI-01: Danh sách Lead & Thao tác Phân công', 'Basic Flow (Bước 1–2): Chọn nhiều lead chưa phân công hoặc cần đổi người phụ trách.')">
-          <span>UI-01: Lead List Assign</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-02.svg', 'UI-02: Modal Phân công & Tải công việc TVV', 'Basic Flow (Bước 3–4): Đánh giá Workload của từng TVV, chọn người tải thấp và nhập ghi chú bàn giao.')">
-          <span>UI-02: Assign Modal</span>
-          <span class="badge">Basic</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-03.svg', 'UI-03: Lỗi Nhân sự vô hiệu hóa & Xung đột 409', 'Alternative Flow 6.1 & 6.3: Xử lý ngoại lệ khi TVV bị vô hiệu hóa hoặc lead bị gán đồng thời.')">
-          <span>UI-03: Conflict & Error</span>
-          <span class="badge alt">Alt 6.1/6.3</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-04.svg', 'UI-04: Chuyển giao Lead Enrolled / Lost đặc biệt', 'Alternative Flow 6.4: Học viên đã Enrolled hoặc Lost bắt buộc phải nhập lý do bàn giao.')">
-          <span>UI-04: Enrolled/Lost Handover</span>
-          <span class="badge warn">Alt 6.4</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-05.svg', 'UI-05: Lỗi phân quyền 403 Forbidden ngoài Team', 'Alternative Flow 6.2: Quản lý cố tình gán TVV ngoài team bị middleware chặn lại (DEC-02).')">
-          <span>UI-05: 403 Forbidden</span>
-          <span class="badge alt">Alt 6.2</span>
-        </div>
-        <div class="screen-item" onclick="showScreen('UC-007/UI-06.svg', 'UI-06: Quản trị viên (Admin) điều chuyển liên Team', 'Basic Flow Bước 3 (Admin): Chọn Đội ngũ tiếp nhận (Team đích) trước khi chọn Tư vấn viên.')">
-          <span>UI-06: Admin Inter-Team</span>
-          <span class="badge admin">Admin</span>
-        </div>
-      </div>
-    </div>
+  <div class="filters">
+    <button class="btn active" onclick="filterSelection('all')">Tất cả màn hình (11)</button>
+    <button class="btn" onclick="filterSelection('f06')">F06: UC-006 Quản lý hoạt động &amp; Task (5)</button>
+    <button class="btn" onclick="filterSelection('f07')">F07: UC-007 Quản lý học viên &amp; Nhập học (6)</button>
   </div>
 
-  <div id="main">
-    <div id="topbar">
-      <div id="screen-info">
-        <h2 id="cur-title">UI-01: Hộp thoại Tải tệp & Ánh xạ cột</h2>
-        <p id="cur-desc">Basic Flow (Bước 2–5): Kiểm tra định dạng, kích thước và tự động map cột dữ liệu.</p>
+  <div class="grid">
+    <!-- UC-006 (F06) Items -->
+    <div class="card f06">
+      <div class="card-header">
+        <span class="card-title">UC-006 / UI-01: Dòng thời gian tương tác (Timeline)</span>
+        <span class="badge badge-f06">F06 — Basic Flow</span>
       </div>
+      <div class="preview-box">
+        <img src="UC-006/UI-01.svg" alt="UI-01" />
+      </div>
+      <div class="card-footer">Hiển thị lịch sử tương tác cuộc gọi, thi thử và hộp ghi chú nhanh kết quả tư vấn.</div>
     </div>
-    <div id="preview-area">
-      <div id="preview-container">
-        <img id="cur-img" src="UC-006/UI-01.svg" alt="Prototype Screenshot">
+
+    <div class="card f06">
+      <div class="card-header">
+        <span class="card-title">UC-006 / UI-02: Hộp thoại Tạo công việc theo dõi</span>
+        <span class="badge badge-f06">F06 — Basic Flow</span>
       </div>
+      <div class="preview-box">
+        <img src="UC-006/UI-02.svg" alt="UI-02" />
+      </div>
+      <div class="card-footer">Form tạo Follow-up Task với hạn chót deadline, mức độ ưu tiên và hướng dẫn chi tiết.</div>
+    </div>
+
+    <div class="card f06">
+      <div class="card-header">
+        <span class="card-title">UC-006 / UI-03: Xếp lịch Thi thử &amp; Học thử</span>
+        <span class="badge badge-f06">F06 — Basic Flow</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-006/UI-03.svg" alt="UI-03" />
+      </div>
+      <div class="card-footer">Điều phối lịch Placement Test / Trial Class, chọn phòng và cán bộ coi thi.</div>
+    </div>
+
+    <div class="card f06">
+      <div class="card-header">
+        <span class="card-title">UC-006 / UI-04: Cảnh báo Công việc quá hạn</span>
+        <span class="badge badge-f06">F06 — Alt Flow 6.2</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-006/UI-04.svg" alt="UI-04" />
+      </div>
+      <div class="card-footer">Xử lý task quá hạn: chọn gia hạn thời gian (Reschedule) hoặc đánh dấu hoàn thành.</div>
+    </div>
+
+    <div class="card f06">
+      <div class="card-header">
+        <span class="card-title">UC-006 / UI-05: Xung đột lịch hẹn trùng giờ</span>
+        <span class="badge badge-f06">F06 — Alt Flow 6.1</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-006/UI-05.svg" alt="UI-05" />
+      </div>
+      <div class="card-footer">Cảnh báo lỗi 409 Conflict khi khung giờ hẹn bị chồng lấn theo quy tắc DEC-09.</div>
+    </div>
+
+    <!-- UC-007 (F07) Items -->
+    <div class="card f07">
+      <div class="card-header">
+        <span class="card-title">UC-007 / UI-01: Chuyển đổi Lead thành Học viên</span>
+        <span class="badge badge-f07">F07 — Basic Flow</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-007/UI-01.svg" alt="UI-01" />
+      </div>
+      <div class="card-footer">Form xác nhận thông tin học viên và nhập hồ sơ Người bảo hộ / Phụ huynh (Guardian).</div>
+    </div>
+
+    <div class="card f07">
+      <div class="card-header">
+        <span class="card-title">UC-007 / UI-02: Đăng ký lớp &amp; Kiểm tra sức chứa</span>
+        <span class="badge badge-f07">F07 — Basic Flow</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-007/UI-02.svg" alt="UI-02" />
+      </div>
+      <div class="card-footer">Danh sách đợt mở lớp kèm sức chứa thời gian thực; khóa các lớp đã đủ sĩ số (DEC-06).</div>
+    </div>
+
+    <div class="card f07">
+      <div class="card-header">
+        <span class="card-title">UC-007 / UI-03: Hồ sơ học viên &amp; Lịch sử ghi danh</span>
+        <span class="badge badge-f07">F07 — Basic Flow</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-007/UI-03.svg" alt="UI-03" />
+      </div>
+      <div class="card-footer">Màn hình Student Profile thành công: mã học viên, liên kết phụ huynh và vị trí ghế đã cấp.</div>
+    </div>
+
+    <div class="card f07">
+      <div class="card-header">
+        <span class="card-title">UC-007 / UI-04: Từ chối nhập học do lớp đã đủ sĩ số</span>
+        <span class="badge badge-f07">F07 — Alt Flow 6.1</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-007/UI-04.svg" alt="UI-04" />
+      </div>
+      <div class="card-footer">Thông báo từ chối khi sĩ số chạm trần 20/20 và hướng dẫn chọn đợt mở lớp kế tiếp.</div>
+    </div>
+
+    <div class="card f07">
+      <div class="card-header">
+        <span class="card-title">UC-007 / UI-05: Cảnh báo trùng lặp đăng ký lớp học</span>
+        <span class="badge badge-f07">F07 — Alt Flow 6.2</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-007/UI-05.svg" alt="UI-05" />
+      </div>
+      <div class="card-footer">Chặn lỗi 409 Conflict khi học viên đã có một ghi danh đang hoạt động trong cùng 1 lớp.</div>
+    </div>
+
+    <div class="card f07">
+      <div class="card-header">
+        <span class="card-title">UC-007 / UI-06: Hủy ghi danh lớp học (Manager/Admin)</span>
+        <span class="badge badge-f07">F07 — Alt Flow 6.3</span>
+      </div>
+      <div class="preview-box">
+        <img src="UC-007/UI-06.svg" alt="UI-06" />
+      </div>
+      <div class="card-footer">Hộp thoại hủy ghi danh bắt buộc nhập lý do, giải phóng 1 ghế trống trả lại cho đợt mở lớp.</div>
     </div>
   </div>
 
   <script>
-    function showScreen(src, title, desc) {
-      document.getElementById('cur-img').src = src;
-      document.getElementById('cur-title').innerText = title;
-      document.getElementById('cur-desc').innerText = desc;
-      
-      const items = document.querySelectorAll('.screen-item');
-      items.forEach(el => el.classList.remove('active'));
-      event.currentTarget.classList.add('active');
+    function filterSelection(c) {
+      const cards = document.getElementsByClassName("card");
+      const buttons = document.getElementsByClassName("btn");
+      for (let btn of buttons) { btn.classList.remove("active"); }
+      event.target.classList.add("active");
+
+      for (let card of cards) {
+        if (c === "all" || card.classList.contains(c)) {
+          card.style.display = "flex";
+        } else {
+          card.style.display = "none";
+        }
+      }
     }
   </script>
 </body>

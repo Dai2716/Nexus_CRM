@@ -1,66 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-  <rect width="1000" height="640" fill="#0f172a" fill-opacity="0.45"/>
-  <rect x="100" y="30" width="800" height="580" rx="12" fill="#ffffff" filter="drop-shadow(0 20px 25px rgba(0,0,0,0.15))"/>
-  <path d="M 100 42 Q 100 30 112 30 L 888 30 Q 900 30 900 42 L 900 85 L 100 85 Z" fill="#ffffff"/>
-  <text x="130" y="68" font-size="18" font-weight="700" fill="#0f172a">Xem trước dữ liệu nhập (Preview &amp; Validation)</text>
-  <text x="865" y="65" font-size="20" font-weight="600" fill="#94a3b8" cursor="pointer">×</text>
-  <line x1="100" y1="85" x2="900" y2="85" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="130" y="100" width="740" height="34" rx="6" fill="#f1f5f9"/>
-  <circle cx="180" cy="117" r="9" fill="#10b981"/>
-  <text x="180" y="121" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">✓</text>
-  <text x="198" y="121" font-size="12" font-weight="600" fill="#10b981">Tải file &amp; Ánh xạ cột</text>
-  <line x1="330" y1="117" x2="390" y2="117" stroke="#3b82f6" stroke-width="2"/>
-  <circle cx="415" cy="117" r="9" fill="#2563eb"/>
-  <text x="415" y="121" font-size="11" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
-  <text x="432" y="121" font-size="12" font-weight="600" fill="#2563eb">Xem trước &amp; Xác nhận lưu</text>
-  <rect x="130" y="145" width="165" height="48" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="145" y="165" font-size="11" font-weight="600" fill="#64748b">TỔNG BẢN GHI ĐỌC</text>
-  <text x="145" y="185" font-size="16" font-weight="700" fill="#0f172a">150 dòng</text>
-  <rect x="310" y="145" width="165" height="48" rx="6" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1"/>
-  <text x="325" y="165" font-size="11" font-weight="600" fill="#047857">HỢP LỆ (SẴN SÀNG LƯU)</text>
-  <text x="325" y="185" font-size="16" font-weight="700" fill="#059669">150 dòng (100%)</text>
-  <rect x="490" y="145" width="165" height="48" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="505" y="165" font-size="11" font-weight="600" fill="#64748b">LỖI ĐỊNH DẠNG / THIẾU</text>
-  <text x="505" y="185" font-size="16" font-weight="700" fill="#64748b">0 dòng</text>
-  <rect x="670" y="145" width="200" height="48" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <text x="685" y="165" font-size="11" font-weight="600" fill="#64748b">CẢNH BÁO TRÙNG LẶP SĐT</text>
-  <text x="685" y="185" font-size="16" font-weight="700" fill="#64748b">0 dòng trùng</text>
-  <rect x="130" y="205" width="740" height="42" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
-  <text x="145" y="231" font-size="13" font-weight="600" fill="#1e40af">Gán tư vấn viên phụ trách cho đợt import này:</text>
-  <rect x="475" y="213" width="230" height="26" rx="4" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
-  <text x="485" y="230" font-size="12" fill="#1e293b">Lê Thị C (Tư vấn viên Team 1) ▼</text>
-  <rect x="715" y="213" width="145" height="26" rx="4" fill="#dbeafe"/>
-  <text x="787" y="230" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">Stage ban đầu: [Mới]</text>
-  <text x="130" y="268" font-size="13" font-weight="700" fill="#334155">Bảng dữ liệu xem trước (Hiển thị 5 dòng đầu tiên):</text>
-  <rect x="130" y="278" width="740" height="28" rx="4" fill="#e2e8f0"/>
-  <text x="145" y="296" font-size="11" font-weight="700" fill="#475569">STT</text>
-  <text x="180" y="296" font-size="11" font-weight="700" fill="#475569">HỌ VÀ TÊN</text>
-  <text x="320" y="296" font-size="11" font-weight="700" fill="#475569">SỐ ĐIỆN THOẠI</text>
-  <text x="450" y="296" font-size="11" font-weight="700" fill="#475569">EMAIL</text>
-  <text x="610" y="296" font-size="11" font-weight="700" fill="#475569">KHÓA QUAN TÂM</text>
-  <text x="770" y="296" font-size="11" font-weight="700" fill="#475569">TRẠNG THÁI</text>
-  <rect x="130" y="310" width="740" height="32" fill="#ffffff"/>
-  <text x="145" y="331" font-size="12" fill="#64748b">1</text>
-  <text x="180" y="331" font-size="12" font-weight="600" fill="#0f172a">Nguyễn Hoàng Phúc</text>
-  <text x="320" y="331" font-size="12" fill="#0f172a">+84 912 345 678</text>
-  <text x="450" y="331" font-size="12" fill="#0f172a">phuc.nh@gmail.com</text>
-  <text x="610" y="331" font-size="12" fill="#0f172a">IELTS Master 6.5</text>
-  <rect x="770" y="316" width="75" height="20" rx="10" fill="#dcfce7"/>
-  <text x="807" y="330" font-size="10" font-weight="700" fill="#15803d" text-anchor="middle">✓ Hợp lệ</text>
-  <rect x="130" y="344" width="740" height="32" fill="#f8fafc"/>
-  <text x="145" y="365" font-size="12" fill="#64748b">2</text>
-  <text x="180" y="365" font-size="12" font-weight="600" fill="#0f172a">Trần Minh Thư</text>
-  <text x="320" y="365" font-size="12" fill="#0f172a">+84 987 654 321</text>
-  <text x="450" y="365" font-size="12" fill="#0f172a">thu.tm@hotmail.com</text>
-  <text x="610" y="365" font-size="12" fill="#0f172a">TOEIC Cấp tốc 750+</text>
-  <rect x="770" y="350" width="75" height="20" rx="10" fill="#dcfce7"/>
-  <text x="807" y="364" font-size="10" font-weight="700" fill="#15803d" text-anchor="middle">✓ Hợp lệ</text>
-  <text x="130" y="495" font-size="11" fill="#64748b">... và 148 dòng hợp lệ khác sẵn sàng được nhập vào hệ thống.</text>
-  <line x1="100" y1="520" x2="900" y2="520" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="130" y="540" width="110" height="34" rx="6" fill="#f1f5f9"/>
-  <text x="185" y="562" font-size="13" font-weight="600" fill="#475569" text-anchor="middle">← Quay lại sửa</text>
-  <rect x="620" y="540" width="80" height="34" rx="6" fill="#f1f5f9"/>
-  <text x="660" y="562" font-size="13" font-weight="600" fill="#64748b" text-anchor="middle">Hủy bỏ</text>
-  <rect x="715" y="540" width="155" height="34" rx="6" fill="#16a34a"/>
-  <text x="792" y="562" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">Xác nhận nhập (150) ✓</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; fill-opacity: 0.45; }
+      .modal { fill: #ffffff; rx: 8px; stroke: #e2e8f0; stroke-width: 1; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+      .input-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .primary-btn { fill: #4f46e5; rx: 6px; }
+      .primary-btn-text { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .cancel-btn { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .cancel-btn-text { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .text-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      .text-val { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1e293b; }
+      .text-hint { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <!-- Dimmed Background Overlay -->
+  <rect width="960" height="620" class="bg" />
+
+  <!-- Modal Dialog -->
+  <rect x="230" y="70" width="500" height="480" class="modal" />
+
+  <!-- Header -->
+  <text x="260" y="108" class="text-title">Tạo công việc theo dõi (Follow-up Task)</text>
+  <text x="700" y="106" font-family="sans-serif" font-size="16" fill="#94a3b8" cursor="pointer">✕</text>
+  <line x1="230" y1="126" x2="730" y2="126" stroke="#f1f5f9" stroke-width="1" />
+
+  <!-- Field 1: Task Title -->
+  <text x="260" y="152" class="text-label">Tiêu đề công việc <tspan fill="#ef4444">*</tspan></text>
+  <rect x="260" y="162" width="440" height="36" class="input-box" />
+  <text x="272" y="185" class="text-val">Gọi điện xác nhận lịch thi Placement Test IELTS</text>
+
+  <!-- Field 2: Assignee & Priority -->
+  <text x="260" y="222" class="text-label">Người thực hiện (Assignee)</text>
+  <rect x="260" y="232" width="210" height="36" class="input-box" />
+  <text x="272" y="255" class="text-val">TVV Quang Huy (Tôi)</text>
+
+  <text x="490" y="222" class="text-label">Mức độ ưu tiên <tspan fill="#ef4444">*</tspan></text>
+  <rect x="490" y="232" width="210" height="36" class="input-box" />
+  <rect x="502" y="242" width="56" height="18" rx="3" fill="#fee2e2" />
+  <text x="510" y="255" fill="#b91c1c" font-family="sans-serif" font-size="11" font-weight="600">Cao (High)</text>
+
+  <!-- Field 3: Deadline Date & Time -->
+  <text x="260" y="292" class="text-label">Hạn chót hoàn thành (Due Date &amp; Time) <tspan fill="#ef4444">*</tspan></text>
+  <rect x="260" y="302" width="210" height="36" class="input-box" />
+  <text x="272" y="325" class="text-val">06/11/2026</text>
+
+  <rect x="490" y="302" width="210" height="36" class="input-box" />
+  <text x="502" y="325" class="text-val">10:00 (Sáng)</text>
+  <text x="260" y="352" class="text-hint">Múi giờ hệ thống: Asia/Ho_Chi_Minh (GMT+7). Task quá hạn sẽ tự động cảnh báo.</text>
+
+  <!-- Field 4: Description -->
+  <text x="260" y="378" class="text-label">Ghi chú hướng dẫn chi tiết</text>
+  <rect x="260" y="388" width="440" height="60" class="input-box" />
+  <text x="272" y="410" class="text-val">Nhắc học viên mang theo CMND/CCCD và bút chì để làm bài viết.</text>
+
+  <!-- Footer Actions -->
+  <line x1="230" y1="472" x2="730" y2="472" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="496" y="490" width="100" height="38" class="cancel-btn" />
+  <text x="546" y="514" class="cancel-btn-text">Hủy bỏ</text>
+  <rect x="610" y="490" width="90" height="38" class="primary-btn" />
+  <text x="655" y="514" class="primary-btn-text">Tạo việc</text>
 </svg>

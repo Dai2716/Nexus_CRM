@@ -1,58 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f8fafc; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-  <!-- Backdrop -->
-  <rect width="1000" height="640" fill="#0f172a" fill-opacity="0.45"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; fill-opacity: 0.45; }
+      .modal { fill: #ffffff; rx: 8px; stroke: #e2e8f0; stroke-width: 1; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+      .alert-box { fill: #fff1f2; stroke: #fecdd3; stroke-width: 1; rx: 6px; }
+      .input-box { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .primary-btn { fill: #dc2626; rx: 6px; }
+      .primary-btn-text { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .secondary-btn { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .secondary-btn-text { fill: #334155; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .text-label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 600; fill: #334155; }
+      .text-val { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1e293b; }
+      .text-danger { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; fill: #be123c; }
+    </style>
+  </defs>
 
-  <!-- Modal Container -->
-  <rect x="150" y="50" width="700" height="540" rx="12" fill="#ffffff" filter="drop-shadow(0 20px 25px rgba(0,0,0,0.15))"/>
+  <rect width="960" height="620" class="bg" />
 
-  <!-- Modal Header -->
-  <path d="M 150 62 Q 150 50 162 50 L 838 50 Q 850 50 850 62 L 850 105 L 150 105 Z" fill="#ffffff"/>
-  <text x="180" y="85" font-size="18" font-weight="700" fill="#0f172a">Nhập học viên tiềm năng — Từ chối tệp tải lên</text>
-  <text x="815" y="82" font-size="20" font-weight="600" fill="#94a3b8" cursor="pointer">×</text>
-  <line x1="150" y1="105" x2="850" y2="105" stroke="#e2e8f0" stroke-width="1"/>
+  <!-- Modal Dialog -->
+  <rect x="230" y="90" width="500" height="440" class="modal" />
 
-  <!-- Error Alert Banner -->
-  <rect x="180" y="125" width="640" height="50" rx="6" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
-  <circle cx="205" cy="150" r="12" fill="#ef4444"/>
-  <text x="205" y="155" font-size="14" font-weight="800" fill="#ffffff" text-anchor="middle">✕</text>
-  <text x="228" y="145" font-size="13" font-weight="700" fill="#991b1b">Tệp tải lên không đủ điều kiện xử lý</text>
-  <text x="228" y="163" font-size="12" fill="#b91c1c">Hệ thống phát hiện lỗi định dạng hoặc nội dung ô tính chứa công thức không được hỗ trợ (DEC-07).</text>
+  <!-- Header -->
+  <text x="260" y="128" class="text-title">Cảnh báo: Công việc đã quá hạn (Overdue Task)</text>
+  <text x="700" y="126" font-family="sans-serif" font-size="16" fill="#94a3b8" cursor="pointer">✕</text>
+  <line x1="230" y1="146" x2="730" y2="146" stroke="#f1f5f9" stroke-width="1" />
 
-  <!-- Detailed Error Cards -->
-  <text x="180" y="200" font-size="13" font-weight="700" fill="#1e293b">Chi tiết nguyên nhân từ chối tệp tin:</text>
+  <!-- Alert Banner -->
+  <rect x="260" y="162" width="440" height="64" class="alert-box" />
+  <circle cx="284" cy="194" r="12" fill="#e11d48" />
+  <text x="284" y="199" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor: middle;">!</text>
+  <text x="308" y="186" class="text-danger">Công việc chưa hoàn thành đã quá hạn 24 giờ</text>
+  <text x="308" y="206" font-family="sans-serif" font-size="12" fill="#9f1239">Hạn chót ban đầu: 04/11/2026 - 15:00 (Hiện tại: 05/11/2026 - 15:00)</text>
 
-  <!-- Case A: Invalid file type / size -->
-  <rect x="180" y="210" width="640" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="195" y="225" width="40" height="40" rx="6" fill="#fee2e2"/>
-  <text x="215" y="250" font-size="18" text-anchor="middle">📄</text>
-  <text x="250" y="235" font-size="13" font-weight="700" fill="#0f172a">Tệp sai định dạng hoặc vượt quá dung lượng cho phép</text>
-  <text x="250" y="253" font-size="12" fill="#64748b">• Định dạng phát hiện: <tspan font-weight="600" fill="#dc2626">danh_sach_ung_vien.pdf</tspan> (Hệ thống chỉ chấp nhận định dạng .xlsx hoặc .csv mã hóa UTF-8).</text>
-  <text x="250" y="269" font-size="11" fill="#64748b">• Dung lượng tối đa: 5.0 MiB • Số dòng tối đa cho phép: 1.000 dòng/lần nhập.</text>
+  <!-- Task Detail Summary -->
+  <text x="260" y="248" class="text-label">Tên công việc</text>
+  <rect x="260" y="258" width="440" height="34" class="input-box" fill="#f8fafc" />
+  <text x="272" y="280" class="text-val">Gửi báo giá học phí khóa IELTS 6.5 cho phụ huynh</text>
 
-  <!-- Case B: Formula / Unsupported Cell Content -->
-  <rect x="180" y="290" width="640" height="85" rx="8" fill="#fff1f2" stroke="#fecdd3" stroke-width="1"/>
-  <rect x="195" y="305" width="40" height="40" rx="6" fill="#fecdd3"/>
-  <text x="215" y="330" font-size="18" text-anchor="middle">⚠️</text>
-  <text x="250" y="315" font-size="13" font-weight="700" fill="#9f1239">Phát hiện nội dung ô tính chứa công thức không được hỗ trợ</text>
-  <text x="250" y="333" font-size="12" fill="#881337">• Ô B15 (Cột 'Ghi chú'): Chứa ký tự khởi đầu công thức <tspan font-weight="700" fill="#e11d48">=HYPERLINK("http://...")</tspan></text>
-  <text x="250" y="350" font-size="12" fill="#881337">• Ô D22 (Cột 'Họ tên'): Bắt đầu bằng ký tự đặc biệt <tspan font-weight="700" fill="#e11d48">@NguyenVanB</tspan></text>
-  <text x="250" y="367" font-size="11" fill="#475569">ℹ️ Lưu ý: Cột Số điện thoại có dấu '+' đứng đầu (như +84912...) vẫn được chấp nhận hợp lệ.</text>
+  <!-- Action Choice: Gia hạn / Hoàn thành -->
+  <text x="260" y="318" class="text-label">Chọn phương án xử lý <tspan fill="#ef4444">*</tspan></text>
+  <rect x="260" y="328" width="440" height="74" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+  
+  <circle cx="280" cy="350" r="5" fill="#4f46e5" />
+  <text x="296" y="355" class="text-val" font-weight="600">Gia hạn thời gian (Reschedule Deadline)</text>
+  <text x="296" y="372" font-family="sans-serif" font-size="11" fill="#64748b">Hạn mới:</text>
+  <rect x="348" y="360" width="120" height="24" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+  <text x="356" y="376" font-family="sans-serif" font-size="11" fill="#1e293b">06/11/2026 17:00</text>
 
-  <!-- Instructions Box -->
-  <rect x="180" y="390" width="640" height="75" rx="6" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
-  <text x="195" y="410" font-size="12" font-weight="700" fill="#1e40af">Hướng dẫn xử lý để tải lại thành công:</text>
-  <text x="195" y="428" font-size="12" fill="#1e3a8a">1. Mở file Excel, chuyển các ô văn bản chứa ký tự '=' hoặc '@' về định dạng Plain Text thuần túy.</text>
-  <text x="195" y="445" font-size="12" fill="#1e3a8a">2. Đảm bảo lưu file dưới định dạng chuẩn Excel (.xlsx) hoặc CSV UTF-8 trước khi tải lại.</text>
-  <text x="195" y="460" font-size="12" fill="#1e3a8a">3. Sử dụng tệp mẫu chuẩn của hệ thống để đảm bảo cấu trúc cột chính xác.</text>
+  <circle cx="280" cy="388" r="5" fill="#cbd5e1" />
+  <text x="296" y="393" class="text-val" font-weight="600" fill="#64748b">Đánh dấu đã hoàn thành (Mark as Complete)</text>
 
-  <!-- Modal Footer -->
-  <line x1="150" y1="485" x2="850" y2="485" stroke="#e2e8f0" stroke-width="1"/>
-  <rect x="180" y="505" width="130" height="34" rx="6" fill="#e0f2fe"/>
-  <text x="245" y="527" font-size="12" font-weight="600" fill="#0369a1" text-anchor="middle">📥 Tải lại file mẫu chuẩn</text>
+  <text x="260" y="426" font-family="sans-serif" font-size="11" fill="#64748b">Lưu ý: Thao tác gia hạn hoặc hoàn thành quá hạn sẽ được lưu vào lịch sử kiểm toán.</text>
 
-  <rect x="580" y="505" width="80" height="34" rx="6" fill="#f1f5f9"/>
-  <text x="620" y="527" font-size="13" font-weight="600" fill="#64748b" text-anchor="middle">Đóng</text>
-
-  <rect x="670" y="505" width="150" height="34" rx="6" fill="#2563eb"/>
-  <text x="745" y="527" font-size="13" font-weight="600" fill="#ffffff" text-anchor="middle">🔄 Chọn tệp khác tải lại</text>
+  <!-- Footer Actions -->
+  <line x1="230" y1="452" x2="730" y2="452" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="446" y="470" width="130" height="38" class="secondary-btn" />
+  <text x="511" y="494" class="secondary-btn-text">Đánh dấu xong</text>
+  <rect x="586" y="470" width="114" height="38" fill="#4f46e5" rx="6" />
+  <text x="643" y="494" class="primary-btn-text">Lưu gia hạn</text>
 </svg>

@@ -4,20 +4,20 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 ## 1. Purpose and scope
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-The purpose of this Use-Case Model is to formally define the functional boundary, actor interactions, operational workflows, and behavioral relationships of **Nexus CRM** (Edu CRM), an admissions management platform designed specifically for educational institutions, language centers, and academy training organizations.
+The purpose of this Use-Case Model is to formally define the product boundary, actor roles, operational workflows, and behavioral relationships of **Nexus CRM** (Edu CRM), an admissions management system designed specifically for educational institutions, language centers, and academy training organizations.
 
-The model is systematically derived from the approved Product Vision Document (PA2 Baseline v1.0 / PA3 Revision), the backend architectural specification baseline (`docs/backend/REQUIREMENTS.md`, `BACKEND_WORKLOG.md`), and the API contract specification (`src/specs/002-backend-api-contract/`). It addresses the end-to-end lifecycle of prospective students (leads)—from initial multi-channel intake and bulk tabular import, counselor assignment, stage-based consultation pipeline tracking, placement-test and trial-class coordination, to final enrollment and registration against course intake capacities.
+The model is systematically derived from the approved Product Vision Document (PA2 Baseline v1.0 / PA3 Revision), the backend architectural specification baseline (`docs/backend/REQUIREMENTS.md`, `BACKEND_WORKLOG.md`), and the backend API contract specification (`src/specs/002-backend-api-contract/`). It addresses the end-to-end lifecycle of prospective students (leads)—from initial intake, team-level allocation, pipeline stage transitions, communication activity logging, placement-test and trial-class scheduling, to final student enrollment and registration against course intake capacities.
 
-### Product Boundary and Constraints
+### Product Boundary and Architectural Invariants
 1. **Single-Organization Boundary (`DEC-01`)**: The system operates within a single educational organization tenant using an internal `org_id`. Public self-registration and self-service student/guardian login portals are strictly out of scope.
 2. **Three-Tier Role-Based and Scoped Access Control (`DEC-02`)**:
    - System Admin (`ACT-03`): Global application-wide data scope (**A**).
    - Admissions Manager (`ACT-02`): Team-level management data scope (**T**).
    - Admissions Counselor (`ACT-01`): Personal record and assigned lead ownership scope (**O**).
-3. **Predefined Admissions Pipeline (`DEC-04`)**: Fixed six-stage progression (`New` $\rightarrow$ `Contacted` $\rightarrow$ `Consulting` $\rightarrow$ `Trial` $\rightarrow$ `Enrolled` / `Lost`). Custom stages or ad-hoc stage additions are prohibited. Reopening closed `Lost` leads requires manager/admin authorization with mandatory audit rationale.
-4. **Safe Bulk Import Boundary (`DEC-07`)**: Upload limits of 5 MiB and 1,000 rows per file. Formula cells and malformed rows are strictly rejected to prevent CSV injection. Batch previews are ephemeral and commit atomically under an all-or-nothing transaction.
-5. **Atomic Lead Handover (`DEC-08`)**: Explicit reassignment transfers lead ownership, active tasks, and upcoming appointments atomically within a single database transaction, rolling back completely on any failure to preserve data integrity.
-6. **AI Assistant Boundary (`DEC-12`)**: The external AI service assists solely in generating email draft subjects and bodies based on authorized lead and appointment context. Automated background email dispatching is excluded; counselors retain mandatory oversight to review, edit, and send emails manually via external email clients.
+3. **Predefined Admissions Pipeline (`DEC-04`)**: Fixed six-stage progression (`New` $\rightarrow$ `Contacted` $\rightarrow$ `Consulting` $\rightarrow$ `Trial` $\rightarrow$ `Enrolled` / `Lost`). Custom stages or ad-hoc stage additions are prohibited. Reopening closed `Lost` leads requires manager/admin authorization with a mandatory reason.
+4. **Activity and Time Invariants (`DEC-09`)**: All timestamps follow UTC persistence with local presentation in `Asia/Ho_Chi_Minh` (GMT+7). Appointment intervals require $\text{end\_time} > \text{start\_time}$ and non-overlapping schedules for counselors and students. Overdue tasks ($\text{deadline} < \text{now}$) trigger automated warnings.
+5. **Enrollment Transaction and Seat Capacity (`DEC-05`, `DEC-06`)**: Converting a lead to a student, creating guardian linkages, allocating seats, and advancing pipeline status to `Enrolled` execute in a single atomic database transaction. Active registration occupies exactly one seat; class capacity is an inviolable ceiling ($\text{occupancy} \le \text{capacity}$).
+6. **AI Assistant Boundary (`DEC-12`)**: The external AI service assists solely in generating email draft subjects and bodies based on sanitized lead and appointment context. Automated background email sending is excluded; counselors retain mandatory oversight to review, edit, and send emails manually.
 
 ---
 
@@ -63,36 +63,33 @@ flowchart TD
 ## 3. Use-case inventory
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-The complete system capability is partitioned into **14 Use Cases** categorized across six functional workflows. The 8 primary use cases assigned for detailed specification and prototype design (Part D) are explicitly designated.
+The functional scope corresponds directly to the 9 Product Features (F01–F09) defined in the Vision Document. The 8 primary use cases assigned across the 4 members for detailed specification and prototype design (Part D) are highlighted below, while F03 (Lead Management) is implemented end-to-end via Spec Kit in Part E.
 
-| Use-case ID | Use case name | Primary actor(s) | Related FR IDs | Workflow / priority | Part D assigned member |
+| Use-case ID | Use case name | Primary actor(s) | Related FR / Feature IDs | Workflow / priority | Part D assigned member |
 |---|---|---|---|---|---|
-| **UC-001** | **Staff Authentication & Session Management** | ACT-01, ACT-02, ACT-03 | FR-01 / F01 | Workflow 1: Auth & Administration / High | Le Duy Tai |
-| **UC-002** | **Staff Account & Role Administration** | ACT-03 | FR-01, FR-02 / F01, F02 | Workflow 1: Auth & Administration / High | Le Duy Tai |
-| **UC-003** | **Team Structure & Counselor Organization** | ACT-03 | FR-02 / F02 | Workflow 1: Auth & Administration / Medium | Group 07 Baseline |
-| **UC-004** | **Course Catalog & Class Intake Management** | ACT-02, ACT-03 | FR-05 / F05 | Workflow 2: Course Catalog / High | Phan Le Thanh Nhan |
-| **UC-005** | **Create & Manage Prospective Leads** | ACT-01, ACT-02, ACT-03 | FR-03 / F03 | Workflow 3: Lead Intake & Assignment / High | Phan Le Thanh Nhan |
-| **UC-006** | **Import Leads via CSV/Excel** | ACT-02, ACT-03 | FR-03 / F03 | Workflow 3: Lead Intake & Assignment / High | Nguyen Quang Huy (Completed v1.1) |
-| **UC-007** | **Assign & Reassign Leads** | ACT-02, ACT-03 | FR-02, FR-03 / F02, F03 | Workflow 3: Lead Intake & Assignment / High | Nguyen Quang Huy (Completed v1.1) |
-| **UC-008** | **Manage Admission Pipeline & Stage Transitions** | ACT-01, ACT-02, ACT-03 | FR-04 / F04 | Workflow 4: Pipeline & Care / High | Tran Ngoc Truc Ly |
-| **UC-009** | **Student Enrollment & Class Registration** | ACT-01, ACT-02, ACT-03 | FR-07 / F07 | Workflow 5: Enrollment & Reporting / High | Tran Ngoc Truc Ly |
-| **UC-010** | **Schedule Placement Tests & Trial Classes** | ACT-01, ACT-02, ACT-03 | FR-04, FR-06 / F04, F06 | Workflow 4: Pipeline & Care / Medium | Group 07 Baseline |
-| **UC-011** | **Activity Logging & Follow-up Task Management** | ACT-01, ACT-02, ACT-03 | FR-06 / F06 | Workflow 4: Pipeline & Care / Medium | Group 07 Baseline |
-| **UC-012** | **Admissions Dashboard & Performance Reporting** | ACT-01, ACT-02, ACT-03 | FR-08 / F08 | Workflow 5: Enrollment & Reporting / Medium | Group 07 Baseline |
-| **UC-013** | **Generate AI Contextual Email Draft** | ACT-01, ACT-02, ACT-03 | FR-09 / F09 | Workflow 6: AI Communication / Medium | Group 07 Baseline |
-| **UC-014** | **View System Audit Trail** | ACT-03 | FR-01 / F01 | Workflow 1: Auth & Administration / Low | Group 07 Baseline |
+| **UC-001** | **Staff Authentication & Session Management** | ACT-01, ACT-02, ACT-03 | FR-01 / F01 | Workflow 1: Auth & Administration / High | Le Duy Tai (Member / Leader) |
+| **UC-002** | **Staff Account & Team Administration** | ACT-03 | FR-01, FR-02 / F01, F02 | Workflow 1: Auth & Administration / High | Le Duy Tai (Member / Leader) |
+| **UC-003** | **Lead Management & Bulk Intake** | ACT-02, ACT-03 | FR-03 / F03 | Workflow 3: Lead Intake & Allocation / High | Lam Tuan Khanh (Part E Spec Kit) |
+| **UC-004** | **Admission Pipeline & Stage Transitions** | ACT-01, ACT-02, ACT-03 | FR-04 / F04 | Workflow 4: Pipeline & Care / High | Phan Le Thanh Nhan (Member 1) |
+| **UC-005** | **Course Catalog & Class Intake Management** | ACT-02, ACT-03 | FR-05 / F05 | Workflow 2: Course Catalog / High | Phan Le Thanh Nhan (Member 1) |
+| **UC-006** | **Activity Logging & Follow-up Task Management** | ACT-01, ACT-02, ACT-03 | FR-06 / F06 | Workflow 4: Pipeline & Care / High | **Nguyen Quang Huy (Member 2)** |
+| **UC-007** | **Student Enrollment & Class Registration** | ACT-01, ACT-02, ACT-03 | FR-07 / F07 | Workflow 5: Enrollment & Registration / High | **Nguyen Quang Huy (Member 2)** |
+| **UC-008** | **Admissions Dashboard & Performance Reporting** | ACT-01, ACT-02, ACT-03 | FR-08 / F08 | Workflow 5: Enrollment & Reporting / Medium | Tran Ngoc Truc Ly (Member 4 / Reviewer) |
+| **UC-009** | **AI Contextual Email Draft Assistant** | ACT-01, ACT-02, ACT-03 | FR-09 / F09 | Workflow 6: AI Communication / Medium | Tran Ngoc Truc Ly (Member 4 / Reviewer) |
+| **UC-010** | **Schedule Placement Tests & Trial Classes** | ACT-01, ACT-02, ACT-03 | FR-04, FR-06 / F04, F06 | Workflow 4: Pipeline & Care / Medium | Supporting Use Case |
+| **UC-011** | **View System Audit Trail** | ACT-03 | FR-01 / F01 | Workflow 1: Auth & Administration / Low | Supporting Security Use Case |
 
 ---
 
 ## 4. Use-case diagrams
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-To ensure clarity and architectural rigor, the use-case model is organized into six cohesive workflow diagrams. Every diagram illustrates actors, use-case nodes, `<<include>>` dependencies, `<<extend>>` conditions, and actor generalizations.
+To maintain readability and architectural rigor, the use-case model is organized into six cohesive workflow diagrams. Every diagram illustrates actors, use-case nodes, `<<include>>` dependencies, `<<extend>>` conditions, and actor generalizations.
 
 ### 4.1 Workflow 1: Authentication & Staff Administration
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This workflow governs secure system entry, user identity lifecycle, team structure, and compliance auditing. Access to all protected administrative features strictly requires valid session authentication (`UC-001`).
+Governs secure system entry, user identity lifecycles, team assignments, and security audit trails.
 
 ```mermaid
 flowchart LR
@@ -103,9 +100,8 @@ flowchart LR
     auditSys["System: Audit Subsystem (ACT-06)"]
 
     uc001(["UC-001: Staff Authentication & Session Management"])
-    uc002(["UC-002: Staff Account & Role Administration"])
-    uc003(["UC-003: Team Structure & Staff Organization"])
-    uc014(["UC-014: View System Audit Trail"])
+    uc002(["UC-002: Staff Account & Team Administration"])
+    uc011(["UC-011: View System Audit Trail"])
 
     admin -. "generalizes" .-> manager
     manager -. "generalizes" .-> counselor
@@ -115,21 +111,17 @@ flowchart LR
     admin --- uc001
 
     admin --- uc002
-    admin --- uc003
-    admin --- uc014
+    admin --- uc011
 
     uc002 -. "<<include>>" .-> uc001
-    uc003 -. "<<include>>" .-> uc001
-    uc014 -. "<<include>>" .-> uc001
-
+    uc011 -. "<<include>>" .-> uc001
     uc002 -. "<<include>>" .-> auditSys
-    uc003 -. "<<include>>" .-> auditSys
 ```
 
 ### 4.2 Workflow 2: Course Catalog & Class Intake Management
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This workflow provides centralized curriculum management. Managers and Admins configure courses, active class intakes, schedules, and maximum student capacities (`UC-004`). Counselors access read-only catalog data to search and evaluate suitable courses during lead consultation.
+Centralizes curriculum programs, active class intakes, tuition, and seat capacity thresholds (`UC-005`).
 
 ```mermaid
 flowchart LR
@@ -138,25 +130,25 @@ flowchart LR
     counselor["Actor: Counselor (ACT-01)"]
 
     uc001(["UC-001: Staff Authentication"])
-    uc004(["UC-004: Course Catalog & Class Intake Management"])
+    uc005(["UC-005: Course Catalog & Class Intake Management"])
     ucSearch(["Search Courses & Check Seat Capacity"])
 
     admin -. "generalizes" .-> manager
     manager -. "generalizes" .-> counselor
 
-    manager --- uc004
-    admin --- uc004
+    manager --- uc005
+    admin --- uc005
     counselor --- ucSearch
 
-    uc004 -. "<<include>>" .-> uc001
+    uc005 -. "<<include>>" .-> uc001
     ucSearch -. "<<include>>" .-> uc001
-    ucSearch -. "<<include>>" .-> uc004
+    ucSearch -. "<<include>>" .-> uc005
 ```
 
-### 4.3 Workflow 3: Lead Intake, Import & Assignment Workflow
+### 4.3 Workflow 3: Lead Management & Bulk Intake (FU3 / Part E)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This workflow covers the core intake pipeline: manual creation (`UC-005`), bulk CSV/Excel import (`UC-006`), and counselor assignment/reassignment (`UC-007`). Bulk import delegates file verification to the internal parser subsystem (`ACT-05`) and optionally triggers automated counselor assignment (`UC-007`).
+Covers multi-channel prospective lead intake, CSV/Excel import, and counselor assignment within team boundaries (`UC-003`).
 
 ```mermaid
 flowchart LR
@@ -168,36 +160,28 @@ flowchart LR
     audit["System: Audit Subsystem (ACT-06)"]
 
     uc001(["UC-001: Staff Authentication"])
-    uc005(["UC-005: Create & Manage Prospective Leads"])
-    uc006(["UC-006: Import Leads via CSV/Excel"])
-    uc007(["UC-007: Assign & Reassign Leads"])
-    ucInterTeam(["Reassign Leads Inter-Team (Cross-Team)"])
+    uc003(["UC-003: Lead Management & Bulk Intake"])
+    ucImport(["Import CSV/Excel with Formula Checks"])
+    ucAssign(["Assign & Reassign Leads"])
 
     admin -. "generalizes" .-> manager
     manager -. "generalizes" .-> counselor
 
-    counselor --- uc005
-    manager --- uc005
-    manager --- uc006
-    manager --- uc007
-    admin --- uc007
-    admin --- ucInterTeam
+    counselor --- uc003
+    manager --- uc003
+    admin --- uc003
 
-    uc005 -. "<<include>>" .-> uc001
-    uc006 -. "<<include>>" .-> uc001
-    uc007 -. "<<include>>" .-> uc001
-
-    uc006 -. "<<include>>" .-> parser
-    uc006 -. "<<extend>>\n(Optional Lead Assignment)" .-> uc007
-    uc007 -. "<<include>>" .-> audit
-
-    ucInterTeam -. "<<extend>>\n(Admin Cross-Team Scope)" .-> uc007
+    uc003 -. "<<include>>" .-> uc001
+    ucImport -. "<<include>>" .-> parser
+    ucImport -. "<<extend>>" .-> uc003
+    ucAssign -. "<<extend>>" .-> uc003
+    ucAssign -. "<<include>>" .-> audit
 ```
 
-### 4.4 Workflow 4: Admissions Pipeline, Scheduling & Activity Tracking
+### 4.4 Workflow 4: Pipeline & Care (F06: Activity & Task Management)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This workflow coordinates counseling operations. Leads advance through the 6 fixed pipeline stages (`UC-008`). Reaching the `Trial` stage extends to scheduling placement tests or trial classes (`UC-010`). All interactions, calls, and follow-up tasks are logged to the immutable timeline (`UC-011`). Marking a lead as `Lost` mandates a structured reason.
+Governs counselor interactions, timeline history, follow-up deadlines, and placement/trial appointments (`UC-004`, `UC-006`, `UC-010`).
 
 ```mermaid
 flowchart LR
@@ -205,31 +189,31 @@ flowchart LR
     manager["Actor: Admissions Manager (ACT-02)"]
 
     uc001(["UC-001: Staff Authentication"])
-    uc008(["UC-008: Manage Admission Pipeline & Stage Transitions"])
+    uc004(["UC-004: Admission Pipeline & Stage Transitions"])
+    uc006(["UC-006: Activity Logging & Follow-up Task Management"])
     uc010(["UC-010: Schedule Placement Tests & Trial Classes"])
-    uc011(["UC-011: Activity Logging & Follow-up Task Management"])
-    ucLostReason(["Provide Mandatory Lost Reason"])
+    ucOverdue(["Handle Overdue Tasks & Reschedule"])
 
     manager -. "generalizes" .-> counselor
 
-    counselor --- uc008
+    counselor --- uc004
+    counselor --- uc006
     counselor --- uc010
-    counselor --- uc011
-    manager --- uc008
+    manager --- uc006
 
-    uc008 -. "<<include>>" .-> uc001
+    uc004 -. "<<include>>" .-> uc001
+    uc006 -. "<<include>>" .-> uc001
     uc010 -. "<<include>>" .-> uc001
-    uc011 -. "<<include>>" .-> uc001
 
-    uc008 -. "<<include>>" .-> uc011
-    uc010 -. "<<extend>>\n(On Stage = Trial)" .-> uc008
-    ucLostReason -. "<<extend>>\n(On Transition to Lost)" .-> uc008
+    uc010 -. "<<extend>>\n(On Stage = Trial)" .-> uc004
+    uc010 -. "<<include>>" .-> uc006
+    ucOverdue -. "<<extend>>\n(Deadline < Now)" .-> uc006
 ```
 
-### 4.5 Workflow 5: Student Enrollment & Admissions Reporting
+### 4.5 Workflow 5: Enrollment & Registration (F07: Student & Enrollment Management)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This workflow represents the culmination of successful counseling: converting qualified leads into permanent student records and registering them into an active class intake (`UC-009`). It also encompasses real-time dashboard analytics (`UC-012`).
+Converts enrolled leads into permanent student records, links guardians, registers into class intakes, and tracks analytics (`UC-007`, `UC-008`).
 
 ```mermaid
 flowchart LR
@@ -240,32 +224,33 @@ flowchart LR
     audit["System: Audit Subsystem (ACT-06)"]
 
     uc001(["UC-001: Staff Authentication"])
-    uc004(["UC-004: Check Intake Capacity"])
-    uc008(["UC-008: Transition to Enrolled Stage"])
-    uc009(["UC-009: Student Enrollment & Class Registration"])
-    uc012(["UC-012: Admissions Dashboard & Performance Reporting"])
+    uc005(["UC-005: Validate Seat Capacity"])
+    uc007(["UC-007: Student Enrollment & Class Registration"])
+    uc008(["UC-008: Admissions Dashboard & Performance Reporting"])
+    ucCancelReg(["Cancel Registration with Reason\n(Manager / Admin)"])
 
     admin -. "generalizes" .-> manager
     manager -. "generalizes" .-> counselor
 
-    counselor --- uc009
-    manager --- uc009
-    counselor --- uc012
-    manager --- uc012
-    admin --- uc012
+    counselor --- uc007
+    manager --- uc007
+    counselor --- uc008
+    manager --- uc008
+    admin --- uc008
+    manager --- ucCancelReg
+    admin --- ucCancelReg
 
-    uc009 -. "<<include>>" .-> uc001
-    uc012 -. "<<include>>" .-> uc001
-
-    uc009 -. "<<include>>" .-> uc004
-    uc009 -. "<<include>>" .-> uc008
-    uc009 -. "<<include>>" .-> audit
+    uc007 -. "<<include>>" .-> uc001
+    uc007 -. "<<include>>" .-> uc005
+    uc007 -. "<<include>>" .-> audit
+    uc008 -. "<<include>>" .-> uc001
+    ucCancelReg -. "<<extend>>" .-> uc007
 ```
 
-### 4.6 Workflow 6: AI-Assisted Communication Assistant
+### 4.6 Workflow 6: AI Communication Assistant
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This workflow assists counselors in drafting personalized admissions emails (`UC-013`). The backend sanitizes lead and appointment context before communicating with the external AI provider (`ACT-04`). The generated draft is delivered to the counselor for manual review, editing, and copying.
+Generates contextual email drafts with human-in-the-loop oversight (`UC-009`).
 
 ```mermaid
 flowchart LR
@@ -273,16 +258,16 @@ flowchart LR
     ai["External System: AI Provider (ACT-04)"]
 
     uc001(["UC-001: Staff Authentication"])
-    uc011(["UC-011: Lead Interaction Timeline"])
-    uc013(["UC-013: Generate AI Contextual Email Draft"])
+    uc006(["UC-006: Lead Interaction Timeline"])
+    uc009(["UC-009: AI Contextual Email Draft Assistant"])
     ucManualSend(["Review, Edit & Copy for Manual Email Sending"])
 
-    counselor --- uc013
+    counselor --- uc009
 
-    uc013 -. "<<include>>" .-> uc001
-    uc013 -. "<<include>>" .-> uc011
-    uc013 -. "<<include>>" .-> ai
-    ucManualSend -. "<<extend>>\n(Human-in-the-Loop Review)" .-> uc013
+    uc009 -. "<<include>>" .-> uc001
+    uc009 -. "<<include>>" .-> uc006
+    uc009 -. "<<include>>" .-> ai
+    ucManualSend -. "<<extend>>\n(Human Oversight)" .-> uc009
 ```
 
 ---
@@ -290,19 +275,19 @@ flowchart LR
 ## 5. Functional-requirement coverage
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This traceability matrix maps all nine Functional Requirements (FR-01 to FR-09) defined in the Product Vision Document to the corresponding Use Cases, confirming 100% complete coverage without functional gaps.
+This matrix maps all nine Functional Requirements (FR-01 to FR-09) to their corresponding Use Cases, confirming 100% full coverage without functional gaps.
 
 | Functional Requirement ID & Name | Mapped Use-case ID(s) | Diagram Location | Specification & Artifact Location | Coverage Status & Verification Criteria |
 |---|---|---|---|---|
-| **FR-01: Authentication & Account Management** (F01) | **UC-001**, **UC-002**, **UC-014** | Section 4.1 (Workflow 1) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Le Duy Tai) | **Covered (100%)**: Enforces secure sign-in, token validation, inactive account blocking, scoped profile management, and audit trails. |
-| **FR-02: Team & Assignment Management** (F02) | **UC-002**, **UC-003**, **UC-007** | Section 4.1 & 4.3 (Workflows 1, 3) | `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-007_Assign_Reassign_Leads.md` (Assigned: Nguyen Quang Huy) | **Covered (100%)**: Supports team organization, manager-scoped lead allocation, counselor workload balancing, and cross-team admin transfer. |
-| **FR-03: Lead Management & Bulk Intake** (F03) | **UC-005**, **UC-006**, **UC-007** | Section 4.3 (Workflow 3) | `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-006_Import_Leads.md` (Assigned: Nguyen Quang Huy) | **Covered (100%)**: Standardized lead entry, CSV/Excel import with formula checks, Vietnamese phone normalization (+84), duplicate warnings, and batch previews. |
-| **FR-04: Admission Pipeline Management** (F04) | **UC-008**, **UC-010** | Section 4.4 (Workflow 4) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Tran Ngoc Truc Ly) | **Covered (100%)**: Enforces six fixed stages, controlled state progression, mandatory Lost reasons, and placement/trial appointment results. |
-| **FR-05: Course Catalog & Intake Management** (F05) | **UC-004** | Section 4.2 (Workflow 2) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Phan Le Thanh Nhan) | **Covered (100%)**: Program curriculum, active class intake dates, tuition rates, and available seat capacity constraints. |
-| **FR-06: Activity & Follow-up Task Management** (F06) | **UC-010**, **UC-011** | Section 4.4 (Workflow 4) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Group 07 Baseline) | **Covered (100%)**: Unified interaction timeline, call notes, follow-up deadlines, overdue tracking, and non-overlapping appointment calendars. |
-| **FR-07: Student Enrollment & Class Registration** (F07) | **UC-009** | Section 4.5 (Workflow 5) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Tran Ngoc Truc Ly) | **Covered (100%)**: Atomic conversion of Enrolled leads into student profiles, guardian linkage, duplicate prevention, and seat allocation. |
-| **FR-08: Admissions Dashboard & Reporting** (F08) | **UC-012** | Section 4.5 (Workflow 5) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Group 07 Baseline) | **Covered (100%)**: Role-scoped metrics (counselor conversion rates, stage snapshots, intake capacity occupancy, Lost reason distributions). |
-| **FR-09: AI Email Draft Assistant** (F09) | **UC-013** | Section 4.6 (Workflow 6) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Group 07 Baseline) | **Covered (100%)**: 4 supported draft purposes (consultation, follow-up, appointment confirmation, trial reminder) with human-in-the-loop review. |
+| **FR-01: Authentication & Account Management** (F01) | **UC-001**, **UC-002**, **UC-011** | Section 4.1 (Workflow 1) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Le Duy Tai) | **Covered (100%)**: Enforces secure sign-in, token validation, inactive account blocking, scoped profile management, and audit trails. |
+| **FR-02: Team & Assignment Management** (F02) | **UC-002**, **UC-003** | Section 4.1 & 4.3 (Workflows 1, 3) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Le Duy Tai) | **Covered (100%)**: Supports team organization, manager-scoped lead allocation, counselor workload balancing, and cross-team admin transfer. |
+| **FR-03: Lead Management & Bulk Intake** (F03) | **UC-003** | Section 4.3 (Workflow 3) | `docs/management/PAs/PA3/E_Implementation/` (Assigned: Lam Tuan Khanh / Spec Kit) | **Covered (100%)**: Standardized lead entry, CSV/Excel import with formula checks, Vietnamese phone normalization (+84), duplicate warnings, and batch previews. |
+| **FR-04: Admission Pipeline Management** (F04) | **UC-004**, **UC-010** | Section 4.4 (Workflow 4) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Phan Le Thanh Nhan) | **Covered (100%)**: Enforces six fixed stages, controlled state progression, mandatory Lost reasons, and placement/trial appointment results. |
+| **FR-05: Course Catalog & Intake Management** (F05) | **UC-005** | Section 4.2 (Workflow 2) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Phan Le Thanh Nhan) | **Covered (100%)**: Program curriculum, active class intake dates, tuition rates, and available seat capacity constraints. |
+| **FR-06: Activity & Follow-up Task Management** (F06) | **UC-006**, **UC-010** | Section 4.4 (Workflow 4) | `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-006_Activity_Task_Management.md` (Assigned: **Nguyen Quang Huy**) | **Covered (100%)**: Unified interaction timeline, call notes, follow-up deadlines, overdue tracking, and non-overlapping appointment calendars (`DEC-09`). |
+| **FR-07: Student Enrollment & Class Registration** (F07) | **UC-007** | Section 4.5 (Workflow 5) | `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-007_Student_Enrollment_Management.md` (Assigned: **Nguyen Quang Huy**) | **Covered (100%)**: Atomic conversion of Enrolled leads into student profiles, guardian linkage, duplicate prevention, and seat allocation (`DEC-05`, `DEC-06`). |
+| **FR-08: Admissions Dashboard & Reporting** (F08) | **UC-008** | Section 4.5 (Workflow 5) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Tran Ngoc Truc Ly) | **Covered (100%)**: Role-scoped metrics (counselor conversion rates, stage snapshots, intake capacity occupancy, Lost reason distributions). |
+| **FR-09: AI Email Draft Assistant** (F09) | **UC-009** | Section 4.6 (Workflow 6) | `docs/management/PAs/PA3/D_Use_Case_Specifications/` (Assigned: Tran Ngoc Truc Ly) | **Covered (100%)**: 4 supported draft purposes (consultation, follow-up, appointment confirmation, trial reminder) with human-in-the-loop review (`DEC-12`). |
 
 ---
 
@@ -318,21 +303,13 @@ $$\text{System Admin (ACT-03)} \succ \text{Admissions Manager (ACT-02)} \succ \t
 
 ### 6.2 Key `<<include>>` Dependencies
 1. **`UC-001 (Staff Authentication)` as Common Precondition**: All protected use cases include `UC-001`. The backend validates JWT bearer tokens, checks account active status, and binds permissions before executing any business logic.
-2. **`UC-004 (Check Intake Capacity)` in `UC-009 (Enrollment)`**: Registering a student requires verifying that the target class intake has remaining available capacity ($\text{occupancy} < \text{capacity}$). If full, the registration is rejected.
-3. **`UC-008 (Transition to Enrolled)` in `UC-009 (Enrollment)`**: Successful enrollment atomically advances the lead's pipeline status to `Enrolled` within the same database transaction (`DEC-05`).
-4. **`ACT-05 (File Parser)` in `UC-006 (Import)`**: Import processing unconditionally invokes the parser subsystem to validate MIME type, file signature, row constraints ($\le 1,000$ rows), and formula presence.
+2. **`UC-005 (Check Seat Capacity)` in `UC-007 (Enrollment)`**: Registering a student requires verifying that the target class intake has remaining available capacity ($\text{occupancy} < \text{capacity}$). If full, the registration is rejected.
+3. **`UC-006 (Lead Timeline)` in `UC-009 (AI Draft)`**: AI draft generation includes authorized lead consultation notes to synthesize contextual emails.
 
 ### 6.3 Key `<<extend>>` Conditions
-1. **`UC-007 (Assign Lead)` extending `UC-006 (Import Leads)`**: During tabular import, the user can optionally select a target counselor to immediately assign all newly imported valid leads upon batch commit.
-2. **Mandatory Lost Reason extending `UC-008 (Pipeline Transition)`**: Whenever a user transitions a lead from any active stage to `Lost`, the system conditionally triggers an extension requiring a structured Lost reason and notes.
-3. **`UC-010 (Schedule Trial)` extending `UC-008 (Pipeline Transition)`**: When a lead reaches the `Trial` stage, the user may schedule a placement test or trial class.
-4. **`UC-013 (AI Email Draft)` extending `UC-011 (Activity Timeline)`**: From an active lead's interaction timeline, a counselor can invoke the AI assistant to draft contextual follow-up emails.
-
-### 6.4 Core Business Invariants & Integrity Rules
-- **Contact De-duplication (`DEC-03`)**: Learner emails are matched case-insensitively. Vietnamese phone numbers are normalized to E.164 standard (`+84`). Matching email OR normalized phone triggers duplicate detection.
-- **Stage Progression Invariants (`DEC-04`)**: Pipeline stages are strictly linear and immutable: `New` $\rightarrow$ `Contacted` $\rightarrow$ `Consulting` $\rightarrow$ `Trial` $\rightarrow$ `Enrolled`. Skipping `Trial` directly to `Enrolled` is permitted only when approved placement evidence exists. `Enrolled` is terminal.
-- **Single-Transaction Lead Transfer (`DEC-08`)**: Reassigning a lead transfers ownership, pending follow-up tasks, and scheduled appointments atomically. A failure in reassigning any associated task or appointment rolls back the entire transaction.
-- **AI Safety & Privacy (`DEC-12`)**: Only sanitized lead fields (first name, interested course, scheduled appointment time) are transmitted to the external AI provider. No credentials, tokens, or unredacted confidential data are exposed.
+1. **`UC-010 (Schedule Trial)` extending `UC-004 (Pipeline Transition)`**: When a lead reaches the `Trial` stage, the counselor may schedule a placement test or trial class.
+2. **Mandatory Lost Reason extending `UC-004 (Pipeline Transition)`**: Whenever a user transitions a lead from any active stage to `Lost`, the system conditionally triggers an extension requiring a structured Lost reason and notes.
+3. **Cancellation Reason extending `UC-007 (Enrollment)`**: When an Admin or Manager cancels an active student registration, the system requires a mandatory cancellation reason, releasing 1 seat back to the intake.
 
 ---
 
@@ -343,6 +320,6 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 2. **Nexus CRM Backend Requirements & Invariants**: `docs/backend/REQUIREMENTS.md` (Approved Decisions DEC-01 to DEC-12, Functional Groups G1–G9).
 3. **Backend API Contract Specification**: `src/specs/002-backend-api-contract/spec.md` (REST schema, error codes, and permission invariants).
 4. **Use Case Specifications (Part D)**:
-   - `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-006_Import_Leads.md` (v1.1, Nguyen Quang Huy).
-   - `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-007_Assign_Reassign_Leads.md` (v1.1, Nguyen Quang Huy).
+   - `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-006_Activity_Task_Management.md` (v1.0, Nguyen Quang Huy).
+   - `docs/management/PAs/PA3/D_Use_Case_Specifications/UC-007_Student_Enrollment_Management.md` (v1.0, Nguyen Quang Huy).
 5. **PA3 Assignment Specification & Rubrics**: HCMUS CS300 / CSC13002 Introduction to Software Engineering (PA3 Guidelines, Group 07 Task Distribution).
