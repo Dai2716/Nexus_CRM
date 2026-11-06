@@ -1,0 +1,172 @@
+# Use-Case Specification: UC-003 — Search Courses & Check Seat Capacity
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+| Field | Value |
+|---|---|
+| Project / group | Nexus CRM / Group 07 |
+| Feature / folder | F05 — Course Catalog & Intake Management |
+| Version / date | 1.0 / 2026-11-05 |
+| Primary actor | Admissions Counselor (`ACT-01`) |
+| Supporting actors | Admissions Manager (`ACT-02`) |
+| Related functional requirements | FR-05: Course Catalog & Intake Management (F05) |
+
+## 1. Brief Description
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+This use case allows admissions staff—primarily Admissions Counselors—to dynamically search and filter available courses based on prospective students' educational requirements, schedule preferences, and proficiency levels. The system displays comprehensive course specifications alongside live intake cohorts, showing class schedules, total seat capacity, and current remaining seats. This read-only operational tool enables counselors to provide real-time, accurate consultation and verify cohort availability before initiating class enrollment (F07).
+
+## 2. Actors
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+| Actor ID | Actor | Responsibility |
+|---|---|---|
+| **ACT-01** | Admissions Counselor | Primary actor; queries courses, applies multi-criteria filters, and inspects real-time intake seat availability during student consultation. |
+| **ACT-02** | Admissions Manager | Supporting actor; accesses course search and capacity metrics across team and organizational scope. |
+
+**Actor Generalization:**
+- Admissions Manager (`ACT-02`) inherits Admissions Counselor (`ACT-01`) search capabilities. Under `DEC-02`, catalog and intake search is shared application-wide (`A` scope for both Counselors and Managers). The system operates strictly under a two-role hierarchy (Manager and Counselor).
+
+## 3. Preconditions
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+1. The staff member has successfully authenticated into Nexus CRM (F01).
+2. The staff member holds Counselor (`ACT-01`) or Manager (`ACT-02`) permissions.
+3. Active course programs exist in the catalog (UC-001) and scheduled intakes have been configured (UC-002).
+
+## 4. Trigger
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+An Admissions Counselor needs to identify appropriate course options and verify open seats in upcoming intakes while consulting with a prospective student.
+
+## 5. Basic Flow
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+1. The counselor opens the **Course Search & Seat Availability** module.
+2. The system renders the search interface with multi-criteria filtering controls.
+3. The counselor inputs search criteria based on student preferences:
+   - Keywords or Curriculum Track (e.g., "IELTS Intensive", "General English")
+   - Target Learning Level (e.g., Intermediate, Advanced)
+   - Preferred Schedule (e.g., Weekend, Weekday Evenings)
+   - Expected Start Month / Quarter
+4. The counselor submits the query.
+5. The system validates the filter parameters and retrieves all matching `Active` courses.
+6. The system displays the matching courses summary (title, level, duration, base tuition).
+7. The counselor selects a course to expand its upcoming class cohorts.
+8. The system retrieves real-time cohort information:
+   - Intake Code & Start Date
+   - Detailed Class Schedule
+   - Total Seat Capacity
+   - Currently Enrolled Student Count ($\text{Occupancy}$)
+   - Remaining Open Seats ($\text{Capacity} - \text{Occupancy}$)
+   - Seat Availability Indicator (`Available`, `Limited`, `Full`)
+9. The counselor reviews the options with the prospective student.
+10. The use case ends without modifying any catalog, intake, or enrollment records.
+
+## 6. Alternative Flows and Exceptions
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+### A1. Empty Filter Query (Default Listing)
+**Branch point:** Step 4.
+1. The counselor clicks search without entering any specific filter criteria.
+2. The system retrieves and displays the default listing of all currently active courses and upcoming intakes.
+3. The counselor proceeds with browsing the general catalog.
+
+### A2. No Courses Match Criteria
+**Branch point:** Step 5.
+1. The system finds no courses matching the submitted combination of level, schedule, and keywords.
+2. The system renders an empty state: *"No courses found matching your criteria. Try adjusting or clearing some filters."*
+3. The counselor broadens the search criteria and submits again.
+
+### A3. Course Has No Upcoming Intakes
+**Branch point:** Step 7.
+1. The selected course has active catalog specifications but has no upcoming intakes scheduled in UC-002.
+2. The system displays course syllabus details but displays a cohort notice: *"No active intakes currently scheduled for this course. Please contact an Admissions Manager."*
+3. The counselor informs the prospective student.
+
+### A4. Selected Intake Is Full (Zero Remaining Seats)
+**Branch point:** Step 8.
+1. The selected intake has reached its maximum capacity ($\text{Occupancy} = \text{Capacity}$).
+2. The system displays the intake badge as `Full (0 seats remaining)`.
+3. The system warns that new registrations cannot be accommodated for this cohort unless another student cancels.
+4. The counselor recommends alternative cohorts or adjacent course schedules.
+
+### A5. Server or Network Retrieval Error
+**Branch point:** Step 5 or Step 8.
+1. The system encounters a database timeout while fetching live seat counts.
+2. The system displays an error banner with a **Refresh Availability** button.
+3. The counselor clicks Refresh to retry the query.
+
+## 7. Postconditions
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+### Success Guarantee
+- The counselor inspects accurate, real-time course descriptions and intake seat counts.
+- Cohort seat availability is confirmed prior to promising registration to the student.
+- The use case remains completely read-only; no database records are altered.
+
+### Minimal Guarantee
+- System errors or failed queries do not modify any catalog or registration data.
+- The system never displays cached zero-seat intakes as available.
+
+## 8. Special Requirements
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+- **Two-Role Visibility (`DEC-02`):** Accessible application-wide by Admissions Counselors (`ACT-01`) and Admissions Managers (`ACT-02`).
+- **Live Capacity Calculation (`DEC-06`):** Remaining seats must be computed dynamically ($\text{Capacity} - \text{Occupancy}$) based on active registrations, excluding cancelled students.
+- **Capacity Upper Bound:** Strictly enforces that $\text{Occupancy} \le \text{Capacity}$.
+- **Read-Only Invariant:** Searching and viewing seat capacity does not lock, reserve, or allocate seats.
+
+## 9. Extension Points and Related Use Cases
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+| Relationship | Extension Point | Related Use Case | Condition / Behavior |
+|---|---|---|---|
+| `<<include>>` | Before access | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Related use case | Data provider | F05 / UC-001 – Course Catalog Management | Supplies master course descriptions, levels, and base tuition. |
+| Related use case | Data provider | F05 / UC-002 – Intake Management | Supplies intake schedules, cohort dates, and seat capacities. |
+| Related use case | Automated alternative | F05 / UC-004 – Generate Rule-Based Course Suggestions | Generates automated, rule-based course recommendations matched against student profile data. |
+| Related use case | Subsequent action | F07 / UC-002 – Enroll Class Intake | Proceeds to book a verified available seat during formal student registration. |
+
+## 10. UI Prototype Evidence
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+### 10.1 Prototype Evidence Artifact
+
+| Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
+|---|---|---|---|---|
+| **UI-01** | Course Search & Real-time Seat Availability | Basic Flow Steps 1–9; Alternative Flows A2, A4 | `../Assets/F05/UC-003/F5-UC003-UI01.svg` | Nexus CRM Design System (Vector SVG) |
+
+![UI-01 — Course Search & Real-time Seat Availability](../Assets/F05/UC-003/F5-UC003-UI01.svg)
+
+### 10.2 Basic Flow Screens
+
+| Screen | Description | Expected UI Elements |
+|---|---|---|
+| Course Search & Filter Bar | Multi-parameter filter panel at top of catalog view. | Keyword input, level dropdown, schedule selector, search button, clear filters link. |
+| Course & Intake Card Grid | Card view displaying course details with expandable cohorts. | Course title, level badge, tuition tag, cohort list, seat counter (`X / Y seats`), status badge. |
+
+### 10.3 Alternative Flow Screens
+
+| Flow | Required UI Evidence |
+|---|---|
+| A2 – Empty Search State | Clean placeholder graphic with message: *"No matching courses found."* |
+| A3 – No Intakes Notice | Cohort accordion displaying: *"No upcoming cohorts currently scheduled."* |
+| A4 – Full Cohort Badge | Red badge indicating `Full (0 seats left)` with registration button disabled. |
+
+## 11. Open Questions and Glossary
+Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
+### 11.1 Approved Architectural Rules (DEC-02 & DEC-06)
+
+1. **Shared Catalog Scope (`DEC-02`):** Unlike leads (which are team- or owner-scoped), the course catalog and intake schedules are visible application-wide to all counselors and managers to facilitate flexible cross-center scheduling.
+2. **Dynamic Seat Computation (`DEC-06`):** Remaining seats are computed dynamically from active registrations. Cancellations immediately restore seat availability.
+3. **No Automatic Hold:** Viewing an intake does not create a provisional seat hold; seats are allocated only upon executing F07 / UC-002.
+
+### 11.2 Glossary
+
+| Term | Definition |
+|---|---|
+| **Course Search** | Multi-criteria query interface allowing counselors to filter educational programs. |
+| **Intake Cohort** | Scheduled occurrence of a course with defined start date, timetable, and capacity limit. |
+| **Remaining Seats** | Number of open spots available for new student enrollments ($\text{Capacity} - \text{Occupancy}$). |
+| **Seat Availability** | Status reflecting whether a cohort can accept new registrations (`Available`, `Limited`, `Full`). |

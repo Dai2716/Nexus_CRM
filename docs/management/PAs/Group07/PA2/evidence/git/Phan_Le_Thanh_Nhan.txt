@@ -1,0 +1,11 @@
+Member: Phan Le Thanh Nhan
+Authors: 141097890+Congahoccode@users.noreply.github.com; thanhnhan01081209@gmail.com
+Period: 2026-10-12 to 2026-10-24 (Asia/Ho_Chi_Minh)
+
+6f2c2e1 | congahoccode <thanhnhan01081209@gmail.com> | 2026-10-20T23:16:36+07:00 | [SCRUM-20] Describe product perspective assumptions and dependencies
+ docs/management/PAs/PA2/02-Vision-Document.md | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+f7eaa0b | congahoccode <thanhnhan01081209@gmail.com> | 2026-10-20T16:27:58+07:00 | [SCRUM-19] Draft project overview, team organization and risk management
+ docs/management/PAs/PA2/01-Project-Plan.md | 79 +++++++++++++++++++-----------
+ 1 file changed, 51 insertions(+), 28 deletions(-)
