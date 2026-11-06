@@ -1,5 +1,5 @@
 # Vision Document
-Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: Tran Ngoc Truc Ly
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Field | Value |
 |---|---|
@@ -10,7 +10,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: T
 | Status | Final |
 
 ## 1. Introduction
-Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: Tran Ngoc Truc Ly
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 ### 1.1 Purpose
 
@@ -18,11 +18,11 @@ This document describes the PA3 vision for Nexus CRM: the problem it addresses, 
 
 ### 1.2 Product scope
 
-Nexus CRM is a web application for educational admissions teams. It supports Manager and Counselor accounts; public account registration; team and workload coordination; lead intake, import, assignment, and follow-up; a fixed admissions pipeline; course and intake information; placement-test and trial-class appointments; student, guardian, and enrollment records; role-appropriate reporting; and AI-assisted email drafting.
+Nexus CRM is a web application for educational admissions teams. It supports Manager and Counselor accounts; public account registration; team and workload coordination; lead intake, assignment, and follow-up; a fixed admissions pipeline; course and intake information; placement-test and trial-class appointments; student, guardian, and enrollment records; role-appropriate reporting; and AI-assisted email drafting.
 
 Managers and Counselors are the only application roles. Prospective students and guardians are represented in CRM records but do not use the system directly. Public registration allows a person to choose an initial Manager or Counselor role and activates the account immediately. After registration, a Manager may promote a Counselor to Manager. Managers manage Counselor access, role, team membership, and account status within their authorized scope; users manage their own personal profile. Manager-created account creation is out of scope.
 
-Lead assignment is a Manager action performed manually from the unassigned-lead queue or by reassigning an owned lead to an eligible Counselor in the Manager's team/scope. Reassignment transfers open tasks and future appointments; completed work and historical records remain associated with the lead. Team disbandment is atomic and records a final workload snapshot before processing; workload history remains accessible. The six pipeline stages are New, Contacted, Consulting, Trial, Enrolled, and Lost. Managers cannot add or redefine stages. Lost requires a reason; reopening Lost to New is a Manager action. AI drafts are temporary to the current interaction and are reviewed, edited, copied, and sent manually by the user; the system does not autosave, retain draft history, or send emails automatically.
+Lead assignment is a Manager action performed manually from the unassigned-lead queue or by reassigning an owned lead to an active Counselor in the same team managed by the Manager, as specified in F03/UC-008. Reassignment transfers open tasks and future appointments; completed work and historical records remain associated with the lead. Team disbandment is atomic and records a final workload snapshot before processing; workload history remains accessible. The six pipeline stages are New, Contacted, Consulting, Trial, Enrolled, and Lost. Managers cannot add or redefine stages. Lost requires a reason; reopening Lost to New is a Manager action. AI drafts are temporary to the current interaction and are reviewed, edited, copied, and sent manually by the user; the system does not autosave, retain draft history, or send emails automatically.
 
 Payment processing, student/guardian login, automatic email delivery, predictive course recommendations, and user-defined pipeline stages are outside this vision's scope.
 
@@ -38,7 +38,7 @@ Payment processing, student/guardian login, automatic email delivery, predictive
 | PA1 Existing App Survey, as cited in PA2 Vision | Group 07 PA1 submission | Recorded observations of OnePageCRM and HubSpot; not an independent assessment of their current products. |
 
 ## 2. Positioning
-Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: Tran Ngoc Truc Ly
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 ### 2.1 Problem statement
 
@@ -54,7 +54,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: T
 For educational organizations whose admissions teams need to manage prospective-student information and follow-up, Nexus CRM is a web-based admissions CRM that connects lead intake, counseling, course and intake information, appointments, and enrollment in one role-controlled workflow. Unlike the general-purpose CRM alternatives observed in the PA1 survey, Nexus CRM is organized around education admissions, including student and guardian records and the lead-to-enrollment journey. This is a product distinction, not a claim that Nexus CRM has been proven superior to those alternatives.
 
 ## 3. Stakeholder and user descriptions
-Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: Tran Ngoc Truc Ly
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 ### 3.1 Stakeholder summary
 
@@ -81,7 +81,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: T
 
 | User / actor | Devices, OS, and access context | Usage conditions / constraints | Other systems or integrations |
 |---|---|---|---|
-| Manager and Counselor | Desktop or laptop, Windows 10/11, Chrome or Edge. | Web application used in an admissions office or counseling department; stable network and basic browser/form skills assumed. Initial target viewports: 1280×720 and 1920×1080. | CSV/Excel files for lead import; optional AI provider for draft generation; user's external email client for manual sending. |
+| Manager and Counselor | Desktop or laptop, Windows 10/11, Chrome or Edge. | Web application used in an admissions office or counseling department; stable network and basic browser/form skills assumed. Initial target viewports: 1280×720 and 1920×1080. | Optional AI provider for draft generation; user's external email client for manual sending. |
 | AI service | External API if selected by the team. | Availability, credentials, and quotas may affect draft generation; CRM core functions should remain usable during an outage. | AI provider selected by the implementation team. |
 | Prospective student / guardian | No direct application environment. | Information is entered and maintained by authorized staff. | No direct login or self-service portal in this scope. |
 
@@ -91,12 +91,12 @@ Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: T
 |---|---|---|---|---|
 | N01 | Manager, Counselor | Access admissions information and perform tasks within authorized responsibilities while protecting organizational and personal data. | Required | PA2 Vision N01; PA3 account and access use cases. |
 | N02 | Manager, Counselor | Identify lead ownership clearly and coordinate team workload, assignment, reassignment, and workload history. | Required | PA2 Vision N02; `Changes.md` F02 update and PA3 F02 use cases. |
-| N03 | Manager, Counselor | Keep centralized lead information accurate and easy to enter, import, search, update, and classify without unnecessary duplication. | Required | PA2 Vision N03; lead-management specification and Part D. |
+| N03 | Manager, Counselor | Keep centralized lead information accurate and easy to enter, search, update, and classify without unnecessary duplication. | Required | PA2 Vision N03; lead-management specification and Part D. |
 | N04 | Manager, Counselor | Understand each lead's stage and progress history and the reason an opportunity was lost. | Required | PA2 Vision N04; F04 use cases. |
 | N05 | Manager, Counselor | Find accurate course and intake information, including suitability and available capacity. | Required | PA2 Vision N05; course and intake feature scope. |
 | N06 | Manager, Counselor | Maintain consultation continuity and complete follow-up work on time, including after ownership changes. | Required | PA2 Vision N06; F02/F03/F06 scope and use cases. |
 | N07 | Counselor, students, guardians | Complete enrollment with accurate student and guardian information, preserve relevant lead data, and respect intake capacity. | Required | PA2 Vision N07; F07 scope. |
-| N08 | Institution, Manager, Counselor | Access reliable admissions results and workload information appropriate to each user's responsibilities. | Required | PA2 Vision N08; F08 scope; detailed report metrics require confirmation. |
+| N08 | Institution, Manager, Counselor | Access reliable admissions results and workload information appropriate to each user's responsibilities. | Required | PA2 Vision N08; F08 scope and confirmed metrics in F08/UC-001. |
 | N09 | Counselor and Manager | Prepare relevant emails efficiently while retaining control over content and sending. | Required | PA2 Vision N09; F09 use cases and transient-draft decision. |
 
 ### 3.5 Alternatives and competitors
@@ -111,7 +111,7 @@ The PA1 survey recorded observations of OnePageCRM and HubSpot CRM. It examined 
 Nexus CRM may adapt clear record layouts, owner and status filters, visible follow-up deadlines, chronological histories, and understandable empty states. The PA1 survey does not establish that either alternative lacks education-specific features.
 
 ## 4. Product overview
-Performed by: Phan Le Thanh Nhan | Reviewed by: Pending PA3 review | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 ### 4.1 Product perspective
 
@@ -134,15 +134,15 @@ An optional external AI service may generate email drafts from only the CRM info
 | D03 | AI draft generation depends on provider availability, valid credentials, and quota if an external provider is used. | Draft generation may fail or be delayed; core CRM functions must remain usable. | Confirm provider and graceful-degradation behavior; backend/AI integration owner. |
 
 ## 5. Product features and functional requirements
-Performed by: Nguyen Quang Huy | Reviewed by: Pending PA3 review | Edited by: Nguyen Quang Huy
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 Nexus CRM has nine feature groups, F01–F09. The functional requirements define the system behavior within this scope. Each feature group links to its use cases, and Section 7 maps every numbered FR to the corresponding use case(s). Detailed scenarios and exceptions are specified in the linked use cases.
 
 | Feature ID | Feature | Main users | Priority | Scope summary | Linked Part D use cases |
 |---|---|---|---|---|---|
 | F01 | Authentication & Account Management | Manager, Counselor, registrant | Required | Public self-registration; sign-in/out; personal profile; scoped Manager management of Counselor role/access, team membership, and account status. No Manager-created accounts. | [UC-001](../D_Use_Case_Specifications/F01/UC-001_Register.md), [UC-002](../D_Use_Case_Specifications/F01/UC-002_Login.md), [UC-003](../D_Use_Case_Specifications/F01/UC-003_Logout.md), [UC-004](../D_Use_Case_Specifications/F01/UC-004_Update_Personal_Profile.md), [UC-005](../D_Use_Case_Specifications/F01/UC-005_Edit_Staff_Account.md) |
-| F02 | Team & Assignment Management | Manager, Counselor | Required | Team lifecycle, workload views/history, manual assignment from unassigned queue, reassignment within Manager scope, and atomic disbandment with a pre-processing final workload snapshot. | [UC-001](../D_Use_Case_Specifications/F02/UC-001_Manage_Teams.md), [UC-004](../D_Use_Case_Specifications/F02/UC-004_View_Workload.md); assignment/reassignment: [F03/UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) |
-| F03 | Lead Management | Manager, Counselor | Required | Manual and validated CSV/Excel lead intake, duplicate handling, scoped search/list/detail/edit/archive, and Manager-controlled assignment actions. Leads may remain unassigned. | [UC-001](../D_Use_Case_Specifications/F03/UC-001_Create_Lead.md), [UC-002](../D_Use_Case_Specifications/F03/UC-002_View_Lead_List.md), [UC-003](../D_Use_Case_Specifications/F03/UC-003_View_Lead_Detail.md), [UC-004](../D_Use_Case_Specifications/F03/UC-004_Edit_Lead.md), [UC-006](../D_Use_Case_Specifications/F03/UC-006_Archive_Lead.md), [UC-007](../D_Use_Case_Specifications/F03/UC-007_Quick_Search_Lead.md), [UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) |
+| F02 | Team & Assignment Management | Manager, Counselor | Required | Team lifecycle, workload views/history, manual assignment from the unassigned queue, and reassignment to an active Counselor in the same team managed by the Manager; atomic disbandment with a pre-processing final workload snapshot. | [UC-001](../D_Use_Case_Specifications/F02/UC-001_Manage_Teams.md), [UC-004](../D_Use_Case_Specifications/F02/UC-004_View_Workload.md); assignment/reassignment: [F03/UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) |
+| F03 | Lead Management | Manager, Counselor | Required | Manual lead creation, duplicate handling, scoped search/list/detail/edit/archive, and Manager-controlled assignment actions. Leads may remain unassigned. | [UC-001](../D_Use_Case_Specifications/F03/UC-001_Create_Lead.md), [UC-002](../D_Use_Case_Specifications/F03/UC-002_View_Lead_List.md), [UC-003](../D_Use_Case_Specifications/F03/UC-003_View_Lead_Detail.md), [UC-004](../D_Use_Case_Specifications/F03/UC-004_Edit_Lead.md), [UC-006](../D_Use_Case_Specifications/F03/UC-006_Archive_Lead.md), [UC-007](../D_Use_Case_Specifications/F03/UC-007_Quick_Search_Lead.md), [UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) |
 | F04 | Admission Pipeline Management | Manager, Counselor | Required | Fixed six-stage pipeline, controlled transitions and stage history, Lost reason, and Manager-only reopening from Lost to New. No custom stage creation. | [UC-001](../D_Use_Case_Specifications/F04/UC-001_Pipeline_Transition.md), [UC-002](../D_Use_Case_Specifications/F04/UC-002_Trial_Result.md), [UC-003](../D_Use_Case_Specifications/F04/UC-003_View_Pipeline_History.md) |
 | F05 | Course Management | Manager, Counselor | Required | Course and intake information, capacity, and rule-based course suggestions; not predictive AI recommendations. | [UC-001](../D_Use_Case_Specifications/F05/UC-001_Course_Catalog.md), [UC-002](../D_Use_Case_Specifications/F05/UC-002_Intake_Management.md), [UC-003](../D_Use_Case_Specifications/F05/UC-003_Search_Course.md), [UC-004](../D_Use_Case_Specifications/F05/UC-004_Course_Suggestion.md) |
 | F06 | Activity & Task Management | Manager, Counselor | Required | Interaction history, follow-up tasks, deadlines, overdue status, and placement-test/trial-class appointment scheduling in lead context. | [UC-001](../D_Use_Case_Specifications/F06/UC-001_Log_Lead_Interaction.md), [UC-002](../D_Use_Case_Specifications/F06/UC-002_Manage_Follow_Up_Tasks.md), [UC-003](../D_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md) |
@@ -166,9 +166,9 @@ Nexus CRM has nine feature groups, F01–F09. The functional requirements define
 | FR-010 | The system shall enforce the approved stage-transition matrix, terminal Enrolled stage, and required Lost reasons. | Counselor, Manager | High | Invalid transitions and reasonless Lost/reopen requests are rejected. |
 | FR-011 | The system shall append immutable actor, time, from-stage, and to-stage history for successful stage changes. | Counselor, Manager | High | Each committed transition has a corresponding history event. |
 | FR-012 | The system shall soft-archive eligible non-Enrolled leads and exclude them from active views while retaining them for duplicate checks. | Manager | Medium | Archived data/history remain available to authorized duplicate checks; active list/search omits the lead. |
-| FR-013 | The system shall support single and bulk assignment of unassigned leads and reassignment of owned leads, up to 50 records, with active-assignee, Manager-scope, and concurrency checks. | Manager | High | Invalid, unauthorized, stale, or partial assignment is rejected atomically. Assignment is manual; the system does not auto-assign. |
+| FR-013 | The system shall support single and bulk assignment of unassigned leads and reassignment of owned leads, up to 50 records, to an active Counselor in the same team managed by the Manager, with authorization and concurrency checks. | Manager | High | Invalid, unauthorized, stale, or partial assignment is rejected atomically. Assignment is manual; the system does not auto-assign. |
 | FR-014 | The system shall record each ownership handover with prior/new owner, actor, time, note, and operation ID. | Manager | High | Every committed owner change has an attributable event and preserves prior history. |
-| FR-015 | The system shall show Counselor workload, transfer open tasks and future appointments on reassignment, and notify the new owner after commit. | Manager | High | Work transfers atomically; completed work/history remain; notification intent is retried after commit. |
+| FR-015 | The system shall show Counselor workload, transfer open tasks and future appointments on reassignment, and notify the new and former Counselors after commit. | Manager | High | Work transfers atomically; completed work/history remain; notification intent is retried after commit. |
 | FR-016 | The system shall audit each committed lead mutation in the same transaction as the business change. | Counselor, Manager | High | Audit failure rolls back the mutation and required history. |
 | FR-017 | The system shall distinguish validation, authorization, not-found, conflict, and operational failures without leaking protected data. | Counselor, Manager | High | Each failure returns its safe, documented category. |
 | FR-018 | The system shall allow an unauthenticated person to register with an email and password and select an initial Manager or Counselor role, without organization or email-domain restriction. A successful registration activates the account immediately and redirects to Login; duplicate email is rejected. After registration, only a Manager may promote a Counselor to Manager. | Public registrant, Manager | High | A valid registration creates one active account with the chosen initial role and redirects to Login; duplicate email is rejected; a Counselor cannot promote roles. |
@@ -196,7 +196,7 @@ Nexus CRM has nine feature groups, F01–F09. The functional requirements define
 FR-001–FR-038 define the functional requirements of Nexus CRM. The linked use-case specifications describe the corresponding user interactions, exceptions, and interface behavior.
 
 ## 6. Non-functional requirements
-Performed by: Lam Tuan Khanh | Reviewed by: Pending PA3 review | Edited by: Lam Tuan Khanh
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 These are target requirements carried forward from PA2, not claims that the system has already passed verification.
 
@@ -211,7 +211,7 @@ These are target requirements carried forward from PA2, not claims that the syst
 | NFR-007 | Auditability | Each audited event shall record actor, action, affected record ID, and an offset-aware Asia/Ho_Chi_Minh timestamp; tested in-scope events shall have 100% audit coverage. Unauthorized users shall not read restricted audit data. | Support accountability and history review. | Perform in-scope events, inspect audit fields, and verify denied access where applicable. |
 
 ## 7. Traceability to use cases
-Performed by: Nguyen Quang Huy | Reviewed by: Pending PA3 review | Edited by: Nguyen Quang Huy
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Requirement ID | Use-case ID(s) | Notes / coverage status |
 |---|---|---|
@@ -227,7 +227,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Pending PA3 review | Edited by: Ng
 | FR-010 | [F04/UC-001](../D_Use_Case_Specifications/F04/UC-001_Pipeline_Transition.md) | Approved transition matrix and Lost reason rules. |
 | FR-011 | [F03/UC-001](../D_Use_Case_Specifications/F03/UC-001_Create_Lead.md), [F04/UC-001](../D_Use_Case_Specifications/F04/UC-001_Pipeline_Transition.md) | Initial stage and transition history. |
 | FR-012 | [F03/UC-006](../D_Use_Case_Specifications/F03/UC-006_Archive_Lead.md) | Soft archive; retained for duplicate checks. |
-| FR-013 | [F03/UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) | Manual single/bulk assignment, scope and concurrency checks. |
+| FR-013 | [F03/UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) | Manual single/bulk assignment to an active Counselor in the same Manager-managed team, with authorization and concurrency checks. |
 | FR-014 | [F03/UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) | Ownership handover attribution. |
 | FR-015 | [F03/UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md) | Workload, open-work transfer, and post-commit notification. |
 | FR-016 | [F03/UC-001](../D_Use_Case_Specifications/F03/UC-001_Create_Lead.md), [F03/UC-004](../D_Use_Case_Specifications/F03/UC-004_Edit_Lead.md), [F03/UC-006](../D_Use_Case_Specifications/F03/UC-006_Archive_Lead.md), [F03/UC-008](../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads.md), [F04/UC-001](../D_Use_Case_Specifications/F04/UC-001_Pipeline_Transition.md) | Transactional audit semantics. |
@@ -255,11 +255,11 @@ Performed by: Nguyen Quang Huy | Reviewed by: Pending PA3 review | Edited by: Ng
 | FR-038 | [F08/UC-001](../D_Use_Case_Specifications/F08/UC-001_Admissions_Dashboard.md) | Role-scoped admissions reports. |
 
 ## 8. Open issues
-Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending PA3 review | Edited by: Tran Ngoc Truc Ly
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 No open issues are recorded for the agreed PA3 Vision scope.
 
 ## Appendix A. AI usage declaration or notes
-Performed by: Project team | Reviewed by: Pending PA3 review | Edited by: Project team
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 AI assistance was used in drafting and editing this document.
