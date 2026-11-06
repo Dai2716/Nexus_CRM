@@ -36,23 +36,70 @@
     </div>
     <div class="nav-list">
       <div class="uc-group">
-        <div class="uc-title">UC-006: Nhập Lead CSV/Excel</div>
-        <div class="screen-item active" onclick="showScreen('UC-006/UI-01.svg', 'UI-01: Hộp thoại Tải tệp & Ánh xạ cột', 'Basic Flow (Bước 2–5): Kiểm tra định dạng, kích thước và tự động map cột dữ liệu.')">
+        <div class="uc-title">F03 / UC-001: Nhập Lead CSV/Excel</div>
+        <div class="screen-item active" onclick="showScreen('F03/UC-001/UI-01.svg', 'UI-01: Hộp thoại Tải tệp & Ánh xạ cột', 'Basic Flow (Bước 2–5): Kiểm tra định dạng, kích thước và tự động map cột dữ liệu.')">
           <span>UI-01: Upload & Map</span>
           <span class="badge">Basic</span>
         </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-02.svg', 'UI-02: Xem trước dữ liệu & Phân công', 'Basic Flow (Bước 7–8): Dữ liệu 100% hợp lệ, chọn TVV tiếp nhận và xác nhận commit.')">
+        <div class="screen-item" onclick="showScreen('F03/UC-001/UI-02.svg', 'UI-02: Xem trước dữ liệu & Phân công', 'Basic Flow (Bước 7–8): Dữ liệu 100% hợp lệ, chọn TVV tiếp nhận và xác nhận commit.')">
           <span>UI-02: Preview Clean</span>
           <span class="badge">Basic</span>
         </div>
-        <div class="screen-item" onclick="showScreen('UC-006/UI-03.svg', 'UI-03: Cảnh báo Lỗi & Trùng lặp', 'Alternative Flow 6.3 & 6.4: Phát hiện dòng thiếu họ tên, sai SĐT, cảnh báo trùng SĐT (DEC-07 All-or-nothing).')">
+        <div class="screen-item" onclick="showScreen('F03/UC-001/UI-03.svg', 'UI-03: Cảnh báo Lỗi & Trùng lặp', 'Alternative Flow 6.3 & 6.4: Phát hiện dòng thiếu họ tên, sai SĐT, cảnh báo trùng SĐT (DEC-07 All-or-nothing).')">
           <span>UI-03: Validation Errors</span>
           <span class="badge">Alt / Error</span>
         </div>
       </div>
 
       <div class="uc-group">
-        <div class="uc-title">UC-007: Phân công & Chuyển giao Lead</div>
+        <div class="uc-title">F01 / UC-001: Register validation</div>
+        <div class="screen-item" onclick="showScreen('F01/UC-001/UI-06_Registration-Field-Validation.svg', 'UI-06: Registration Field Validation', 'Explicit validation or alternative-flow state for F01/UC-001.')"><span>UI-06: Registration Field Validation</span><span class="badge">Alt / Error</span></div>
+      </div>
+      <div class="uc-group">
+        <div class="uc-title">F01 / UC-002: Login errors</div>
+        <div class="screen-item" onclick="showScreen('F01/UC-002/UI-06_Incorrect-Credentials.svg', 'UI-06: Incorrect Credentials', 'Explicit validation or alternative-flow state for F01/UC-002.')"><span>UI-06: Incorrect Credentials</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F01/UC-002/UI-07_Authentication-Service-Unavailable.svg', 'UI-07: Authentication Service Unavailable', 'Explicit validation or alternative-flow state for F01/UC-002.')"><span>UI-07: Authentication Service Unavailable</span><span class="badge">Alt / Error</span></div>
+      </div>
+      <div class="uc-group">
+        <div class="uc-title">F01 / UC-005: Staff account errors</div>
+        <div class="screen-item" onclick="showScreen('F01/UC-005/UI-04_Staff-Account-Validation.svg', 'UI-04: Staff Account Validation', 'Explicit validation or alternative-flow state for F01/UC-005.')"><span>UI-04: Staff Account Validation</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F01/UC-005/UI-05_Staff-Account-Not-Found.svg', 'UI-05: Staff Account Not Found', 'Explicit validation or alternative-flow state for F01/UC-005.')"><span>UI-05: Staff Account Not Found</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F01/UC-005/UI-06_Staff-Account-Access-Denied.svg', 'UI-06: Staff Account Access Denied', 'Explicit validation or alternative-flow state for F01/UC-005.')"><span>UI-06: Staff Account Access Denied</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F01/UC-005/UI-07_Staff-Account-Conflict.svg', 'UI-07: Staff Account Conflict', 'Explicit validation or alternative-flow state for F01/UC-005.')"><span>UI-07: Staff Account Conflict</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F01/UC-005/UI-08_Staff-Account-Save-Failure.svg', 'UI-08: Staff Account Save Failure', 'Explicit validation or alternative-flow state for F01/UC-005.')"><span>UI-08: Staff Account Save Failure</span><span class="badge">Alt / Error</span></div>
+      </div>
+      <div class="uc-group">
+        <div class="uc-title">F02 / UC-001: Team errors</div>
+        <div class="screen-item" onclick="showScreen('F02/UC-001/UI-06_Team-Required-Fields.svg', 'UI-06: Team Required Fields', 'Explicit validation or alternative-flow state for F02/UC-001.')"><span>UI-06: Team Required Fields</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-001/UI-07_Duplicate-Team-Code-Or-Name.svg', 'UI-07: Duplicate Team Code Or Name', 'Explicit validation or alternative-flow state for F02/UC-001.')"><span>UI-07: Duplicate Team Code Or Name</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-001/UI-08_Team-Access-Or-Not-Found.svg', 'UI-08: Team Access Or Not Found', 'Explicit validation or alternative-flow state for F02/UC-001.')"><span>UI-08: Team Access Or Not Found</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-001/UI-09_Team-Save-Or-Disband-Failure.svg', 'UI-09: Team Save Or Disband Failure', 'Explicit validation or alternative-flow state for F02/UC-001.')"><span>UI-09: Team Save Or Disband Failure</span><span class="badge">Alt / Error</span></div>
+      </div>
+      <div class="uc-group">
+        <div class="uc-title">F02 / UC-002: Assignment errors</div>
+        <div class="screen-item" onclick="showScreen('F02/UC-002/UI-05_No-Eligible-Counselor.svg', 'UI-05: No Eligible Counselor', 'Explicit validation or alternative-flow state for F02/UC-002.')"><span>UI-05: No Eligible Counselor</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-002/UI-06_Lead-Already-Assigned.svg', 'UI-06: Lead Already Assigned', 'Explicit validation or alternative-flow state for F02/UC-002.')"><span>UI-06: Lead Already Assigned</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-002/UI-07_Assignment-Access-Denied.svg', 'UI-07: Assignment Access Denied', 'Explicit validation or alternative-flow state for F02/UC-002.')"><span>UI-07: Assignment Access Denied</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-002/UI-08_Assignment-Save-Failure.svg', 'UI-08: Assignment Save Failure', 'Explicit validation or alternative-flow state for F02/UC-002.')"><span>UI-08: Assignment Save Failure</span><span class="badge">Alt / Error</span></div>
+      </div>
+      <div class="uc-group">
+        <div class="uc-title">F02 / UC-003: Reassignment errors</div>
+        <div class="screen-item" onclick="showScreen('F02/UC-003/UI-06_Invalid-Reassignment-Target.svg', 'UI-06: Invalid Reassignment Target', 'Explicit validation or alternative-flow state for F02/UC-003.')"><span>UI-06: Invalid Reassignment Target</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-003/UI-07_Task-Appointment-Rollback.svg', 'UI-07: Task Appointment Rollback', 'Explicit validation or alternative-flow state for F02/UC-003.')"><span>UI-07: Task Appointment Rollback</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-003/UI-08_Reassignment-Access-Or-Conflict.svg', 'UI-08: Reassignment Access Or Conflict', 'Explicit validation or alternative-flow state for F02/UC-003.')"><span>UI-08: Reassignment Access Or Conflict</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-003/UI-09_Notification-Delivery-Warning.svg', 'UI-09: Notification Delivery Warning', 'Explicit validation or alternative-flow state for F02/UC-003.')"><span>UI-09: Notification Delivery Warning</span><span class="badge">Alt / Error</span></div>
+      </div>
+      <div class="uc-group">
+        <div class="uc-title">F02 / UC-004: Workload errors</div>
+        <div class="screen-item" onclick="showScreen('F02/UC-004/UI-04_Workload-Access-Denied.svg', 'UI-04: Workload Access Denied', 'Explicit validation or alternative-flow state for F02/UC-004.')"><span>UI-04: Workload Access Denied</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-004/UI-05_Workload-Empty-State.svg', 'UI-05: Workload Empty State', 'Explicit validation or alternative-flow state for F02/UC-004.')"><span>UI-05: Workload Empty State</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-004/UI-06_Historical-Snapshot-Unavailable.svg', 'UI-06: Historical Snapshot Unavailable', 'Explicit validation or alternative-flow state for F02/UC-004.')"><span>UI-06: Historical Snapshot Unavailable</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-004/UI-07_Workload-Retrieval-Failure.svg', 'UI-07: Workload Retrieval Failure', 'Explicit validation or alternative-flow state for F02/UC-004.')"><span>UI-07: Workload Retrieval Failure</span><span class="badge">Alt / Error</span></div>
+        <div class="screen-item" onclick="showScreen('F02/UC-004/UI-08_Session-Expired.svg', 'UI-08: Session Expired', 'Explicit validation or alternative-flow state for F02/UC-004.')"><span>UI-08: Session Expired</span><span class="badge">Alt / Error</span></div>
+      </div>
+
+      <div class="uc-group">
+        <div class="uc-title">Legacy prototype: Assign & Reassign Leads (superseded draft)</div>
         <div class="screen-item" onclick="showScreen('UC-007/UI-01.svg', 'UI-01: Danh sách Lead & Bộ lọc Chưa phân công', 'Basic Flow (Bước 1–2): Chọn nhiều lead chưa phân công và mở modal gán hàng loạt.')">
           <span>UI-01: Lead List Assign</span>
           <span class="badge">Basic</span>
@@ -78,7 +125,7 @@
     </div>
     <div id="preview-area">
       <div id="preview-container">
-        <img id="cur-img" src="UC-006/UI-01.svg" alt="Prototype Screenshot">
+        <img id="cur-img" src="F03/UC-001/UI-01.svg" alt="Prototype Screenshot">
       </div>
     </div>
   </div>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+<rect width="1000" height="640" fill="#f1f5f9"/>
+<rect x="0" y="0" width="1000" height="70" rx="0" fill="#0f172a" stroke="none"/>
+<text x="42" y="44" font-size="20" font-weight="800" fill="#38bdf8">Nexus CRM</text>
+<text x="174" y="44" font-size="11" font-weight="600" fill="#94a3b8">EDU EDITION</text>
+<text x="958" y="43" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end">PA3 • Group 07</text>
+<rect x="290" y="92" width="420" height="500" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="143" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập</text>
+<text x="500" y="168" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">Sử dụng email và mật khẩu đã đăng ký</text>
+<text x="340" y="210" font-size="11" font-weight="600" fill="#64748b">Email</text><rect x="340" y="218" width="320" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/><text x="352" y="240.0" font-size="12" font-weight="400" fill="#94a3b8">tai.nguyen@example.com</text>
+<text x="340" y="277" font-size="11" font-weight="600" fill="#64748b">Mật khẩu</text><rect x="340" y="285" width="320" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/><text x="352" y="307.0" font-size="12" font-weight="400" fill="#94a3b8">Nhập mật khẩu</text>
+<rect x="340" y="352" width="320" height="34" rx="5" fill="#2563eb" stroke="#2563eb"/><text x="500.0" y="374" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">Đăng nhập</text>
+<text x="500" y="420" font-size="11" font-weight="600" fill="#2563eb" text-anchor="middle">Chưa có tài khoản?  Đăng ký</text>
+<text x="500" y="467" font-size="10" font-weight="400" fill="#64748b" text-anchor="middle">Đăng nhập sẽ mở giao diện phù hợp với vai trò.</text>
+<text x="500" y="490" font-size="10" font-weight="400" fill="#64748b" text-anchor="middle">Không có chức năng quên mật khẩu.</text>
+</svg>

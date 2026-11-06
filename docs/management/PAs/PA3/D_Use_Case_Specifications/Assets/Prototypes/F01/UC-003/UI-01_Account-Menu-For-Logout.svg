@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+<rect width="1000" height="640" fill="#f1f5f9"/>
+<rect width="220" height="640" fill="#0f172a"/>
+<text x="25" y="45" font-size="18" font-weight="800" fill="#38bdf8">Nexus CRM</text>
+<text x="140" y="45" font-size="11" font-weight="600" fill="#94a3b8">EDU EDITION</text>
+<line x1="20" y1="65" x2="200" y2="65" stroke="#334155"/>
+<rect x="15" y="80" width="190" height="34" rx="6" fill="#1e293b" stroke="none"/>
+<text x="35" y="102" font-size="12" font-weight="500" fill="#94a3b8">Tổng quan (Dashboard)</text>
+<rect x="15" y="122" width="190" height="34" rx="6" fill="#1e293b" stroke="none"/>
+<text x="35" y="144" font-size="12" font-weight="500" fill="#94a3b8">Học viên tiềm năng (Leads)</text>
+<rect x="15" y="164" width="190" height="34" rx="6" fill="#1e293b" stroke="none"/>
+<text x="35" y="186" font-size="12" font-weight="500" fill="#94a3b8">Pipeline tuyển sinh</text>
+<rect x="15" y="206" width="190" height="34" rx="6" fill="#1e293b" stroke="none"/>
+<text x="35" y="228" font-size="12" font-weight="500" fill="#94a3b8">Học viên (Students)</text>
+<rect x="15" y="248" width="190" height="34" rx="6" fill="#1e293b" stroke="none"/>
+<text x="35" y="270" font-size="12" font-weight="500" fill="#94a3b8">Khóa học (Courses)</text>
+<rect x="15" y="290" width="190" height="34" rx="6" fill="#1e293b" stroke="none"/>
+<text x="35" y="312" font-size="12" font-weight="500" fill="#94a3b8">Nhân sự &amp; Đội nhóm</text>
+<rect x="220" y="0" width="780" height="60" rx="0" fill="#ffffff" stroke="none"/>
+<text x="250" y="36" font-size="17" font-weight="700" fill="#0f172a">Tổng quan</text>
+<text x="245" y="91" font-size="10" font-weight="700" fill="#2563eb">DASHBOARD</text>
+<text x="245" y="120" font-size="20" font-weight="700" fill="#0f172a">Xin chào, Trần Quản Lý</text>
+<text x="245" y="143" font-size="11" font-weight="400" fill="#64748b">Tổng quan hoạt động tuyển sinh hôm nay.</text>
+<rect x="245" y="163" width="730" height="345" rx="9" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="270" y="197" font-size="14" font-weight="700" fill="#0f172a">Hoạt động gần đây</text>
+<line x1="270" y1="213" x2="950" y2="213" stroke="#e2e8f0"/>
+<text x="270" y="249" font-size="12" font-weight="400" fill="#0f172a">Bạn đang đăng nhập với vai trò Manager.</text>
+<text x="270" y="279" font-size="11" font-weight="400" fill="#64748b">Mở menu tài khoản ở góc trên để đăng xuất khỏi Nexus CRM.</text>
+<rect x="800" y="14" width="175" height="32" rx="16" fill="#eff6ff" stroke="#2563eb"/>
+<circle cx="818" cy="30" r="10" fill="#3b82f6"/>
+<text x="818" y="34" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">M</text>
+<text x="836" y="34" font-size="12" font-weight="600" fill="#1e293b">Trần Quản Lý</text>
+<text x="960" y="34" font-size="14" font-weight="600" fill="#2563eb" text-anchor="end">⌄</text>
+<rect x="780" y="54" width="190" height="100" rx="7" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="798" y="79" font-size="11" font-weight="500" fill="#0f172a">Tài khoản của tôi</text>
+<line x1="792" y1="91" x2="958" y2="91" stroke="#e2e8f0"/>
+<text x="798" y="119" font-size="12" font-weight="700" fill="#b91c1c">Đăng xuất</text>
+</svg>

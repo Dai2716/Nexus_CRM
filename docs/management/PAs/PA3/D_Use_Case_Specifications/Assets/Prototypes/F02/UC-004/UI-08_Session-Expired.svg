@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+<rect width="1000" height="640" fill="#f1f5f9"/>
+<rect x="0" y="0" width="1000" height="70" rx="0" fill="#0f172a" stroke="none"/>
+<text x="42" y="44" font-size="20" font-weight="800" fill="#38bdf8">Nexus CRM</text>
+<text x="174" y="44" font-size="11" font-weight="600" fill="#94a3b8">EDU EDITION</text>
+<rect x="290" y="92" width="420" height="500" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="143" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">Phiên đăng nhập đã hết hạn</text>
+<text x="500" y="168" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">Đăng nhập lại để tiếp tục xem workload.</text>
+<rect x="340" y="197" width="320" height="52" rx="6" fill="#eff6ff" stroke="#bfdbfe"/>
+<text x="356" y="220" font-size="11" font-weight="700" fill="#1d4ed8">Phiên làm việc đã hết hạn.</text>
+<text x="356" y="239" font-size="10" font-weight="400" fill="#1d4ed8">Không có dữ liệu workload nào được hiển thị.</text>
+<text x="340" y="285" font-size="11" font-weight="600" fill="#64748b">Email</text>
+<rect x="340" y="293" width="320" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="352" y="316" font-size="12" font-weight="400" fill="#94a3b8">name@example.com</text>
+<text x="340" y="352" font-size="11" font-weight="600" fill="#64748b">Mật khẩu</text>
+<rect x="340" y="360" width="320" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="352" y="383" font-size="12" font-weight="400" fill="#94a3b8">Nhập mật khẩu</text>
+<rect x="340" y="416" width="320" height="34" rx="5" fill="#2563eb" stroke="#2563eb"/>
+<text x="500" y="438" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">Đăng nhập</text>
+<text x="500" y="487" font-size="10" font-weight="400" fill="#64748b" text-anchor="middle">Sau khi xác thực, bạn sẽ được đưa về giao diện theo role.</text>
+</svg>
