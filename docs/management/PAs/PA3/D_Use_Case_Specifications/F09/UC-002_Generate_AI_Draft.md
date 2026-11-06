@@ -8,7 +8,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 | Version / date | 0.2 / 2026-11-06 |
 | Status | Prototype included; peer review and shared-document alignment pending |
 | Primary actors | Admissions Counselor; Admissions Manager |
-| Related functional requirements | FR-09 |
+| Related functional requirements | FR-019 — Transient AI email drafts |
 
 ## 1. Brief description
 Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly

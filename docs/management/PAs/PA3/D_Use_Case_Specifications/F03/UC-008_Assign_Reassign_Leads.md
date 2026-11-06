@@ -6,7 +6,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 | Project / group | Nexus_CRM / Group 07 |
 | Version / date | 1.1 / 2026-11-06 |
 | Primary actor | Admissions Manager (Manager) |
-| Related functional requirements | F03 — Lead Management; F02 — team scope and Counselor membership; DEC-02, DEC-08 |
+| Related functional requirements | FR-004 — Server-side access scope; FR-013 — Manual assignment/reassignment; FR-014 — Ownership handover history; FR-015 — Workload transfer and notifications; FR-016 — Transactional audit; FR-017 — Safe error handling |
 
 ## 1. Brief description
 
@@ -86,23 +86,23 @@ Authentication and Manager authorization are checked as preconditions at step 5,
 
 | Screen ID | Meaning | Flow / branch | Prototype asset |
 |---|---|---|---|
-| UI-01 | Lead list and action selection | Steps 1–2 | `../Prototypes/F03/UC-008/UI-01_Lead-Assignment-List.png` |
-| UI-02 | Counselor and workload dialog | Steps 3–4 | `../Prototypes/F03/UC-008/UI-02_Lead-Assignment-Dialog.png` |
-| UI-03 | Lead conflict or invalid Counselor | 6.2–6.3 | `../Prototypes/F03/UC-008/UI-03_Lead-Assignment-Conflict.png` |
-| UI-04 | Unassigned-Lead-Queue | Related exception flow | `../Prototypes/F03/UC-008/UI-04_Unassigned-Lead-Queue.png` |
-| UI-05 | Select-Counselor-For-Assignment | Related exception flow | `../Prototypes/F03/UC-008/UI-05_Select-Counselor-For-Assignment.png` |
-| UI-06 | Initial-Assignment-Confirmation | Related exception flow | `../Prototypes/F03/UC-008/UI-06_Initial-Assignment-Confirmation.png` |
-| UI-07 | Initial-Assignment-Failure | Related exception flow | `../Prototypes/F03/UC-008/UI-07_Initial-Assignment-Failure.png` |
-| UI-08 | No-Eligible-Counselor | Related exception flow | `../Prototypes/F03/UC-008/UI-08_No-Eligible-Counselor.png` |
-| UI-09 | Lead-Already-Assigned | Related exception flow | `../Prototypes/F03/UC-008/UI-09_Lead-Already-Assigned.png` |
-| UI-10 | Assignment-Access-Denied | Related exception flow | `../Prototypes/F03/UC-008/UI-10_Assignment-Access-Denied.png` |
-| UI-11 | Initial-Assignment-Concurrency-Failure | Related exception flow | `../Prototypes/F03/UC-008/UI-11_Initial-Assignment-Concurrency-Failure.png` |
-| UI-12 | Lead-Current-Owner | Related exception flow | `../Prototypes/F03/UC-008/UI-12_Lead-Current-Owner.png` |
-| UI-13 | Select-Replacement-Counselor | Related exception flow | `../Prototypes/F03/UC-008/UI-13_Select-Replacement-Counselor.png` |
-| UI-14 | Reassignment-Success | Related exception flow | `../Prototypes/F03/UC-008/UI-14_Reassignment-Success.png` |
-| UI-15 | Reassignment-Failure | Related exception flow | `../Prototypes/F03/UC-008/UI-15_Reassignment-Failure.png` |
-| UI-16 | Former-Counselor-Read-Only-Lead | Related exception flow | `../Prototypes/F03/UC-008/UI-16_Former-Counselor-Read-Only-Lead.png` |
-| UI-17 | Invalid-Reassignment-Target | Related exception flow | `../Prototypes/F03/UC-008/UI-17_Invalid-Reassignment-Target.png` |
-| UI-18 | Task-Appointment-Transfer-Rollback | Related exception flow | `../Prototypes/F03/UC-008/UI-18_Task-Appointment-Transfer-Rollback.png` |
-| UI-19 | Reassignment-Access-Or-Conflict | Related exception flow | `../Prototypes/F03/UC-008/UI-19_Reassignment-Access-Or-Conflict.png` |
-| UI-20 | Reassignment-Notification-Retry | Related exception flow | `../Prototypes/F03/UC-008/UI-20_Reassignment-Notification-Retry.png` |
+| UI-01 | Lead list and action selection | Steps 1–2 | [UI-01_Lead-Assignment-List.png](../Prototypes/F03/UC-008/UI-01_Lead-Assignment-List.png) |
+| UI-02 | Counselor and workload dialog | Steps 3–4 | [UI-02_Lead-Assignment-Dialog.png](../Prototypes/F03/UC-008/UI-02_Lead-Assignment-Dialog.png) |
+| UI-03 | Lead conflict or invalid Counselor | 6.2–6.3 | [UI-03_Lead-Assignment-Conflict.png](../Prototypes/F03/UC-008/UI-03_Lead-Assignment-Conflict.png) |
+| UI-04 | Unassigned-Lead-Queue | Related exception flow | [UI-04_Unassigned-Lead-Queue.png](../Prototypes/F03/UC-008/UI-04_Unassigned-Lead-Queue.png) |
+| UI-05 | Select-Counselor-For-Assignment | Related exception flow | [UI-05_Select-Counselor-For-Assignment.png](../Prototypes/F03/UC-008/UI-05_Select-Counselor-For-Assignment.png) |
+| UI-06 | Initial-Assignment-Confirmation | Related exception flow | [UI-06_Initial-Assignment-Confirmation.png](../Prototypes/F03/UC-008/UI-06_Initial-Assignment-Confirmation.png) |
+| UI-07 | Initial-Assignment-Failure | Related exception flow | [UI-07_Initial-Assignment-Failure.png](../Prototypes/F03/UC-008/UI-07_Initial-Assignment-Failure.png) |
+| UI-08 | No-Eligible-Counselor | Related exception flow | [UI-08_No-Eligible-Counselor.png](../Prototypes/F03/UC-008/UI-08_No-Eligible-Counselor.png) |
+| UI-09 | Lead-Already-Assigned | Related exception flow | [UI-09_Lead-Already-Assigned.png](../Prototypes/F03/UC-008/UI-09_Lead-Already-Assigned.png) |
+| UI-10 | Assignment-Access-Denied | Related exception flow | [UI-10_Assignment-Access-Denied.png](../Prototypes/F03/UC-008/UI-10_Assignment-Access-Denied.png) |
+| UI-11 | Initial-Assignment-Concurrency-Failure | Related exception flow | [UI-11_Initial-Assignment-Concurrency-Failure.png](../Prototypes/F03/UC-008/UI-11_Initial-Assignment-Concurrency-Failure.png) |
+| UI-12 | Lead-Current-Owner | Related exception flow | [UI-12_Lead-Current-Owner.png](../Prototypes/F03/UC-008/UI-12_Lead-Current-Owner.png) |
+| UI-13 | Select-Replacement-Counselor | Related exception flow | [UI-13_Select-Replacement-Counselor.png](../Prototypes/F03/UC-008/UI-13_Select-Replacement-Counselor.png) |
+| UI-14 | Reassignment-Success | Related exception flow | [UI-14_Reassignment-Success.png](../Prototypes/F03/UC-008/UI-14_Reassignment-Success.png) |
+| UI-15 | Reassignment-Failure | Related exception flow | [UI-15_Reassignment-Failure.png](../Prototypes/F03/UC-008/UI-15_Reassignment-Failure.png) |
+| UI-16 | Former-Counselor-Read-Only-Lead | Related exception flow | [UI-16_Former-Counselor-Read-Only-Lead.png](../Prototypes/F03/UC-008/UI-16_Former-Counselor-Read-Only-Lead.png) |
+| UI-17 | Invalid-Reassignment-Target | Related exception flow | [UI-17_Invalid-Reassignment-Target.png](../Prototypes/F03/UC-008/UI-17_Invalid-Reassignment-Target.png) |
+| UI-18 | Task-Appointment-Transfer-Rollback | Related exception flow | [UI-18_Task-Appointment-Transfer-Rollback.png](../Prototypes/F03/UC-008/UI-18_Task-Appointment-Transfer-Rollback.png) |
+| UI-19 | Reassignment-Access-Or-Conflict | Related exception flow | [UI-19_Reassignment-Access-Or-Conflict.png](../Prototypes/F03/UC-008/UI-19_Reassignment-Access-Or-Conflict.png) |
+| UI-20 | Reassignment-Notification-Retry | Related exception flow | [UI-20_Reassignment-Notification-Retry.png](../Prototypes/F03/UC-008/UI-20_Reassignment-Notification-Retry.png) |

@@ -20,7 +20,6 @@
       --lead: #312e81;
       --f06: #164e63;
       --f07: #14532d;
-      --legacy: #713f12;
     }
 
     * { box-sizing: border-box; }
@@ -85,7 +84,6 @@
     .badge-lead { background: var(--lead); color: #ddd6fe; }
     .badge-f06 { background: var(--f06); color: #a5f3fc; }
     .badge-f07 { background: var(--f07); color: #bbf7d0; }
-    .badge-legacy { background: var(--legacy); color: #fef3c7; }
     .preview {
       min-height: 260px;
       padding: 12px;
@@ -133,7 +131,7 @@
 <body>
   <header>
     <h1>Nexus CRM — UI Prototype Gallery</h1>
-    <p class="description">Thư viện prototype PA3: F01 Authentication, F02 Team Management, F03 Lead Management and Assignment, F06 Activity &amp; Task, F07 Student &amp; Enrollment; có thêm các màn hình UC-007 lưu trữ.</p>
+    <p class="description">Thư viện các màn hình prototype PNG được chọn từ F01, F02, F03, F06 và F07. Mỗi use case active có prototype được liên kết trong đặc tả Part D. Xem thêm gallery <a href="F08/UC-001/index.html">F08</a> và <a href="F09/UC-002/index.html">F09</a>.</p>
   </header>
 
   <main>
@@ -144,7 +142,6 @@
       <button class="filter-button" type="button" data-filter="lead" aria-pressed="false">F03: Lead Management <span data-count="lead"></span></button>
       <button class="filter-button" type="button" data-filter="f06" aria-pressed="false">F06: Activity &amp; Task <span data-count="f06"></span></button>
       <button class="filter-button" type="button" data-filter="f07" aria-pressed="false">F07: Student &amp; Enrollment <span data-count="f07"></span></button>
-      <button class="filter-button" type="button" data-filter="legacy" aria-pressed="false">UC-007 lưu trữ <span data-count="legacy"></span></button>
     </nav>
     <p class="count" id="visible-count" aria-live="polite"></p>
     <section class="gallery" id="gallery" aria-label="Prototype screens"></section>
@@ -152,11 +149,6 @@
 
   <script>
     const screens = [
-      // F03: Lead CSV/Excel import
-      { group: "lead", uc: "F03 / UC-001", title: "Hộp thoại tải tệp và ánh xạ cột", flow: "Basic flow, steps 2–5: validate file type and size, then map columns.", file: "F03/UC-001/UI-01_Lead-Creation-Form.png" },
-      { group: "lead", uc: "F03 / UC-001", title: "Xem trước dữ liệu và phân công", flow: "Basic flow, steps 7–8: review valid rows, select a Counselor, and confirm import.", file: "F03/UC-001/UI-02_Lead-Validation-Errors.png" },
-      { group: "lead", uc: "F03 / UC-001", title: "Cảnh báo lỗi và trùng lặp", flow: "Alternative flows 6.3–6.4: show invalid rows and duplicate phone warnings.", file: "F03/UC-001/UI-03_Potential-Duplicate-Lead.png" },
-
       // F01 error and exception states
       { group: "f01", uc: "F01 / UC-001", title: "Registration Field Validation", flow: "Alternative flows 6.1–6.2: missing fields and invalid email format.", file: "F01/UC-001/UI-06_Registration-Field-Validation.png" },
       { group: "f01", uc: "F01 / UC-002", title: "Incorrect Credentials", flow: "Alternative flow 6.1: reject an incorrect password.", file: "F01/UC-002/UI-06_Incorrect-Credentials.png" },
@@ -223,9 +215,6 @@
       { group: "f07", uc: "F07 / UC-002", title: "Duplicate Enrollment Warning", flow: "Alternative flow: prevent a duplicate active registration.", file: "F07/UC-002/UI-04_Duplicate-Class-Enrollment-Conflict.png" },
       { group: "f07", uc: "F07 / UC-003", title: "Cancel Class Registration", flow: "Cancel an enrollment with a reason and release the reserved seat.", file: "F07/UC-003/UI-01_Cancel-Class-Enrollment-With-Reason.png" },
 
-      // Superseded UC-007 prototype screens
-      { group: "legacy", uc: "UC-007 (Archived)", title: "Lead List and Unassigned Filter", flow: "Legacy basic flow: select unassigned Leads and open bulk assignment.", file: "UC-007/UI-01_Lead-Creation-Form.png" },
-      { group: "legacy", uc: "UC-007 (Archived)", title: "Assignment Modal and Counselor Workload", flow: "Legacy basic flow: review workload, select a Counselor, and enter a handover note.", file: "UC-007/UI-02_Lead-Validation-Errors.png" }
     ];
 
     const gallery = document.getElementById("gallery");
@@ -235,8 +224,7 @@
       f02: "F02",
       lead: "Lead Management",
       f06: "F06",
-      f07: "F07",
-      legacy: "Legacy"
+      f07: "F07"
     };
 
     function makeCard(screen) {

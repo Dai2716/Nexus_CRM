@@ -1,5 +1,5 @@
 # Revised Project Plan
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Field | Value |
 |---|---|
@@ -14,17 +14,17 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 | Current status | Sprint 3 is in progress as of 2026-11-06. The team received the PA2 grade and teaching-assistant feedback on 2026-10-31 and began PA3 revision work that day. PA3 submission is due at 00:00 on 2026-11-08 (Asia/Ho_Chi_Minh). |
 
 ## 1. Purpose and sprint objective
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 This plan defines the PA3 scope, schedule, responsibilities, risks, and completion criteria for Nexus_CRM. Sprint 3 covers revision of the project baseline, preparation of the use-case model, specifications and PNG prototypes, and delivery of one selected functional group with its Spec Kit artifacts and verification evidence.
 
 The team received the PA2 grade and teaching-assistant feedback on 2026-10-31 and began revising the PA3 Project Plan and Vision Document that day. Sprint 3 planning had taken place earlier, on 2026-10-26; revision and implementation work began after the feedback arrived. The scheduled Sprint 3 window is 2026-10-26 to 2026-11-08, and the PA3 submission deadline is 00:00 on 2026-11-08 (Asia/Ho_Chi_Minh). The overall five-sprint schedule remains aligned with the PA2 baseline; this plan records progress as of 2026-11-06.
 
 ## 2. Project scope and current status
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 ### 2.1 In scope
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 - Maintain the two application roles: Manager and Counselor, with actions limited to each user's authorized scope.
 - Support the PA3 account-registration decision: public registration with a registrant-selected initial Manager or Counselor role and immediate account activation.
@@ -34,7 +34,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 - Record AI usage, sprint meetings, Jira progress, implementation evidence, and final submission evidence using actual project records.
 
 ### 2.2 Out of scope for the PA3 implementation group
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 - Implementing all nine functional groups in the PA3 sprint. Other groups remain in the product and requirements baseline for later project work.
 - Bulk lead import in the PA3 Lead Management implementation. It is not part of the selected implementation specification or active Part D use-case set.
@@ -42,49 +42,49 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 - Claiming browser-driven UI verification or production-scale performance without corresponding evidence; the narrated-demo link will be included with the final submission.
 
 ### 2.3 Status against the PA2 plan
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | PA2 baseline item | PA3 status as of 2026-11-06 | Evidence / location |
 |---|---|---|
-| Revise Project Plan and Vision for PA3 | Revision work began on 2026-10-31, the date the PA2 grade and teaching-assistant feedback were received. The Project Plan and Vision were formally reviewed by Tran Ngoc Truc Ly and Le Duy Tai. | This document; [Vision Document](../B_Vision/Vision_Document.md); [Changes from PA2](../Changes.md). |
+| Revise Project Plan and Vision for PA3 | Revision work began on 2026-10-31, the date the PA2 grade and teaching-assistant feedback were received. The Project Plan and Vision were reviewed by Tran Ngoc Truc Ly. | This document; [Vision Document](../B_Vision/Vision_Document.md); [Changes from PA2](../Changes.md). |
 | Prepare the use-case model and specifications | Part C contains the model and FR crosswalk. The active Part D inventory has 29 specifications with corresponding PNG prototype assets. | [Use-Case Model](../C_Use_Case_Model/Use_Case_Model.md); [Part D index](../D_Use_Case_Specifications/README.md). |
 | Implement one functional group end to end | Lead Management and Handover implementation and its Spec Kit handoff are documented. API integration and build evidence are recorded; one backend unit check is incomplete and browser-driven behavior is not claimed as verified. | [Implementation report](../E_Implementation/README.md); [verification record](../../../../../src/specs/006-pa3-lead-management/verification.md). |
 | Complete Sprint 3 meeting and review records | Sprint Planning was held on 2026-10-26 at 21:30 Asia/Ho_Chi_Minh, one of the two Scrum meetings listed in the PA2 reporting baseline was held on 2026-11-03 at 21:30, and Sprint Review/Retrospective is scheduled for 2026-11-07 at 21:30; all meeting times are Asia/Ho_Chi_Minh. All five members attended the meetings held so far; the team also coordinated through Zalo throughout the sprint. Detailed minutes, decisions, actions, and Jira evidence still need to be recorded. | [Weekly Reports](../F_Reports/Weekly_Reports.md) needs completion from actual meeting records. |
 | Prepare narrated demo and submission evidence | The demo was recorded on 2026-11-06; its link is to be included in the submitted product. The link, presenters, Git log export, PDFs, and final archive evidence are not yet recorded in the PA3 files. Submission is due at 00:00 on 2026-11-08 (Asia/Ho_Chi_Minh). | T047 is deferred in the [Spec Kit task list](../../../../../src/specs/006-pa3-lead-management/tasks.md); [Submission Evidence index](../Submission_Evidence/README.md). |
 
 ## 3. Team and responsibilities
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 The five-member team and core responsibilities below continue the PA2 team organization and follow the PA3 task distribution. Tran Ngoc Truc Ly and Le Duy Tai completed the final review of the submission package.
 
 | Member | Student ID | PA3 responsibility |
 |---|---:|---|
-| Le Duy Tai | 24120432 | Coordinate the sprint; create and assign Jira tasks; manage branches, merges, and the repository; support integration and unblock team members; consolidate Git/Jira evidence and package the submission; prepare assigned use-case specifications and coordinate the demo. |
+| Le Duy Tai | 24120432 | Prepare and edit the PA3 Project Plan; coordinate the sprint; create and assign Jira tasks; manage branches, merges, and the repository; support integration and unblock team members; consolidate Git/Jira evidence and package the submission; prepare assigned use-case specifications and coordinate the demo. |
 | Tran Ngoc Truc Ly | 24120376 | Conduct the final review of the complete submission package; prepare the AI usage report and weekly meeting records; verify prototype coverage; contribute to the Vision and assigned use-case specifications. |
 | Nguyen Quang Huy | 24120325 | Prepare the Part C use-case diagram; check actor relationships and functional-requirement coverage; prepare assigned use-case specifications and prototypes; coordinate the narrated demo with the implementation lead. |
-| Phan Le Thanh Nhan | 24120400 | Prepare the PA3 Project Plan and document changes from PA2; prepare assigned use-case specifications and prototypes; maintain project scope and risk documentation. |
+| Phan Le Thanh Nhan | 24120400 | Prepare assigned use-case specifications and prototypes; maintain project scope and risk documentation. |
 | Lam Tuan Khanh | 24120337 | Deliver the selected end-to-end functional group using Spec Kit, including its specification, plan, tasks, interface, logic, and data storage; prepare assigned use-case specifications and prototypes and provide implementation evidence. |
 
 ## 4. Work plan and schedule
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 ### 4.1 Sprint milestones
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Sprint | PA | Dates | Goal and planned output | Current status / evidence |
 |---|---|---|---|---|
 | 1 | PA1 | 2026-09-21 to 2026-10-10 | Establish project proposal, team process, and existing-application survey. | Baseline dates and deliverables carried forward from PA2 Project Plan. |
 | 2 | PA2 | 2026-10-12 to 2026-10-25 | Prepare the initial Project Plan and Vision and initialize project tools. | Completed according to the PA2 Project Plan. |
-| 3 | PA3 | Calendar window: 2026-10-26 to 2026-11-08; revision and implementation work began 2026-10-31 after the PA2 grade and teaching-assistant feedback arrived | Revise the Project Plan and Vision in response to the feedback; prepare the use-case model, specifications, and prototypes; implement one functional group and prepare its Spec Kit artifacts. | The Project Plan and Vision were reviewed by Tran Ngoc Truc Ly and Le Duy Tai. Sprint Planning (2026-10-26 at 21:30 Asia/Ho_Chi_Minh) and one of the two Scrum meetings listed in the PA2 reporting baseline (2026-11-03 at 21:30) have occurred; Sprint Review/Retrospective is scheduled for 2026-11-07 at 21:30; all meeting times are Asia/Ho_Chi_Minh. The demo was recorded on 2026-11-06. Detailed meeting notes, final demo link, and packaging evidence remain to be recorded before the 00:00 2026-11-08 submission deadline. |
+| 3 | PA3 | Calendar window: 2026-10-26 to 2026-11-08; revision and implementation work began 2026-10-31 after the PA2 grade and teaching-assistant feedback arrived | Revise the Project Plan and Vision in response to the feedback; prepare the use-case model, specifications, and prototypes; implement one functional group and prepare its Spec Kit artifacts. | The Project Plan and Vision were reviewed by Tran Ngoc Truc Ly. Sprint Planning (2026-10-26 at 21:30 Asia/Ho_Chi_Minh) and one of the two Scrum meetings listed in the PA2 reporting baseline (2026-11-03 at 21:30) have occurred; Sprint Review/Retrospective is scheduled for 2026-11-07 at 21:30; all meeting times are Asia/Ho_Chi_Minh. The demo was recorded on 2026-11-06. Detailed meeting notes, final demo link, and packaging evidence remain to be recorded before the 00:00 2026-11-08 submission deadline. |
 | 4 | PA4 | 2026-11-09 to 2026-11-22 | Revise use cases; prepare C4 architecture views matching the implementation; implement two additional functional groups and prepare their demos. | Planned. Detailed assignments and acceptance criteria are to be set at Sprint 4 planning. |
 | 5 | PA5 | 2026-11-23 to 2026-12-06 | Integrate the agreed product, complete and execute the test plan, fix defects, and prepare the final demonstration and submission. | Planned. The PA2 baseline calls for at least 50 functional test cases across five use cases; official PA5 demonstration/submission dates remain to be confirmed against course guidance. |
 
 ### 4.2 Sprint 3 work items
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Work item | Owner | Planned finish | Dependency / completion evidence | Status as of 2026-11-06 |
 |---|---|---|---|---|
-| Revise the Project Plan and record changes from PA2 in response to the PA2 grade and teaching-assistant feedback. | Phan Le Thanh Nhan | Before 2026-11-08 00:00 | PA2 Project Plan, received assessment feedback, current PA3 scope, and PA3 artifacts. | Revised and reviewed by Tran Ngoc Truc Ly and Le Duy Tai. |
+| Revise the Project Plan and record changes from PA2 in response to the PA2 grade and teaching-assistant feedback. | Le Duy Tai | Before 2026-11-08 00:00 | PA2 Project Plan, received assessment feedback, current PA3 scope, and PA3 artifacts. | Revised and reviewed by Tran Ngoc Truc Ly. |
 | Revise the Vision in response to the PA2 grade and teaching-assistant feedback; link requirements to use cases. | Tran Ngoc Truc Ly | 2026-10-31 to 2026-11-07; submission due 2026-11-08 00:00 | PA2 Vision, received assessment feedback, PA3 scope decisions, Part C, and active Part D set. | Vision and crosswalk updated and reviewed by Tran Ngoc Truc Ly and Le Duy Tai. |
 | Maintain Part C and the active use-case inventory. | Nguyen Quang Huy | 2026-11-03 | Feature IDs and use-case IDs agree with Part D. | Model and crosswalk are present. |
 | Prepare F01/F02 specifications and prototype evidence. | Le Duy Tai | 2026-11-03 | Active specifications and PNG evidence match the Part C inventory. | Specifications and linked prototypes are present. |
@@ -100,7 +100,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 Task-level Jira keys, estimates, and completion dates are maintained on the team board. The task allocation follows the PA3 distribution: project coordination, Jira and repository management, cross-review, use-case diagram and coverage checks, use-case specifications and prototypes, end-to-end implementation, reporting, and final package review.
 
 ### 4.3 Later sprint work
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Sprint | Planned work | Expected output | Dependency |
 |---|---|---|---|
@@ -108,7 +108,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 | Sprint 5 / PA5 | Integrate the agreed features; review and run tests; fix defects; prepare the final demo and submission. | Test plan and results, bug report, integrated application, demo, and submission package. | Completed PA3/PA4 work and official PA5 demonstration/submission dates and instructions. |
 
 ## 5. Resources, tools, and communication
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | Resource / tool | Purpose | Owner / access notes |
 |---|---|---|
@@ -119,7 +119,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 | Team meetings | Sprint planning, one Scrum meeting, review, and retrospective. | Record actual dates, attendees, decisions, actions, and task evidence in [Weekly Reports](../F_Reports/Weekly_Reports.md). |
 
 ## 6. Risks, assumptions, and responses
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 | ID | Risk / assumption | Likelihood / impact | Response or validation | Owner |
 |---|---|---|---|---|
@@ -132,7 +132,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 | A03 | An appropriate AI service may be available if external AI is used for draft generation. | Assumption | Confirm provider access, credentials, usage limits, and fallback behavior before deployment. | Lam Tuan Khanh |
 
 ## 7. Quality and completion criteria
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 - The PA3 Project Plan and Vision contain no template placeholders and reflect the approved scope; reviewer names are recorded after the formal review.
 - Every active Part C use case has one matching Part D specification and PNG prototype evidence; IDs and Vision FR crosswalks agree.
@@ -141,7 +141,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | 
 - Detailed sprint meeting records, Jira task evidence, AI-use records, the final narrated-demo URL, Git history, PDF exports, and archive checks are added from actual evidence before submission. Meeting dates and attendance are recorded in this plan; detailed notes and evidence are not represented as complete until the corresponding artifacts are present.
 
 ## 8. References
-Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly; Le Duy Tai | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 - [PA2 Project Plan](../../PA2/01-Project-Plan.md) — project baseline, team, schedule, and risks.
 - [PA3 Changes](../Changes.md) — changes from PA2.

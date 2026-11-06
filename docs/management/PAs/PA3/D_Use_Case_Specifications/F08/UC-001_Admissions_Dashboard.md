@@ -7,7 +7,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 | Feature | F08 |
 | Version / date | 0.2 / 2026-11-06 |
 | Primary actor | Admissions Manager; Admissions Counselor |
-| Related functional requirements | FR-08 |
+| Related functional requirements | FR-038 — Role-scoped admissions reports |
 
 ## 1. Brief description
 Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly

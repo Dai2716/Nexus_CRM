@@ -8,7 +8,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 | Version / date | 1.0 / 2026-11-05 |
 | Primary actor | Admissions Counselor (`ACT-01`) |
 | Supporting actors | Admissions Manager (`ACT-02`), Audit Subsystem (`ACT-06`) |
-| Related functional requirements | FR-04: Admission Pipeline Management (F04) |
+| Related functional requirements | FR-004 — Server-side access scope; FR-010 — Stage-transition rules; FR-011 — Immutable stage history; FR-016 — Transactional audit; FR-017 — Safe error handling |
 
 ## 1. Brief Description
 Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan

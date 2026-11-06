@@ -7,7 +7,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 | Feature / folder | F06 — Activity & Task Management |
 | Version / date | 1.0 / 2026-11-05 |
 | Primary actor | Admissions Counselor (`ACT-01`), Admissions Manager (`ACT-02`) |
-| Related functional requirements | FR-06: Activity & Task Management (F06) |
+| Related functional requirements | FR-032 — Lead interaction history and timeline |
 
 ## 1. Brief description
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
