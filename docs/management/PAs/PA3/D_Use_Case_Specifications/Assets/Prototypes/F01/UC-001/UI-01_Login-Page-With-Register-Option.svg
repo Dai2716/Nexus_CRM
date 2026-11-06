@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" style="background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+<rect width="1000" height="640" fill="#f1f5f9"/>
+<rect x="0" y="0" width="1000" height="70" rx="0" fill="#0f172a" stroke="none"/>
+<text x="42" y="44" font-size="20" font-weight="800" fill="#38bdf8">Nexus CRM</text>
+<text x="174" y="44" font-size="11" font-weight="600" fill="#94a3b8">EDU EDITION</text>
+<text x="958" y="43" font-size="11" font-weight="500" fill="#94a3b8" text-anchor="end">PA3 • Group 07</text>
+<rect x="290" y="92" width="420" height="500" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="500" y="143" font-size="22" font-weight="700" fill="#0f172a" text-anchor="middle">Đăng nhập</text>
+<text x="500" y="168" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">Truy cập Nexus CRM bằng tài khoản của bạn</text>
+<text x="340" y="208" font-size="11" font-weight="600" fill="#64748b">Email</text><rect x="340" y="216" width="320" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/><text x="352" y="238.0" font-size="12" font-weight="400" fill="#94a3b8">name@example.com</text>
+<text x="340" y="273" font-size="11" font-weight="600" fill="#64748b">Mật khẩu</text><rect x="340" y="281" width="320" height="36" rx="5" fill="#f8fafc" stroke="#cbd5e1"/><text x="352" y="303.0" font-size="12" font-weight="400" fill="#94a3b8">Nhập mật khẩu</text>
+<rect x="340" y="346" width="320" height="34" rx="5" fill="#2563eb" stroke="#2563eb"/><text x="500.0" y="368" font-size="12" font-weight="600" fill="#ffffff" text-anchor="middle">Đăng nhập</text>
+<text x="500" y="414" font-size="11" font-weight="400" fill="#64748b" text-anchor="middle">Chưa có tài khoản?</text>
+<text x="500" y="440" font-size="12" font-weight="700" fill="#2563eb" text-anchor="middle">Đăng ký tài khoản mới</text>
+<line x1="340" y1="474" x2="660" y2="474" stroke="#e2e8f0"/>
+<text x="500" y="505" font-size="10" font-weight="400" fill="#64748b" text-anchor="middle">Đăng ký công khai • Chọn vai trò ban đầu</text>
+</svg>

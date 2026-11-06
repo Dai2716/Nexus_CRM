@@ -6,6 +6,9 @@ export const setToken = (t) => { accessToken = t; };
 
 api.interceptors.request.use((cfg) => {
   if (accessToken) cfg.headers.Authorization = `Bearer ${accessToken}`;
+  if (/^\/auth\/(login|refresh|logout)(\?|$)/.test(cfg.url || '')) {
+    cfg.headers['X-CSRF-Protection'] = '1';
+  }
   return cfg;
 });
 
