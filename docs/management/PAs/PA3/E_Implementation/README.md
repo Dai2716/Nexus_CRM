@@ -5,7 +5,7 @@ Prepared with Codex assistance for the Nexus CRM project. Team author, reviewer,
 ## Selected functional group
 
 - **Functional group:** Lead Management and Handover.
-- **Use cases:** UC-LM-01 Create Lead; UC-LM-02 View Lead List; UC-LM-03 View Lead Detail; UC-LM-04 Edit Lead; UC-LM-05 Update Pipeline Stage; UC-LM-06 Archive Lead; UC-LM-07 Quick Search; UC-LM-08 Assign/Reassign Leads. Bulk lead import is out of scope.
+- **Use cases:** UC-LM-01 Create Lead; UC-LM-02 View Lead List; UC-LM-03 View Lead Detail; UC-LM-04 Edit Lead; UC-LM-06 Archive Lead; UC-LM-07 Quick Search; UC-LM-08 Assign/Reassign Leads. The implementation’s internal `UC-LM-05` stage-update path maps to the single active PA3 use case F04/UC-001; it is not a separate F03 use case. Bulk lead import is out of scope.
 - **Source location:** Backend CRM routes and services: `src/backend/src/modules/crm/`; database migrations: `src/backend/src/db/migrations/`; frontend page implementation: `src/frontend/src/pages/pages.jsx`; integration tests: `src/backend/tests/integration/`.
 - **Technology stack:** React 18 and Vite 5 frontend; Node.js 22 and Express 4 backend; PostgreSQL 16 persistence (`pg` client). The recorded verification ran in disposable Docker containers on Linux, with Docker accessed through WSL2 from Windows.
 

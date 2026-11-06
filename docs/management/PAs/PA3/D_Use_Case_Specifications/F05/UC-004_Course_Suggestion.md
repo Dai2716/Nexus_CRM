@@ -123,7 +123,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Relationship | Extension Point | Related Use Case | Condition / Behavior |
 |---|---|---|---|
-| `<<include>>` | Before access | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Authentication precondition | Before access | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Input provider | F03 – Lead Management | Supplies lead interests, background, and initial contact preferences. |
 | Related use case | Input provider | F04 / UC-002 – Record Placement / Trial Results | Supplies verified test score and recommended level for curriculum matching. |
 | Related use case | Data provider | F05 / UC-001 – Course Catalog Management | Supplies master course descriptions, learning levels, and tuition. |
@@ -138,9 +138,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
 |---|---|---|---|---|
-| **UI-01** | Rule-Based Course Suggestion & Match Reasons | Basic Flow Steps 1–9; Alternative Flows A1, A2, A3 | `../Assets/F05/UC-004/F5-UC004-UI01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Rule-Based Course Suggestion & Match Reasons | Basic Flow Steps 1–9; Alternative Flows A1, A2, A3 | `../Prototypes/F05/UC-004/UI-01_Rule-Based-Course-Suggestion-And-Match-Reasons.png` | PNG render of Nexus CRM UI prototype |
 
-![UI-01 — Rule-Based Course Suggestion](../Assets/F05/UC-004/F5-UC004-UI01.svg)
+![UI-01 — Rule-Based Course Suggestion](../Prototypes/F05/UC-004/UI-01_Rule-Based-Course-Suggestion-And-Match-Reasons.png)
 
 ### 10.2 Basic Flow Screens
 

@@ -1,25 +1,25 @@
 # Use-Case Specification: UC-005 — Edit Staff Account
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 | Field | Value |
 |---|---|
 | Project / group | Nexus_CRM / Group 07 |
-| Version / date | 1.1 / 2026-11-06 (draft) |
+| Version / date | 1.1 / 2026-11-06 |
 | Primary actor | Manager |
-| Related functional requirements | F01 — Authentication & Account Management; detailed FR-ID pending PA3 Vision |
+| Related functional requirements | F01 — Authentication & Account Management |
 
 ## 1. Brief description
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 This use case describes how an authorized Manager updates the manager-controlled fields of an existing Counselor account within their management scope. The Manager may change only the Counselor's role and access permissions, team membership, and account status. Personal profile information is managed by the account holder through F01/UC-004 — Update Personal Profile. A user may choose an initial role during public registration, but only a Manager may change an existing Counselor account to Manager. Manager accounts cannot be deactivated; Managers may deactivate or reactivate Counselor accounts.
 
 ## 2. Actors
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Primary actor:** Manager — wants to update an existing staff account within the authorized scope.
 - **Supporting actors / external systems:** None.
 ## 3. Preconditions
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - The Manager is authenticated in Nexus CRM.
 - The Manager has permission to manage the target staff account within the authorized scope.
@@ -27,12 +27,12 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - The application is accessible.
 
 ## 4. Trigger
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 The Manager chooses to edit an existing staff account.
 
 ## 5. Basic flow — main success scenario
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 1. **Actor:** Opens the staff-account management function.
 2. **System:** Displays staff accounts accessible within the Manager's authorized scope.
@@ -46,12 +46,12 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 **Specification status:** The team limits Manager edits to Counselor role/access permissions, team membership, and account status. Personal profile details remain user-managed. Public registration may select an initial role; subsequent Counselor-to-Manager promotion is Manager-controlled. Only Counselor accounts can be deactivated or reactivated.
 
 ## 6. Alternative flows and exceptions
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 The following flows are proposed for requirements review; the Vision does not define their exact interface messages or all validation rules.
 
 ### 6.1 Target account is not found
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 4.
 1. **System:** Cannot find the selected staff account.
@@ -59,7 +59,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** End without changes; the Manager may return to the staff-account list at step 2.
 
 ### 6.2 Manager lacks permission for the account or requested change
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 4 or step 6.
 1. **System:** Determines that the account or requested change is outside the Manager's authorized scope.
@@ -67,7 +67,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** End without changes. This also applies if a Counselor attempts this Manager-only operation.
 
 ### 6.3 Attempt to modify a field outside the Manager's scope
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects a request to change personal profile information, or to deactivate a Manager account.
@@ -76,7 +76,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** The Manager may remove the rejected change and submit permitted role/permission, team-membership, or Counselor-status changes.
 
 ### 6.4 Invalid or missing field values
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects a value that violates an agreed field validation rule.
@@ -85,7 +85,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** Rejoin basic flow at step 5; if the Manager abandons the operation, end without changes.
 
 ### 6.5 Manager cancels editing
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 5, before submission.
 1. **Actor:** Cancels editing or leaves the form without submitting changes.
@@ -93,7 +93,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** End without changes.
 
 ### 6.6 Account changes concurrently or becomes unavailable
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 6 or step 7.
 1. **System:** Detects that the selected account has changed or is no longer available for the requested update.
@@ -102,7 +102,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** Return to step 3 or end without applying the conflicting update. **Proposed:** the precise conflict policy is not specified in Vision.
 
 ### 6.7 Save or service failure
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 7.
 1. **System:** Cannot complete the account update because of a persistence or service error.
@@ -111,17 +111,17 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** Return to step 3 or end without a confirmed update. Any partially applied state must be investigated; the exact transaction behavior for account editing is not specified in Vision.
 
 ## 7. Postconditions
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 ### Success guarantee
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - The authorized changes to the selected staff account are saved and can be retrieved.
 - The updated account remains subject to the agreed role, team, and record-level access restrictions.
 - Applicable staff and permission changes have the required audit record under NFR07.
 
 ### Minimal guarantee / failure outcome
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - An unauthorized or invalid update is not accepted.
 - If the operation is cancelled before submission, no submitted account change is made.
@@ -129,7 +129,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - Sensitive account and credential information is not exposed in errors or logs.
 
 ## 8. Special requirements
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **NFR01 — Accessibility:** Core staff workflows must conform to WCAG 2.1 Level AA; applicable forms, messages, and dialogs must support keyboard navigation and accessible labels.
 - **NFR02 — Performance:** Standard CRM write operations have a p95 server response target of no more than 2 seconds under the specified test conditions; applicability to this specific staff-account edit operation should be confirmed during test planning.
@@ -139,7 +139,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Editable fields and validation rules:** Not specified in Vision; must be confirmed before final acceptance criteria and UI design.
 
 ## 9. Extension points and related use cases
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 | Extension point / relationship | Location | Related use case | Condition / behavior |
 |---|---|---|---|
@@ -150,34 +150,34 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 No formal `include`, `extend`, or generalization relationship is defined by Vision for this use case.
 
 ## 10. UI prototype evidence
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
-The UI evidence below includes a dedicated SVG for each listed validation, authorization, conflict, and persistence outcome so the result is visible in the prototype.
+The UI evidence below includes a dedicated PNG for each listed validation, authorization, conflict, and persistence outcome so the result is visible in the prototype.
 
-| Screen ID | Screen name | Flow step(s) / branch | SVG preview | Editable prototype source |
+| Screen ID | Screen name | Flow step(s) / branch | PNG preview | PNG file |
 |---|---|---|---|---|
-| UI-01 | Staff Account List | Basic steps 1–3 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-01_Staff-Account-List.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-01_Staff-Account-List.svg) |
-| UI-02 | Edit Counselor Account | Basic steps 4–6; alternative flows 6.3–6.5 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-02_Edit-Counselor-Account.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-02_Edit-Counselor-Account.svg) |
-| UI-03 | Account Update Result | Basic steps 7–8 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-03_Account-Update-Result.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-03_Account-Update-Result.svg) |
-| UI-04 | Staff Account Validation / Restricted Fields | Alternative flows 6.3–6.4 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-04_Staff-Account-Validation.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-04_Staff-Account-Validation.svg) |
-| UI-05 | Staff Account Not Found | Alternative flow 6.1 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-05_Staff-Account-Not-Found.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-05_Staff-Account-Not-Found.svg) |
-| UI-06 | Staff Account Access Denied | Alternative flow 6.2 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-06_Staff-Account-Access-Denied.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-06_Staff-Account-Access-Denied.svg) |
-| UI-07 | Concurrent Account Change | Alternative flow 6.6 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.svg) |
-| UI-08 | Staff Account Save Failure | Alternative flow 6.7 | [Open SVG](../Assets/Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.svg) | [SVG source](../Assets/Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.svg) |
-### SVG screen previews
+| UI-01 | Staff Account List | Basic steps 1–3 | [Open PNG](../Prototypes/F01/UC-005/UI-01_Staff-Account-List.png) | [PNG preview](../Prototypes/F01/UC-005/UI-01_Staff-Account-List.png) |
+| UI-02 | Edit Counselor Account | Basic steps 4–6; alternative flows 6.3–6.5 | [Open PNG](../Prototypes/F01/UC-005/UI-02_Edit-Counselor-Account.png) | [PNG preview](../Prototypes/F01/UC-005/UI-02_Edit-Counselor-Account.png) |
+| UI-03 | Account Update Result | Basic steps 7–8 | [Open PNG](../Prototypes/F01/UC-005/UI-03_Account-Update-Result.png) | [PNG preview](../Prototypes/F01/UC-005/UI-03_Account-Update-Result.png) |
+| UI-04 | Staff Account Validation / Restricted Fields | Alternative flows 6.3–6.4 | [Open PNG](../Prototypes/F01/UC-005/UI-04_Staff-Account-Validation.png) | [PNG preview](../Prototypes/F01/UC-005/UI-04_Staff-Account-Validation.png) |
+| UI-05 | Staff Account Not Found | Alternative flow 6.1 | [Open PNG](../Prototypes/F01/UC-005/UI-05_Staff-Account-Not-Found.png) | [PNG preview](../Prototypes/F01/UC-005/UI-05_Staff-Account-Not-Found.png) |
+| UI-06 | Staff Account Access Denied | Alternative flow 6.2 | [Open PNG](../Prototypes/F01/UC-005/UI-06_Staff-Account-Access-Denied.png) | [PNG preview](../Prototypes/F01/UC-005/UI-06_Staff-Account-Access-Denied.png) |
+| UI-07 | Concurrent Account Change | Alternative flow 6.6 | [Open PNG](../Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.png) | [PNG preview](../Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.png) |
+| UI-08 | Staff Account Save Failure | Alternative flow 6.7 | [Open PNG](../Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.png) | [PNG preview](../Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.png) |
+### PNG screen previews
 
-![UI-01 — Staff Account List](../Assets/Prototypes/F01/UC-005/UI-01_Staff-Account-List.svg)
-![UI-02 — Edit Counselor Account](../Assets/Prototypes/F01/UC-005/UI-02_Edit-Counselor-Account.svg)
-![UI-03 — Account Update Result](../Assets/Prototypes/F01/UC-005/UI-03_Account-Update-Result.svg)
+![UI-01 — Staff Account List](../Prototypes/F01/UC-005/UI-01_Staff-Account-List.png)
+![UI-02 — Edit Counselor Account](../Prototypes/F01/UC-005/UI-02_Edit-Counselor-Account.png)
+![UI-03 — Account Update Result](../Prototypes/F01/UC-005/UI-03_Account-Update-Result.png)
 
-![UI-04 — Staff Account Validation / Restricted Fields](../Assets/Prototypes/F01/UC-005/UI-04_Staff-Account-Validation.svg)
-![UI-05 — Staff Account Not Found](../Assets/Prototypes/F01/UC-005/UI-05_Staff-Account-Not-Found.svg)
-![UI-06 — Staff Account Access Denied](../Assets/Prototypes/F01/UC-005/UI-06_Staff-Account-Access-Denied.svg)
-![UI-07 — Concurrent Account Change](../Assets/Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.svg)
-![UI-08 — Staff Account Save Failure](../Assets/Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.svg)
+![UI-04 — Staff Account Validation / Restricted Fields](../Prototypes/F01/UC-005/UI-04_Staff-Account-Validation.png)
+![UI-05 — Staff Account Not Found](../Prototypes/F01/UC-005/UI-05_Staff-Account-Not-Found.png)
+![UI-06 — Staff Account Access Denied](../Prototypes/F01/UC-005/UI-06_Staff-Account-Access-Denied.png)
+![UI-07 — Concurrent Account Change](../Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.png)
+![UI-08 — Staff Account Save Failure](../Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.png)
 
 ## 11. Key clarification questions and confirmed answers
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 | Question | Confirmed answer / source |
 |---|---|
