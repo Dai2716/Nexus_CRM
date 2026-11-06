@@ -3,9 +3,18 @@ import { z } from 'zod';
 import { query, tx } from '../../db/pool.js';
 import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
 import { authorize } from '../../middleware/auth.js';
-import { auditable } from '../../middleware/audit.js';
+import { appendAudit, auditable } from '../../middleware/audit.js';
 import { scopeClause } from '../../utils/scope.js';
 import { makeCrud, crudRouter } from '../../utils/crud.js';
+import { appendLeadStageHistory } from './lead-history.js';
+import { createLead, updateLead } from './lead.service.js';
+import { getLeadDetail } from './lead-detail.service.js';
+import { listActiveLeads } from './lead-list.service.js';
+import { quickSearchLeads } from './lead-search.service.js';
+import { changeLeadStage } from './lead-stage.service.js';
+import { archiveLead } from './lead-archive.service.js';
+import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
+import { assertStageTransition } from './lead-policy.js';
 
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
@@ -52,13 +61,76 @@ const leadCrud = makeCrud({
   fields: ['full_name', 'dob', 'phone', 'email', 'guardian_name', 'guardian_phone', 'guardian_email', 'source',
     'interested_course_id', 'status', 'lost_reason', 'owner_id'],
 });
-export const leadsRouter = crudRouter(leadCrud, { entity: 'lead' });
+const legacyLeadRoutes = crudRouter(leadCrud, { entity: 'lead' });
+export const leadsRouter = Router();
+
+leadsRouter.get('/', ah(async (req, res) => {
+  res.json(await listActiveLeads(req.user, req.query));
+}));
+
+leadsRouter.post('/', authorize('counselor','manager'), ah(async (req, res) => {
+  const result = await createLead(req.user, req.body, { requestId: req.requestId, ip: req.ip });
+  if (result.duplicateConfirmationRequired) {
+    return res.status(409).json({
+      code: 'DUPLICATE_CONFIRMATION_REQUIRED',
+      message: 'Potentially matching contact information requires explicit confirmation.',
+      confirmationToken: result.confirmationToken,
+    });
+  }
+  res.status(201).json({ ...result.lead, course_ids: result.courseIds });
+}));
+
+leadsRouter.get('/search', ah(async (req, res) => {
+  res.json(await quickSearchLeads(req.user, req.query));
+}));
+
+leadsRouter.get('/assignment/workload', authorize('admin', 'manager'), ah(async (req, res) => {
+  res.json(await getAssignmentWorkload(req.user));
+}));
+
+leadsRouter.post('/assignments', authorize('admin', 'manager'), ah(async (req, res) => {
+  res.json(await bulkAssignLeads(req.user, req.body, { requestId: req.requestId, ip: req.ip }));
+}));
+
+leadsRouter.get('/:id', ah(async (req, res) => {
+  res.json(await getLeadDetail(req.user, req.params.id));
+}));
+
+leadsRouter.patch('/:id', authorize('counselor','manager'), ah(async (req, res) => {
+  const result = await updateLead(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip });
+  if (result.duplicateConfirmationRequired) {
+    return res.status(409).json({
+      code: 'DUPLICATE_CONFIRMATION_REQUIRED',
+      message: 'Potentially matching contact information requires explicit confirmation.',
+      confirmationToken: result.confirmationToken,
+    });
+  }
+  res.json({ ...result.lead, course_ids: result.courseIds });
+}));
+
+leadsRouter.patch('/:id/stage', authorize('counselor','manager'), ah(async (req, res) => {
+  const lead = await changeLeadStage(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip });
+  res.json(lead);
+}));
+
+leadsRouter.post('/:id/archive', authorize('manager'), ah(async (req, res) => {
+  const lead = await archiveLead(req.user, req.params.id, { requestId: req.requestId, ip: req.ip });
+  res.json(lead);
+}));
+
+// Keep generic deletion from bypassing soft-archive policy.
+leadsRouter.delete('/:id', (_req, res) => res.status(405).json({ code: 'METHOD_NOT_ALLOWED', message: 'Leads are archived, not deleted' }));
+leadsRouter.use(legacyLeadRoutes);
 
 // Chuyển lead -> học viên chính thức (tạo student + guardian, đánh dấu lead 'converted')
-leadsRouter.post('/:id/convert', auditable('lead', 'convert'), ah(async (req, res) => {
-  const lead = await leadCrud.get(req.user, req.params.id);
-  if (lead.status === 'converted') throw new HttpError(409, 'Lead đã được chuyển đổi');
-  const student = await tx(async (c) => {
+leadsRouter.post('/:id/convert', ah(async (req, res) => {
+  const result = await tx(async (c) => {
+    const scope = scopeClause(req.user, 'l.owner_id', 3);
+    const { rows: [lead] } = await c.query(`SELECT l.* FROM leads l
+      WHERE l.id=$1 AND l.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
+    [req.params.id, req.user.orgId, ...scope.params]);
+    if (!lead) throw new HttpError(404, 'Lead not found');
+    assertStageTransition(lead.status, 'enrolled', { role: req.user.role });
     const { rows: [s] } = await c.query(
       `INSERT INTO students(org_id,full_name,dob,phone,email,owner_id) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
       [lead.org_id, lead.full_name, lead.dob, lead.phone, lead.email, lead.owner_id]);
@@ -68,16 +140,26 @@ leadsRouter.post('/:id/convert', auditable('lead', 'convert'), ah(async (req, re
         [lead.org_id, lead.guardian_name, lead.guardian_phone, lead.guardian_email]);
       await c.query(`INSERT INTO student_guardians(student_id,guardian_id,is_primary) VALUES ($1,$2,true)`, [s.id, g.id]);
     }
-    await c.query(`UPDATE leads SET status='converted', converted_student_id=$1, converted_at=now(), updated_at=now() WHERE id=$2`, [s.id, lead.id]);
-    return s;
+    await c.query(`UPDATE leads SET status='enrolled', converted_student_id=$1, converted_at=now(), updated_at=now(), version=version+1 WHERE id=$2`, [s.id, lead.id]);
+    await appendLeadStageHistory(c, {
+      orgId: req.user.orgId, leadId: lead.id, fromStage: lead.status, toStage: 'enrolled',
+      actorId: req.user.id, requestId: req.requestId,
+    });
+    await appendAudit(c, {
+      orgId: req.user.orgId, actorId: req.user.id, action: 'convert', entityType: 'lead', entityId: lead.id, ip: req.ip,
+      changes: { fromStage: lead.status, toStage: 'enrolled', studentId: s.id },
+    });
+    return { student: s };
   });
-  res.locals.changes = { studentId: student.id };
-  res.status(201).json(student);
+  res.status(201).json(result.student);
 }));
 
-// Giao lead cho tư vấn viên khác (admin/manager)
-leadsRouter.patch('/:id/assign', authorize('admin', 'manager'), auditable('lead', 'assign'), ah(async (req, res) =>
-  res.json(await leadCrud.update(req.user, req.params.id, { owner_id: z.object({ owner_id: z.string().uuid() }).parse(req.body).owner_id }))));
+// Keep the earlier /assign URL working while the contract uses /assignment.
+const assignLeadHandler = ah(async (req, res) => {
+  res.json(await assignLead(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip }));
+});
+leadsRouter.patch('/:id/assignment', authorize('admin', 'manager'), assignLeadHandler);
+leadsRouter.patch('/:id/assign', authorize('admin', 'manager'), assignLeadHandler);
 
 /* ---------- Enrollment Pipeline ---------- */
 export const stagesRouter = crudRouter(

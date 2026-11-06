@@ -4,14 +4,17 @@ import { log } from '../utils/logger.js';
 
 export const pool = new pg.Pool({ connectionString: env.databaseUrl, max: env.poolMax,
   connectionTimeoutMillis: env.dbTimeoutMs, idleTimeoutMillis: 10000 });
-pool.on('error', () => log('db_idle_error'));
+pool.on('error', (error) => log('db_idle_error', {
+  errorCode: typeof error.code === 'string' && /^[A-Z0-9_]{1,32}$/.test(error.code) ? error.code : undefined,
+}));
 export const query = (text, params) => pool.query(text, params);
 export const checkReady = () => pool.query({ text: 'SELECT 1', query_timeout: env.dbTimeoutMs });
 
-export async function tx(fn) {
+export async function tx(fn, { isolation = 'READ COMMITTED', readOnly = false } = {}) {
+  if (!['READ COMMITTED','REPEATABLE READ','SERIALIZABLE'].includes(isolation)) throw new Error('Unsupported transaction isolation level');
   const client = await pool.connect();
   try {
-    await client.query('BEGIN');
+    await client.query(`BEGIN ISOLATION LEVEL ${isolation}${readOnly ? ' READ ONLY' : ''}`);
     const out = await fn(client);
     await client.query('COMMIT');
     return out;

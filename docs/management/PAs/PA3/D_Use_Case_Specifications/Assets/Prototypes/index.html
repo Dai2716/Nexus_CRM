@@ -3,192 +3,206 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nexus CRM - UI Prototypes Gallery (F06 &amp; F07)</title>
+  <meta name="color-scheme" content="dark">
+  <title>Nexus CRM — UI Prototype Gallery</title>
   <style>
     :root {
-      --primary: #4f46e5;
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --sub: #94a3b8;
+      color-scheme: dark;
+      --primary: #6366f1;
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-raised: #1c2940;
+      --border: #2b3a53;
+      --text: #f1f5f9;
+      --muted: #a7b4c8;
+      --f03: #312e81;
+      --f06: #164e63;
+      --f07: #14532d;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 24px; }
-    header { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-    h1 { font-size: 24px; margin-bottom: 8px; color: #ffffff; }
-    p.desc { color: var(--sub); font-size: 14px; }
-    .filters { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
-    .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
-    .btn.active, .btn:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
-    .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    .card-title { font-size: 14px; font-weight: 700; color: #fff; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: 600; }
-    .badge-f06 { background: #312e81; color: #c7d2fe; }
-    .badge-f07 { background: #064e3b; color: #a7f3d0; }
-    .preview-box { background: #1e293b; padding: 12px; display: flex; justify-content: center; align-items: center; min-height: 280px; }
-    .preview-box img { width: 100%; height: auto; border-radius: 4px; border: 1px solid #475569; }
-    .card-footer { padding: 12px 16px; font-size: 12px; color: var(--sub); border-top: 1px solid var(--border); background: #182234; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header, main { width: min(1440px, 100%); margin-inline: auto; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); }
+    .description { margin: 0; color: var(--muted); line-height: 1.6; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+    .filter-button {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 15px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .filter-button:hover, .filter-button:focus-visible { border-color: #818cf8; }
+    .filter-button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr));
+      gap: 18px;
+    }
+    .card {
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .card[hidden] { display: none; }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 14px; font-weight: 700; line-height: 1.45; }
+    .badge {
+      flex: 0 0 auto;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-f03 { background: var(--f03); color: #ddd6fe; }
+    .badge-f06 { background: var(--f06); color: #a5f3fc; }
+    .badge-f07 { background: var(--f07); color: #bbf7d0; }
+    .preview {
+      min-height: 260px;
+      padding: 12px;
+      display: grid;
+      place-items: center;
+      background: #101a2b;
+    }
+    .preview img { display: block; max-width: 100%; max-height: 620px; border: 1px solid #3a4b66; border-radius: 7px; }
+    .missing-image {
+      width: 100%;
+      min-height: 236px;
+      display: grid;
+      place-content: center;
+      gap: 8px;
+      padding: 24px;
+      border: 1px dashed #52627b;
+      border-radius: 7px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .missing-image strong { color: var(--text); }
+    .card-footer { padding: 12px 16px 15px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .path { display: block; margin-top: 6px; color: #8291a8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; overflow-wrap: anywhere; }
+    .count { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 560px) { body { padding: 18px 14px; } .gallery { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header>
     <h1>Nexus CRM — UI Prototype Gallery</h1>
-    <p class="desc">Tập hợp các màn hình Prototype Vector SVG cho <b>F06: Activity &amp; Task Management</b> (3 UC) và <b>F07: Student &amp; Enrollment Management</b> (3 UC) — Người thực hiện: Nguyễn Quang Huy (MSSV: 24120325).</p>
+    <p class="description">Prototype gallery cho Lead Management (UC-LM), F06 Activity &amp; Task Management và F07 Student &amp; Enrollment Management. Chọn bộ lọc để xem theo nhóm chức năng.</p>
   </header>
 
-  <div class="filters">
-    <button class="btn active" onclick="filterSelection('all')">Tất cả màn hình (11)</button>
-    <button class="btn" onclick="filterSelection('f06')">F06: Activity &amp; Task Management (5)</button>
-    <button class="btn" onclick="filterSelection('f07')">F07: Student &amp; Enrollment Management (6)</button>
-  </div>
-
-  <div class="grid">
-    <!-- F06 UC-001 -->
-    <div class="card f06">
-      <div class="card-header">
-        <span class="card-title">F06 / UC-001 — UI-01: Dòng thời gian tương tác (Timeline Feed)</span>
-        <span class="badge badge-f06">F06.UC-001</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F06/UC-001/UI-01.svg" alt="F06 UC-001 UI-01" />
-      </div>
-      <div class="card-footer">Ghi cuộc gọi/tư vấn và xem lịch sử tương tác giảm dần thời gian thực.</div>
-    </div>
-
-    <!-- F06 UC-002 -->
-    <div class="card f06">
-      <div class="card-header">
-        <span class="card-title">F06 / UC-002 — UI-01: Hộp thoại Tạo công việc theo dõi</span>
-        <span class="badge badge-f06">F06.UC-002</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F06/UC-002/UI-01.svg" alt="F06 UC-002 UI-01" />
-      </div>
-      <div class="card-footer">Thiết lập Follow-up Task với hạn chót deadline và mức độ ưu tiên.</div>
-    </div>
-
-    <div class="card f06">
-      <div class="card-header">
-        <span class="card-title">F06 / UC-002 — UI-02: Cảnh báo Công việc quá hạn</span>
-        <span class="badge badge-f06">F06.UC-002</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F06/UC-002/UI-02.svg" alt="F06 UC-002 UI-02" />
-      </div>
-      <div class="card-footer">Xử lý task quá hạn: chọn gia hạn thời gian (Reschedule) hoặc đánh dấu hoàn thành.</div>
-    </div>
-
-    <!-- F06 UC-003 -->
-    <div class="card f06">
-      <div class="card-header">
-        <span class="card-title">F06 / UC-003 — UI-01: Xếp lịch Thi thử &amp; Học thử</span>
-        <span class="badge badge-f06">F06.UC-003</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F06/UC-003/UI-01.svg" alt="F06 UC-003 UI-01" />
-      </div>
-      <div class="card-footer">Điều phối lịch Placement Test / Trial Class, phân phòng thi và cán bộ coi thi.</div>
-    </div>
-
-    <div class="card f06">
-      <div class="card-header">
-        <span class="card-title">F06 / UC-003 — UI-02: Xung đột lịch hẹn trùng giờ (409 Conflict)</span>
-        <span class="badge badge-f06">F06.UC-003</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F06/UC-003/UI-02.svg" alt="F06 UC-003 UI-02" />
-      </div>
-      <div class="card-footer">Chặn trùng lặp lịch hẹn cho cán bộ coi thi và học viên theo quy tắc DEC-09.</div>
-    </div>
-
-    <!-- F07 UC-001 -->
-    <div class="card f07">
-      <div class="card-header">
-        <span class="card-title">F07 / UC-001 — UI-01: Chuyển đổi Lead thành Học viên &amp; Phụ huynh</span>
-        <span class="badge badge-f07">F07.UC-001</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F07/UC-001/UI-01.svg" alt="F07 UC-001 UI-01" />
-      </div>
-      <div class="card-footer">Chuyển lead đủ điều kiện thành học viên, nhập hồ sơ Người bảo hộ / Phụ huynh (DEC-03).</div>
-    </div>
-
-    <!-- F07 UC-002 -->
-    <div class="card f07">
-      <div class="card-header">
-        <span class="card-title">F07 / UC-002 — UI-01: Đăng ký lớp &amp; Kiểm tra sức chứa</span>
-        <span class="badge badge-f07">F07.UC-002</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F07/UC-002/UI-01.svg" alt="F07 UC-002 UI-01" />
-      </div>
-      <div class="card-footer">Danh sách đợt mở lớp kèm sức chứa thời gian thực; khóa các lớp đã đủ sĩ số (DEC-06).</div>
-    </div>
-
-    <div class="card f07">
-      <div class="card-header">
-        <span class="card-title">F07 / UC-002 — UI-02: Hồ sơ học viên &amp; Lịch sử ghi danh</span>
-        <span class="badge badge-f07">F07.UC-002</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F07/UC-002/UI-02.svg" alt="F07 UC-002 UI-02" />
-      </div>
-      <div class="card-footer">Giao diện Student Profile thành công: mã học viên, liên kết phụ huynh và vị trí ghế đã cấp.</div>
-    </div>
-
-    <div class="card f07">
-      <div class="card-header">
-        <span class="card-title">F07 / UC-002 — UI-03: Từ chối nhập học do lớp đã đủ sĩ số</span>
-        <span class="badge badge-f07">F07.UC-002</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F07/UC-002/UI-03.svg" alt="F07 UC-002 UI-03" />
-      </div>
-      <div class="card-footer">Từ chối ghi danh khi sĩ số lớp chạm trần 20/20 và hướng dẫn chọn lớp kế tiếp.</div>
-    </div>
-
-    <div class="card f07">
-      <div class="card-header">
-        <span class="card-title">F07 / UC-002 — UI-04: Cảnh báo trùng lặp đăng ký lớp học</span>
-        <span class="badge badge-f07">F07.UC-002</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F07/UC-002/UI-04.svg" alt="F07 UC-002 UI-04" />
-      </div>
-      <div class="card-footer">Chặn lỗi 409 Conflict khi học viên đã có một ghi danh đang hoạt động trong cùng lớp.</div>
-    </div>
-
-    <!-- F07 UC-003 -->
-    <div class="card f07">
-      <div class="card-header">
-        <span class="card-title">F07 / UC-003 — UI-01: Hủy ghi danh lớp học (Manager/Admin)</span>
-        <span class="badge badge-f07">F07.UC-003</span>
-      </div>
-      <div class="preview-box">
-        <img src="../F07/UC-003/UI-01.svg" alt="F07 UC-003 UI-01" />
-      </div>
-      <div class="card-footer">Hủy ghi danh bắt buộc nhập lý do, giải phóng 1 ghế trống trả lại cho đợt mở lớp (DEC-06).</div>
-    </div>
-  </div>
+  <main>
+    <nav class="filters" aria-label="Lọc prototype theo nhóm chức năng">
+      <button class="filter-button" type="button" data-filter="all" aria-pressed="true">Tất cả <span data-count="all"></span></button>
+      <button class="filter-button" type="button" data-filter="lead" aria-pressed="false">Lead Management <span data-count="lead"></span></button>
+      <button class="filter-button" type="button" data-filter="f06" aria-pressed="false">F06: Activity &amp; Task <span data-count="f06"></span></button>
+      <button class="filter-button" type="button" data-filter="f07" aria-pressed="false">F07: Student &amp; Enrollment <span data-count="f07"></span></button>
+    </nav>
+    <p class="count" id="visible-count" aria-live="polite"></p>
+    <section class="gallery" id="gallery" aria-label="Prototype screens"></section>
+  </main>
 
   <script>
-    function filterSelection(c) {
-      const cards = document.getElementsByClassName("card");
-      const buttons = document.getElementsByClassName("btn");
-      for (let btn of buttons) { btn.classList.remove("active"); }
-      event.target.classList.add("active");
+    const screens = [
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Lead intake form", flow: "Basic flow: enter prospective-student contact details and learning needs.", file: "UC-LM-01/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Validation", flow: "Alternative flow: invalid or missing contact information.", file: "UC-LM-01/UI-02.svg" },
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Duplicate warning", flow: "Alternative flow: matching phone or email; confirm before continuing.", file: "UC-LM-01/UI-03.svg" },
+      { group: "lead", uc: "UC-LM-02", title: "View Lead List", flow: "List, filters, and counselor-scoped results.", file: "UC-LM-02/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-03", title: "View Lead Detail", flow: "Review contact information, activity, and stage history.", file: "UC-LM-03/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-04", title: "Edit Lead", flow: "Update lead information with duplicate detection for changed contact data.", file: "UC-LM-04/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-05", title: "Update Pipeline Stage", flow: "Basic flow: choose a new stage and record a transition note.", file: "UC-LM-05/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-05", title: "Update Pipeline Stage — Lost reason", flow: "Alternative flow: provide a reason when marking a lead Lost.", file: "UC-LM-05/UI-02.svg" },
+      { group: "lead", uc: "UC-LM-06", title: "Archive Lead", flow: "Manager archives a lead with a confirmation step.", file: "UC-LM-06/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-07", title: "Quick Search Lead", flow: "Search leads from the global quick-search bar.", file: "UC-LM-07/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Selection", flow: "Basic flow: select leads for authorized assignment or reassignment.", file: "UC-LM-08/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Workload", flow: "Basic flow: choose an eligible Counselor and enter a handover note.", file: "UC-LM-08/UI-02.svg" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Conflict", flow: "Alternative flow: resolve an inactive assignee or stale assignment.", file: "UC-LM-08/UI-03.svg" },
+      { group: "f06", uc: "F06 / UC-001", title: "Interaction timeline", flow: "Record a call or consultation and review the lead's interaction history.", file: "F06/UC-001/UI-01.svg" },
+      { group: "f06", uc: "F06 / UC-002", title: "Create follow-up task", flow: "Set an owner, deadline, and priority for a follow-up task.", file: "F06/UC-002/UI-01.svg" },
+      { group: "f06", uc: "F06 / UC-002", title: "Overdue task warning", flow: "Handle an overdue task by rescheduling it or marking it complete.", file: "F06/UC-002/UI-02.svg" },
+      { group: "f06", uc: "F06 / UC-003", title: "Schedule placement or trial", flow: "Schedule a placement test or trial class.", file: "F06/UC-003/UI-01.svg" },
+      { group: "f06", uc: "F06 / UC-003", title: "Appointment conflict", flow: "Alternative flow: prevent overlapping appointments.", file: "F06/UC-003/UI-02.svg" },
+      { group: "f07", uc: "F07 / UC-001", title: "Convert lead to student", flow: "Convert an eligible lead and enter student and guardian details.", file: "F07/UC-001/UI-01.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Enroll in course intake", flow: "Select a course intake and check seat availability.", file: "F07/UC-002/UI-01.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Enrollment confirmation", flow: "Show the created student profile, guardian link, and enrollment result.", file: "F07/UC-002/UI-02.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Intake at capacity", flow: "Alternative flow: reject enrollment when the intake is full.", file: "F07/UC-002/UI-03.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Duplicate enrollment warning", flow: "Alternative flow: prevent a duplicate active registration.", file: "F07/UC-002/UI-04.svg" },
+      { group: "f07", uc: "F07 / UC-003", title: "Cancel class registration", flow: "Cancel an enrollment with a reason and release the reserved seat.", file: "F07/UC-003/UI-01.svg" }
+    ];
 
-      for (let card of cards) {
-        if (c === "all" || card.classList.contains(c)) {
-          card.style.display = "flex";
-        } else {
-          card.style.display = "none";
-        }
-      }
+    const gallery = document.getElementById("gallery");
+    const countText = document.getElementById("visible-count");
+
+    function makeCard(screen) {
+      const card = document.createElement("article");
+      card.className = `card ${screen.group}`;
+      const groupName = screen.group === "lead" ? "Lead Management" : screen.group.toUpperCase();
+      const badgeClass = screen.group === "lead" ? "badge-f03" : `badge-${screen.group}`;
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-title">${screen.uc} — ${screen.title}</span>
+          <span class="badge ${badgeClass}">${groupName}</span>
+        </div>
+        <div class="preview">
+          <img src="${screen.file}" alt="${screen.uc}: ${screen.title}" loading="lazy">
+        </div>
+        <div class="card-footer">${screen.flow}<code class="path">${screen.file}</code></div>`;
+      const image = card.querySelector("img");
+      image.addEventListener("error", () => {
+        const placeholder = document.createElement("div");
+        placeholder.className = "missing-image";
+        placeholder.innerHTML = `<strong>Prototype image not found</strong><span>Add the SVG at the path shown below.</span>`;
+        image.replaceWith(placeholder);
+      }, { once: true });
+      return card;
     }
+
+    screens.forEach((screen) => gallery.appendChild(makeCard(screen)));
+
+    function updateFilter(filter) {
+      const visible = screens.filter((screen) => filter === "all" || screen.group === filter).length;
+      [...gallery.children].forEach((card) => {
+        card.hidden = filter !== "all" && !card.classList.contains(filter);
+      });
+      document.querySelectorAll(".filter-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      });
+      countText.textContent = `Đang hiển thị ${visible} / ${screens.length} màn hình.`;
+    }
+
+    document.querySelectorAll(".filter-button").forEach((button) => {
+      button.addEventListener("click", () => updateFilter(button.dataset.filter));
+    });
+
+    document.querySelector('[data-count="all"]').textContent = `(${screens.length})`;
+    for (const group of ["lead", "f06", "f07"]) {
+      const count = screens.filter((screen) => screen.group === group).length;
+      document.querySelector(`[data-count="${group}"]`).textContent = `(${count})`;
+    }
+    updateFilter("all");
   </script>
 </body>
 </html>

@@ -1,0 +1,25 @@
+{
+  "environment": {
+    "node": "v22.23.4",
+    "platform": "linux",
+    "database": "PostgreSQL 16, isolated disposable Docker test database",
+    "background_active_leads": 1000,
+    "leads_per_bulk_request": 50,
+    "measured_samples": 10,
+    "persisted_batches_verified": 10,
+    "per_batch_persistence_checks": [
+      "50 updated lead owners and versions",
+      "50 assignment-history events",
+      "50 audit events",
+      "50 delivered outbox rows",
+      "50 in-app notifications"
+    ],
+    "method": "Sequential real HTTP bulk assignment requests; timer includes authorization, transaction, history/audit, post-commit notification delivery and JSON response; no concurrent load."
+  },
+  "threshold_ms": 1000,
+  "median_ms": 538.86,
+  "p95_ms": 620.53,
+  "max_ms": 620.53,
+  "meets_threshold": true,
+  "measured_at_utc": "2026-11-05T17:06:28.935Z"
+}

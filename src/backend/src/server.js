@@ -2,10 +2,11 @@ import { pathToFileURL } from 'node:url';
 import app from './app.js';
 import { env } from './config/env.js';
 import { pool } from './db/pool.js';
+import { startNotificationOutboxWorker } from './modules/crm/notification-outbox.service.js';
 import { log } from './utils/logger.js';
 
 export async function startServer({ application = app, dbPool = pool, port = env.port,
-  shutdownTimeoutMs = env.shutdownTimeoutMs } = {}) {
+  shutdownTimeoutMs = env.shutdownTimeoutMs, notificationWorkerEnabled = dbPool === pool } = {}) {
   const server = application.listen(port);
   try {
     await new Promise((resolve, reject) => {
@@ -13,8 +14,10 @@ export async function startServer({ application = app, dbPool = pool, port = env
       server.once('error', reject);
     });
   } catch (error) { await dbPool.end(); throw error; }
+  const stopNotificationWorker = notificationWorkerEnabled ? startNotificationOutboxWorker() : () => {};
   let stopping;
   const shutdown = () => stopping ??= (async () => {
+    stopNotificationWorker();
     let timer;
     const deadline = new Promise((_, reject) => {
       timer = setTimeout(() => {
