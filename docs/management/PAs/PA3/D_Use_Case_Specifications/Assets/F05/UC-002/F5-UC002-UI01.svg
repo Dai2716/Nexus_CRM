@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1648" height="900" viewBox="0 0 1648 900">
+<title>Nexus CRM — Intake Management</title>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5f8ff"/><stop offset="1" stop-color="#edf3ff"/></linearGradient>
+  <linearGradient id="nav" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#14223e"/><stop offset="1" stop-color="#101b32"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3985ff"/><stop offset="1" stop-color="#0754ec"/></linearGradient>
+  <linearGradient id="pale" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e8f1ff"/><stop offset="1" stop-color="#dce9ff"/></linearGradient>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#8aa2d0" flood-opacity=".12"/></filter>
+</defs>
+<rect x="0" y="0" width="1648" height="900" rx="0" fill="url(#bg)" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="212" height="900" rx="0" fill="url(#nav)" stroke="none" stroke-width="1"/>
+<rect x="24" y="26" width="37" height="36" rx="7" fill="url(#blue)" stroke="none" stroke-width="1"/>
+<text x="31" y="53" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="800" fill="#ffffff" text-anchor="start">N</text>
+<text x="72" y="43" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff" text-anchor="start">Nexus CRM</text>
+<text x="72" y="61" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#c5d3ee" text-anchor="start">EDU EDITION</text>
+<line x1="0" y1="87" x2="212" y2="87" stroke="#263653" stroke-width="1"/>
+<rect x="9" y="286" width="194" height="47" rx="9" fill="url(#blue)" stroke="none" stroke-width="1"/>
+<text x="25" y="122" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#b9c8e2" text-anchor="start">⌂</text>
+<text x="57" y="122" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#b9c8e2" text-anchor="start">Dashboard</text>
+<text x="25" y="169" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#b9c8e2" text-anchor="start">◎</text>
+<text x="57" y="169" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#b9c8e2" text-anchor="start">Admission Pipeline</text>
+<text x="25" y="216" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#b9c8e2" text-anchor="start">♟</text>
+<text x="57" y="216" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#b9c8e2" text-anchor="start">Leads</text>
+<text x="25" y="263" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#b9c8e2" text-anchor="start">◆</text>
+<text x="57" y="263" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#b9c8e2" text-anchor="start">Courses</text>
+<text x="25" y="310" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#ffffff" text-anchor="start">▣</text>
+<text x="57" y="310" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#ffffff" text-anchor="start">Intake Management</text>
+<text x="25" y="357" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#b9c8e2" text-anchor="start">▤</text>
+<text x="57" y="357" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#b9c8e2" text-anchor="start">Appointments</text>
+<text x="25" y="404" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#b9c8e2" text-anchor="start">▣</text>
+<text x="57" y="404" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#b9c8e2" text-anchor="start">Reports</text>
+<text x="25" y="451" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="600" fill="#b9c8e2" text-anchor="start">⚙</text>
+<text x="57" y="451" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#b9c8e2" text-anchor="start">Settings</text>
+<rect x="212" y="0" width="1436" height="77" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<line x1="212" y1="77" x2="1648" y2="77" stroke="#e2e9f7" stroke-width="1"/>
+<rect x="239" y="17" width="468" height="42" rx="9" fill="#fbfdff" stroke="#dce5f5" stroke-width="1"/>
+<circle cx="260" cy="37" r="6" fill="none"/>
+<circle cx="260" cy="37" r="6" fill="none" stroke="#8296bd" stroke-width="2"/><line x1="264" y1="41" x2="270" y2="47" stroke="#8296bd" stroke-width="2"/>
+<text x="284" y="43" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#8192b5" text-anchor="start">Search courses, intakes...</text>
+<text x="1443" y="43" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="400" fill="#7185ad" text-anchor="start">♟</text>
+<circle cx="1502" cy="38" r="19" fill="url(#blue)"/>
+<text x="1502" y="44" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">TN</text>
+<text x="1530" y="43" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#17284f" text-anchor="start">Tran Nguyen</text>
+<rect x="239" y="103" width="52" height="52" rx="12" fill="#f7faff" stroke="#e2eaf8" stroke-width="1"/>
+<text x="265" y="139" font-family="Inter, Arial, sans-serif" font-size="30" font-weight="700" fill="#1766f5" text-anchor="middle">▦</text>
+<text x="310" y="126" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="700" fill="#10234b" text-anchor="start">Intake Management</text>
+<text x="310" y="151" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="400" fill="#61769f" text-anchor="start">Manage class intakes, schedules, and seat availability</text>
+<rect x="1457" y="104" width="164" height="45" rx="9" fill="url(#blue)" stroke="none" stroke-width="1"/>
+<text x="1477" y="133" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#ffffff" text-anchor="start">+</text>
+<text x="1500" y="132" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="650" fill="#ffffff" text-anchor="start">Add Intake</text>
+<rect x="239" y="174" width="326" height="100" rx="12" fill="#ffffff" stroke="#e4ebf8" stroke-width="1"/>
+<rect x="256" y="193" width="42" height="42" rx="10" fill="#2874f5" stroke="none" stroke-width="1"/>
+<text x="277" y="221" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">▦</text>
+<text x="312" y="207" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" fill="#6b7fa5" text-anchor="start">Total Intakes</text>
+<text x="312" y="238" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#14264e" text-anchor="start">24</text>
+<text x="408" y="236" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8797b5" text-anchor="start">Across all courses</text>
+<rect x="583" y="174" width="326" height="100" rx="12" fill="#ffffff" stroke="#e4ebf8" stroke-width="1"/>
+<rect x="600" y="193" width="42" height="42" rx="10" fill="#8b5cf6" stroke="none" stroke-width="1"/>
+<text x="621" y="221" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">▦</text>
+<text x="656" y="207" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" fill="#6b7fa5" text-anchor="start">Upcoming</text>
+<text x="656" y="238" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#14264e" text-anchor="start">8</text>
+<text x="752" y="236" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8797b5" text-anchor="start">Scheduled to start</text>
+<rect x="927" y="174" width="326" height="100" rx="12" fill="#ffffff" stroke="#e4ebf8" stroke-width="1"/>
+<rect x="944" y="193" width="42" height="42" rx="10" fill="#16b981" stroke="none" stroke-width="1"/>
+<text x="965" y="221" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">▦</text>
+<text x="1000" y="207" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" fill="#6b7fa5" text-anchor="start">Open Seats</text>
+<text x="1000" y="238" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#14264e" text-anchor="start">146</text>
+<text x="1096" y="236" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8797b5" text-anchor="start">Available capacity</text>
+<rect x="1271" y="174" width="326" height="100" rx="12" fill="#ffffff" stroke="#e4ebf8" stroke-width="1"/>
+<rect x="1288" y="193" width="42" height="42" rx="10" fill="#ef6262" stroke="none" stroke-width="1"/>
+<text x="1309" y="221" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#ffffff" text-anchor="middle">▦</text>
+<text x="1344" y="207" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" fill="#6b7fa5" text-anchor="start">Full Intakes</text>
+<text x="1344" y="238" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#14264e" text-anchor="start">3</text>
+<text x="1440" y="236" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8797b5" text-anchor="start">No seats remaining</text>
+<rect x="239" y="292" width="490" height="576" rx="13" fill="#ffffff" stroke="#e2eaf8" stroke-width="1"/>
+<rect x="745" y="292" width="876" height="576" rx="13" fill="#ffffff" stroke="#e2eaf8" stroke-width="1"/>
+<text x="261" y="326" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="700" fill="#14264e" text-anchor="start">Course Intakes</text>
+<text x="704" y="326" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#7184a9" text-anchor="end">24 total</text>
+<rect x="257" y="344" width="326" height="42" rx="8" fill="#fbfdff" stroke="#dce5f5" stroke-width="1"/>
+<circle cx="277" cy="365" r="6" fill="none"/>
+<circle cx="277" cy="365" r="6" fill="none" stroke="#8799bd" stroke-width="2"/><line x1="281" y1="369" x2="286" y2="374" stroke="#8799bd" stroke-width="2"/>
+<text x="296" y="370" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#8797b5" text-anchor="start">Search by course or intake...</text>
+<rect x="591" y="344" width="118" height="42" rx="8" fill="#ffffff" stroke="#dce5f5" stroke-width="1"/>
+<text x="650" y="370" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#344b78" text-anchor="middle">▽  Filter</text>
+<rect x="257" y="397" width="92" height="28" rx="14" fill="#eaf2ff" stroke="none" stroke-width="1"/>
+<text x="303" y="416" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="650" fill="#1762ed" text-anchor="middle">All Intakes</text>
+<rect x="357" y="397" width="83" height="28" rx="14" fill="#f4f6fb" stroke="none" stroke-width="1"/>
+<text x="398" y="416" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#62769e" text-anchor="middle">Upcoming</text>
+<rect x="448" y="397" width="66" height="28" rx="14" fill="#f4f6fb" stroke="none" stroke-width="1"/>
+<text x="481" y="416" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#62769e" text-anchor="middle">Active</text>
+<rect x="522" y="397" width="70" height="28" rx="14" fill="#f4f6fb" stroke="none" stroke-width="1"/>
+<text x="557" y="416" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#62769e" text-anchor="middle">Closed</text>
+<rect x="253" y="438" width="462" height="72" rx="9" fill="#f1f6ff" stroke="#4b8cff" stroke-width="1.3"/>
+<rect x="265" y="452" width="43" height="43" rx="9" fill="#3985ff" stroke="none" stroke-width="1"/>
+<text x="286" y="479" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">EN</text>
+<text x="321" y="465" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="650" fill="#14264e" text-anchor="start">English Foundation</text>
+<text x="321" y="485" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#65799f" text-anchor="start">ENF-DEC-26  ·  Starts 15 Dec 2026</text>
+<rect x="624" y="450" width="78" height="23" rx="12" fill="#eeeaff" stroke="none" stroke-width="1"/>
+<text x="663" y="466" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="650" fill="#7250d2" text-anchor="middle">Upcoming</text>
+<text x="321" y="502" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#7184a9" text-anchor="start">32 / 40 seats</text>
+<rect x="414" y="494" width="90" height="5" rx="3" fill="#e8edf7" stroke="none" stroke-width="1"/>
+<rect x="414" y="494" width="72.0" height="5" rx="3" fill="#8b5cf6" stroke="none" stroke-width="1"/>
+<text x="696" y="485" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#7186b0" text-anchor="middle">›</text>
+<rect x="253" y="518" width="462" height="72" rx="9" fill="#ffffff" stroke="#e8eef8" stroke-width="1"/>
+<rect x="265" y="532" width="43" height="43" rx="9" fill="#9566f4" stroke="none" stroke-width="1"/>
+<text x="286" y="559" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">TOE</text>
+<text x="321" y="545" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="650" fill="#14264e" text-anchor="start">TOEIC Preparation</text>
+<text x="321" y="565" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#65799f" text-anchor="start">TOEIC-JAN-27  ·  Starts 05 Jan 2027</text>
+<rect x="624" y="530" width="78" height="23" rx="12" fill="#eeeaff" stroke="none" stroke-width="1"/>
+<text x="663" y="546" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="650" fill="#7250d2" text-anchor="middle">Upcoming</text>
+<text x="321" y="582" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#7184a9" text-anchor="start">24 / 30 seats</text>
+<rect x="414" y="574" width="90" height="5" rx="3" fill="#e8edf7" stroke="none" stroke-width="1"/>
+<rect x="414" y="574" width="72.0" height="5" rx="3" fill="#8b5cf6" stroke="none" stroke-width="1"/>
+<text x="696" y="565" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#7186b0" text-anchor="middle">›</text>
+<rect x="253" y="598" width="462" height="72" rx="9" fill="#ffffff" stroke="#e8eef8" stroke-width="1"/>
+<rect x="265" y="612" width="43" height="43" rx="9" fill="#16b56f" stroke="none" stroke-width="1"/>
+<text x="286" y="639" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">IEL</text>
+<text x="321" y="625" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="650" fill="#14264e" text-anchor="start">IELTS Intensive</text>
+<text x="321" y="645" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#65799f" text-anchor="start">IELTS-JAN-27  ·  Starts 10 Jan 2027</text>
+<rect x="624" y="610" width="78" height="23" rx="12" fill="#fff0f0" stroke="none" stroke-width="1"/>
+<text x="663" y="626" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="650" fill="#d64b4b" text-anchor="middle">Full</text>
+<text x="321" y="662" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#7184a9" text-anchor="start">60 / 60 seats</text>
+<rect x="414" y="654" width="90" height="5" rx="3" fill="#e8edf7" stroke="none" stroke-width="1"/>
+<rect x="414" y="654" width="90.0" height="5" rx="3" fill="#ef6262" stroke="none" stroke-width="1"/>
+<text x="696" y="645" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#7186b0" text-anchor="middle">›</text>
+<rect x="253" y="678" width="462" height="72" rx="9" fill="#ffffff" stroke="#e8eef8" stroke-width="1"/>
+<rect x="265" y="692" width="43" height="43" rx="9" fill="#ff9b35" stroke="none" stroke-width="1"/>
+<text x="286" y="719" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">BUS</text>
+<text x="321" y="705" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="650" fill="#14264e" text-anchor="start">Business English</text>
+<text x="321" y="725" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#65799f" text-anchor="start">BUS-JAN-27  ·  Starts 20 Jan 2027</text>
+<rect x="624" y="690" width="78" height="23" rx="12" fill="#eeeaff" stroke="none" stroke-width="1"/>
+<text x="663" y="706" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="650" fill="#7250d2" text-anchor="middle">Upcoming</text>
+<text x="321" y="742" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#7184a9" text-anchor="start">18 / 25 seats</text>
+<rect x="414" y="734" width="90" height="5" rx="3" fill="#e8edf7" stroke="none" stroke-width="1"/>
+<rect x="414" y="734" width="64.8" height="5" rx="3" fill="#8b5cf6" stroke="none" stroke-width="1"/>
+<text x="696" y="725" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#7186b0" text-anchor="middle">›</text>
+<rect x="253" y="758" width="462" height="72" rx="9" fill="#ffffff" stroke="#e8eef8" stroke-width="1"/>
+<rect x="265" y="772" width="43" height="43" rx="9" fill="#8b70f6" stroke="none" stroke-width="1"/>
+<text x="286" y="799" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff" text-anchor="middle">KID</text>
+<text x="321" y="785" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="650" fill="#14264e" text-anchor="start">Young Learners</text>
+<text x="321" y="805" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#65799f" text-anchor="start">KIDS-FEB-27  ·  Starts 25 Feb 2027</text>
+<rect x="624" y="770" width="78" height="23" rx="12" fill="#e1f8ef" stroke="none" stroke-width="1"/>
+<text x="663" y="786" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="650" fill="#07865e" text-anchor="middle">Open</text>
+<text x="321" y="822" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#7184a9" text-anchor="start">12 / 20 seats</text>
+<rect x="414" y="814" width="90" height="5" rx="3" fill="#e8edf7" stroke="none" stroke-width="1"/>
+<rect x="414" y="814" width="54.0" height="5" rx="3" fill="#16b981" stroke="none" stroke-width="1"/>
+<text x="696" y="805" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="500" fill="#7186b0" text-anchor="middle">›</text>
+<line x1="257" y1="842" x2="710" y2="842" stroke="#e2e9f7" stroke-width="1"/>
+<text x="262" y="858" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#7184a9" text-anchor="start">Showing 5 of 24 intakes</text>
+<text x="695" y="858" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1762ed" text-anchor="end">‹   1   2   3   ›</text>
+<text x="773" y="326" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="700" fill="#14264e" text-anchor="start">Intake Details</text>
+<rect x="1451" y="307" width="157" height="36" rx="8" fill="#ffffff" stroke="#dce5f5" stroke-width="1"/>
+<text x="1529" y="330" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#2454a5" text-anchor="middle">✎  Edit Intake</text>
+<rect x="1612" y="307" width="0" height="36" rx="8" fill="#ffffff" stroke="none" stroke-width="1"/>
+<line x1="745" y1="355" x2="1631" y2="355" stroke="#e2e9f7" stroke-width="1"/>
+<rect x="773" y="375" width="66" height="66" rx="12" fill="#e9f1ff" stroke="none" stroke-width="1"/>
+<text x="806" y="416" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="750" fill="#1764f4" text-anchor="middle">EN</text>
+<text x="857" y="397" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="700" fill="#14264e" text-anchor="start">English Foundation</text>
+<text x="857" y="421" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#7184a9" text-anchor="start">Intake ID: ENF-DEC-26  ·  General English</text>
+<rect x="857" y="431" width="83" height="24" rx="12" fill="#eeeaff" stroke="none" stroke-width="1"/>
+<text x="898" y="448" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="650" fill="#7653d2" text-anchor="middle">Upcoming</text>
+<text x="1586" y="402" font-family="Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#8294b7" text-anchor="end">•••</text>
+<text x="773" y="489" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#14264e" text-anchor="start">Intake Information</text>
+<line x1="773" y1="503" x2="1605" y2="503" stroke="#e2e9f7" stroke-width="1"/>
+<text x="773" y="535" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#7a8bab" text-anchor="start">Course</text>
+<text x="773" y="557" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2d57" text-anchor="start">English Foundation</text>
+<text x="1188" y="535" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#7a8bab" text-anchor="start">Start Date</text>
+<text x="1188" y="557" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2d57" text-anchor="start">15 December 2026</text>
+<text x="773" y="592" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#7a8bab" text-anchor="start">End Date</text>
+<text x="773" y="614" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2d57" text-anchor="start">09 March 2027</text>
+<text x="1188" y="592" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#7a8bab" text-anchor="start">Duration</text>
+<text x="1188" y="614" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2d57" text-anchor="start">12 weeks</text>
+<text x="773" y="649" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#7a8bab" text-anchor="start">Class Schedule</text>
+<text x="773" y="671" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2d57" text-anchor="start">Mon · Wed · Fri, 18:00–20:00</text>
+<text x="1188" y="649" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#7a8bab" text-anchor="start">Location</text>
+<text x="1188" y="671" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="600" fill="#1a2d57" text-anchor="start">Campus A · Room 204</text>
+<rect x="773" y="713" width="832" height="116" rx="11" fill="#f7faff" stroke="#e5ecf8" stroke-width="1"/>
+<text x="794" y="741" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#14264e" text-anchor="start">Seat Capacity</text>
+<text x="1583" y="741" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="650" fill="#1764f4" text-anchor="end">80% occupied</text>
+<text x="794" y="774" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="750" fill="#14264e" text-anchor="start">32</text>
+<text x="825" y="774" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="500" fill="#7184a9" text-anchor="start">/ 40 enrolled</text>
+<text x="1583" y="774" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="650" fill="#0b986b" text-anchor="end">8 seats remaining</text>
+<rect x="794" y="791" width="788" height="10" rx="5" fill="#e4ebf7" stroke="none" stroke-width="1"/>
+<rect x="794" y="791" width="630" height="10" rx="5" fill="url(#blue)" stroke="none" stroke-width="1"/>
+<text x="794" y="819" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#8191b0" text-anchor="start">Active registrations</text>
+<text x="1582" y="819" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#8191b0" text-anchor="end">Capacity limit: 40 students</text>
+<line x1="773" y1="845" x2="1605" y2="845" stroke="#e2e9f7" stroke-width="1"/>
+<rect x="773" y="852" width="135" height="0" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="773" y="864" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#d45454" text-anchor="start">Cancel Intake</text>
+<rect x="1448" y="851" width="157" height="0" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="1603" y="864" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="650" fill="#1764f4" text-anchor="end">View Related Leads  →</text>
+</svg>

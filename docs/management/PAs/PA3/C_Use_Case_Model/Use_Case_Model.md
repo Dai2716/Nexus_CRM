@@ -63,13 +63,14 @@ flowchart TD
 ## 3. Use-case inventory
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-In accordance with the team structure, each Product Feature (F01–F09) forms an independent specification folder containing modular Use Cases. The 4 members share the specification workload (Tài: F01/F02; Friend: F03/Part E Spec Kit; Nhân: F04/F05; **Huy: F06/F07**; Ly: F08/F09).
+In accordance with the team structure, each Product Feature (F01–F09) forms an independent specification folder containing modular Use Cases. The 5 members share the specification workload (Tài: F01/F02; Khánh: F03/Part E Spec Kit; **Nhân: F04/F05**; **Huy: F06/F07**; Ly: F08/F09).
 
 | Feature Folder | Use-case ID & File Name | Use Case Name | Primary Actor(s) | Related FR | Assigned Member |
 |---|---|---|---|---|---|
 | **F01 & F02** | `UC-001_Login.md`<br>`UC-002_Logout.md`<br>`UC-003_Update_Profile.md`<br>`UC-004_Create_Staff.md` | Staff Authentication, Session, and Account Management | ACT-01, ACT-02, ACT-03 | FR-01, FR-02 | Le Duy Tai |
 | **F03** | `UC-001_Create_Lead.md`<br>`UC-002_Import_Leads.md`<br>`UC-003_Assign_Lead.md` | Lead Intake, Bulk Import, and Counselor Allocation | ACT-02, ACT-03 | FR-03 | Lam Tuan Khanh (Part E Spec Kit) |
-| **F04 & F05** | `UC-001_Pipeline_Transitions.md`<br>`UC-002_Course_Catalog.md`<br>`UC-003_Intake_Management.md` | Admissions Pipeline Progression & Course Catalog Management | ACT-01, ACT-02, ACT-03 | FR-04, FR-05 | Phan Le Thanh Nhan |
+| **F04** | **`UC-001_Pipeline_Transition.md`**<br>**`UC-002_Trial_Result.md`**<br>**`UC-003_View_Pipeline_History.md`** | • UC-001: Pipeline Stage Transitions (Chuyển giai đoạn đường ống)<br>• UC-002: Record Placement / Trial Results (Ghi nhận kết quả thi xếp lớp / học thử)<br>• UC-003: View Pipeline History (Xem lịch sử chuyển đổi trạng thái) | ACT-01, ACT-02 | FR-04 | **Phan Le Thanh Nhan** |
+| **F05** | **`UC-001_Course_Catalog.md`**<br>**`UC-002_Intake_Management.md`**<br>**`UC-003_Search_Course.md`**<br>**`UC-004_Course_Suggestion.md`** | • UC-001: Course Catalog Management (Quản lý danh mục khóa học)<br>• UC-002: Intake Management (Quản lý đợt mở lớp & sức chứa)<br>• UC-003: Search Courses & Check Seat Capacity (Tìm kiếm khóa học & kiểm tra chỗ trống)<br>• UC-004: Generate Rule-Based Course Suggestions (Gợi ý khóa học theo quy tắc) | ACT-01, ACT-02 | FR-05 | **Phan Le Thanh Nhan** |
 | **F06** | **`UC-001_Log_Lead_Interaction.md`** | **Ghi nhận Tương tác & Dòng thời gian Lead (Timeline Feed)** | ACT-01, ACT-02 | FR-06 | **Nguyen Quang Huy** |
 | **F06** | **`UC-002_Manage_Follow_Up_Tasks.md`** | **Quản lý Công việc Theo dõi & Xử lý Quá hạn (Overdue Tasks)** | ACT-01, ACT-02 | FR-06 | **Nguyen Quang Huy** |
 | **F06** | **`UC-003_Schedule_Placement_and_Trial.md`** | **Xếp lịch Thi thử & Học thử (Placement / Trial Scheduling)** | ACT-01, ACT-02 | FR-04, FR-06 | **Nguyen Quang Huy** |
@@ -121,28 +122,33 @@ flowchart LR
 ### 4.2 Workflow 2: Course Catalog & Class Intake Management (F05)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-Centralizes curriculum programs, active class intakes, tuition, and seat capacity thresholds.
+Centralizes curriculum programs, active class intakes, tuition, and seat capacity thresholds across four modular use cases (`F05: UC-001` to `UC-004`).
 
 ```mermaid
 flowchart LR
-    admin["Actor: System Admin (ACT-03)"]
     manager["Actor: Admissions Manager (ACT-02)"]
     counselor["Actor: Counselor (ACT-01)"]
 
     ucLogin(["Staff Authentication"])
-    ucCatalog(["F05: Course Catalog Management"])
-    ucSearch(["Search Courses & Check Seat Capacity"])
+    ucCatalog(["F05 / UC-001: Course Catalog Management"])
+    ucIntake(["F05 / UC-002: Intake Management"])
+    ucSearch(["F05 / UC-003: Search Courses & Check Seat Capacity"])
+    ucSuggest(["F05 / UC-004: Rule-Based Course Suggestions"])
 
-    admin -. "generalizes" .-> manager
     manager -. "generalizes" .-> counselor
 
     manager --- ucCatalog
-    admin --- ucCatalog
+    manager --- ucIntake
     counselor --- ucSearch
+    counselor --- ucSuggest
 
     ucCatalog -. "<<include>>" .-> ucLogin
+    ucIntake -. "<<include>>" .-> ucLogin
     ucSearch -. "<<include>>" .-> ucLogin
-    ucSearch -. "<<include>>" .-> ucCatalog
+    ucSuggest -. "<<include>>" .-> ucLogin
+    ucIntake -. "<<include>>" .-> ucCatalog
+    ucSearch -. "<<include>>" .-> ucIntake
+    ucSuggest -. "<<extend>>" .-> ucSearch
 ```
 
 ### 4.3 Workflow 3: Lead Management & Bulk Intake (F03 — Part E Spec Kit)
@@ -180,37 +186,49 @@ flowchart LR
     ucAssign -. "<<include>>" .-> audit
 ```
 
-### 4.4 Workflow 4: Pipeline & Care (F06: Activity & Task Management)
+### 4.4 Workflow 4: Pipeline Progression & Care (F04 & F06)
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-Governs counselor interactions, timeline history, follow-up deadlines, and placement/trial appointments (`F06: UC-001`, `UC-002`, `UC-003`).
+Governs counselor interactions, timeline history, follow-up deadlines, placement/trial appointments, and pipeline state progression (`F04: UC-001`–`UC-003` and `F06: UC-001`–`UC-003`).
 
 ```mermaid
 flowchart LR
-    counselor["Actor: Counselor (ACT-01)"]
+    admin["Actor: System Admin (ACT-03)"]
     manager["Actor: Admissions Manager (ACT-02)"]
+    counselor["Actor: Counselor (ACT-01)"]
 
     ucLogin(["Staff Authentication"])
-    ucPipeline(["F04: Pipeline Stage Transitions"])
+    ucPipeline(["F04 / UC-001: Pipeline Stage Transitions"])
+    ucResult(["F04 / UC-002: Record Placement & Trial Results"])
+    ucHistory(["F04 / UC-003: View Pipeline History"])
+
     uc001(["F06 / UC-001: Log Lead Interaction & Timeline"])
     uc002(["F06 / UC-002: Manage Follow-up Tasks & Overdue"])
     uc003(["F06 / UC-003: Schedule Placement & Trial"])
     ucOverdue(["Handle Overdue Tasks & Reschedule"])
 
+    admin -. "generalizes" .-> manager
     manager -. "generalizes" .-> counselor
 
     counselor --- ucPipeline
+    counselor --- ucResult
+    counselor --- ucHistory
     counselor --- uc001
     counselor --- uc002
     counselor --- uc003
     manager --- uc002
+    manager --- ucPipeline
 
     ucPipeline -. "<<include>>" .-> ucLogin
+    ucResult -. "<<include>>" .-> ucLogin
+    ucHistory -. "<<include>>" .-> ucLogin
     uc001 -. "<<include>>" .-> ucLogin
     uc002 -. "<<include>>" .-> ucLogin
     uc003 -. "<<include>>" .-> ucLogin
 
     uc003 -. "<<extend>>\n(On Stage = Trial)" .-> ucPipeline
+    ucResult -. "<<extend>>\n(After Appointment)" .-> uc003
+    ucHistory -. "<<include>>\n(Audits Transitions)" .-> ucPipeline
     uc003 -. "<<include>>" .-> uc001
     ucOverdue -. "<<extend>>\n(Deadline < Now)" .-> uc002
 ```
@@ -294,8 +312,8 @@ This matrix maps all nine Functional Requirements (FR-01 to FR-09) to their corr
 | **FR-01: Authentication & Account Management** (F01) | `F01_Authentication/`<br>`UC-001_Login`, `UC-002_Logout` | Section 4.1 (Workflow 1) | `D_Use_Case_Specifications/F01_Authentication/` (Assigned: Le Duy Tai) | **Covered (100%)**: Enforces secure sign-in, token validation, inactive account blocking, scoped profile management, and audit trails. |
 | **FR-02: Team & Assignment Management** (F02) | `F02_Team_Management/`<br>`UC-003_Update_Profile`, `UC-004_Create_Staff` | Section 4.1 (Workflow 1) | `D_Use_Case_Specifications/F02_Team_Management/` (Assigned: Le Duy Tai) | **Covered (100%)**: Supports team organization, manager-scoped lead allocation, counselor workload balancing, and cross-team admin transfer. |
 | **FR-03: Lead Management & Bulk Intake** (F03) | `F03_Lead_Management/`<br>`UC-001_Create_Lead`, `UC-002_Import_Leads` | Section 4.3 (Workflow 3) | `E_Implementation/` (Assigned: Lam Tuan Khanh / Spec Kit) | **Covered (100%)**: Standardized lead entry, CSV/Excel import with formula checks, Vietnamese phone normalization (+84), duplicate warnings, and batch previews. |
-| **FR-04: Admission Pipeline Management** (F04) | `F04_Pipeline_Management/`<br>`UC-001_Pipeline_Transitions` | Section 4.4 (Workflow 4) | `D_Use_Case_Specifications/F04_Pipeline_Management/` (Assigned: Phan Le Thanh Nhan) | **Covered (100%)**: Enforces six fixed stages, controlled state progression, mandatory Lost reasons, and placement/trial appointment results. |
-| **FR-05: Course Catalog & Intake Management** (F05) | `F05_Course_Management/`<br>`UC-002_Course_Catalog`, `UC-003_Intake_Management` | Section 4.2 (Workflow 2) | `D_Use_Case_Specifications/F05_Course_Management/` (Assigned: Phan Le Thanh Nhan) | **Covered (100%)**: Program curriculum, active class intake dates, tuition rates, and available seat capacity constraints. |
+| **FR-04: Admission Pipeline Management** (F04) | **`F04/`**<br>• `UC-001_Pipeline_Transition`<br>• `UC-002_Trial_Result`<br>• `UC-003_View_Pipeline_History` | Section 4.4 (Workflow 4) | `D_Use_Case_Specifications/F04/` (Assigned: **Phan Le Thanh Nhan**) | **Covered (100%)**: Enforces six fixed stages, controlled state progression, mandatory Lost reasons, placement/trial assessment outcomes, and immutable chronological stage history. |
+| **FR-05: Course Catalog & Intake Management** (F05) | **`F05/`**<br>• `UC-001_Course_Catalog`<br>• `UC-002_Intake_Management`<br>• `UC-003_Search_Course`<br>• `UC-004_Course_Suggestion` | Section 4.2 (Workflow 2) | `D_Use_Case_Specifications/F05/` (Assigned: **Phan Le Thanh Nhan**) | **Covered (100%)**: Centralized course programs and curriculum, class intake dates and capacity limits, real-time seat availability searches, and explainable rule-based course recommendations. |
 | **FR-06: Activity & Follow-up Task Management** (F06) | **`F06/`**<br>• **`UC-001_Log_Lead_Interaction`**<br>• **`UC-002_Manage_Follow_Up_Tasks`**<br>• **`UC-003_Schedule_Placement_and_Trial`** | Section 4.4 (Workflow 4) | `D_Use_Case_Specifications/F06/` (Assigned: **Nguyen Quang Huy**) | **Covered (100%)**: Unified interaction timeline, call notes, follow-up deadlines, overdue tracking, and non-overlapping appointment calendars (`DEC-09`). |
 | **FR-07: Student Enrollment & Class Registration** (F07) | **`F07/`**<br>• **`UC-001_Convert_Lead_To_Student`**<br>• **`UC-002_Enroll_Class_Intake`**<br>• **`UC-003_Cancel_Class_Registration`** | Section 4.5 (Workflow 5) | `D_Use_Case_Specifications/F07/` (Assigned: **Nguyen Quang Huy**) | **Covered (100%)**: Atomic conversion of Enrolled leads into student profiles, guardian linkage, duplicate prevention, and seat allocation (`DEC-05`, `DEC-06`). |
 | **FR-08: Admissions Dashboard & Reporting** (F08) | `F08_Dashboard_Reporting/`<br>`UC-001_Admissions_Dashboard` | Section 4.5 (Workflow 5) | `D_Use_Case_Specifications/F08_Dashboard_Reporting/` (Assigned: Tran Ngoc Truc Ly) | **Covered (100%)**: Role-scoped metrics (counselor conversion rates, stage snapshots, intake capacity occupancy, Lost reason distributions). |
@@ -332,6 +350,8 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 2. **Nexus CRM Backend Requirements & Invariants**: `docs/backend/REQUIREMENTS.md` (Approved Decisions DEC-01 to DEC-12, Functional Groups G1–G9).
 3. **Backend API Contract Specification**: `src/specs/002-backend-api-contract/spec.md` (REST schema, error codes, and permission invariants).
 4. **Use Case Specifications (Part D)**:
+   - `D_Use_Case_Specifications/F04/` (UC-001, UC-002, UC-003, Phan Le Thanh Nhan).
+   - `D_Use_Case_Specifications/F05/` (UC-001, UC-002, UC-003, UC-004, Phan Le Thanh Nhan).
    - `D_Use_Case_Specifications/F06/` (UC-001, UC-002, UC-003, Nguyen Quang Huy).
    - `D_Use_Case_Specifications/F07/` (UC-001, UC-002, UC-003, Nguyen Quang Huy).
 5. **PA3 Assignment Specification & Rubrics**: HCMUS CS300 / CSC13002 Introduction to Software Engineering (PA3 Guidelines, Group 07 Task Distribution).
