@@ -1,4 +1,4 @@
-# Use-Case Specification: UC-002 — Đăng ký Đợt mở lớp & Kiểm tra Sức chứa (Enroll Class Intake & Seat Capacity)
+# Use-Case Specification: UC-002 — Enroll in a Class Intake and Check Seat Capacity
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 | Field | Value |
@@ -9,131 +9,97 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 | Primary actor | Admissions Counselor (`ACT-01`), Admissions Manager (`ACT-02`) |
 | Related functional requirements | FR-07: Student & Enrollment Management (F07), FR-05: Course Management (F05) |
 
----
-
 ## 1. Brief description
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-Use case này mô tả thao tác đăng ký một học viên chính thức vào một đợt mở lớp (Class Intake) cụ thể. Hệ thống hiển thị trực quan sĩ số hiện tại và sức chứa tối đa của từng lớp, thực hiện kiểm tra thời gian thực để ngăn ngừa ghi danh vượt trần sĩ số (`DEC-06`), và thực thi việc phân bổ ghế cùng cập nhật đường ống sang `Enrolled` trong một giao dịch cơ sở dữ liệu nguyên tử (`DEC-05`).
-
----
+This use case enrolls an official student in a specific class intake. The system shows current enrollment and capacity, checks capacity in real time to prevent over-enrollment (`DEC-06`), and allocates a seat while updating the pipeline to `Enrolled` in one atomic database transaction (`DEC-05`).
 
 ## 2. Actors
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-- **Primary actor:** 
-  - **Admissions Counselor (`ACT-01`):** Chọn lớp học còn chỗ và ghi danh cho học viên thuộc quyền quản lý (`O`).
-  - **Admissions Manager (`ACT-02`):** Quản lý sĩ số, phê duyệt hoặc điều chuyển lớp cho học viên trong đội ngũ (`T`).
-- **Supporting actors / external systems:**
-  - **Audit Subsystem (`ACT-06`):** Lưu vết kiểm toán cho giao dịch ghi danh lớp học thành công.
-
----
+Admissions Counselor (`ACT-01`), Admissions Manager (`ACT-02`)
 
 ## 3. Preconditions
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-1. Nhân sự đã đăng nhập với phiên làm việc hợp lệ (`UC-001`).
-2. Bản ghi Học viên đã tồn tại hợp lệ trong hệ thống (`UC-001`).
-3. Đợt mở lớp mục tiêu đang ở trạng thái mở đăng ký (`is_active = true`) và còn ghế trống ($\text{occupancy} < \text{capacity}$).
-
----
+1. Staff is signed in with a valid session (F01/UC-002 — Log In).
+2. A valid student record has been created through F07/UC-001 — Convert Lead to Student.
+3. The selected class intake is open (`is_active = true`) and has an available seat (`occupancy < capacity`).
 
 ## 4. Trigger
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-Tư vấn viên hoàn thành bước xác nhận hồ sơ học viên và phụ huynh, chuyển sang bước lựa chọn lớp học và ghi danh.
-
----
+The Counselor completes student and guardian details and proceeds to class selection and enrollment.
 
 ## 5. Basic flow — main success scenario
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-1. **System:** Hiển thị hộp thoại **Đăng ký lớp học & Kiểm tra sức chứa (Class Intake Capacity)** [UI-01]. Tải danh sách các đợt mở lớp khả dụng của khóa học quan tâm, bao gồm: Mã lớp, Ngày khai giảng, Lịch học, Giảng viên, Sĩ số hiện tại và Thanh sức chứa (ví dụ: *16/20 chỗ*). Các lớp đã hết chỗ bị làm mờ và khóa chọn [UI-01].
-2. **Actor:** Chọn một đợt mở lớp còn chỗ trống phù hợp với thời gian biểu của học viên (ví dụ: lớp `IELTS-INT-K25`) và nhấn **Xác nhận nhập học** [UI-01].
-3. **System:** Khởi tạo giao dịch cơ sở dữ liệu nguyên tử (`BEGIN TRANSACTION`) và thực thi chuỗi kiểm tra theo quy tắc `DEC-05` & `DEC-06`:
-   - Thực hiện khóa bản ghi lớp học (*Row-level lock*) để chống tranh chấp ghế đồng thời (race condition).
-   - Kiểm tra lại sĩ số tức thời: xác nhận $\text{occupancy} < \text{capacity}$.
-   - Kiểm tra học viên chưa từng có bản ghi ghi danh đang hoạt động (`ACTIVE`) trong lớp này.
-   - Tạo bản ghi mới trong bảng `registrations` với trạng thái `ACTIVE`, tăng số lượng ghế đã chiếm (`occupancy = occupancy + 1`).
-   - Cập nhật giai đoạn của Lead thành `Enrolled` và ghi nhận một mốc thành công vào lịch sử đường ống.
-   - Ghi nhật ký kiểm toán vào `audit_logs`.
-   - `COMMIT TRANSACTION`.
-4. **System:** Điều hướng người dùng đến màn hình **Hồ sơ học viên (Student Profile)** [UI-02], hiển thị banner thông báo nhập học thành công kèm chi tiết mã học viên, lớp đăng ký và thông tin phân bổ ghế. Use case kết thúc thành công.
-
----
+1. **System:** Displays the **Class Intake Capacity** dialog [UI-01] with available intakes for the selected course: class ID, start date, schedule, instructor, current enrollment, and capacity indicator (for example, *16/20 seats*). Full classes are disabled [UI-01].
+2. **Actor:** Selects an available intake that fits the student’s schedule (for example, `IELTS-INT-K25`) and selects **Confirm Enrollment** [UI-01].
+3. **System:** Starts an atomic database transaction and applies `DEC-05` and `DEC-06`: obtains a row-level lock to prevent seat race conditions; rechecks `occupancy < capacity`; verifies that the student has no existing `ACTIVE` registration in this intake; creates an `ACTIVE` record in `registrations`; increments `occupancy` by one; changes the Lead pipeline stage to `Enrolled` and records the transition; writes the audit log entry; and commits the transaction.
+4. **System:** Opens **Student Profile** [UI-02] with a success banner showing the student ID, selected class, and seat allocation. The use case ends successfully.
 
 ## 6. Alternative flows and exceptions
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-### 6.1 Đợt mở lớp đã hết chỗ (Class Intake Capacity Exceeded)
-- **Branch point:** Bước 3 của luồng cơ bản.
-1. **System:** Trong lúc người dùng thao tác hoặc do có tranh chấp ghi danh đồng thời, số ghế trống của lớp đã bị chiếm hết ($\text{occupancy} \ge \text{capacity}$).
-2. **System:** Rollback giao dịch, từ chối ghi danh, hiển thị hộp thoại cảnh báo **Từ chối nhập học: Lớp đã đủ sĩ số** [UI-03] kèm chi tiết sĩ số 20/20 theo quy tắc `DEC-06`.
-3. **Actor:** Nhấn **Chọn lớp học khác**, hệ thống tải lại danh sách các đợt mở lớp khả dụng.
-- **Resolution:** Quay lại Bước 1 của luồng cơ bản.
+### 6.1 Class intake has reached capacity
+- **Branch point:** Step 3 of the basic flow
+1. **System:** Detects that all seats have been taken (`occupancy >= capacity`), including due to concurrent enrollment.
+2. **System:** Rolls back the transaction and displays **Enrollment Rejected: Class Is Full** with capacity details (for example, 20/20) [UI-03].
+3. **Actor:** Selects **Choose Another Class**; the system reloads available intakes.
+- **Resolution:** Return to Step 1 of the basic flow.
 
-### 6.2 Học viên đã có một ghi danh đang hoạt động trong lớp này (409 Conflict)
-- **Branch point:** Bước 3 của luồng cơ bản.
-1. **System:** Phát hiện học viên này đã có bản ghi đăng ký trạng thái `ACTIVE` trong cùng đợt mở lớp được chọn.
-2. **System:** Hủy bỏ giao dịch, trả về mã lỗi `409 Conflict`, hiển thị hộp thoại cảnh báo **Xung đột trùng lặp đăng ký** [UI-04] nêu rõ mã học viên và lớp học đã đăng ký trước đó.
-3. **Actor:** Kiểm tra lại danh sách lớp học của học viên để tránh ghi danh lặp.
-- **Resolution:** Kết thúc use case tại điểm lỗi.
-
----
+### 6.2 Student already has an active registration in this intake (409 Conflict)
+- **Branch point:** Step 3 of the basic flow
+1. **System:** Detects an existing `ACTIVE` registration for this student in the selected intake.
+2. **System:** Rolls back the transaction and displays **Duplicate Class Enrollment Conflict** (`409 Conflict`) with student ID and class details [UI-04].
+3. **Actor:** Reviews the student’s class list.
+- **Resolution:** The use case ends at the error point.
 
 ## 7. Postconditions
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ### Success guarantee
-- Học viên được ghi danh chính thức vào đợt mở lớp với trạng thái `ACTIVE`.
-- Sĩ số lớp học (`occupancy`) tăng chính xác 1 đơn vị, không vượt quá sức chứa tối đa.
-- Trạng thái Lead chuyển sang `Enrolled` vĩnh viễn (mốc terminal không hoàn nguyên theo `DEC-04`).
+- The student is officially enrolled in the class intake with status `ACTIVE`.
+- Class occupancy increases by exactly one and does not exceed capacity. The Lead stage changes to `Enrolled` as a terminal stage that is not rolled back under `DEC-04`.
 
 ### Minimal guarantee / failure outcome
-- Nếu có lỗi xảy ra, toàn bộ giao dịch được Rollback 100%. Sĩ số lớp học không bị tăng ảo và trạng thái Lead giữ nguyên.
-
----
+- If an error occurs, the entire transaction is rolled back. Occupancy does not increase incorrectly, and the Lead stage remains unchanged.
 
 ## 8. Special requirements
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-- **DEC-05 & DEC-06 (Integrity & Capacity Invariants):** Mọi thao tác ghi danh phải nằm trong một transaction duy nhất. Nghiêm cấm ghi danh vượt quá sức chứa (`occupancy <= capacity`). Hệ thống không xử lý cổng thanh toán tài chính (Out of Scope).
+- **`DEC-05` and `DEC-06` (Integrity and capacity invariants):** Each enrollment must be performed in a single transaction. Enrollment beyond capacity (`occupancy > capacity`) is prohibited. Financial payment processing is out of scope.
 
----
-
-## 9. Extension points and related use cases
+## 9. Related workflows and system behavior
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-| Extension point / relationship | Location | Related use case | Condition / behavior |
+| Relationship | Location | Related use case / behavior | Condition / behavior |
 |---|---|---|---|
-| Include | Bước 1 | `UC-001: Convert Lead to Student & Guardian Linkage` | Kế thừa hồ sơ học viên đã được tạo |
-| Extend | Bước 3 | `UC-003: Cancel Class Registration` | Cho phép Quản lý/Admin thực hiện hủy ghi danh khi có yêu cầu hoàn trả |
-
----
+| Required prior workflow | Before enrollment | F07/UC-001 — Convert Lead to Student | Enrollment requires an existing student record; this is a precondition, not a formal `include`. |
+| Related follow-on workflow | After enrollment | F07/UC-003 — Cancel Class Registration | A Manager may cancel a registration as a separate goal; this is not a formal `extend`. |
 
 ## 10. UI prototype evidence
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 | Screen ID | Screen name | Flow step(s) / branch | Screenshot | Prototype source |
 |---|---|---|---|---|
-| **UI-01** | Hộp thoại Đăng ký lớp học & Kiểm tra sức chứa (Intake Selection) | Basic Flow Bước 1, 2 | `../Assets/F07/UC-002/UI-01.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-02** | Màn hình Hồ sơ học viên & Lịch sử ghi danh thành công | Basic Flow Bước 4 | `../Assets/F07/UC-002/UI-02.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-03** | Hộp thoại Từ chối nhập học do lớp đã đủ sĩ số (DEC-06) | Alternative Flow 6.1 | `../Assets/F07/UC-002/UI-03.svg` | Nexus CRM Design System (Vector SVG) |
-| **UI-04** | Hộp thoại Cảnh báo trùng lặp đăng ký lớp học (409 Conflict) | Alternative Flow 6.2 | `../Assets/F07/UC-002/UI-04.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Class Intake Selection & Capacity dialog | Basic Flow Steps 1–2 | [Open PNG](../Prototypes/F07/UC-002/UI-01_Class-Intake-Selection-And-Capacity.png) | [PNG preview](../Prototypes/F07/UC-002/UI-01_Class-Intake-Selection-And-Capacity.png) |
+| **UI-02** | Student Profile & Enrollment Success | Basic Flow Step 4 | [Open PNG](../Prototypes/F07/UC-002/UI-02_Student-Profile-And-Enrollment-Success.png) | [PNG preview](../Prototypes/F07/UC-002/UI-02_Student-Profile-And-Enrollment-Success.png) |
+| **UI-03** | Class-Full Enrollment Rejection dialog (`DEC-06`) | Alternative Flow 6.1 | [Open PNG](../Prototypes/F07/UC-002/UI-03_Class-Full-Enrollment-Rejection.png) | [PNG preview](../Prototypes/F07/UC-002/UI-03_Class-Full-Enrollment-Rejection.png) |
+| **UI-04** | Duplicate Class Enrollment Conflict dialog (`409 Conflict`) | Alternative Flow 6.2 | [Open PNG](../Prototypes/F07/UC-002/UI-04_Duplicate-Class-Enrollment-Conflict.png) | [PNG preview](../Prototypes/F07/UC-002/UI-04_Duplicate-Class-Enrollment-Conflict.png) |
 
-![UI-01 — Hộp thoại Đăng ký lớp học & Kiểm tra sức chứa](../Assets/F07/UC-002/UI-01.svg)
+![UI-01 — Class Intake Selection & Capacity dialog](../Prototypes/F07/UC-002/UI-01_Class-Intake-Selection-And-Capacity.png)
 
-![UI-02 — Màn hình Hồ sơ học viên & Lịch sử ghi danh thành công](../Assets/F07/UC-002/UI-02.svg)
+![UI-02 — Student Profile & Enrollment Success](../Prototypes/F07/UC-002/UI-02_Student-Profile-And-Enrollment-Success.png)
 
-![UI-03 — Hộp thoại Từ chối nhập học do lớp đã đủ sĩ số](../Assets/F07/UC-002/UI-03.svg)
+![UI-03 — Class-Full Enrollment Rejection dialog (`DEC-06`)](../Prototypes/F07/UC-002/UI-03_Class-Full-Enrollment-Rejection.png)
 
-![UI-04 — Hộp thoại Cảnh báo trùng lặp đăng ký lớp học](../Assets/F07/UC-002/UI-04.svg)
-
----
+![UI-04 — Duplicate Class Enrollment Conflict dialog (`409 Conflict`)](../Prototypes/F07/UC-002/UI-04_Duplicate-Class-Enrollment-Conflict.png)
 
 ## 11. Open questions / glossary
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 | Term / question | Definition / owner / status |
 |---|---|
-| **Seat Allocation** | Việc phân bổ cố định một chỗ ngồi trong lớp học cho học viên đã hoàn tất thủ tục nhập học. |
+| **Seat Allocation** | The assignment of a reserved seat in a class to a student who has completed enrollment. |

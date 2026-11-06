@@ -137,7 +137,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Relationship | Extension Point | Related Use Case | Condition / Behavior |
 |---|---|---|---|
-| `<<include>>` | Before operation | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Authentication precondition | Before operation | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Preceding appointment | F06 / UC-003 – Schedule Placement and Trial | Provides the scheduled session that is evaluated in this use case. |
 | Related use case | Subsequent pipeline move | F04 / UC-001 – Pipeline Stage Transitions | Recorded level outcomes inform whether to advance the lead in the pipeline. |
 | Related use case | Course recommendation | F05 / UC-004 – Generate Rule-Based Course Suggestions | Assessed proficiency level is consumed as matching input for course fit. |
@@ -150,9 +150,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
 |---|---|---|---|---|
-| **UI-01** | Placement & Trial Assessment Result Form | Basic Flow Steps 5–11; Alternative Flows A1, A2, A4 | `../Assets/F04/UC-002/F4-UC002_UI01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Placement & Trial Assessment Result Form | Basic Flow Steps 5–11; Alternative Flows A1, A2, A4 | `../Prototypes/F04/UC-002/UI-01_Placement-And-Trial-Assessment-Result-Form.png` | PNG render of Nexus CRM UI prototype |
 
-![UI-01 — Placement & Trial Assessment Result Form](../Assets/F04/UC-002/F4-UC002_UI01.svg)
+![UI-01 — Placement & Trial Assessment Result Form](../Prototypes/F04/UC-002/UI-01_Placement-And-Trial-Assessment-Result-Form.png)
 
 ### 10.2 Basic Flow Screens
 

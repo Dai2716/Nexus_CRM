@@ -109,7 +109,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Relationship | Extension Point | Related Use Case | Condition / Behavior |
 |---|---|---|---|
-| `<<include>>` | Before access | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Authentication precondition | Before access | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Generates history data | F04 / UC-001 – Pipeline Stage Transitions | Every transition executed in UC-001 generates an entry reviewed in this use case. |
 | Related use case | Timeline integration | F06 / UC-001 – Log Lead Interaction & Timeline | Interaction timeline complements pipeline history with call notes and meetings. |
 | Supporting subsystem | Audit logging | Audit Subsystem (ACT-06) | Maintains persistent compliance records. |
@@ -121,9 +121,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
 |---|---|---|---|---|
-| **UI-01** | Lead Detail Pipeline History Feed | Basic Flow Steps 5–8; Alternative Flows A1, A4 | `../Assets/F04/UC-003/F4-UC003-UI-01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Lead Detail Pipeline History Feed | Basic Flow Steps 5–8; Alternative Flows A1, A4 | `../Prototypes/F04/UC-003/UI-01_Lead-Pipeline-History-Feed.png` | PNG render of Nexus CRM UI prototype |
 
-![UI-01 — Lead Detail Pipeline History Feed](../Assets/F04/UC-003/F4-UC003-UI-01.svg)
+![UI-01 — Lead Detail Pipeline History Feed](../Prototypes/F04/UC-003/UI-01_Lead-Pipeline-History-Feed.png)
 
 ### 10.2 Basic Flow Screens
 

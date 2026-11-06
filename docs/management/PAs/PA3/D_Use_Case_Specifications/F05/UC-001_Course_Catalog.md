@@ -102,7 +102,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Relationship | Extension Point | Related Use Case | Condition / Behavior |
 |---|---|---|---|
-| `<<include>>` | Before access | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Authentication precondition | Before access | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Class intake creation | F05 / UC-002 – Intake Management | Class intakes are scheduled under courses defined in this catalog. |
 | Related use case | Counselor search | F05 / UC-003 – Search Courses & Check Seat Capacity | Counselors search course programs and check live seat availability. |
 | Related use case | Automated suggestion | F05 / UC-004 – Generate Rule-Based Course Suggestions | Evaluates catalog parameters against student learning needs. |
@@ -114,9 +114,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
 |---|---|---|---|---|
-| **UI-01** | Course Catalog Management & Program Details | Basic Flow Steps 1–4; Alternative Flows A1, A4 | `../Assets/F05/UC-001/F5-UC001-UI01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Course Catalog Management & Program Details | Basic Flow Steps 1–4; Alternative Flows A1, A4 | `../Prototypes/F05/UC-001/UI-01_Course-Catalog-Management-And-Program-Details.png` | PNG render of Nexus CRM UI prototype |
 
-![UI-01 — Course Catalog Management](../Assets/F05/UC-001/F5-UC001-UI01.svg)
+![UI-01 — Course Catalog Management](../Prototypes/F05/UC-001/UI-01_Course-Catalog-Management-And-Program-Details.png)
 
 ### 10.2 Basic Flow Screens
 

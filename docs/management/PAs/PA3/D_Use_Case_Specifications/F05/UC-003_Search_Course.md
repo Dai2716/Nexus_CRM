@@ -121,7 +121,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Relationship | Extension Point | Related Use Case | Condition / Behavior |
 |---|---|---|---|
-| `<<include>>` | Before access | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Authentication precondition | Before access | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Data provider | F05 / UC-001 – Course Catalog Management | Supplies master course descriptions, levels, and base tuition. |
 | Related use case | Data provider | F05 / UC-002 – Intake Management | Supplies intake schedules, cohort dates, and seat capacities. |
 | Related use case | Automated alternative | F05 / UC-004 – Generate Rule-Based Course Suggestions | Generates automated, rule-based course recommendations matched against student profile data. |
@@ -134,9 +134,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
 |---|---|---|---|---|
-| **UI-01** | Course Search & Real-time Seat Availability | Basic Flow Steps 1–9; Alternative Flows A2, A4 | `../Assets/F05/UC-003/F5-UC003-UI01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Course Search & Real-time Seat Availability | Basic Flow Steps 1–9; Alternative Flows A2, A4 | `../Prototypes/F05/UC-003/UI-01_Course-Search-And-Real-Time-Seat-Availability.png` | PNG render of Nexus CRM UI prototype |
 
-![UI-01 — Course Search & Real-time Seat Availability](../Assets/F05/UC-003/F5-UC003-UI01.svg)
+![UI-01 — Course Search & Real-time Seat Availability](../Prototypes/F05/UC-003/UI-01_Course-Search-And-Real-Time-Seat-Availability.png)
 
 ### 10.2 Basic Flow Screens
 

@@ -18,4 +18,4 @@ The files below are the canonical 006 artifacts in `src/specs/006-pa3-lead-manag
 | Lead performance benchmark | [`benchmark-leads.js`](../../../../../../src/backend/scripts/benchmark-leads.js) | Sequential create/list measurements summarized in verification.md. |
 | Bulk assignment benchmark | [`benchmark-bulk-assignment.js`](../../../../../../src/backend/scripts/benchmark-bulk-assignment.js) | Repeatable isolated Docker benchmark; sequential requests. |
 | Captured bulk benchmark evidence | [`bulk-assignment-benchmark.json`](../Evidence/bulk-assignment-benchmark.json) | Runtime measurements and per-batch persistence checks. |
-| English UC-LM-08 | [`UC-LM-08_Assign_Reassign_Leads_EN.md`](../../D_Use_Case_Specifications/UC-LM-08_Assign_Reassign_Leads_EN.md) | English translation for PA3 packaging; editable SVG prototype evidence was accepted by user decision. |
+| English UC-LM-08 | [`UC-008_Assign_Reassign_Leads_EN.md`](../../D_Use_Case_Specifications/F03/UC-008_Assign_Reassign_Leads_EN.md) | English translation for PA3 packaging; PNG prototype evidence is included in Part D. |

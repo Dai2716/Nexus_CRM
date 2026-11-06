@@ -118,7 +118,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Relationship | Extension Point | Related Use Case | Condition / Behavior |
 |---|---|---|---|
-| `<<include>>` | Before pipeline access | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Authentication precondition | Before pipeline access | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Lead reaches Trial stage | F06 / UC-003 – Schedule Placement and Trial | Staff schedules placement tests or trial classes for prospective students. |
 | Related use case | After trial appointment | F04 / UC-002 – Record Placement / Trial Results | Evaluates assessment outcomes before determining readiness for enrollment. |
 | Related use case | After stage transition | F04 / UC-003 – View Pipeline History | Provides an audit feed of all past transitions, performers, and reasons. |
@@ -131,9 +131,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
 |---|---|---|---|---|
-| **UI-01** | Admission Pipeline Board & Stage Drag-and-Drop | Basic Flow Steps 1–4; Alternative Flows A1, A2, A3, A5 | `../Assets/F04/UC-001/F4-UC001-UI01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Admission Pipeline Board & Stage Drag-and-Drop | Basic Flow Steps 1–4; Alternative Flows A1, A2, A3, A5 | `../Prototypes/F04/UC-001/UI-01_Admission-Pipeline-Board-And-Stage-Drag-And-Drop.png` | PNG render of Nexus CRM UI prototype |
 
-![UI-01 — Admission Pipeline Board](../Assets/F04/UC-001/F4-UC001-UI01.svg)
+![UI-01 — Admission Pipeline Board](../Prototypes/F04/UC-001/UI-01_Admission-Pipeline-Board-And-Stage-Drag-And-Drop.png)
 
 ### 10.2 Basic Flow Screens
 

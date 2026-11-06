@@ -145,7 +145,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Relationship | Extension Point | Related Use Case | Condition / Behavior |
 |---|---|---|---|
-| `<<include>>` | Before access | Staff Authentication (F01) | Staff member must hold an active authenticated session. |
+| Authentication precondition | Before access | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Parent course definition | F05 / UC-001 – Course Catalog Management | Intakes are scheduled under courses defined in the master catalog. |
 | Related use case | Counselor seat search | F05 / UC-003 – Search Courses & Check Seat Capacity | Exposes live seat counts to counselors advising prospective students. |
 | Related use case | Seat reservation & enrollment | F07 / UC-002 – Enroll Class Intake | Validates $\text{Occupancy} < \text{Capacity}$ before decrementing remaining seats. |
@@ -157,9 +157,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 
 | Screen ID | Screen Name | Flow Step(s) / Branch | Screenshot Path | Prototype Source |
 |---|---|---|---|---|
-| **UI-01** | Intake Management & Capacity Allocation | Basic Flow Steps 1–10; Alternative Flows A1, A2, A6 | `../Assets/F05/UC-002/F5-UC002-UI01.svg` | Nexus CRM Design System (Vector SVG) |
+| **UI-01** | Intake Management & Capacity Allocation | Basic Flow Steps 1–10; Alternative Flows A1, A2, A6 | `../Prototypes/F05/UC-002/UI-01_Intake-Management-And-Capacity-Allocation.png` | PNG render of Nexus CRM UI prototype |
 
-![UI-01 — Intake Management & Capacity Allocation](../Assets/F05/UC-002/F5-UC002-UI01.svg)
+![UI-01 — Intake Management & Capacity Allocation](../Prototypes/F05/UC-002/UI-01_Intake-Management-And-Capacity-Allocation.png)
 
 ### 10.2 Basic Flow Screens
 

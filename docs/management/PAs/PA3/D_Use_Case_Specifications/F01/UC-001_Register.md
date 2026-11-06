@@ -1,39 +1,39 @@
 # Use-Case Specification: UC-001 — Register
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 | Field | Value |
 |---|---|
 | Project / group | Nexus_CRM / Group 07 |
-| Version / date | 1.2 / 2026-11-06 (draft) |
+| Version / date | 1.2 / 2026-11-06 |
 | Primary actor | Guest (Unauthenticated User) |
-| Related functional requirements | F01 — Authentication & Account Management; detailed FR-ID pending completion of PA3 Vision |
+| Related functional requirements | F01 — Authentication & Account Management |
 | Scope status | Public registration and initial role selection are agreed PA3 scope changes; update the PA3 Vision Document accordingly. |
 
 ## 1. Brief description
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 This use case describes how any person may publicly create a Nexus CRM account using an email address and password and select an initial role: Manager or Counselor. The system validates required information, prevents reuse of an existing email address, creates the account as active immediately, and automatically redirects the user to Login.
 
 ## 2. Actors
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Primary actor:** Guest — an unauthenticated person who wants to create a Nexus CRM account.
 - **Supporting actors / external systems:** None identified.
 
 ## 3. Preconditions
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - The user is not signed in to Nexus CRM.
 - The registration function is available.
 - The user can provide an email address and password and select an initial role. Public registration is available to everyone; no organization or email-domain restriction applies.
 
 ## 4. Trigger
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 The user selects **Register** from the Login page.
 
 ## 5. Basic flow — main success scenario
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 1. **Actor:** Opens the Nexus CRM Login page.
 2. **System:** Displays a Register option.
@@ -49,10 +49,10 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 **Confirmed rules:** Registration is open to everyone; the registrant chooses the initial Manager or Counselor role; Email and Password are required; the account is active immediately; a duplicate email is rejected with a message that the email already exists; successful registration redirects to Login. Manager-created account creation is out of scope.
 
 ## 6. Alternative flows and exceptions
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 ### 6.1 Required information is missing
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects that Email, Password, or initial Role has not been provided.
@@ -61,7 +61,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** Rejoin the basic flow at step 6.
 
 ### 6.2 Email format is invalid
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects that the submitted email address has an unacceptable format.
@@ -70,7 +70,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** Rejoin the basic flow at step 6.
 
 ### 6.3 Email already exists
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 7.
 1. **System:** Finds an existing account associated with the submitted email address.
@@ -79,7 +79,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** Rejoin the basic flow at step 5 if the user retries; otherwise, end without creating an account.
 
 ### 6.4 Registration processing fails
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 8.
 1. **System:** Encounters an error while creating the account.
@@ -88,7 +88,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** End without a confirmed account. The user may retry registration.
 
 ### 6.5 User cancels registration
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **Branch point:** Basic flow step 5, before submission.
 1. **Actor:** Leaves the registration form without submitting it.
@@ -96,24 +96,24 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - **Resolution:** End the use case; the user may return to Login.
 
 ## 7. Postconditions
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 ### Success guarantee
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - One active account exists for the submitted email address and has the initial role selected by the registrant.
 - The system confirms registration and redirects to Login.
 - The registration event is recorded in accordance with the applicable audit requirement (NFR07).
 
 ### Minimal guarantee / failure outcome
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - Missing or invalid input and duplicate email submissions do not create an account.
 - A failed registration leaves no partially created account and no signed-in session.
 - Passwords and other secrets are not exposed in client-visible errors or application logs.
 
 ## 8. Special requirements
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 - **NFR01 — Accessibility:** The registration workflow must meet the Vision's accessibility requirements, including accessible labels, keyboard navigation, and understandable validation messages.
 - **NFR03 — Security and access control:** The selected initial role is the role assigned at registration. Registration must not assign a role different from the registrant's selection, and passwords or secrets must not appear in logs or client-visible errors.
@@ -122,7 +122,7 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 - No password length or complexity requirement is specified for this PA3 registration flow. Passwords remain secret information and are not exposed in logs or client-visible errors.
 
 ## 9. Extension points and related use cases
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 | Extension point / relationship | Location | Related use case | Condition / behavior |
 |---|---|---|---|
@@ -132,30 +132,30 @@ Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
 No formal `include`, `extend`, or generalization relationship is defined.
 
 ## 10. UI prototype evidence
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
-The SVG files below are the reviewable UI prototypes and local editable source assets. They are linked to the flow steps they illustrate. The field-level validation, cancellation, and processing-error branches use these screens as the relevant states; the duplicate-email and processing-failure states have dedicated prototypes.
+The PNG previews below show the UI prototypes. They are linked to the flow steps they illustrate. The field-level validation, cancellation, and processing-error branches use these screens as the relevant states; the duplicate-email and processing-failure states have dedicated prototypes.
 
-| Screen ID | Screen name | Flow step(s) / branch | SVG preview | Editable prototype source |
+| Screen ID | Screen name | Flow step(s) / branch | PNG preview | PNG file |
 |---|---|---|---|---|
-| UI-01 | Login Page with Register Option | Basic steps 1–3 | [Open SVG](../Assets/Prototypes/F01/UC-001/UI-01_Login-Page-With-Register-Option.svg) | [SVG source](../Assets/Prototypes/F01/UC-001/UI-01_Login-Page-With-Register-Option.svg) |
-| UI-02 | Registration Form | Basic steps 4–6; alternatives 6.1–6.2 and 6.5 | [Open SVG](../Assets/Prototypes/F01/UC-001/UI-02_Registration-Form.svg) | [SVG source](../Assets/Prototypes/F01/UC-001/UI-02_Registration-Form.svg) |
-| UI-03 | Duplicate Email Error | Alternative flow 6.3 | [Open SVG](../Assets/Prototypes/F01/UC-001/UI-03_Duplicate-Email-Error.svg) | [SVG source](../Assets/Prototypes/F01/UC-001/UI-03_Duplicate-Email-Error.svg) |
-| UI-04 | Registration Success | Basic steps 8–10 | [Open SVG](../Assets/Prototypes/F01/UC-001/UI-04_Registration-Success.svg) | [SVG source](../Assets/Prototypes/F01/UC-001/UI-04_Registration-Success.svg) |
-| UI-05 | Registration Failure | Alternative flow 6.4 | [Open SVG](../Assets/Prototypes/F01/UC-001/UI-05_Registration-Failure.svg) | [SVG source](../Assets/Prototypes/F01/UC-001/UI-05_Registration-Failure.svg) |
-| UI-06 | Registration Field Validation | Alternative flows 6.1–6.2 | [Open SVG](../Assets/Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.svg) | [SVG source](../Assets/Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.svg) |
-### SVG screen previews
+| UI-01 | Login Page with Register Option | Basic steps 1–3 | [Open PNG](../Prototypes/F01/UC-001/UI-01_Login-Page-With-Register-Option.png) | [PNG preview](../Prototypes/F01/UC-001/UI-01_Login-Page-With-Register-Option.png) |
+| UI-02 | Registration Form | Basic steps 4–6; alternatives 6.1–6.2 and 6.5 | [Open PNG](../Prototypes/F01/UC-001/UI-02_Registration-Form.png) | [PNG preview](../Prototypes/F01/UC-001/UI-02_Registration-Form.png) |
+| UI-03 | Duplicate Email Error | Alternative flow 6.3 | [Open PNG](../Prototypes/F01/UC-001/UI-03_Duplicate-Email-Error.png) | [PNG preview](../Prototypes/F01/UC-001/UI-03_Duplicate-Email-Error.png) |
+| UI-04 | Registration Success | Basic steps 8–10 | [Open PNG](../Prototypes/F01/UC-001/UI-04_Registration-Success.png) | [PNG preview](../Prototypes/F01/UC-001/UI-04_Registration-Success.png) |
+| UI-05 | Registration Failure | Alternative flow 6.4 | [Open PNG](../Prototypes/F01/UC-001/UI-05_Registration-Failure.png) | [PNG preview](../Prototypes/F01/UC-001/UI-05_Registration-Failure.png) |
+| UI-06 | Registration Field Validation | Alternative flows 6.1–6.2 | [Open PNG](../Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.png) | [PNG preview](../Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.png) |
+### PNG screen previews
 
-![UI-01 — Login Page with Register Option](../Assets/Prototypes/F01/UC-001/UI-01_Login-Page-With-Register-Option.svg)
-![UI-02 — Registration Form](../Assets/Prototypes/F01/UC-001/UI-02_Registration-Form.svg)
-![UI-03 — Duplicate Email Error](../Assets/Prototypes/F01/UC-001/UI-03_Duplicate-Email-Error.svg)
-![UI-04 — Registration Success](../Assets/Prototypes/F01/UC-001/UI-04_Registration-Success.svg)
-![UI-05 — Registration Failure](../Assets/Prototypes/F01/UC-001/UI-05_Registration-Failure.svg)
+![UI-01 — Login Page with Register Option](../Prototypes/F01/UC-001/UI-01_Login-Page-With-Register-Option.png)
+![UI-02 — Registration Form](../Prototypes/F01/UC-001/UI-02_Registration-Form.png)
+![UI-03 — Duplicate Email Error](../Prototypes/F01/UC-001/UI-03_Duplicate-Email-Error.png)
+![UI-04 — Registration Success](../Prototypes/F01/UC-001/UI-04_Registration-Success.png)
+![UI-05 — Registration Failure](../Prototypes/F01/UC-001/UI-05_Registration-Failure.png)
 
-![UI-06 — Registration Field Validation](../Assets/Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.svg)
+![UI-06 — Registration Field Validation](../Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.png)
 
 ## 11. Open questions / glossary (optional)
-Performed by: Le Duy Tai | Reviewed by: TBD | Edited by: Le Duy Tai
+Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 
 | Term / question | Definition / owner / status |
 |---|---|
