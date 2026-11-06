@@ -6,7 +6,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 | Project / group | Nexus_CRM / Group 07 |
 | Version / date | 1.2 / 2026-11-06 |
 | Primary actor | Manager |
-| Related functional requirements | F02 — Team & Assignment Management; F01 — Authentication & Account Management (membership changes through F01/UC-005) |
+| Related functional requirements | FR-024 — Team lifecycle and atomic disbandment |
 
 ## 1. Brief description
 Performed by: Le Duy Tai  | Edited by: Le Duy Tai

@@ -292,6 +292,6 @@ Before submission, obtain formal review of the Vision, confirm every inventory i
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 - [PA3 Vision Document](../B_Vision/Vision_Document.md) — source of functional requirements and traceability; formal review is pending.
-- [PA2 Vision Document](../PA2/02-Vision-Document.md) — baseline for F01–F09, actors, product scope, and business workflows.
+- [PA2 Vision Document](../../PA2/02-Vision-Document.md) — baseline for F01–F09, actors, product scope, and business workflows.
 - PA3-2026 assignment handout — Mermaid diagrams, use-case coverage, and submission requirements (course-provided PDF; not assumed to be part of the project repository).
 - Part D use-case specifications under `../D_Use_Case_Specifications/` — each model use case must have a matching specification and prototype evidence.

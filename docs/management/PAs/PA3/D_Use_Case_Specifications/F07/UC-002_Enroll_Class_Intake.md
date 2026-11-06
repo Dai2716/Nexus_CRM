@@ -7,7 +7,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 | Feature / folder | F07 — Student & Enrollment Management |
 | Version / date | 1.0 / 2026-11-05 |
 | Primary actor | Admissions Counselor (`ACT-01`), Admissions Manager (`ACT-02`) |
-| Related functional requirements | FR-07: Student & Enrollment Management (F07), FR-05: Course Management (F05) |
+| Related functional requirements | FR-036 — Atomic class-intake enrollment |
 
 ## 1. Brief description
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy

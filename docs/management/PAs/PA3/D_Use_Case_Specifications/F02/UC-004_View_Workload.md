@@ -6,7 +6,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 | Project / group | Nexus_CRM / Group 07 |
 | Version / date | 1.1 / 2026-11-06 |
 | Primary actor | Manager; Counselor |
-| Related functional requirements | F02 — Team & Assignment Management (Vision feature); F01 — Authentication & Account Management (scoped access) |
+| Related functional requirements | FR-025 — Scoped team and personal workload views |
 
 ## 1. Brief description
 Performed by: Le Duy Tai  | Edited by: Le Duy Tai

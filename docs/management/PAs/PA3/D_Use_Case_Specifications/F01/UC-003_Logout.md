@@ -6,7 +6,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 | Project / group | Nexus_CRM / Group 07 |
 | Version / date | 1.1 / 2026-11-06 |
 | Primary actor | Manager, Counselor |
-| Related functional requirements | F01 — Authentication & Account Management |
+| Related functional requirements | FR-021 — End the current session and redirect to Login |
 
 ## 1. Brief description
 Performed by: Le Duy Tai  | Edited by: Le Duy Tai

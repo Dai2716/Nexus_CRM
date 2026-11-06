@@ -8,7 +8,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 | Version / date | 1.0 / 2026-11-05 |
 | Primary actor | Admissions Manager (`ACT-02`) |
 | Supporting actors | Admissions Counselor (`ACT-01`), Audit Subsystem (`ACT-06`) |
-| Related functional requirements | FR-05: Course Catalog & Intake Management (F05) |
+| Related functional requirements | FR-028 — Course catalog management |
 
 ## 1. Brief Description
 Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan

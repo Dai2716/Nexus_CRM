@@ -7,7 +7,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 | Feature / folder | F07 — Student & Enrollment Management |
 | Version / date | 1.0 / 2026-11-05 |
 | Primary actor | Admissions Manager (`ACT-02`) |
-| Related functional requirements | FR-07: Student & Enrollment Management (F07) |
+| Related functional requirements | FR-037 — Manager cancellation of class registration |
 
 ## 1. Brief description
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy

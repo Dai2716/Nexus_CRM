@@ -8,7 +8,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: P
 | Version / date | 1.0 / 2026-11-05 |
 | Primary actor | Admissions Counselor (`ACT-01`), Admissions Manager (`ACT-02`) |
 | Supporting actors | Audit Subsystem (`ACT-06`) |
-| Related functional requirements | FR-04: Admission Pipeline Management (F04) |
+| Related functional requirements | FR-027 — Read-only pipeline transition history |
 
 ## 1. Brief Description
 Performed by: Phan Le Thanh Nhan | Reviewed by: Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan

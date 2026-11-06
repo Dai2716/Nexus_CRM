@@ -6,7 +6,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 | Project / group | Nexus_CRM / Group 07 |
 | Version / date | 1.2 / 2026-11-06 |
 | Primary actor | Guest (Unauthenticated User) |
-| Related functional requirements | F01 — Authentication & Account Management |
+| Related functional requirements | FR-018 — Public self-registration and initial role selection |
 | Scope status | Public registration and initial role selection are agreed PA3 scope changes; update the PA3 Vision Document accordingly. |
 
 ## 1. Brief description
