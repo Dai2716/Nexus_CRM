@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; fill-opacity: 0.45; }
+      .modal { fill: #ffffff; rx: 8px; stroke: #e2e8f0; stroke-width: 1; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+      .error-box { fill: #fff1f2; stroke: #fecdd3; stroke-width: 1; rx: 6px; }
+      .primary-btn { fill: #e11d48; rx: 6px; }
+      .primary-btn-text { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .cancel-btn { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .cancel-btn-text { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .text-bold { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .text-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="960" height="620" class="bg" />
+
+  <!-- Modal Dialog -->
+  <rect x="230" y="100" width="500" height="400" class="modal" />
+
+  <!-- Header -->
+  <text x="260" y="138" class="text-title">Từ chối nhập học: Lớp đã đủ sĩ số (DEC-06)</text>
+  <text x="700" y="136" font-family="sans-serif" font-size="16" fill="#94a3b8" cursor="pointer">✕</text>
+  <line x1="230" y1="156" x2="730" y2="156" stroke="#f1f5f9" stroke-width="1" />
+
+  <!-- Error Alert Banner -->
+  <rect x="260" y="174" width="440" height="74" class="error-box" />
+  <circle cx="284" cy="211" r="12" fill="#e11d48" />
+  <text x="284" y="216" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor: middle;">✕</text>
+  <text x="308" y="198" class="text-bold" fill="#9f1239">Đợt mở lớp IELTS-INT-K24 đã đạt sức chứa tối đa</text>
+  <text x="308" y="222" class="text-body" fill="#be123c">Hiện tại sĩ số thực tế đã đạt <b>20 / 20 ghế</b>. Hệ thống tự động khóa ghi danh mới để bảo đảm chất lượng đào tạo.</text>
+
+  <!-- Explanation -->
+  <rect x="260" y="266" width="440" height="110" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+  <text x="276" y="292" class="text-bold">Hướng xử lý cho tư vấn viên:</text>
+  <text x="276" y="316" class="text-body">1. Tư vấn học viên chuyển sang đợt mở lớp kế tiếp: <b>IELTS-INT-K25</b> (còn 4 chỗ).</text>
+  <text x="276" y="340" class="text-body">2. Hoặc liên hệ Quản lý tuyển sinh (Manager) để xin phê duyệt mở thêm hạn mức ghế (Capacity Expansion) nếu phòng học cho phép.</text>
+
+  <!-- Footer Actions -->
+  <line x1="230" y1="412" x2="730" y2="412" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="440" y="434" width="110" height="38" class="cancel-btn" />
+  <text x="495" y="458" class="cancel-btn-text">Đóng hộp thoại</text>
+  <rect x="560" y="434" width="140" height="38" class="primary-btn" />
+  <text x="630" y="458" class="primary-btn-text">Chọn lớp học khác</text>
+</svg>

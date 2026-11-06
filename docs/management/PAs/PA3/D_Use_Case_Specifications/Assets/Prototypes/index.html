@@ -3,82 +3,206 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nexus CRM — UI Prototype Viewer (PA3 - Group 07)</title>
+  <meta name="color-scheme" content="dark">
+  <title>Nexus CRM — UI Prototype Gallery</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; height: 100vh; overflow: hidden; }
-    #sidebar { width: 320px; background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; }
-    .brand { padding: 20px; border-bottom: 1px solid #334155; }
-    .brand h1 { font-size: 18px; color: #38bdf8; font-weight: 800; }
-    .brand p { font-size: 12px; color: #94a3b8; margin-top: 4px; }
-    .nav-list { flex: 1; overflow-y: auto; padding: 15px 10px; }
-    .uc-group { margin-bottom: 20px; }
-    .uc-title { font-size: 12px; font-weight: 700; color: #94a3b8; text-transform: uppercase; padding: 6px 12px; letter-spacing: 0.5px; }
-    .screen-item { display: flex; align-items: center; padding: 10px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; color: #cbd5e1; margin-bottom: 4px; transition: all 0.15s; }
-    .screen-item:hover { background: #334155; color: #ffffff; }
-    .screen-item.active { background: #2563eb; color: #ffffff; font-weight: 600; }
-    .badge { margin-left: auto; font-size: 10px; padding: 2px 6px; border-radius: 10px; background: #475569; }
-    .screen-item.active .badge { background: #1d4ed8; }
-    #main { flex: 1; display: flex; flex-direction: column; background: #0b1120; }
-    #topbar { padding: 15px 25px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; }
-    #screen-info h2 { font-size: 16px; color: #f8fafc; font-weight: 700; }
-    #screen-info p { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    #preview-area { flex: 1; padding: 25px; display: flex; justify-content: center; align-items: center; overflow: auto; }
-    #preview-container { background: #ffffff; border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); overflow: hidden; max-width: 1000px; width: 100%; }
-    #preview-container img { width: 100%; height: auto; display: block; }
+    :root {
+      color-scheme: dark;
+      --primary: #6366f1;
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-raised: #1c2940;
+      --border: #2b3a53;
+      --text: #f1f5f9;
+      --muted: #a7b4c8;
+      --f03: #312e81;
+      --f06: #164e63;
+      --f07: #14532d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header, main { width: min(1440px, 100%); margin-inline: auto; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); }
+    .description { margin: 0; color: var(--muted); line-height: 1.6; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+    .filter-button {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 15px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .filter-button:hover, .filter-button:focus-visible { border-color: #818cf8; }
+    .filter-button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr));
+      gap: 18px;
+    }
+    .card {
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .card[hidden] { display: none; }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 14px; font-weight: 700; line-height: 1.45; }
+    .badge {
+      flex: 0 0 auto;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-f03 { background: var(--f03); color: #ddd6fe; }
+    .badge-f06 { background: var(--f06); color: #a5f3fc; }
+    .badge-f07 { background: var(--f07); color: #bbf7d0; }
+    .preview {
+      min-height: 260px;
+      padding: 12px;
+      display: grid;
+      place-items: center;
+      background: #101a2b;
+    }
+    .preview img { display: block; max-width: 100%; max-height: 620px; border: 1px solid #3a4b66; border-radius: 7px; }
+    .missing-image {
+      width: 100%;
+      min-height: 236px;
+      display: grid;
+      place-content: center;
+      gap: 8px;
+      padding: 24px;
+      border: 1px dashed #52627b;
+      border-radius: 7px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .missing-image strong { color: var(--text); }
+    .card-footer { padding: 12px 16px 15px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .path { display: block; margin-top: 6px; color: #8291a8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; overflow-wrap: anywhere; }
+    .count { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 560px) { body { padding: 18px 14px; } .gallery { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div id="sidebar">
-    <div class="brand">
-      <h1>Nexus CRM Prototypes</h1>
-      <p>Group 07 • CS300 Nhập môn CNPM • PA3</p>
-    </div>
-    <div class="nav-list">
-      
-      <div class="uc-group">
-        <div class="uc-title">Lead Management (UC-LM)</div>
-        <div class="screen-item" onclick="showScreen('UC-LM-01/UI-01.svg', 'Create Lead', 'Basic flow: enter prospective student contact details and learning needs.')"><span>UC-LM-01 · Create Lead</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-01/UI-02.svg', 'Create Lead — Validation', 'Alternative flow: invalid or missing contact information.')"><span>UI-02 · Validation</span><span class="badge">Alt</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-01/UI-03.svg', 'Create Lead — Duplicate warning', 'Alternative flow: matching phone or email; confirm before continuing.')"><span>UI-03 · Duplicate</span><span class="badge">Alt</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-02/UI-01.svg', 'View Lead List', 'List, filters, and counselor-scoped results.')"><span>UC-LM-02 · Lead List</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-03/UI-01.svg', 'View Lead Detail', 'Review contact information, activity, and stage history.')"><span>UC-LM-03 · Lead Detail</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-04/UI-01.svg', 'Edit Lead', 'Update lead information with duplicate detection for changed contact data.')"><span>UC-LM-04 · Edit Lead</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-05/UI-01.svg', 'Update Pipeline Stage', 'Choose a new stage and record a transition note.')"><span>UC-LM-05 · Stage Update</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-05/UI-02.svg', 'Update Pipeline Stage — Lost', 'Alternative flow: provide a reason when marking a lead Lost.')"><span>UI-02 · Lost Reason</span><span class="badge">Alt</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-06/UI-01.svg', 'Archive Lead', 'Manager archives a lead with a confirmation step.')"><span>UC-LM-06 · Archive</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-07/UI-01.svg', 'Quick Search Lead', 'Search leads from the global quick search bar.')"><span>UC-LM-07 · Quick Search</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-08/UI-01.svg', 'Assign Leads — Selection', 'Basic flow: select leads for authorized reassignment.')"><span>UC-LM-08 · Assignment</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-08/UI-02.svg', 'Assign Leads — Workload', 'Basic flow: choose an eligible Counselor and enter a handover note.')"><span>UI-02 · Workload</span><span class="badge">Basic</span></div>
-        <div class="screen-item" onclick="showScreen('UC-LM-08/UI-03.svg', 'Assign Leads — Conflict', 'Alternative flow: resolve an inactive assignee or stale assignment.')"><span>UI-03 · Conflict</span><span class="badge">Alt</span></div>
-      </div>    </div>
-  </div>
+  <header>
+    <h1>Nexus CRM — UI Prototype Gallery</h1>
+    <p class="description">Prototype gallery cho Lead Management (UC-LM), F06 Activity &amp; Task Management và F07 Student &amp; Enrollment Management. Chọn bộ lọc để xem theo nhóm chức năng.</p>
+  </header>
 
-  <div id="main">
-    <div id="topbar">
-      <div id="screen-info">
-        <h2 id="cur-title">Create Lead</h2>
-        <p id="cur-desc">Lead intake form with privacy-safe duplicate confirmation.</p>
-      </div>
-    </div>
-    <div id="preview-area">
-      <div id="preview-container">
-        <img id="cur-img" src="UC-LM-01/UI-01.svg" alt="Prototype Screenshot">
-      </div>
-    </div>
-  </div>
+  <main>
+    <nav class="filters" aria-label="Lọc prototype theo nhóm chức năng">
+      <button class="filter-button" type="button" data-filter="all" aria-pressed="true">Tất cả <span data-count="all"></span></button>
+      <button class="filter-button" type="button" data-filter="lead" aria-pressed="false">Lead Management <span data-count="lead"></span></button>
+      <button class="filter-button" type="button" data-filter="f06" aria-pressed="false">F06: Activity &amp; Task <span data-count="f06"></span></button>
+      <button class="filter-button" type="button" data-filter="f07" aria-pressed="false">F07: Student &amp; Enrollment <span data-count="f07"></span></button>
+    </nav>
+    <p class="count" id="visible-count" aria-live="polite"></p>
+    <section class="gallery" id="gallery" aria-label="Prototype screens"></section>
+  </main>
 
   <script>
-    function showScreen(src, title, desc) {
-      document.getElementById('cur-img').src = src;
-      document.getElementById('cur-title').innerText = title;
-      document.getElementById('cur-desc').innerText = desc;
-      
-      const items = document.querySelectorAll('.screen-item');
-      items.forEach(el => el.classList.remove('active'));
-      event.currentTarget.classList.add('active');
+    const screens = [
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Lead intake form", flow: "Basic flow: enter prospective-student contact details and learning needs.", file: "UC-LM-01/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Validation", flow: "Alternative flow: invalid or missing contact information.", file: "UC-LM-01/UI-02.svg" },
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Duplicate warning", flow: "Alternative flow: matching phone or email; confirm before continuing.", file: "UC-LM-01/UI-03.svg" },
+      { group: "lead", uc: "UC-LM-02", title: "View Lead List", flow: "List, filters, and counselor-scoped results.", file: "UC-LM-02/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-03", title: "View Lead Detail", flow: "Review contact information, activity, and stage history.", file: "UC-LM-03/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-04", title: "Edit Lead", flow: "Update lead information with duplicate detection for changed contact data.", file: "UC-LM-04/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-05", title: "Update Pipeline Stage", flow: "Basic flow: choose a new stage and record a transition note.", file: "UC-LM-05/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-05", title: "Update Pipeline Stage — Lost reason", flow: "Alternative flow: provide a reason when marking a lead Lost.", file: "UC-LM-05/UI-02.svg" },
+      { group: "lead", uc: "UC-LM-06", title: "Archive Lead", flow: "Manager archives a lead with a confirmation step.", file: "UC-LM-06/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-07", title: "Quick Search Lead", flow: "Search leads from the global quick-search bar.", file: "UC-LM-07/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Selection", flow: "Basic flow: select leads for authorized assignment or reassignment.", file: "UC-LM-08/UI-01.svg" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Workload", flow: "Basic flow: choose an eligible Counselor and enter a handover note.", file: "UC-LM-08/UI-02.svg" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Conflict", flow: "Alternative flow: resolve an inactive assignee or stale assignment.", file: "UC-LM-08/UI-03.svg" },
+      { group: "f06", uc: "F06 / UC-001", title: "Interaction timeline", flow: "Record a call or consultation and review the lead's interaction history.", file: "F06/UC-001/UI-01.svg" },
+      { group: "f06", uc: "F06 / UC-002", title: "Create follow-up task", flow: "Set an owner, deadline, and priority for a follow-up task.", file: "F06/UC-002/UI-01.svg" },
+      { group: "f06", uc: "F06 / UC-002", title: "Overdue task warning", flow: "Handle an overdue task by rescheduling it or marking it complete.", file: "F06/UC-002/UI-02.svg" },
+      { group: "f06", uc: "F06 / UC-003", title: "Schedule placement or trial", flow: "Schedule a placement test or trial class.", file: "F06/UC-003/UI-01.svg" },
+      { group: "f06", uc: "F06 / UC-003", title: "Appointment conflict", flow: "Alternative flow: prevent overlapping appointments.", file: "F06/UC-003/UI-02.svg" },
+      { group: "f07", uc: "F07 / UC-001", title: "Convert lead to student", flow: "Convert an eligible lead and enter student and guardian details.", file: "F07/UC-001/UI-01.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Enroll in course intake", flow: "Select a course intake and check seat availability.", file: "F07/UC-002/UI-01.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Enrollment confirmation", flow: "Show the created student profile, guardian link, and enrollment result.", file: "F07/UC-002/UI-02.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Intake at capacity", flow: "Alternative flow: reject enrollment when the intake is full.", file: "F07/UC-002/UI-03.svg" },
+      { group: "f07", uc: "F07 / UC-002", title: "Duplicate enrollment warning", flow: "Alternative flow: prevent a duplicate active registration.", file: "F07/UC-002/UI-04.svg" },
+      { group: "f07", uc: "F07 / UC-003", title: "Cancel class registration", flow: "Cancel an enrollment with a reason and release the reserved seat.", file: "F07/UC-003/UI-01.svg" }
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const countText = document.getElementById("visible-count");
+
+    function makeCard(screen) {
+      const card = document.createElement("article");
+      card.className = `card ${screen.group}`;
+      const groupName = screen.group === "lead" ? "Lead Management" : screen.group.toUpperCase();
+      const badgeClass = screen.group === "lead" ? "badge-f03" : `badge-${screen.group}`;
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-title">${screen.uc} — ${screen.title}</span>
+          <span class="badge ${badgeClass}">${groupName}</span>
+        </div>
+        <div class="preview">
+          <img src="${screen.file}" alt="${screen.uc}: ${screen.title}" loading="lazy">
+        </div>
+        <div class="card-footer">${screen.flow}<code class="path">${screen.file}</code></div>`;
+      const image = card.querySelector("img");
+      image.addEventListener("error", () => {
+        const placeholder = document.createElement("div");
+        placeholder.className = "missing-image";
+        placeholder.innerHTML = `<strong>Prototype image not found</strong><span>Add the SVG at the path shown below.</span>`;
+        image.replaceWith(placeholder);
+      }, { once: true });
+      return card;
     }
+
+    screens.forEach((screen) => gallery.appendChild(makeCard(screen)));
+
+    function updateFilter(filter) {
+      const visible = screens.filter((screen) => filter === "all" || screen.group === filter).length;
+      [...gallery.children].forEach((card) => {
+        card.hidden = filter !== "all" && !card.classList.contains(filter);
+      });
+      document.querySelectorAll(".filter-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      });
+      countText.textContent = `Đang hiển thị ${visible} / ${screens.length} màn hình.`;
+    }
+
+    document.querySelectorAll(".filter-button").forEach((button) => {
+      button.addEventListener("click", () => updateFilter(button.dataset.filter));
+    });
+
+    document.querySelector('[data-count="all"]').textContent = `(${screens.length})`;
+    for (const group of ["lead", "f06", "f07"]) {
+      const count = screens.filter((screen) => screen.group === group).length;
+      document.querySelector(`[data-count="${group}"]`).textContent = `(${count})`;
+    }
+    updateFilter("all");
   </script>
 </body>
 </html>
-
