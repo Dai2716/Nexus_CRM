@@ -9,7 +9,7 @@
 | A. Revised Project Plan | `A_Project_Plan/Project_Plan.md` | Revised plan and a matching entry in `Changes.md` |
 | B. Detailed Vision Document | `B_Vision/Vision_Document.md` | Revised vision and a matching entry in `Changes.md` |
 | C. Use-Case Model | `C_Use_Case_Model/Use_Case_Model.md` | Mermaid diagrams and functional-requirement coverage |
-| D. Use-Case Specifications | `D_Use_Case_Specifications/UC-XXX_Template.md` | One complete specification per diagram use case, with prototype screenshots |
+| D. Use-Case Specifications | `D_Use_Case_Specifications/UC-XXX_Template.md` | One complete specification per diagram use case with prototype evidence; editable SVGs are accepted for this project by user decision |
 | E. Functional Group + Spec Kit | `E_Implementation/` | End-to-end source, Spec Kit artifacts, narrated demo link |
 | F. AI and Weekly Reports | `F_Reports/` | AI usage declaration/log, sprint meeting records, Jira screenshots |
 | General submission items | `Submission_Evidence/` | Git log and final PDF exports |
@@ -20,7 +20,7 @@
 - Convert each final Markdown report to PDF for submission. The PDFs are intentionally not pre-generated from this blank scaffold.
 - Immediately after each document/section heading, fill in: `Performed by: [...] | Reviewed by: [...] | Edited by: [...]`.
 - Use Mermaid for diagrams. Keep identifiers consistent across the vision requirements, use-case model, and specifications.
-- Create one use-case specification and a UI prototype for every use case shown in the model. Include screenshots for screens in both the basic and alternative flows.
+- Create one use-case specification and UI prototype evidence for every use case shown in the model. For this project, the editable SVG set is accepted as Part D prototype evidence by user decision; Part E runtime evidence is recorded separately.
 - Record actual AI usage and preserve prompt/history evidence. Follow the course AI usage rules; AI may help with structure and language review, but students must author, verify, understand, and take responsibility for the submitted work.
 - Log all sprint work in Jira (or the approved equivalent), assign each task to exactly one member, and capture task screenshots.
 - Keep dependencies and generated build directories such as `node_modules`, virtual environments, and build outputs out of the submitted source package.

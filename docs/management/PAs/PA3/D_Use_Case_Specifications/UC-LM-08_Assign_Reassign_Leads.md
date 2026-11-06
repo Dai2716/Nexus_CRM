@@ -16,10 +16,10 @@ Chức năng này cho phép Trưởng nhóm tuyển sinh (Manager) hoặc Quản
 ## 2. Actors
 Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-- **Primary actor:** 
+- **Primary actor:**
   - `Admissions Manager` (Trưởng nhóm tuyển sinh): Thực hiện phân công các lead thuộc đội ngũ do mình quản lý cho các tư vấn viên trong cùng team (phạm vi dữ liệu Team - T theo DEC-02).
   - `System Admin` (Quản trị viên): Có toàn quyền phân công và điều chuyển lead giữa các tư vấn viên và các team trên phạm vi toàn tổ chức (Application-wide - A).
-- **Supporting actors / external systems:** 
+- **Supporting actors / external systems:**
   - Internal Notification Service (Dịch vụ thông báo nội bộ cho tư vấn viên tiếp nhận).
   - Activity & Audit Subsystem (Hệ thống ghi nhận sự kiện chuyển giao).
 

@@ -30,7 +30,7 @@ This plan is a proposal, not authorization to modify production behavior. It ass
 - UC-LM-08 includes bulk assignment up to 50, workload display, handover history/note, open-task and appointment transfer, and in-app notifications.
 - Workload counts active leads in New, Contacted, Consulting, and Trial. Retry post-commit notification intents through an outbox. Enrolled/Lost reassignment requires a note of at least 10 characters.
 - Source review found task storage but no appointment table or in-app notification service; add the minimum required persistence/service support for appointment ownership and notification retries.
-- Keep the editable SVG prototypes pending teammate review; do not convert them to screenshots until that review requires it.
+- The user approved the editable SVG prototypes as Part D evidence; retain them without waiting for reviewer input or converting them to screenshots. Capture runtime evidence separately for Part E.
 - Multiple courses of interest are supported. Archived leads are excluded from active lists/search but remain duplicate candidates. Enrolled leads cannot be archived. Restore and specialized Admin history views are out of scope.
 
 ## Design gates before dependent implementation
@@ -40,7 +40,7 @@ This plan is a proposal, not authorization to modify production behavior. It ass
 3. **Atomic history/audit**: approved and recorded above; use transaction-aware writes for create, edit, stage, archive, assignment, and related-work transfer.
 4. **Duplicate continuation**: approved and recorded above.
 5. **Assignment dependencies**: workload and retry policy approved. Source inspection found appointment and notification dependencies absent; add the minimum support required and retain completed-interaction history.
-6. **PA3 traceability/evidence**: the 006-to-Vision FR crosswalk is drafted in the Vision and Part C documents. Editable SVGs remain under teammate review. Translate UC-LM-08 and repair its prototype links before packaging; these remain packaging items unless IDs or flows change.
+6. **PA3 traceability/evidence**: the 006-to-Vision FR crosswalk is drafted in the Vision and Part C documents. The user accepted the editable SVG prototypes; UC-LM-08 has an English translation and its prototype links resolve. Team-owned submission evidence is deferred to T047.
 
 ## Implementation sequence
 
@@ -121,7 +121,7 @@ docs/management/PAs/PA3/E_Implementation/      # Part E report, artifact paths, 
 - No feature is complete until its linked UC flow, permissions, and persistence behavior are verified and evidence is captured.
 - Stage, archive, assignment, related-work transfer, and audit must demonstrate their approved atomicity/failure guarantees.
 - Performance claims require documented dataset size, environment, and measurement method.
-- Before PA3 packaging, resolve the FR crosswalk, UC-LM-08 English/path issue, prototype screenshot expectations, Part E report fields, demo link, source-cleanliness, and verified evidence links.
+- Before PA3 submission, resolve remaining team-owned T047 items: confirm the final FR crosswalk, complete Part E team sign-off, provide the demo, verify package cleanliness, and attach required submission evidence.
 
 ## Complexity tracking
 

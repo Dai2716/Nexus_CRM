@@ -11,6 +11,7 @@ import { seedDemo } from '../../src/db/seed-service.js';
 import { assertTestDatabase } from '../helpers/guard.js';
 
 const schemas = [];
+const appliedMigrationIds = ['0001','0002','0003','0004','0005','0006','0007','0008'];
 const password = 'synthetic-initial-admin-password';
 const hash = await bcrypt.hash(password, 10);
 const values = { ALLOW_ADMIN_BOOTSTRAP: 'true', BOOTSTRAP_ORG_NAME: 'Synthetic Bootstrap',
@@ -70,7 +71,7 @@ test('legacy staff and refresh rows survive upgrade with owner-linked sessions a
     [staff.id, tokenHash, 'a'.repeat(64)]);
     await db.query("INSERT INTO refresh_tokens(user_id,token_hash,created_at,expires_at) VALUES ($1,$2,now()-interval '2 days',now()-interval '1 day')", [staff.id, 'c'.repeat(64)]);
     const before = (await db.query('SELECT * FROM refresh_tokens ORDER BY id')).rows;
-    assert.deepEqual(await runMigrations(pool, { schema: name, baselineExisting: true }), ['0001', '0002', '0003']);
+    assert.deepEqual(await runMigrations(pool, { schema: name, baselineExisting: true }), appliedMigrationIds);
     assert.deepEqual((await db.query('SELECT * FROM users WHERE id=$1', [staff.id])).rows[0], staff);
     const after = (await db.query('SELECT * FROM refresh_tokens ORDER BY id')).rows;
     for (const [i, row] of after.entries()) {

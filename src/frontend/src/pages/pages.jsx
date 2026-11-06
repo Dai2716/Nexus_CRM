@@ -21,9 +21,13 @@ export function Leads() {
   const [quickQuery, setQuickQuery] = useState('');
   const [quickMode, setQuickMode] = useState(false);
   const [quickRows, setQuickRows] = useState([]);
+  const [selectedLeads, setSelectedLeads] = useState({});
+  const [assignmentOpen, setAssignmentOpen] = useState(false);
+  const [selectionError, setSelectionError] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+  const canAssign = ['admin', 'manager'].includes(user.role);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -71,7 +75,7 @@ export function Leads() {
     <section className="card">
       <div className="page-heading">
         <h2>Leads</h2>
-        <Link className="button-link" to="/leads/new">Create lead</Link>
+        {['counselor', 'manager'].includes(user.role) && <Link className="button-link" to="/leads/new">Create lead</Link>}
       </div>
       <form className="lead-filters" onSubmit={applyFilters}>
         <label className="field">Name, phone, or email
@@ -105,10 +109,31 @@ export function Leads() {
           ? 'No active leads match these search or filter criteria.' : 'No active leads found.'}</p>;
         return <>
           {quickMode && <p className="form-hint">Showing at most 20 quick-search matches.</p>}
+          {canAssign && <div className="bulk-actions">
+            <span>{Object.keys(selectedLeads).length} selected</span>
+            <button type="button" disabled={!Object.keys(selectedLeads).length} onClick={() => setAssignmentOpen(true)}>Assign selected</button>
+            <button type="button" className="button-secondary" disabled={!Object.keys(selectedLeads).length}
+              onClick={() => { setSelectedLeads({}); setSelectionError(''); }}>Clear selection</button>
+          </div>}
+          {selectionError && <p className="error" role="alert">{selectionError}</p>}
           <div className="table-scroll"><table>
-            <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Stage</th><th>Source</th><th>Created</th><th /></tr></thead>
+            <thead><tr>{canAssign && <th>Select</th>}<th>Name</th><th>Phone</th><th>Email</th><th>Stage</th><th>Source</th><th>Created</th><th /></tr></thead>
             <tbody>{visibleRows.map((lead) => (
               <tr key={lead.id}>
+                {canAssign && <td><input aria-label={`Select ${lead.full_name}`} type="checkbox" checked={!!selectedLeads[lead.id]}
+                  onChange={(event) => {
+                    if (event.target.checked && !selectedLeads[lead.id] && Object.keys(selectedLeads).length >= 50) {
+                      setSelectionError('Bulk assignment supports up to 50 leads.');
+                      return;
+                    }
+                    setSelectionError('');
+                    setSelectedLeads((current) => {
+                      const next = { ...current };
+                      if (event.target.checked) next[lead.id] = lead;
+                      else delete next[lead.id];
+                      return next;
+                    });
+                  }} /></td>}
                 <td><Link to={`/leads/${lead.id}`}>{lead.full_name}</Link></td><td>{lead.phone || '—'}</td><td>{lead.email || '—'}</td>
                 <td>{lead.status}</td><td>{lead.source || '—'}</td>
                 <td>{lead.created_at ? new Date(lead.created_at).toLocaleDateString() : ''}</td>
@@ -126,7 +151,88 @@ export function Leads() {
           </div>}
         </>;
       })()}
+      {assignmentOpen && <AssignmentDialog leads={Object.values(selectedLeads)}
+        onClose={() => { setAssignmentOpen(false); setSelectedLeads({}); setSelectionError(''); }} onComplete={load} />}
     </section>
+  );
+}
+
+function AssignmentDialog({ leads, onClose, onComplete }) {
+  const [assignees, setAssignees] = useState([]);
+  const [ownerId, setOwnerId] = useState('');
+  const [note, setNote] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState('');
+  const requiresNote = leads.some((lead) => ['enrolled', 'lost'].includes(lead.status));
+
+  useEffect(() => {
+    let active = true;
+    api.get('/leads/assignment/workload')
+      .then((response) => { if (active) setAssignees(response.data.data || []); })
+      .catch((reason) => { if (active) setError(reason.response?.data?.message || 'Unable to load Counselor workload'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!ownerId || (requiresNote && note.trim().length < 10)) return;
+    setSaving(true); setError(''); setResult('');
+    try {
+      if (leads.length === 1) {
+        const lead = leads[0];
+        const response = await api.patch(`/leads/${lead.id}/assignment`, {
+          owner_id: ownerId, expected_version: lead.version, ...(note.trim() ? { note: note.trim() } : {}),
+        });
+        const delivery = response.data.notification_delivery?.status || 'pending';
+        setResult(`Lead assigned. Notification: ${delivery}.`);
+      } else {
+        const response = await api.post('/leads/assignments', {
+          owner_id: ownerId,
+          leads: leads.map((lead) => ({ id: lead.id, expected_version: lead.version })),
+          ...(note.trim() ? { note: note.trim() } : {}),
+        });
+        const delivery = Object.entries(response.data.notification_delivery || {})
+          .map(([status, count]) => `${count} ${status}`).join(', ') || 'pending';
+        setResult(`${response.data.data?.length || leads.length} leads assigned. Notifications: ${delivery}.`);
+      }
+      onComplete();
+    } catch (reason) {
+      const message = reason.response?.data?.message || 'Assignment could not be completed';
+      setError(reason.response?.status === 409 ? `Conflict: ${message} Refresh the lead list and try again.` : message);
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <div className="dialog-backdrop">
+      <section className="card assignment-dialog" role="dialog" aria-modal="true" aria-labelledby="assignment-title">
+        <div className="page-heading"><h2 id="assignment-title">Assign {leads.length === 1 ? 'lead' : `${leads.length} leads`}</h2>
+          <button type="button" className="button-secondary" onClick={onClose}>Close</button></div>
+        <p className="form-hint">Workload counts active leads in New, Contacted, Consulting, and Trial.</p>
+        {loading ? <p>Loading Counselor workload…</p> : <>
+          {result ? <p className="assignment-success" role="status">{result}</p> : assignees.length === 0 ? <p className="error">No eligible active Counselors are available.</p> : <form onSubmit={submit}>
+            <label className="field">Assign to<select required value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
+              <option value="">Choose a Counselor</option>{assignees.map((assignee) => <option key={assignee.id} value={assignee.id}>
+                {assignee.full_name} · {assignee.active_lead_count} active leads
+              </option>)}
+            </select></label>
+            <label className="field">Handover note{requiresNote ? ' (at least 10 characters required)' : ' (optional)'}
+              <textarea value={note} maxLength={2000} onChange={(event) => setNote(event.target.value)} /></label>
+            {error && <p className="error" role="alert">{error}</p>}
+            <div className="form-actions">
+              <button type="submit" disabled={saving || !ownerId || (requiresNote && note.trim().length < 10)}>
+                {saving ? 'Assigning…' : 'Confirm assignment'}
+              </button>
+              <button type="button" className="button-secondary" onClick={onClose}>Cancel</button>
+            </div>
+          </form>}
+          {error && assignees.length === 0 && <p className="error" role="alert">{error}</p>}
+          {result && <button type="button" onClick={onClose}>Done</button>}
+        </>}
+      </section>
+    </div>
   );
 }
 
@@ -134,15 +240,47 @@ export function LeadDetail() {
   const { id } = useParams();
   const [lead, setLead] = useState(null);
   const [error, setError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [selectedStage, setSelectedStage] = useState('');
+  const [stageReason, setStageReason] = useState('');
+  const [savingAction, setSavingAction] = useState(false);
+  const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const loadLead = useCallback(() => {
     let active = true;
+    setLoading(true);
+    setError('');
     api.get(`/leads/${id}`).then((response) => { if (active) setLead(response.data); })
       .catch((reason) => { if (active) setError(reason.response?.data?.message || 'Lead not found or unavailable'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id]);
+  useEffect(() => loadLead(), [loadLead]);
+
+  const changeStage = async (event) => {
+    event.preventDefault();
+    if (!selectedStage || !lead) return;
+    setSavingAction(true); setActionError('');
+    try {
+      await api.patch(`/leads/${lead.id}/stage`, {
+        stage: selectedStage, expected_version: lead.version,
+        ...(stageReason.trim() ? { reason: stageReason.trim() } : {}),
+      });
+      setSelectedStage(''); setStageReason('');
+      loadLead();
+    } catch (reason) {
+      setActionError(reason.response?.data?.message || 'Unable to update the lead stage');
+    } finally { setSavingAction(false); }
+  };
+
+  const archive = async () => {
+    if (!lead || !window.confirm(`Archive ${lead.full_name}? This lead will leave active lists and search.`)) return;
+    setSavingAction(true); setActionError('');
+    try { await api.post(`/leads/${lead.id}/archive`); loadLead(); }
+    catch (reason) { setActionError(reason.response?.data?.message || 'Unable to archive this lead'); }
+    finally { setSavingAction(false); }
+  };
 
   if (loading) return <p>Loading lead details…</p>;
   if (error) return <section className="card"><p className="error" role="alert">{error}</p><Link to="/leads">Back to leads</Link></section>;
@@ -156,10 +294,19 @@ export function LeadDetail() {
         {actions.edit && <Link className="button-link" to={`/leads/${lead.id}/edit`}>Edit lead</Link>}
       </div>
       <div className="action-metadata" aria-label="Available actions">
-        {actions.update_stage && <span>Stage update available</span>}
-        {actions.archive && <span>Archive available</span>}
-        {actions.assign && <span>Assignment available</span>}
+        {lead.archived_at && <span>Archived · {date(lead.archived_at)}</span>}
+        {actions.assign && <button type="button" className="button-secondary" onClick={() => setAssignmentOpen(true)}>Reassign lead</button>}
       </div>
+      {actionError && <p className="error" role="alert">{actionError}</p>}
+      {actions.update_stage && <form className="lead-filters" onSubmit={changeStage}>
+        <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => setSelectedStage(event.target.value)}>
+          <option value="">Choose a stage</option>{(actions.stage_transitions || []).map((stage) => <option key={stage} value={stage}>{stage}</option>)}
+        </select></label>
+        {(['lost','new'].includes(selectedStage) && (selectedStage === 'lost' || lead.status === 'lost')) &&
+          <label className="field">Reason<textarea value={stageReason} required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} /></label>}
+        <button type="submit" disabled={!selectedStage || savingAction}>Update stage</button>
+      </form>}
+      {actions.archive && <button type="button" className="button-secondary" disabled={savingAction} onClick={archive}>Archive lead</button>}
       <div className="detail-grid">
         <section><h3>Lead</h3><dl>
           <dt>Stage</dt><dd>{lead.status}</dd><dt>Source</dt><dd>{lead.source || '—'}</dd>
@@ -195,6 +342,8 @@ export function LeadDetail() {
           {event.note && <p>{event.note}</p>}
         </li>)}
       </ol> : <p>No handovers recorded.</p>}</section>
+      {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
+        onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
     </section>
   );
 }

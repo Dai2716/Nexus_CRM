@@ -2,7 +2,7 @@
 
 **Source**: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), and [contracts/lead-api.md](contracts/lead-api.md).
 
-**Status**: T001, T007, and T010–T030 complete; persistence and lead management foundations are implemented in source. Complete tasks in order unless a dependency is explicitly independent. Bulk lead import is out of scope.
+**Status**: T001–T046 complete; T042–T045 outcomes and the remaining unit-test failure are recorded in [verification.md](verification.md). T047 is deferred until submission preparation by user direction and does not gate implementation completion. Bulk lead import is out of scope.
 
 ## How to use this list
 
@@ -21,7 +21,7 @@
 - [x] T006 [UC-LM-08] Specify single/bulk assignment payloads, max-50 atomicity, version/conflict behavior, and handover note rules in `contracts/lead-api.md`.
 - [x] T007 [UC-LM-02, UC-LM-03, UC-LM-07] Finalize list/search scope, filter semantics, pagination/count behavior, and contact masking in `contracts/lead-api.md`.
 - [x] T008 [UC-LM-01–08] Map each acceptance scenario and feature requirement to its Part D use case and draft the Vision FR crosswalk in `spec.md`, the PA3 Vision document, and Part C artifacts.
-- [ ] T009 [UC-LM-01–08] Confirm prototype evidence requirements with the reviewer, verify every Part D prototype link, and translate UC-LM-08 to English before packaging.
+- [x] T009 [UC-LM-01–08] Accept editable SVG prototypes as Part D evidence by user decision; verified all 33 local Part D markdown prototype/source links, added the English UC-LM-08 translation, and linked all UC-LM-08 screens in the viewer.
 - [x] T010 [Shared] Review migration conventions and existing appointment/notification/task schemas; record the final implementation prerequisites in `attention.md`.
 
 ## Phase 2: Persistence and domain foundation
@@ -55,29 +55,29 @@
 
 - [x] T029 [UC-LM-05] Implement stage transition validation, expected-version conflict handling, and atomic lead/history/audit writes in CRM services.
 - [x] T030 [UC-LM-05] Add the stage-change API handler with reason validation and safe conflict/error responses in CRM routes.
-- [ ] T031 [UC-LM-06] Implement Manager-authorized soft archive with actor/time attribution; reject Enrolled leads and retain history.
-- [ ] T032 [UC-LM-06] Add the archive API handler and ensure archived leads stay excluded from active list/search while remaining duplicate candidates.
-- [ ] T033 [UC-LM-05, UC-LM-06] Add stage-change/reason and archive-confirmation controls plus history display in the lead detail UI.
+- [x] T031 [UC-LM-06] Implement Manager-authorized soft archive with actor/time attribution; reject Enrolled leads and retain history.
+- [x] T032 [UC-LM-06] Add the archive API handler and ensure archived leads stay excluded from active list/search while remaining duplicate candidates.
+- [x] T033 [UC-LM-05, UC-LM-06] Add stage-change/reason and archive-confirmation controls plus history display in the lead detail UI.
 
 ## Phase 6: Assignment and handover (UC-LM-08)
 
-- [ ] T034 [UC-LM-08] Implement eligible-assignee and role/team/org authorization checks for Admin, Manager, and Counselor in CRM services.
-- [ ] T035 [UC-LM-08] Implement workload calculation using the approved definition and expose it through the assignment API.
-- [ ] T036 [UC-LM-08] Implement atomic single assignment with stale-version checks, handover note/history, and required audit writes.
-- [ ] T037 [UC-LM-08] Implement all-or-nothing bulk assignment for up to 50 leads with per-lead version checks and one bulk operation identifier.
-- [ ] T038 [UC-LM-08] Transfer open tasks and appointments within the assignment transaction, preserving completed interaction history.
-- [ ] T039 [UC-LM-08] Deliver in-app notifications after assignment commit and report delivery state according to the approved retry design.
-- [ ] T040 [UC-LM-08] Add assignment API handlers for single and bulk operations in CRM routes.
-- [ ] T041 [UC-LM-08] Build assignment dialog, workload display, bulk selection, handover note, and conflict/error/success states in the lead UI.
+- [x] T034 [UC-LM-08] Implement eligible-assignee and role/team/org authorization checks for Admin, Manager, and Counselor in CRM services.
+- [x] T035 [UC-LM-08] Implement workload calculation using the approved definition and expose it through the assignment API.
+- [x] T036 [UC-LM-08] Implement atomic single assignment with stale-version checks, handover note/history, and required audit writes.
+- [x] T037 [UC-LM-08] Implement all-or-nothing bulk assignment for up to 50 leads with per-lead version checks and one bulk operation identifier.
+- [x] T038 [UC-LM-08] Transfer open tasks and appointments within the assignment transaction, preserving completed interaction history.
+- [x] T039 [UC-LM-08] Deliver in-app notifications after assignment commit and report delivery state according to the approved retry design.
+- [x] T040 [UC-LM-08] Add assignment API handlers for single and bulk operations in CRM routes.
+- [x] T041 [UC-LM-08] Build assignment dialog, workload display, bulk selection, handover note, and conflict/error/success states in the lead UI.
 
 ## Phase 7: Verification and PA3 handoff
 
-- [ ] T042 [UC-LM-01–08] Verify each use case's basic/alternate flows, role boundaries, organization isolation, persistence, and error behavior; record actual outcomes and environment.
-- [ ] T043 [UC-LM-01, UC-LM-02] Measure create/list performance against SC-002 under documented dataset and environment conditions.
-- [ ] T044 [UC-LM-08] Measure bulk-50 assignment against SC-005 under documented load conditions.
-- [ ] T045 [UC-LM-01–08] Capture genuine runtime and persistence evidence for the selected Part E functional group; link only evidence that was actually produced and reviewed.
-- [ ] T046 [UC-LM-01–08] Complete Part E implementation and Spec Kit artifact indexes with selected group, UC IDs, source paths, stack, and verified evidence links.
-- [ ] T047 [Shared] Complete the demo link and source-packaging checklist from verified team work; update AI, weekly, Jira, and submission evidence truthfully.
+- [x] T042 [UC-LM-01–08] Verify each use case's basic/alternate flows, role boundaries, organization isolation, persistence, and error behavior; record actual outcomes and environment. API journeys and frontend compilation are verified; a backend shutdown unit test remains failing. See [verification.md](verification.md).
+- [x] T043 [UC-LM-01, UC-LM-02] Measure create/list performance against SC-002 under documented dataset and environment conditions; 25-sample p95 was 28.82 ms for create and 20.53 ms for list at 1,000 active leads. See [verification.md](verification.md) and `src/backend/scripts/benchmark-leads.js`.
+- [x] T044 [UC-LM-08] Measure bulk-50 assignment against SC-005 under documented load conditions; 10 sequential requests completed with 620.53 ms p95 at 1,000 background leads. See [verification.md](verification.md) and `src/backend/scripts/benchmark-bulk-assignment.js`.
+- [x] T045 [UC-LM-01–08] Capture genuine runtime and persistence evidence for the Lead Management functional group; measured bulk-operation evidence is stored in `docs/management/PAs/PA3/E_Implementation/Evidence/bulk-assignment-benchmark.json`, with API acceptance outcomes in [verification.md](verification.md).
+- [x] T046 [UC-LM-01–08] Complete Part E implementation and Spec Kit artifact indexes with the Lead Management group, UC IDs, source paths, stack, and verified evidence links in `docs/management/PAs/PA3/E_Implementation/`.
+- [ ] T047 [Shared] **Deferred until submission preparation by user direction.** At that stage, complete the demo link and source-packaging checklist from verified team work; PA3-AI-42 is logged, but weekly meeting, Jira, demo, team-review, PDF, and final-archive evidence are not yet supplied. See `docs/management/PAs/PA3/E_Implementation/README.md` and `docs/management/PAs/PA3/F_Reports/`.
 
 ## Dependency order
 

@@ -6,13 +6,15 @@ import { authorize } from '../../middleware/auth.js';
 import { appendAudit, auditable } from '../../middleware/audit.js';
 import { scopeClause } from '../../utils/scope.js';
 import { makeCrud, crudRouter } from '../../utils/crud.js';
-import { appendLeadAssignmentHistory, appendLeadStageHistory } from './lead-history.js';
+import { appendLeadStageHistory } from './lead-history.js';
 import { createLead, updateLead } from './lead.service.js';
 import { getLeadDetail } from './lead-detail.service.js';
 import { listActiveLeads } from './lead-list.service.js';
 import { quickSearchLeads } from './lead-search.service.js';
 import { changeLeadStage } from './lead-stage.service.js';
-import { assertAssignmentNote, assertExpectedVersion, assertStageTransition, requireEligibleCounselor } from './lead-policy.js';
+import { archiveLead } from './lead-archive.service.js';
+import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
+import { assertStageTransition } from './lead-policy.js';
 
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
@@ -82,6 +84,14 @@ leadsRouter.get('/search', ah(async (req, res) => {
   res.json(await quickSearchLeads(req.user, req.query));
 }));
 
+leadsRouter.get('/assignment/workload', authorize('admin', 'manager'), ah(async (req, res) => {
+  res.json(await getAssignmentWorkload(req.user));
+}));
+
+leadsRouter.post('/assignments', authorize('admin', 'manager'), ah(async (req, res) => {
+  res.json(await bulkAssignLeads(req.user, req.body, { requestId: req.requestId, ip: req.ip }));
+}));
+
 leadsRouter.get('/:id', ah(async (req, res) => {
   res.json(await getLeadDetail(req.user, req.params.id));
 }));
@@ -100,6 +110,11 @@ leadsRouter.patch('/:id', authorize('counselor','manager'), ah(async (req, res) 
 
 leadsRouter.patch('/:id/stage', authorize('counselor','manager'), ah(async (req, res) => {
   const lead = await changeLeadStage(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip });
+  res.json(lead);
+}));
+
+leadsRouter.post('/:id/archive', authorize('manager'), ah(async (req, res) => {
+  const lead = await archiveLead(req.user, req.params.id, { requestId: req.requestId, ip: req.ip });
   res.json(lead);
 }));
 
@@ -139,33 +154,12 @@ leadsRouter.post('/:id/convert', ah(async (req, res) => {
   res.status(201).json(result.student);
 }));
 
-// Giao lead cho tư vấn viên khác (admin/manager)
-leadsRouter.patch('/:id/assign', authorize('admin', 'manager'), ah(async (req, res) => {
-  const b = z.object({ owner_id: z.string().uuid(), expected_version: z.number().int().positive(), note: z.string().trim().max(2000).optional() }).strict().parse(req.body);
-  const updated = await tx(async (c) => {
-    const scope = scopeClause(req.user, 'l.owner_id', 3);
-    const { rows: [lead] } = await c.query(`SELECT l.* FROM leads l
-      WHERE l.id=$1 AND l.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
-    [req.params.id, req.user.orgId, ...scope.params]);
-    if (!lead) throw new HttpError(404, 'Lead not found');
-    assertExpectedVersion(b.expected_version, lead.version);
-    assertAssignmentNote(lead.status, b.note);
-    const owner = await requireEligibleCounselor(c, req.user, b.owner_id);
-    if (owner.id === lead.owner_id) throw new HttpError(409, 'Lead is already assigned to this Counselor');
-    const { rows: [saved] } = await c.query(`UPDATE leads SET owner_id=$1,version=version+1,updated_at=now()
-      WHERE id=$2 AND org_id=$3 RETURNING *`, [owner.id, lead.id, req.user.orgId]);
-    await appendLeadAssignmentHistory(c, {
-      orgId: req.user.orgId, leadId: lead.id, fromOwnerId: lead.owner_id,
-      toOwnerId: owner.id, actorId: req.user.id, note: b.note ?? null,
-    });
-    await appendAudit(c, {
-      orgId: req.user.orgId, actorId: req.user.id, action: 'assign', entityType: 'lead', entityId: lead.id, ip: req.ip,
-      changes: { fromOwnerId: lead.owner_id, toOwnerId: owner.id, note: b.note ?? null, version: saved.version },
-    });
-    return saved;
-  });
-  res.json(updated);
-}));
+// Keep the earlier /assign URL working while the contract uses /assignment.
+const assignLeadHandler = ah(async (req, res) => {
+  res.json(await assignLead(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip }));
+});
+leadsRouter.patch('/:id/assignment', authorize('admin', 'manager'), assignLeadHandler);
+leadsRouter.patch('/:id/assign', authorize('admin', 'manager'), assignLeadHandler);
 
 /* ---------- Enrollment Pipeline ---------- */
 export const stagesRouter = crudRouter(

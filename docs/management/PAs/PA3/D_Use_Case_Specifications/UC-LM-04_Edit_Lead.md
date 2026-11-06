@@ -2,9 +2,9 @@
 
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex with source content retained
 
-**Module:** Lead Management  
-**Actors:** Counselor, Manager  
-**Source:** [Archived combined specification](../F_Reports/Evidence/AI/PA3-AI-01/Original_Combined_Lead_Management_Specification.md)  
+**Module:** Lead Management
+**Actors:** Counselor, Manager
+**Source:** [Feature specification](../../../../../src/specs/006-pa3-lead-management/spec.md)
 **Date:** 2026-11-05
 
 ---

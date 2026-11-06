@@ -1,14 +1,14 @@
 # PA3 Inconsistencies Requiring Attention
 
-Review scope: PA3, PA1/PA2 supporting context, and current `src/`. Bulk import is excluded per user direction. No implementation or tests were performed.
+Review scope: PA3, PA1/PA2 supporting context, and current `src/`. Bulk import is excluded per user direction. Implementation and verification progress is tracked in [tasks.md](tasks.md) and [verification.md](verification.md).
 
 ## Requirements and model
 
 1. **Eight specifications vs seven model use cases (resolved)** — Part D and Part C inventory, diagram, and coverage table include UC-LM-01–08.
 2. **Vision FR crosswalk (drafted; team review pending)** — The Vision document was still a template without populated FR IDs. The approved mapping uses feature FR-001–017 as Vision FR-001–017 and maps each to the use cases in `spec.md`; review it with the team before submission.
 3. **Parts A/B/F remain templates (high)** — Plan, vision, changes log, weekly reports, and submission evidence contain placeholders or need verified team content. The AI report has filled claims/evidence that require team validation. Do not infer completion from scaffold files.
-4. **Prototype format (review pending)** — Keep editable SVG mockups as the current prototype evidence. A teammate is reviewing whether they satisfy the rubric; do not convert them to screenshots unless that review requires it.
-5. **UC-LM-08 language (medium)** — UC-LM-08 remains in Vietnamese although PA3 asks for English. Its prototype references now use the existing `UC-LM-08/` asset folder. Translate the specification before packaging.
+4. **Prototype format (resolved 2026-11-06 by user decision)** — Accept the editable SVG mockups as Part D prototype evidence without reviewer confirmation or conversion to screenshots. All 33 local Part D Markdown prototype/source links resolve.
+5. **UC-LM-08 language (resolved)** — The Vietnamese source is retained and a linked English translation is provided for PA3 packaging. Its three prototype references resolve in the existing `UC-LM-08/` asset folder.
 
 ## Business rules
 

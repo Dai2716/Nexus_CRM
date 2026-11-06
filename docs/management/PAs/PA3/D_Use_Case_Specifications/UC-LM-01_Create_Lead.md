@@ -2,9 +2,9 @@
 
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex with source content retained
 
-**Module:** Lead Management  
-**Actors:** Counselor, Manager  
-**Source:** [Archived combined specification](../F_Reports/Evidence/AI/PA3-AI-01/Original_Combined_Lead_Management_Specification.md)  
+**Module:** Lead Management
+**Actors:** Counselor, Manager
+**Source:** [Feature specification](../../../../../src/specs/006-pa3-lead-management/spec.md)
 **Date:** 2026-11-05
 
 ---
@@ -52,7 +52,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex with s
    - `owner_id` = the currently authenticated Counselor, or an active Counselor in the Manager's team selected by the Manager; an unassigned lead is not permitted
    - `created_by` = current authenticated user ID
    - `created_at` = current timestamp
-7. The system records an initial stage history entry: 
+7. The system records an initial stage history entry:
 ull → New`.
 8. The system redirects the user to the Lead Detail page of the newly created lead.
 9. The system displays a success toast notification: *"Lead created successfully."*

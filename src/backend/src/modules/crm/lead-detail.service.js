@@ -20,24 +20,22 @@ export async function getLeadDetail(actor, leadId) {
       LEFT JOIN users creator ON creator.id=l.created_by AND creator.org_id=l.org_id
       WHERE l.id=$1 AND l.org_id=$2`, [leadId, actor.orgId]);
 
-    const [{ rows: courseRows }, { rows: stageHistory }, { rows: assignmentHistory }] = await Promise.all([
-      client.query(`SELECT c.id,c.name,c.code FROM lead_courses lc
-        JOIN courses c ON c.id=lc.course_id AND c.org_id=lc.org_id
-        WHERE lc.org_id=$1 AND lc.lead_id=$2 ORDER BY c.name,c.id`, [actor.orgId, leadId]),
-      client.query(`SELECT h.id,h.from_stage,h.to_stage,h.actor_id,u.full_name AS actor_name,
-          h.occurred_at,h.reason,h.request_id
-        FROM lead_stage_history h
-        LEFT JOIN users u ON u.id=h.actor_id AND u.org_id=h.org_id
-        WHERE h.org_id=$1 AND h.lead_id=$2 ORDER BY h.occurred_at,h.id`, [actor.orgId, leadId]),
-      client.query(`SELECT h.id,h.from_owner_id,prior.full_name AS from_owner_name,
-          h.to_owner_id,next_owner.full_name AS to_owner_name,h.actor_id,actor.full_name AS actor_name,
-          h.occurred_at,h.note,h.bulk_operation_id
-        FROM lead_assignment_history h
-        LEFT JOIN users prior ON prior.id=h.from_owner_id AND prior.org_id=h.org_id
-        JOIN users next_owner ON next_owner.id=h.to_owner_id AND next_owner.org_id=h.org_id
-        LEFT JOIN users actor ON actor.id=h.actor_id AND actor.org_id=h.org_id
-        WHERE h.org_id=$1 AND h.lead_id=$2 ORDER BY h.occurred_at,h.id`, [actor.orgId, leadId]),
-    ]);
+    const { rows: courseRows } = await client.query(`SELECT c.id,c.name,c.code FROM lead_courses lc
+      JOIN courses c ON c.id=lc.course_id AND c.org_id=lc.org_id
+      WHERE lc.org_id=$1 AND lc.lead_id=$2 ORDER BY c.name,c.id`, [actor.orgId, leadId]);
+    const { rows: stageHistory } = await client.query(`SELECT h.id,h.from_stage,h.to_stage,h.actor_id,u.full_name AS actor_name,
+        h.occurred_at,h.reason,h.request_id
+      FROM lead_stage_history h
+      LEFT JOIN users u ON u.id=h.actor_id AND u.org_id=h.org_id
+      WHERE h.org_id=$1 AND h.lead_id=$2 ORDER BY h.occurred_at,h.id`, [actor.orgId, leadId]);
+    const { rows: assignmentHistory } = await client.query(`SELECT h.id,h.from_owner_id,prior.full_name AS from_owner_name,
+        h.to_owner_id,next_owner.full_name AS to_owner_name,h.actor_id,actor.full_name AS actor_name,
+        h.occurred_at,h.note,h.bulk_operation_id
+      FROM lead_assignment_history h
+      LEFT JOIN users prior ON prior.id=h.from_owner_id AND prior.org_id=h.org_id
+      JOIN users next_owner ON next_owner.id=h.to_owner_id AND next_owner.org_id=h.org_id
+      LEFT JOIN users actor ON actor.id=h.actor_id AND actor.org_id=h.org_id
+      WHERE h.org_id=$1 AND h.lead_id=$2 ORDER BY h.occurred_at,h.id`, [actor.orgId, leadId]);
 
     const courseIds = courseRows.length
       ? courseRows.map((course) => course.id)

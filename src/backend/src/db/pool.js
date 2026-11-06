@@ -4,7 +4,9 @@ import { log } from '../utils/logger.js';
 
 export const pool = new pg.Pool({ connectionString: env.databaseUrl, max: env.poolMax,
   connectionTimeoutMillis: env.dbTimeoutMs, idleTimeoutMillis: 10000 });
-pool.on('error', () => log('db_idle_error'));
+pool.on('error', (error) => log('db_idle_error', {
+  errorCode: typeof error.code === 'string' && /^[A-Z0-9_]{1,32}$/.test(error.code) ? error.code : undefined,
+}));
 export const query = (text, params) => pool.query(text, params);
 export const checkReady = () => pool.query({ text: 'SELECT 1', query_timeout: env.dbTimeoutMs });
 

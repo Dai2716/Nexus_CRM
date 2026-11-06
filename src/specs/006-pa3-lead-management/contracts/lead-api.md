@@ -1,6 +1,6 @@
 # Lead Management API Contract (Proposed)
 
-**Status**: Draft; create/edit and transactional conversion/assignment foundations are implemented. Remaining list, stage, archive, bulk assignment, and notification routes are still target behavior.
+**Status**: Draft; create/edit, scoped list/search/detail, stage/archive, workload and single/bulk assignment routes are implemented. Assignment transfers related open work and records retryable in-app notification delivery state; remaining assignment UI and verification are pending.
 
 All operations require current authenticated staff identity, organization scope, validation, safe errors, and server-side authorization. Never trust client-supplied actor, org, creator, or role.
 
@@ -13,8 +13,9 @@ All operations require current authenticated staff identity, organization scope,
 | Stage | `PATCH /api/leads/:id/stage` | Stage, required `expected_version`, optional reason; New→Contacted/Lost; Contacted→Consulting/Lost; Consulting→Trial/Lost; Trial→Lost; Lost→New for Managers only. Require reasons entering Lost or reopening Lost. Direct Enrolled requests return 409 `CONVERSION_REQUIRED`; the conversion workflow creates the student and commits Enrolled stage/history/audit together. Commit other stage/history/audit writes atomically. |
 | Archive | `POST /api/leads/:id/archive` | Manager authorization, reject Enrolled leads, soft archive and attributable audit; archived rows remain duplicate-check candidates but are excluded from active views/search. No restore route. |
 | Quick search | `GET /api/leads/search?q=...` | Require trimmed `q` of 2–100 characters; search learner name/phone/email substring only. Apply the same organization/role scope and active-only rule before matching. Return at most 20 newest matches (`created_at DESC, id DESC`), with masked contact fields and the same limited list summary shape; return an empty `data` array for no matches. |
-| Assign | `PATCH /api/leads/:id/assignment` | Assignee/note/version; active same-organization checks; Manager same-team authority, Admin organization-wide authority; atomically transfer open tasks/appointments and record handover/activity/audit. Require a note of at least 10 characters for Enrolled/Lost leads. Notify new owner after commit using retryable notification intents. |
-| Bulk assign | `POST /api/leads/assignments` | Lead IDs, assignee, note and expected versions; maximum 50; same role/team rules; all-or-nothing transfer/conflict; require a 10-character note for any Enrolled/Lost lead; notify after commit using retryable notification intents. |
+| Assignment workload | `GET /api/leads/assignment/workload` | Admins receive active Counselors in their organization; Managers receive active Counselors on their team. Include each Counselor's count of active leads in New, Contacted, Consulting, or Trial. |
+| Assign | `PATCH /api/leads/:id/assignment` | Assignee/note/version; active same-organization checks; Manager same-team authority, Admin organization-wide authority; atomically transfer open tasks and scheduled appointments and record handover/activity/audit. Require a note of at least 10 characters for Enrolled/Lost leads. Queue a retryable in-app notification in the assignment transaction, deliver after commit, and include `notification_delivery` state in the response. |
+| Bulk assign | `POST /api/leads/assignments` | `owner_id`, optional `note`, and `leads` containing 1–50 `{id, expected_version}` entries; same role/team rules; all-or-nothing transfer/conflict; require a 10-character note for any Enrolled/Lost lead; queue and deliver retryable notifications after commit. Return the shared `bulkOperationId`, updated leads, and notification delivery counts. |
 
 ## Error behavior
 
