@@ -11,7 +11,9 @@ export function cookieOptions(config = env) {
 
 export function cookieOrigin(req, _res, next) {
   if (req.get('Origin') !== env.clientOrigin || req.get('X-CSRF-Protection') !== '1') {
-    return next(new HttpError(403, 'Forbidden'));
+    const error = new HttpError(403, 'Forbidden');
+    error.code = 'AUTH_ORIGIN_MISMATCH';
+    return next(error);
   }
   next();
 }

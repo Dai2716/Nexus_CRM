@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; fill-opacity: 0.45; }
+      .modal { fill: #ffffff; rx: 8px; stroke: #e2e8f0; stroke-width: 1; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+      .conflict-box { fill: #fff7ed; stroke: #fed7aa; stroke-width: 1; rx: 6px; }
+      .conflict-item { fill: #ffffff; stroke: #fdba74; stroke-width: 1; rx: 4px; }
+      .primary-btn { fill: #ea580c; rx: 6px; }
+      .primary-btn-text { fill: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .cancel-btn { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; rx: 6px; }
+      .cancel-btn-text { fill: #475569; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; text-anchor: middle; }
+      .text-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .text-bold { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .text-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #334155; }
+    </style>
+  </defs>
+
+  <rect width="960" height="620" class="bg" />
+
+  <!-- Modal Dialog -->
+  <rect x="230" y="100" width="500" height="420" class="modal" />
+
+  <!-- Header -->
+  <text x="260" y="138" class="text-title">Xung đột lịch hẹn: Trùng thời gian (409 Conflict)</text>
+  <text x="700" y="136" font-family="sans-serif" font-size="16" fill="#94a3b8" cursor="pointer">✕</text>
+  <line x1="230" y1="156" x2="730" y2="156" stroke="#f1f5f9" stroke-width="1" />
+
+  <!-- Warning Banner -->
+  <rect x="260" y="172" width="440" height="66" class="conflict-box" />
+  <circle cx="284" cy="205" r="12" fill="#f97316" />
+  <text x="284" y="210" fill="#ffffff" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor: middle;">⚠</text>
+  <text x="308" y="196" class="text-bold" fill="#9a3412">Không thể lưu lịch hẹn do vi phạm quy tắc DEC-09</text>
+  <text x="308" y="216" class="text-body" fill="#c2410c">Cán bộ coi thi hoặc học viên đã có một lịch hẹn khác trong khung giờ này.</text>
+
+  <!-- Conflict Details Card -->
+  <rect x="260" y="254" width="440" height="120" class="conflict-item" />
+  <text x="276" y="278" class="text-bold" fill="#ea580c">Lịch hẹn đang bị trùng lặp:</text>
+  <text x="276" y="300" class="text-body">• <b>Người phụ trách:</b> Mr. David Smith</text>
+  <text x="276" y="322" class="text-body">• <b>Khung giờ đã có:</b> 07/11/2026 từ <b>14:00 đến 15:30</b> (Placement Test cho Lead #L-1082)</text>
+  <text x="276" y="344" class="text-body">• <b>Khung giờ bạn chọn:</b> 07/11/2026 từ <b>14:30 đến 16:00</b> (Trùng 60 phút)</text>
+
+  <!-- Suggestion -->
+  <text x="260" y="400" class="text-body" fill="#475569">💡 <b>Gợi ý:</b> Vui lòng lùi giờ bắt đầu sang sau 15:30 hoặc đổi sang cán bộ coi thi khác.</text>
+
+  <!-- Footer Actions -->
+  <line x1="230" y1="432" x2="730" y2="432" stroke="#f1f5f9" stroke-width="1" />
+  <rect x="420" y="450" width="110" height="38" class="cancel-btn" />
+  <text x="475" y="474" class="cancel-btn-text">Hủy bỏ</text>
+  <rect x="540" y="450" width="160" height="38" class="primary-btn" />
+  <text x="620" y="474" class="primary-btn-text">Chọn khung giờ khác</text>
+</svg>

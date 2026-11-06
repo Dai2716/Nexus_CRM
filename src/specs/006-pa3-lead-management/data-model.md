@@ -1,0 +1,40 @@
+# Data Model: PA3 Lead Management
+
+Proposed logical design; offline schema/vocabulary review is complete in `attention.md`. No live database row counts are asserted.
+
+## Existing entities
+
+### Lead (`leads`)
+
+Current record includes organization, learner contacts, optional guardian contacts, source, one interested course, legacy `status`, lost reason, owner, conversion reference/time, and timestamps. The create-support migration adds `created_by`, `learning_needs`, `notes`, and an optimistic `version`. Reuse `leads.status` for canonical lowercase stage slugs (`new`, `contacted`, `consulting`, `trial`, `enrolled`, `lost`); display title-case labels in the UI. Do not create a parallel canonical stage column. Backfill `qualified`→`consulting`, `trial_scheduled`→`trial`, and `converted`→`enrolled`; existing `new`, `contacted`, and `lost` remain unchanged. The offline schema review covers every status permitted by the baseline constraint; it does not assert live row counts. Add a lead-course relation for multiple interests. Existing converted leads retain their student link. Source review confirms the current conversion handler creates the student and updates the lead within one transaction. Decision: conversion must also write the canonical `enrolled` stage and stage-history event in that student-creation transaction; its required audit write must join that transaction when implemented. Enrolled is terminal.
+
+Allowed transitions: New→Contacted or Lost; Contacted→Consulting or Lost; Consulting→Trial, Enrolled, or Lost; Trial→Enrolled or Lost; Lost→New by Managers only. Entering Lost and reopening Lost require a reason. Enrolled has no outgoing transitions.
+
+### Staff (`users`) and Team (`teams`)
+
+Existing organization-scoped identity and role/team membership. Use current active database identity. Assignees must be active and same-organization. Managers may assign within their own team; Admins may assign across teams within the organization. A lead always has an owner; Manager create flow selects an eligible same-team Counselor, while Counselor-created leads belong to that Counselor.
+
+### Activity and Audit (`activities`, `audit_logs`)
+
+Existing event concepts. Define audit coverage and transaction boundaries for every lead mutation (create, profile edit, stage, archive, assignment, and related-work transfer) before relying on them; response-finish audit middleware is not atomic with lead mutations.
+
+## Proposed additions (implementation design)
+
+- Add `archived_at` and organization-matched `archived_by` fields, retaining the record/history. Migration `0004_lead_lifecycle_courses.sql` also backfills the six schema-permitted legacy stage values and constrains the canonical stage vocabulary.
+- Append-only `lead_stage_history` (`0005_lead_stage_history.sql`): event ID, organization, lead, nullable `from_stage`, `to_stage`, actor, `occurred_at`, optional reason, and request ID. Enforce canonical stages and same-organization lead/actor references; retain events when a lead deletion is attempted, and index by lead/time and actor/time.
+- Append-only `lead_assignment_history` (`0006_lead_assignment_history.sql`): event ID, organization, lead, nullable prior owner (for legacy unassigned rows), required new owner, actor, `occurred_at`, optional note, and nullable bulk operation UUID. Enforce same-organization references and a changed owner; index by lead/time, recipient/time, and bulk operation.
+- `appointments` (`0007_appointments_notification_outbox.sql`): organization-owned lead appointment with required owner, title, scheduled time, and `scheduled`/`completed`/`cancelled` lifecycle. Assignment transfers only scheduled appointments; completed/cancelled history remains unchanged.
+- `notification_outbox` and `notifications` (`0007_appointments_notification_outbox.sql`): assignment intents are inserted in the ownership transaction, then a post-commit worker retries delivery and creates an in-app notification. A unique source-outbox reference makes delivery idempotent; outbox status, attempts, availability, lease, error, and delivered time support retry and operations.
+- `lead_duplicate_confirmations` (`0008_lead_create_support.sql`): store only a hash of a cryptographically random, actor/organization/operation/contact-bound confirmation token, with five-minute expiry and single-use consumption inside the create transaction.
+- Use organization-consistent references and constraints consistent with existing schema patterns.
+- Add `lead_courses(org_id,lead_id,course_id)` so each lead can have multiple interested courses; enforce both lead and course organization references and backfill the existing `interested_course_id`. Keep the legacy column as a compatibility bridge during API rollout.
+- Assignment workload is the Counselor's count of active leads in New, Contacted, Consulting, and Trial. Transfer open tasks and appointments, write handover/activity/audit events, and record notification intents in the approved assignment flow; deliver notifications after commit using a retryable outbox. Bulk operations support up to 50 leads and are all-or-nothing. A handover note of at least 10 characters is required when reassigning Enrolled or Lost leads.
+- Duplicate confirmation uses a single-use token bound to actor, organization, operation, and normalized contact payload; five minutes is the proposed expiry. Phone normalization uses Vietnamese E.164; email is lowercased and trimmed. Exclude the edited lead from its own duplicate candidates.
+
+## Invariants
+
+- Lead and related events stay within one organization.
+- Generic edit cannot mutate owner, stage, archive state, creator, or history.
+- Every committed lead mutation has its required audit record in the same transaction; successful stage/owner changes also commit their required history together. Audit persistence failure rolls back the business mutation and required history. Failed/stale/denied operations leave no partial state.
+- Archived leads are excluded from active views/search but participate in duplicate checks. No restore flow or specialized Admin history view is in scope.
+- Preserve legacy status values and student conversion links during migration to canonical stages; review row counts and exceptional values before applying mappings.

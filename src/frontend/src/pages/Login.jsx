@@ -6,7 +6,7 @@ export default function Login() {
   const { user, login } = useAuth();
   const nav = useNavigate();
   const [email, setEmail] = useState('admin@demo.vn');
-  const [password, setPassword] = useState('123456');
+  const [password, setPassword] = useState('synthetic-demo-password');
   const [error, setError] = useState('');
   if (user) return <Navigate to="/" replace />;
 
