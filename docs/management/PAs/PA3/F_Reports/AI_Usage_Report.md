@@ -106,10 +106,10 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Kha
 | EV-AI-20 | PA3-AI-48 | [Chat transcript](https://chatgpt.com/s/cx_6aed3f498a188191a6834f2b1dd0a2e3) | Vietnamese-default UI localization, English language switching, sidebar and pipeline translations, and overflow fixes. |
 | EV-AI-21 | PA3-AI-49 | Current conversation; Review_Record.md; Prototypes/review-states.html | Review and alignment of PA3 A–D, Changes.md, Review_Record.md, prototype evidence, and Jira evidence index. |
 | EV-AI-22 | PA3-AI-50 | [Chat transcript](https://chatgpt.com/s/cx_6aee886bcba88191bfd328b91d79a124) | Request and preparation of the narrated FG3 script covering UC-LM-01–08. |
-| EV-AI-23 | PA3-AI-51 | [Chat transcript](https://chatgpt.com/s/cx_6aee886bcba88191bfd328b91d79a124) | Demo-seed design, workload and handover fixture updates, database reseeding, and fixture-count review. |
-| EV-AI-24 | PA3-AI-52 | [Chat transcript](https://chatgpt.com/s/cx_6aee886bcba88191bfd328b91d79a124) | Windows launcher requirements, optional seed branching, and documentation alignment. |
-| EV-AI-25 | PA3-AI-53 | Evidence/AI/PA3-AI-53/History/ | Chat history and file updates for F03 prototype links and UC-008 SVG prototype generation. |
-| EV-AI-26 | PA3-AI-54 | [Chat transcript](https://chatgpt.com/s/cx_6aeed1ba224c8191a764a09b3960db49) | Alignment of PA3 report materials to the F03 lead-management specifications. |
+| EV-AI-23 | PA3-AI-50 | [Chat transcript](https://chatgpt.com/s/cx_6aee886bcba88191bfd328b91d79a124) | Demo-seed design, workload and handover fixture updates, database reseeding, and fixture-count review. |
+| EV-AI-24 | PA3-AI-51 | [Chat transcript](https://chatgpt.com/s/cx_6aee886bcba88191bfd328b91d79a124) | Windows launcher requirements, optional seed branching, and documentation alignment. |
+| EV-AI-25 | PA3-AI-52 | Evidence/AI/PA3-AI-53/History/ | Chat history and file updates for F03 prototype links and UC-008 SVG prototype generation. |
+| EV-AI-26 | PA3-AI-53 | [Chat transcript](https://chatgpt.com/s/cx_6aeed1ba224c8191a764a09b3960db49) | Alignment of PA3 report materials to the F03 lead-management specifications. |
 | EV-AI-27 | PA3-AI-54 | [Chat](https://chatgpt.com/s/cx_6aeedf8c946c8191b6a2ab356a75c8db) | Development and revision of the F08 Admissions Dashboard and Reporting use-case specification and SVG/PNG prototypes. |
 | EV-AI-28 | PA3-AI-55 | [Chat](https://chatgpt.com/s/cx_6aeedf8c946c8191b6a2ab356a75c8db) | Development and revision of the F09 AI Email Draft Assistant use-case specification, prototype images, and use-case identifier alignment. |
 | EV-AI-29 | PA3-AI-56 | [Chat](https://chatgpt.com/s/cx_6aeedf5c7e248191b90bf2b20e80df59) | Critical PA3 assessment, clarification of inconsistencies across deliverables, issue-checklist review, and AI Usage Report review. |
