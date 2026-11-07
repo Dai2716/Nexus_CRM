@@ -109,13 +109,18 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Kha
 | EV-AI-24 | PA3-AI-52 | [Chat transcript](https://chatgpt.com/s/cx_6aee886bcba88191bfd328b91d79a124) | Windows launcher requirements, optional seed branching, and documentation alignment. |
 | EV-AI-25 | PA3-AI-53 | Evidence/AI/PA3-AI-53/History/ | Chat history and file updates for F03 prototype links and UC-008 SVG prototype generation. |
 | EV-AI-26 | PA3-AI-54 | [Chat transcript](https://chatgpt.com/s/cx_6aeed1ba224c8191a764a09b3960db49) | Alignment of PA3 report materials to the F03 lead-management specifications. |
-| EV-AI-27 | PA3-AI-59 | Evidence/AI/PA3-AI-04/1.png | Chat history screenshot for establishing F04 and F05 authorship metadata governance and unassigned placeholder remediation. |
-| EV-AI-28 | PA3-AI-60 | Evidence/AI/PA3-AI-04/2.png | Chat history screenshot for reconciling Use Case IDs, file names, and synchronizing Part C Use-Case Model inventory and diagrams. |
-| EV-AI-29 | PA3-AI-61 | Evidence/AI/PA3-AI-04/3.png | Chat history screenshot for delineating catalog management from counselor search and linking SVG prototype assets. |
-| EV-AI-30 | PA3-AI-62 | Evidence/AI/PA3-AI-04/4.png | Chat history screenshot for comprehensive quality, logic, and presentation audit against `UC-XXX_Template.md` and DEC-01–DEC-12. |
-| EV-AI-31 | PA3-AI-63 | Evidence/AI/PA3-AI-04/5.png | Chat history screenshot for organizational role realignment (abolishment of System Admin) and backend invariant logic fixes. |
-| EV-AI-32 | PA3-AI-64 | Evidence/AI/PA3-AI-04/6.png | Chat history screenshot for full Markdown formatting standardization, typo corrections, and POSIX newline compliance. |
-| EV-AI-33 | PA3-AI-65 | Evidence/AI/PA3-AI-04/7.png | Chat history screenshot for final quantitative completeness audit, automated Python verification, and submission readiness evaluation. |
+| EV-AI-27 | PA3-AI-54 | [Chat](https://chatgpt.com/s/cx_6aeedf8c946c8191b6a2ab356a75c8db) | Development and revision of the F08 Admissions Dashboard and Reporting use-case specification and SVG/PNG prototypes. |
+| EV-AI-28 | PA3-AI-55 | [Chat](https://chatgpt.com/s/cx_6aeedf8c946c8191b6a2ab356a75c8db) | Development and revision of the F09 AI Email Draft Assistant use-case specification, prototype images, and use-case identifier alignment. |
+| EV-AI-29 | PA3-AI-56 | [Chat](https://chatgpt.com/s/cx_6aeedf5c7e248191b90bf2b20e80df59) | Critical PA3 assessment, clarification of inconsistencies across deliverables, issue-checklist review, and AI Usage Report review. |
+| EV-AI-30 | PA3-AI-57 | [Chat](https://chatgpt.com/s/cx_6aeee8afa1388191ac11506686149826) | Creation of the PA3 submission template and development, review, and reconciliation of F01/F02 documentation and related model, Vision, and Changes entries. |
+| EV-AI-31 | PA3-AI-58 | [Chat](https://chatgpt.com/s/cx_6aeee8f6280481918cea50cd08d108c3) | Creation and refinement of F01/F02 SVG prototypes, role-specific landing screens, success and exception states, and related viewer and specification references. |
+| EV-AI-32 | PA3-AI-59 | Evidence/AI/PA3-AI-04/1.png | Chat history screenshot for establishing F04 and F05 authorship metadata governance and unassigned placeholder remediation. |
+| EV-AI-33 | PA3-AI-60 | Evidence/AI/PA3-AI-04/2.png | Chat history screenshot for reconciling Use Case IDs, file names, and synchronizing Part C Use-Case Model inventory and diagrams. |
+| EV-AI-34 | PA3-AI-61 | Evidence/AI/PA3-AI-04/3.png | Chat history screenshot for delineating catalog management from counselor search and linking SVG prototype assets. |
+| EV-AI-35 | PA3-AI-62 | Evidence/AI/PA3-AI-04/4.png | Chat history screenshot for comprehensive quality, logic, and presentation audit against `UC-XXX_Template.md` and DEC-01–DEC-12. |
+| EV-AI-36 | PA3-AI-63 | Evidence/AI/PA3-AI-04/5.png | Chat history screenshot for organizational role realignment (abolishment of System Admin) and backend invariant logic fixes. |
+| EV-AI-37 | PA3-AI-64 | Evidence/AI/PA3-AI-04/6.png | Chat history screenshot for full Markdown formatting standardization, typo corrections, and POSIX newline compliance. |
+| EV-AI-38 | PA3-AI-65 | Evidence/AI/PA3-AI-04/7.png | Chat history screenshot for final quantitative completeness audit, automated Python verification, and submission readiness evaluation. |
 
 ## Team validation
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Lam Tuan Khanh
