@@ -2,18 +2,18 @@
 
 **Source**: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), and [contracts/lead-api.md](contracts/lead-api.md).
 
-**Status**: T001–T046 complete; T042–T045 outcomes and the remaining unit-test failure are recorded in [verification.md](verification.md). T047 is deferred until submission preparation by user direction and does not gate implementation completion. Bulk lead import is out of scope.
+**Status**: T001–T046 complete; T042–T045 outcomes and the remaining unit-test failure are recorded in [verification.md](verification.md). T047 is deferred until submission preparation by user direction.
 
 ## How to use this list
 
 - Each task is intended to be completed and reviewed as one step. Tasks that touch separate layers are split into separate items.
-- `UC-LM-01` through `UC-LM-08` identify the use cases supported. `Shared` marks enabling work that supports multiple journeys.
+- `UC-LM-01` through `UC-LM-08` identify the approved use cases. `Shared` marks enabling work that supports multiple journeys.
 - Tasks T001–T007 and T010 are implementation prerequisites; do not start dependent schema/API work until they are agreed and recorded. T008–T009 are traceability and packaging gates and do not block runtime implementation unless they change a use-case ID or flow.
 - Verification and PA3 evidence tasks follow implementation; planning them is not a claim that work or tests have been performed.
 
 ## Phase 1: Resolve requirements and PA3 traceability
 
-- [x] T001 [Shared] Review status vocabulary, schema-defined exceptional values, and conversion-to-Enrolled transaction boundary offline; record evidence and decision in `attention.md` and `data-model.md`. Complete as specification validation; it makes no claim about live row counts.
+- [x] T001 [Shared] Review status vocabulary, schema-defined exceptional values, and class-registration-to-Enrolled transaction boundary offline; record evidence and decision in `attention.md` and `data-model.md`. Complete as specification validation; it makes no claim about live row counts.
 - [x] T002 [UC-LM-05, UC-LM-06, UC-LM-08] Approve the stage transition matrix, Lost/reopen reasons, terminal-stage behavior, and archive eligibility in `attention.md`.
 - [x] T003 [Shared] Specify audit coverage for every committed lead mutation (create, edit, stage, archive, assignment), atomic history/audit events, transaction boundaries, and audit persistence failure behavior in `data-model.md` and `contracts/lead-api.md`.
 - [x] T004 [UC-LM-01, UC-LM-04] Specify contact normalization and privacy-safe duplicate confirmation/retry behavior, including archived leads and shared-guardian matches, in `contracts/lead-api.md`.
@@ -21,7 +21,7 @@
 - [x] T006 [UC-LM-08] Specify single/bulk assignment payloads, max-50 atomicity, version/conflict behavior, and handover note rules in `contracts/lead-api.md`.
 - [x] T007 [UC-LM-02, UC-LM-03, UC-LM-07] Finalize list/search scope, filter semantics, pagination/count behavior, and contact masking in `contracts/lead-api.md`.
 - [x] T008 [UC-LM-01–08] Map each acceptance scenario and feature requirement to its Part D use case and draft the Vision FR crosswalk in `spec.md`, the PA3 Vision document, and Part C artifacts.
-- [x] T009 [UC-LM-01–08] Accept editable SVG prototypes as Part D evidence by user decision; verified all 33 local Part D markdown prototype/source links, added the English UC-LM-08 translation, and linked all UC-LM-08 screens in the viewer.
+- [x] T009 [UC-LM-01–08] Use PNG prototype files as Part D evidence; verified all 33 local Part D markdown prototype/source links, added the English UC-LM-08 translation, and linked all UC-LM-08 screens in the viewer.
 - [x] T010 [Shared] Review migration conventions and existing appointment/notification/task schemas; record the final implementation prerequisites in `attention.md`.
 
 ## Phase 2: Persistence and domain foundation
@@ -36,7 +36,7 @@
 
 ## Phase 3: Lead create and edit (UC-LM-01, UC-LM-04)
 
-- [x] T018 [UC-LM-01] Implement create validation, required owner policy, multi-course persistence, initial stage history, audit, and transactional save in CRM services.
+- [x] T018 [UC-LM-01] Implement create validation, optional owner policy for Managers, multi-course persistence, initial stage history, audit, and transactional save in CRM services.
 - [x] T019 [UC-LM-01] Add the create API handler and safe duplicate-confirmation response in `src/backend/src/modules/crm/` while keeping trusted actor/org data server-derived.
 - [x] T020 [UC-LM-04] Implement allowlisted profile/context edits, contact-change duplicate checks, and audit; prevent generic edits from changing owner, stage, archive, creator, or history.
 - [x] T021 [UC-LM-04] Add the edit API handler and documented validation/conflict/error responses in `src/backend/src/modules/crm/`.
@@ -61,7 +61,7 @@
 
 ## Phase 6: Assignment and handover (UC-LM-08)
 
-- [x] T034 [UC-LM-08] Implement eligible-assignee and role/team/org authorization checks for Admin, Manager, and Counselor in CRM services.
+- [x] T034 [UC-LM-08] Implement eligible-assignee and role/team/org authorization checks for Manager and Counselor in CRM services; deny Admin access to Lead APIs.
 - [x] T035 [UC-LM-08] Implement workload calculation using the approved definition and expose it through the assignment API.
 - [x] T036 [UC-LM-08] Implement atomic single assignment with stale-version checks, handover note/history, and required audit writes.
 - [x] T037 [UC-LM-08] Implement all-or-nothing bulk assignment for up to 50 leads with per-lead version checks and one bulk operation identifier.
@@ -72,12 +72,12 @@
 
 ## Phase 7: Verification and PA3 handoff
 
-- [x] T042 [UC-LM-01–08] Verify each use case's basic/alternate flows, role boundaries, organization isolation, persistence, and error behavior; record actual outcomes and environment. API journeys and frontend compilation are verified; a backend shutdown unit test remains failing. See [verification.md](verification.md).
+- [x] T042 [UC-LM-01–08] Verify each implemented use case's basic/alternate flows, role boundaries, organization isolation, persistence, and error behavior; record actual outcomes and environment. API journeys and frontend compilation are verified; a backend shutdown unit test remains failing. See [verification.md](verification.md).
 - [x] T043 [UC-LM-01, UC-LM-02] Measure create/list performance against SC-002 under documented dataset and environment conditions; 25-sample p95 was 28.82 ms for create and 20.53 ms for list at 1,000 active leads. See [verification.md](verification.md) and `src/backend/scripts/benchmark-leads.js`.
 - [x] T044 [UC-LM-08] Measure bulk-50 assignment against SC-005 under documented load conditions; 10 sequential requests completed with 620.53 ms p95 at 1,000 background leads. See [verification.md](verification.md) and `src/backend/scripts/benchmark-bulk-assignment.js`.
 - [x] T045 [UC-LM-01–08] Capture genuine runtime and persistence evidence for the Lead Management functional group; measured bulk-operation evidence is stored in `docs/management/PAs/PA3/E_Implementation/Evidence/bulk-assignment-benchmark.json`, with API acceptance outcomes in [verification.md](verification.md).
-- [x] T046 [UC-LM-01–08] Complete Part E implementation and Spec Kit artifact indexes with the Lead Management group, UC IDs, source paths, stack, and verified evidence links in `docs/management/PAs/PA3/E_Implementation/`.
-- [ ] T047 [Shared] **Deferred until submission preparation by user direction.** At that stage, complete the demo link and source-packaging checklist from verified team work; PA3-AI-42 is logged, but weekly meeting, Jira, demo, team-review, PDF, and final-archive evidence are not yet supplied. See `docs/management/PAs/PA3/E_Implementation/README.md` and `docs/management/PAs/PA3/F_Reports/`.
+- [x] T046 [UC-LM-01–08] Update Part E implementation and Spec Kit artifact indexes with the implemented Lead Management use cases, source paths, stack, and verified evidence links in `docs/management/PAs/PA3/E_Implementation/`.
+- [ ] T047 [Shared] **Deferred until submission preparation by user direction.** At that stage, complete the demo link and source-packaging checklist from verified team work; PA3-AI-42 is logged, but weekly meeting, Jira, demo, team-review, PDF, and final-archive evidence are not yet supplied. See the [Project Plan](../../../docs/management/PAs/PA3/A_Project_Plan/Project_Plan.md), [AI Usage Report](../../../docs/management/PAs/PA3/F_Reports/AI_Usage_Report.md), and [Jira evidence index](../../../docs/management/PAs/PA3/Submission_Evidence/Jira_Evidence_Index.md).
 
 ## Dependency order
 

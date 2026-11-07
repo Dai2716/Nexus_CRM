@@ -1,8 +1,7 @@
 import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { HttpError } from '../../utils/errors.js';
-import { scopeClause } from '../../utils/scope.js';
-import { LEAD_STAGES } from './lead-policy.js';
+import { LEAD_STAGES, leadReadScopeClause } from './lead-policy.js';
 
 const SOURCES = ['Walk-in','Referral','Facebook','Website','Phone Call','Other'];
 const uuid = z.string().uuid();
@@ -38,7 +37,7 @@ export function parseLeadListQuery(user, raw = {}) {
   if (raw.source !== undefined && !SOURCES.includes(raw.source)) throw new HttpError(400, 'Unsupported lead source');
   if (raw.ownerId !== undefined) {
     if (user.role !== 'manager') throw new HttpError(400, 'Owner filtering is only available to Managers');
-    if (!uuid.safeParse(raw.ownerId).success) throw new HttpError(400, 'Invalid owner identifier');
+    if (raw.ownerId !== 'unassigned' && !uuid.safeParse(raw.ownerId).success) throw new HttpError(400, 'Invalid owner identifier');
   }
 
   const createdFrom = parseDate(raw.createdFrom, 'createdFrom');
@@ -71,7 +70,7 @@ function appendFilter(filters, params, sql, value) {
 function buildLeadListWhere(user, filters) {
   const params = [user.orgId];
   const clauses = ['l.org_id=$1', 'l.archived_at IS NULL'];
-  const scope = scopeClause(user, 'l.owner_id', params.length + 1);
+  const scope = leadReadScopeClause(user, 'l.owner_id', params.length + 1);
   if (scope.clause) {
     clauses.push(scope.clause);
     params.push(...scope.params);
@@ -92,7 +91,8 @@ function buildLeadListWhere(user, filters) {
   }
   if (filters.stage) appendFilter(clauses, params, 'l.status=?', filters.stage);
   if (filters.source) appendFilter(clauses, params, 'l.source=?', filters.source);
-  if (filters.ownerId) appendFilter(clauses, params, 'l.owner_id=?::uuid', filters.ownerId);
+  if (filters.ownerId === 'unassigned') clauses.push('l.owner_id IS NULL');
+  else if (filters.ownerId) appendFilter(clauses, params, 'l.owner_id=?::uuid', filters.ownerId);
   if (filters.createdFrom) appendFilter(clauses, params, "l.created_at >= (?::date::timestamp AT TIME ZONE 'UTC')", filters.createdFrom);
   if (filters.createdTo) appendFilter(clauses, params, "l.created_at < (((?::date + 1)::timestamp) AT TIME ZONE 'UTC')", filters.createdTo);
   return { where: clauses.join(' AND '), params };
@@ -105,8 +105,9 @@ export async function listActiveLeads(user, rawQuery = {}) {
     const offset = (filters.page - 1) * filters.limit;
     const pageParams = [...params, filters.limit, offset];
     const { rows } = await client.query(`SELECT l.id,l.full_name,l.phone,l.email,l.source,l.status,
-      l.owner_id,l.created_at,l.updated_at,l.version
-      FROM leads l WHERE ${where} ORDER BY l.created_at DESC,l.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, pageParams);
+      l.owner_id,owner.full_name AS owner_name,l.created_at,l.updated_at,l.version
+      FROM leads l LEFT JOIN users owner ON owner.id=l.owner_id AND owner.org_id=l.org_id
+      WHERE ${where} ORDER BY l.created_at DESC,l.id DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`, pageParams);
     const { rows: [{ total }] } = await client.query(`SELECT count(*)::int AS total FROM leads l WHERE ${where}`, params);
     return {
       data: rows.map((lead) => ({ ...lead, phone: maskLeadPhone(lead.phone), email: maskLeadEmail(lead.email) })),

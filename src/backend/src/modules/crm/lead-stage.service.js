@@ -24,9 +24,9 @@ export async function changeLeadStage(actor, leadId, rawInput, { requestId, ip }
     assertExpectedVersion(input.expected_version, lead.version);
     assertStageTransition(lead.status, input.stage, { role: actor.role, reason: input.reason });
 
-    // Enrolled means a student was successfully created; conversion owns that transaction boundary.
+    // Enrolled requires a successful class registration; direct pipeline changes are blocked.
     if (input.stage === 'enrolled') {
-      throw new HttpError(409, 'Use the lead conversion workflow to enroll this lead', { code: 'CONVERSION_REQUIRED' });
+      throw new HttpError(409, 'Register the converted Student in a class intake to enroll this Lead', { code: 'CLASS_REGISTRATION_REQUIRED' });
     }
 
     const lostReason = input.stage === 'lost' ? input.reason.trim() :

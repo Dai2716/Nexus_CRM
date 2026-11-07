@@ -4,7 +4,7 @@ This feature contains design artifacts only. There is no implementation quicksta
 
 ## Review sequence
 
-1. Review [spec.md](spec.md) and confirm eight use cases and bulk-import exclusion.
+1. Review [spec.md](spec.md) and confirm the eight use cases and manual Lead-intake scope.
 2. Resolve all open items in [attention.md](attention.md).
 3. Review [research.md](research.md), [data-model.md](data-model.md), and [contracts/lead-api.md](contracts/lead-api.md) against approved decisions/current migrations.
 4. Reconcile PA3 Part C inventory/diagram/FR crosswalk, Part D specifications, and prototype/screenshot evidence.

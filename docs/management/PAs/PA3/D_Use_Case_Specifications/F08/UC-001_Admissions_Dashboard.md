@@ -1,5 +1,7 @@
 # Use-Case Specification: UC-001 — Admissions Dashboard
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
 
 | Field | Value |
 |---|---|
@@ -10,13 +12,13 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 | Related functional requirements | FR-038 — Role-scoped admissions reports |
 
 ## 1. Brief description
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 
 This use case allows the Admissions Manager and Admissions Counselor to view admissions reports within their authorized scope. The Manager can view consolidated reports within the Manager’s authorized team scope or individual reports for Counselors in that scope. Counselors can view reports on their own assigned leads, follow-up tasks, and admissions results, as well as general information about classes across the center, including the associated course, class schedule, start date, status, capacity, and available seats. Period-based metrics use the selected date range; lead-stage distribution and class capacity show the current snapshot. These reports support progress tracking and admissions performance evaluation.
 
 ## 2. Actors
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Primary actors:**
   - **Admissions Manager:** Views consolidated reports within the Manager’s authorized team scope or individual reports for Counselors in that scope to monitor progress, evaluate admissions results, and coordinate counseling activities.
@@ -24,7 +26,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 
 - **Supporting actors / external systems:** None. This use case uses existing data within the CRM system.
 ## 3. Preconditions
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. The user is authenticated with an active account and has a valid session.
 2. The user holds one of the following roles with the corresponding access scope:
@@ -32,12 +34,12 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
    - **Admissions Counselor:** Can view reports on their own assigned leads, follow-up tasks, and admissions results. Can also view general class information across the center, including the associated course, class schedule, start date, status, capacity, and available seats. This use case does not provide access to other Counselors' reports, student lists, or students' personal information.
 
 ## 4. Trigger
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 The user selects **Dashboard** from the navigation menu to open the admissions reporting screen.
 
 ## 5. Basic flow — main success scenario
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 
 1. **Actor:** Selects **Dashboard** from the navigation menu.
@@ -71,10 +73,10 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 10. **Actor:** May change the filters and click **View Report** again, or select another report.
 
 ## 6. Alternative Flows and Exceptions
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### 6.1 View the Table Only
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 8.
 1. **Actor:** Does not select **View Chart**.
@@ -82,7 +84,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** The user may change the filters, select another report, or end the use case.
 
 ### 6.2 Invalid Filters
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects missing or invalid filter values.
@@ -95,7 +97,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to basic flow step 6. No new report results are generated until the filters are valid.
 
 ### 6.3 No Matching Data
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 7.
 1. **System:** Finds no data within the user's authorized scope that matches the selected conditions.
@@ -104,7 +106,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to basic flow step 5 or step 3.
 
 ### 6.4 Expired or Invalid Session
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Any step that involves a data access request.
 1. **System:** Detects that the user's session has expired or is invalid.
@@ -113,7 +115,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** The use case ends. Reauthentication is handled by F01.
 
 ### 6.5 Deactivated Account
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Any step that involves a data access request.
 1. **System:** Detects that the user's account has been deactivated.
@@ -122,7 +124,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** The use case ends. Account status management is handled by F01–F02.
 
 ### 6.6 Access Outside the Authorized Scope
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6, or a chart data request at step 9.
 1. **System:** Detects a request for data outside the user's authorized scope, such as a Counselor requesting another Counselor's report.
@@ -131,7 +133,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to basic flow step 3.
 
 ### 6.7 Report Loading Failure
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow steps 6–7.
 1. **System:** Cannot complete the report loading process.
@@ -143,7 +145,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to basic flow step 6. If the user does not retry, they may select another report or end the use case.
 
 ### 6.8 Chart Display Failure
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 9.
 1. **System:** Cannot display the chart.
@@ -153,33 +155,33 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to basic flow step 8 or continues from step 10.
 
 ## 7. Postconditions
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### Success guarantee
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - The requested report is displayed as a table and, if selected, a chart, using the applied filters and the user's authorized data scope.
 - Viewing reports, applying filters, and switching between table and chart views do not modify lead, task, class, or enrollment records.
 
 ### Minimal guarantee / failure outcome
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - Lead, task, class, and enrollment records remain unchanged if the use case fails or is cancelled.
 - No data outside the user's authorized scope is disclosed.
 
 ## 8. Special requirements
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 This is the target F08 specification approved through stakeholder discussion. Existing backend code is not evidence that these requirements are already implemented. F08 is read-only and does not handle payments, revenue, lead editing, task editing, or student-level class rosters.
 
 ### 8.1 Access control
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **F08-SR-01:** Only two roles apply: Manager and Counselor. A Manager may report only within the authorized management scope, including individual Counselors in that scope. A Counselor may report only on their own work and access shared general class information. No Admin role is part of this use case.
 - **F08-SR-02:** Validate the active account, session, and data scope on every report request, including chart requests. Apply scope before aggregation; hiding controls alone is insufficient. No student roster, personal student information, or other Counselors' results may appear in a Counselor's reports.
 
 ### 8.2 Time, ownership, and calculation rules
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **F08-SR-03:** Display and interpret dates in `Asia/Ho_Chi_Minh` (GMT+7). A selected start/end date includes both local calendar dates and is queried as `[start of start date, start of day after end date)`. Display the applied filters and report update time. Historical event counts and current snapshots must be labeled distinctly.
 - **F08-SR-04:** A lead is successful when it reaches **Enrolled**; payment is handled outside the system. Count distinct lead IDs reaching Enrolled in the selected period, using the Enrolled transition time rather than lead creation time. Enrollment cancellation does not remove this historical success or revert the terminal lead stage.
@@ -193,7 +195,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 | Lost reasons | Lost transition time in selected period | Reason; event count; percentage of scoped Lost events. A reopened lead lost again is another event. | Event count by reason |
 | Counselor workload | Current owner; Manager: All or one Counselor | Counselor; assigned lead count. In individual detail, stage counts may be shown. Unassigned leads are not credited to a Counselor. | Assigned leads by Counselor |
 | Counselor admissions outcomes | Enrolled event time; Manager: All or one Counselor | Counselor; distinct successful leads, credited to the owner at the event | Successful leads by Counselor |
-| Counselor tasks | Due date in selected period; Manager: All or one Counselor | Counselor; total; completed; incomplete; overdue. Evaluate task status and assignee at report time. Overdue = incomplete AND due time < report time; overdue is a subset of incomplete. Tasks without a due date do not belong to this date-based report. | Completed / incomplete by Counselor; single-person status counts |
+| Counselor tasks | Due date in selected period; Manager: All or one Counselor | Counselor; total; completed; incomplete; overdue. Evaluate task status and assignee at report time. Overdue = Task status `todo` AND due time < report time; `doing`, `done`, `closed`, and `cancelled` Tasks are excluded. Overdue is a subset of incomplete work. Tasks without a due date do not belong to this date-based report. | Completed / incomplete by Counselor; single-person status counts |
 | Registrations by course/class | Registration creation time in selected period; optional course | Course; class; count of registrations that are active at report time. Exclude cancellations. Count registrations rather than distinct leads. | Active registrations created in period by course/class |
 | Class capacity / information | Current snapshot; course and class status, including All | Class code/name; course; schedule; start date; status; capacity; occupied; available; occupancy %. Occupied = active registrations; available = capacity − occupied; occupancy % = occupied / capacity × 100. | Occupied / available seats by class |
 
@@ -201,14 +203,14 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **F08-SR-07:** A valid aggregate value of zero is not a loading error. Distinguish an empty underlying dataset from zero successes within an existing dataset. When no eligible chart dataset exists, do not offer View Chart. The explicit zero-cohort conversion result may still be displayed as a table with its explanation.
 
 ### 8.3 Presentation and failure handling
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **F08-SR-08:** Opening Dashboard shows role-appropriate report choices, not a combined automatically loaded report. Results load only after View Report. Display tables first; View Chart is optional and uses the same applied filters, data snapshot, and access scope. Returning to the table must not silently change the data. Counselor pages do not offer other Counselor choices.
 - **F08-SR-09:** Preserve filter inputs after validation or loading failures. Display actionable field or report errors from section 6. Do not present stale results as if they match newly selected filters. Report/chart failures do not mutate CRM records or expose SQL, credentials, tokens, or internal stack traces.
 - **F08-SR-10:** Match the supplied F06/F07 prototype style: `#f8fafc` background, white cards, `#e2e8f0` borders, `#4f46e5` primary actions, Segoe UI/sans-serif text, and rounded controls. Provide the UI prototypes as PNG images. Prototype values are illustrative fixtures, not claims about real center data.
 
 ## 9. Extension points and related use cases
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 No additional formal `include` or `extend` relationship is introduced here. Authentication is a precondition; the following are data and access dependencies, not workflows that F08 executes again.
 
@@ -222,7 +224,7 @@ No additional formal `include` or `extend` relationship is introduced here. Auth
 | Data dependency | Steps 6–7 | F07 / UC-002 — Enroll Class Intake; F07 / UC-003 — Cancel Class Registration | Provides active registration and cancellation data for registration and capacity counts. |
 
 ## 10. UI prototype evidence
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 PNG UI prototype images in Huy’s established visual style. Values are illustrative; no live AI or SQL execution is claimed. Related alternate states share an evidence page to avoid duplicate images. Open each PNG at full size to inspect its panels.
 
@@ -277,10 +279,10 @@ PNG UI prototype images in Huy’s established visual style. Values are illustra
 ![UI-15 — Chart failure retaining the table](../Prototypes/F08/UC-001/UI-15_Chart-Failure-Retaining-Table.png)
 
 ## 11. Open questions / glossary
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### 11.1 Glossary
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | Term | Definition |
 |---|---|

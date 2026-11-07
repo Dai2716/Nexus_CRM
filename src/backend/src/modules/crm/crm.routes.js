@@ -6,7 +6,6 @@ import { authorize } from '../../middleware/auth.js';
 import { appendAudit, auditable } from '../../middleware/audit.js';
 import { scopeClause } from '../../utils/scope.js';
 import { makeCrud, crudRouter } from '../../utils/crud.js';
-import { appendLeadStageHistory } from './lead-history.js';
 import { createLead, updateLead } from './lead.service.js';
 import { getLeadDetail } from './lead-detail.service.js';
 import { listActiveLeads } from './lead-list.service.js';
@@ -14,7 +13,8 @@ import { quickSearchLeads } from './lead-search.service.js';
 import { changeLeadStage } from './lead-stage.service.js';
 import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
-import { assertStageTransition } from './lead-policy.js';
+import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
+import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
 
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
@@ -63,6 +63,30 @@ const leadCrud = makeCrud({
 });
 const legacyLeadRoutes = crudRouter(leadCrud, { entity: 'lead' });
 export const leadsRouter = Router();
+leadsRouter.use(authorize('counselor','manager'));
+
+export const classIntakesRouter = Router();
+classIntakesRouter.use(authorize('counselor','manager'));
+classIntakesRouter.get('/', ah(async (req, res) => {
+  res.json(await listClassIntakes(req.user, req.query));
+}));
+classIntakesRouter.post('/', authorize('manager'), ah(async (req, res) => {
+  const intake = await createClassIntake(req.user, req.body, { ip: req.ip });
+  res.status(201).json(intake);
+}));
+classIntakesRouter.patch('/:id', authorize('manager'), ah(async (req, res) => {
+  res.json(await updateClassIntake(req.user, req.params.id, req.body, { ip: req.ip }));
+}));
+classIntakesRouter.delete('/:id', (_req, res) => res.status(405).json({ code: 'METHOD_NOT_ALLOWED', message: 'Class intakes are closed, not deleted' }));
+
+export const registrationsRouter = Router();
+registrationsRouter.use(authorize('counselor','manager'));
+registrationsRouter.get('/', ah(async (req, res) => {
+  res.json(await listStudentRegistrations(req.user, req.query));
+}));
+registrationsRouter.patch('/:id/cancel', authorize('manager'), ah(async (req, res) => {
+  res.json(await cancelClassRegistration(req.user, req.params.id, req.body, { ip: req.ip }));
+}));
 
 leadsRouter.get('/', ah(async (req, res) => {
   res.json(await listActiveLeads(req.user, req.query));
@@ -84,11 +108,11 @@ leadsRouter.get('/search', ah(async (req, res) => {
   res.json(await quickSearchLeads(req.user, req.query));
 }));
 
-leadsRouter.get('/assignment/workload', authorize('admin', 'manager'), ah(async (req, res) => {
+leadsRouter.get('/assignment/workload', authorize('manager'), ah(async (req, res) => {
   res.json(await getAssignmentWorkload(req.user));
 }));
 
-leadsRouter.post('/assignments', authorize('admin', 'manager'), ah(async (req, res) => {
+leadsRouter.post('/assignments', authorize('manager'), ah(async (req, res) => {
   res.json(await bulkAssignLeads(req.user, req.body, { requestId: req.requestId, ip: req.ip }));
 }));
 
@@ -122,44 +146,89 @@ leadsRouter.post('/:id/archive', authorize('manager'), ah(async (req, res) => {
 leadsRouter.delete('/:id', (_req, res) => res.status(405).json({ code: 'METHOD_NOT_ALLOWED', message: 'Leads are archived, not deleted' }));
 leadsRouter.use(legacyLeadRoutes);
 
-// Chuyển lead -> học viên chính thức (tạo student + guardian, đánh dấu lead 'converted')
+// Convert the Lead to a Student; class registration owns the later Enrolled stage transition.
 leadsRouter.post('/:id/convert', ah(async (req, res) => {
+  const body = z.object({
+    student: z.object({
+      full_name: z.string().trim().min(1).max(200),
+      dob: z.string().date().nullable().optional(),
+      phone: z.string().trim().max(40).nullable().optional(),
+      email: z.string().trim().email().max(320).nullable().optional(),
+    }).strict(),
+    guardian: z.object({
+      full_name: z.string().trim().max(200).nullable().optional(),
+      relationship: z.string().trim().max(80).nullable().optional(),
+      phone: z.string().trim().max(40).nullable().optional(),
+      email: z.string().trim().email().max(320).nullable().optional(),
+    }).strict().optional(),
+  }).strict().parse(req.body);
+  const studentPhone = normalizeVietnamesePhone(body.student.phone, 'student.phone');
+  const studentEmail = normalizeEmail(body.student.email);
+  const guardianName = body.guardian?.full_name?.trim() || null;
+  const guardianPhone = normalizeVietnamesePhone(body.guardian?.phone, 'guardian.phone');
+  const guardianEmail = normalizeEmail(body.guardian?.email);
+  if ((guardianPhone || guardianEmail || body.guardian?.relationship) && !guardianName) {
+    throw new HttpError(400, 'Guardian name is required when guardian details are provided', {
+      fieldErrors: { 'guardian.full_name': ['Enter the guardian name'] },
+    });
+  }
   const result = await tx(async (c) => {
     const scope = scopeClause(req.user, 'l.owner_id', 3);
     const { rows: [lead] } = await c.query(`SELECT l.* FROM leads l
-      WHERE l.id=$1 AND l.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
+      WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
     [req.params.id, req.user.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
-    assertStageTransition(lead.status, 'enrolled', { role: req.user.role });
-    const { rows: [s] } = await c.query(
+    if (lead.converted_student_id) throw new HttpError(409, 'This Lead has already been converted to a Student', { code: 'LEAD_ALREADY_CONVERTED' });
+    if (!['consulting','trial'].includes(lead.status)) throw new HttpError(409, 'Only a Consulting or Trial Lead can be converted to a Student', { code: 'LEAD_NOT_READY_FOR_CONVERSION' });
+    const { rows: [student] } = await c.query(
       `INSERT INTO students(org_id,full_name,dob,phone,email,owner_id) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-      [lead.org_id, lead.full_name, lead.dob, lead.phone, lead.email, lead.owner_id]);
-    if (lead.guardian_name) {
-      const { rows: [g] } = await c.query(
-        `INSERT INTO guardians(org_id,full_name,phone,email) VALUES ($1,$2,$3,$4) RETURNING id`,
-        [lead.org_id, lead.guardian_name, lead.guardian_phone, lead.guardian_email]);
-      await c.query(`INSERT INTO student_guardians(student_id,guardian_id,is_primary) VALUES ($1,$2,true)`, [s.id, g.id]);
+      [lead.org_id, body.student.full_name, body.student.dob || null, studentPhone, studentEmail, lead.owner_id]);
+    if (guardianName) {
+      if (guardianPhone) await c.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [`${lead.org_id}:guardian-phone:${guardianPhone}`]);
+      let guardian;
+      if (guardianPhone) {
+        const { rows: [existing] } = await c.query(`SELECT id FROM guardians
+          WHERE org_id=$1 AND CASE
+            WHEN regexp_replace(COALESCE(phone,''),'[^0-9+]','','g') ~ '^\\+84[0-9]{9}$'
+              THEN regexp_replace(COALESCE(phone,''),'[^0-9+]','','g')
+            WHEN regexp_replace(COALESCE(phone,''),'[^0-9+]','','g') ~ '^84[0-9]{9}$'
+              THEN '+' || regexp_replace(COALESCE(phone,''),'[^0-9+]','','g')
+            WHEN regexp_replace(COALESCE(phone,''),'[^0-9+]','','g') ~ '^0[0-9]{9}$'
+              THEN '+84' || substring(regexp_replace(COALESCE(phone,''),'[^0-9+]','','g') from 2)
+            ELSE NULL END=$2 LIMIT 1 FOR UPDATE`,
+        [lead.org_id, guardianPhone]);
+        guardian = existing;
+      }
+      if (!guardian) {
+        const { rows: [created] } = await c.query(
+          `INSERT INTO guardians(org_id,full_name,phone,email) VALUES ($1,$2,$3,$4) RETURNING id`,
+          [lead.org_id, guardianName, guardianPhone, guardianEmail]);
+        guardian = created;
+      }
+      await c.query(`INSERT INTO student_guardians(student_id,guardian_id,relationship,is_primary) VALUES ($1,$2,$3,true)`,
+        [student.id, guardian.id, body.guardian.relationship?.trim() || null]);
     }
-    await c.query(`UPDATE leads SET status='enrolled', converted_student_id=$1, converted_at=now(), updated_at=now(), version=version+1 WHERE id=$2`, [s.id, lead.id]);
-    await appendLeadStageHistory(c, {
-      orgId: req.user.orgId, leadId: lead.id, fromStage: lead.status, toStage: 'enrolled',
-      actorId: req.user.id, requestId: req.requestId,
-    });
+    await c.query(`UPDATE leads SET converted_student_id=$1,converted_at=now(),updated_at=now(),version=version+1 WHERE id=$2`, [student.id, lead.id]);
     await appendAudit(c, {
       orgId: req.user.orgId, actorId: req.user.id, action: 'convert', entityType: 'lead', entityId: lead.id, ip: req.ip,
-      changes: { fromStage: lead.status, toStage: 'enrolled', studentId: s.id },
+      changes: { studentId: student.id, pipelineStageUnchanged: lead.status },
     });
-    return { student: s };
+    return { student, leadId: lead.id, stage: lead.status };
   });
-  res.status(201).json(result.student);
+  res.status(201).json(result);
+}));
+
+leadsRouter.post('/:id/registrations', ah(async (req, res) => {
+  const result = await enrollLeadInClass(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip });
+  res.status(201).json(result);
 }));
 
 // Keep the earlier /assign URL working while the contract uses /assignment.
 const assignLeadHandler = ah(async (req, res) => {
   res.json(await assignLead(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip }));
 });
-leadsRouter.patch('/:id/assignment', authorize('admin', 'manager'), assignLeadHandler);
-leadsRouter.patch('/:id/assign', authorize('admin', 'manager'), assignLeadHandler);
+leadsRouter.patch('/:id/assignment', authorize('manager'), assignLeadHandler);
+leadsRouter.patch('/:id/assign', authorize('manager'), assignLeadHandler);
 
 /* ---------- Enrollment Pipeline ---------- */
 export const stagesRouter = crudRouter(
