@@ -1,105 +1,174 @@
-# Kịch bản demo FG3 — Lead Management & Handover
+# Kịch bản Demo FG3 — Lead Management & Handover (Vừa đọc vừa thao tác)
 
-**Mục tiêu:** Trình diễn trọn vẹn 8 use case UC-LM-01–08 trên ứng dụng Nexus CRM, có lời thuyết minh và kiểm tra kết quả trên giao diện.  
-**Thời lượng gợi ý:** 8–10 phút.  
-**Người trình bày:** [Tên người trình bày] · **Môi trường:** [URL/môi trường demo] · **Tài khoản:** Counselor, Manager.
+> **Hướng dẫn sử dụng:** Kịch bản này được thiết kế theo dạng **lời thoại liền mạch**. Bạn không cần học thuộc trước hay nhìn qua lại giữa hai cột thao tác/lời nói. Chỉ cần bật phần mềm quay màn hình, vừa đọc to từng câu từng chữ theo thứ tự từ trên xuống dưới, vừa dùng chuột click và gõ phím theo đúng nội dung bạn đang nói.
 
-## Chuẩn bị trước khi ghi hình
+---
 
-- Dùng bộ dữ liệu tổng hợp do backend seed tạo ra (hướng dẫn tại [README backend](../../../../../src/backend/README.md#demo-data-seeding)). Tài khoản: `manager@demo.vn`, `tvv@demo.vn`, `tvv2@demo.vn` (hai Counselor cùng team); mật khẩu demo được ghi trong README backend.
-- Bộ seed có lead ở các trạng thái New, Contacted, Consulting, Lost, Enrolled; một lead chưa phân công; hai Counselor có workload khác nhau; lead Nguyen Minh An có task đang mở và lịch hẹn sắp tới để thử chuyển giao.
-- Tạo lead mới **Nguyen Bao Demo**, số `+84900000007`, email `nguyen.bao.demo@example.test`, nguồn Facebook và ghi chú nhu cầu học IELTS. Tránh dùng thông tin liên hệ thật.
-- Chuẩn bị nội dung cập nhật ghi chú “Ưu tiên gọi buổi tối”; stage chuyển từ New sang Contacted; lý do Lost mẫu “Chưa phù hợp thời điểm”.
-- Nếu demo duplicate, dùng số/email đã có trong môi trường demo và chỉ xác nhận khi sẵn sàng tạo bản ghi trùng. Không bắt buộc demo nhánh này để hoàn tất use case chính.
-- Mở sẵn ứng dụng ở trang Leads. Đóng các tab/thông báo không liên quan.
+## 🛠️ Chuẩn bị 1 phút trước khi bấm quay
 
-## Mở đầu (20 giây)
+1. **Dữ liệu sạch:** Đã chạy seed dữ liệu mẫu (hoặc chạy `npm run db:seed:reset` ở thư mục backend).
+2. **Đăng nhập sẵn:** Mở trình duyệt, đăng nhập tài khoản Manager:
+   - Email: `manager@demo.vn`
+   - Mật khẩu: `demo123456`
+3. **Mở sẵn màn hình:** Mở sẵn trang danh sách **Leads** (`http://localhost:5173/leads`). Đóng các tab hoặc thông báo không cần thiết.
+4. **Bật quay màn hình** và bắt đầu đọc từ phần dưới đây!
 
-**Thao tác:** Hiển thị trang Leads.
+---
 
-**Thuyết minh:** “Xin chào, đây là phần demo FG3 — Lead Management & Handover của Nexus CRM. Nhóm chức năng hỗ trợ tiếp nhận lead, tra cứu và cập nhật hồ sơ, theo dõi pipeline, lưu trữ lead, tìm nhanh và bàn giao người phụ trách. Tôi sẽ lần lượt trình diễn đủ tám use case trên ứng dụng.”
+## 🎙️ NỘI DUNG QUAY DEMO
 
-## UC-LM-01 — Tạo lead (Create Lead) · 1 phút
+### Mở đầu
 
-**Thao tác:** Nhấn **Create lead**. Nhập Nguyen Bao Demo và thông tin liên hệ mẫu ở phần chuẩn bị, chọn nguồn Facebook; điền nhu cầu học IELTS và ghi chú nếu cần. Nhấn **Create lead**. Nếu cảnh báo liên hệ trùng xuất hiện, dừng lại giải thích; chỉ xác nhận nếu đó là dữ liệu demo đã chuẩn bị. Xác nhận bản ghi mới xuất hiện trong danh sách.
+Xin chào thầy cô và các bạn, hôm nay mình xin phép demo nhóm chức năng **FG3 — Quản lý Lead và Bàn giao (Lead Management & Handover)** trên hệ thống Nexus CRM.
 
-**Thuyết minh:** “Đầu tiên là tiếp nhận một học viên tiềm năng. Form lưu thông tin liên hệ, nguồn, khóa học quan tâm và nhu cầu học tập. Hệ thống yêu cầu tên và ít nhất một cách liên hệ; số điện thoại được kiểm tra định dạng. Nếu phát hiện liên hệ có thể trùng, cảnh báo không tiết lộ hồ sơ nào đang khớp. Tạo xong, lead được lưu và sẵn sàng cho các bước chăm sóc tiếp theo.”
+Hiện tại trên màn hình, mình đang ở giao diện danh sách Leads với tài khoản vai trò Manager. Sau đây mình sẽ lần lượt đi qua trọn vẹn cả 8 use case của nhóm chức năng này.
 
-**Kết quả cần chỉ ra:** Tạo thành công; lead mới có trạng thái ban đầu New. Tùy vai trò, Manager có thể chọn Counselor phụ trách ngay trên form.
+---
 
-## UC-LM-02 — Xem danh sách lead (View Lead List) · 1 phút
+### UC-LM-01: Tạo lead mới (Create Lead)
 
-**Thao tác:** Trở về trang Leads nếu đang ở form. Lọc Stage = New, nhấn **Apply filters**; tiếp đó thử Source = Facebook hoặc nhập từ khóa một phần tên/số điện thoại trong bộ lọc danh sách. Xóa bộ lọc bằng **Clear**. Nếu đăng nhập Manager, chỉ ra bộ lọc Counselor; nếu dữ liệu đủ, chọn một người phụ trách. Cuộn xuống chỉ ra phân trang.
+Đầu tiên là use case **UC-LM-01 — Tạo lead mới**.
 
-**Thuyết minh:** “Danh sách là điểm làm việc tổng quan. Người dùng có thể lọc theo trạng thái, nguồn, khoảng ngày tạo và từ khóa; Manager còn lọc theo Counselor trong phạm vi nhóm. Có thể đổi số dòng mỗi trang và chuyển trang. Phạm vi dữ liệu phụ thuộc quyền của tài khoản: Counselor làm việc với lead được giao, còn Manager theo dõi lead của nhóm.”
+Trên trang danh sách Leads, mình bấm vào nút **Create lead** ở góc trên bên phải.
 
-**Kết quả cần chỉ ra:** Kết quả thay đổi sau khi áp dụng filter; **Clear** khôi phục danh sách.
+Hệ thống điều hướng sang form tạo lead. Bây giờ mình sẽ nhập thông tin tiếp nhận một học viên tiềm năng mới:
+- Tại ô **Full name**, mình nhập: `Nguyen Bao Demo`
+- Tại ô **Phone**, mình nhập số điện thoại: `0900000007`
+- Tại ô **Email**, mình nhập: `nguyen.bao.demo@example.test`
+- Tại ô **Source**, mình chọn nguồn là: `Facebook`
+- Ở mục khóa học quan tâm, mình tích chọn một khóa học có sẵn, ví dụ: `IELTS Preparation`
+- Tại ô **Learning needs**, mình ghi chú nhu cầu: `Cần tư vấn khóa học IELTS cấp tốc`
+- Tại ô **Notes**, mình ghi chú thêm: `Học viên ưu tiên học ca tối sau 19h`
 
-## UC-LM-03 — Xem chi tiết lead (View Lead Detail) · 45 giây
+Sau khi đã điền đầy đủ các thông tin cần thiết, mình bấm nút **Create lead** ở cuối form để lưu.
 
-**Thao tác:** Mở lead Nguyễn Minh An bằng cách nhấn tên trong bảng. Chỉ ra thông tin liên hệ, nguồn, nhu cầu học tập, stage, người phụ trách và lịch sử stage/phân công nếu có.
+Hệ thống đã tạo thành công và tự động chuyển về lại danh sách Leads. Chúng ta có thể thấy lead `Nguyen Bao Demo` vừa được tạo đã xuất hiện ngay ở đầu danh sách với trạng thái ban đầu là `New`.
 
-**Thuyết minh:** “Từ danh sách, tôi mở hồ sơ chi tiết để xem đầy đủ ngữ cảnh chăm sóc. Các hành động hiển thị phụ thuộc vai trò và quyền truy cập; hệ thống kiểm tra quyền trước khi trả thông tin. Ví dụ, Counselor không thể xem lead thuộc người khác.”
+---
 
-**Kết quả cần chỉ ra:** Hồ sơ chi tiết tải thành công, có thông tin lead và các thao tác phù hợp với vai trò.
+### UC-LM-02: Xem danh sách và lọc lead (View Lead List)
 
-## UC-LM-04 — Chỉnh sửa lead (Edit Lead) · 45 giây
+Tiếp theo là use case **UC-LM-02 — Xem danh sách và sử dụng các bộ lọc**.
 
-**Thao tác:** Nhấn **Edit lead**. Cập nhật ghi chú thành “Ưu tiên gọi buổi tối”; lưu thay đổi và xác nhận nội dung mới trên trang chi tiết. Không thay số/email trong lần demo chính để tránh cảnh báo duplicate bất ngờ.
+Hiện tại màn hình đang hiển thị danh sách các lead với đầy đủ các trường thông tin: Họ tên, Số điện thoại, Email, Trạng thái pipeline, Nguồn và Người phụ trách.
 
-**Thuyết minh:** “Khi có thêm thông tin sau lần trao đổi, người có quyền có thể chỉnh sửa hồ sơ. Tôi cập nhật ghi chú chăm sóc và lưu lại. Nếu thay đổi số điện thoại hoặc email, hệ thống cũng kiểm tra khả năng trùng; các trường stage và người phụ trách được quản lý qua thao tác riêng để giữ lịch sử rõ ràng.”
+Bây giờ mình sẽ thử áp dụng các bộ lọc ở thanh công cụ phía trên:
+- Đầu tiên, tại ô lọc **Stage**, mình chọn trạng thái là `New`, sau đó bấm nút **Apply filters**. Danh sách lập tức chỉ còn lại các lead đang ở trạng thái New.
+- Tiếp theo, mình lọc kết hợp thêm nguồn: tại ô **Source**, mình chọn `Facebook`, rồi lại bấm nút **Apply filters**. Kết quả hiển thị đúng các lead vừa ở trạng thái New vừa đến từ nguồn Facebook.
+- Để quay trở về danh sách đầy đủ ban đầu, mình bấm vào nút **Clear**. Toàn bộ các bộ lọc được xóa và danh sách hiển thị lại toàn bộ các lead.
 
-**Kết quả cần chỉ ra:** Ghi chú cập nhật được lưu và hiển thị sau khi quay lại chi tiết.
+Ngoài ra, vì mình đang đăng nhập với quyền Manager, hệ thống còn cung cấp thêm bộ lọc theo **Counselor** trong nhóm để mình dễ dàng quản trị theo từng nhân viên tư vấn. Ở phía cuối trang cũng có thanh phân trang để điều chỉnh số dòng hiển thị và chuyển trang linh hoạt.
 
-## UC-LM-05 — Cập nhật giai đoạn pipeline (Update Pipeline Stage) · 1 phút
+---
 
-**Thao tác:** Mở lead **Nguyen Minh An** đang ở New, chọn **Update stage**. Chuyển sang Contacted và xác nhận. Chỉ ra stage mới và lịch sử stage. Nếu muốn minh họa quy tắc Lost, dùng lead **Pham Duc Minh**: chọn Lost, nhập lý do bắt buộc, rồi xác nhận.
+### UC-LM-03: Xem chi tiết hồ sơ lead (View Lead Detail)
 
-**Thuyết minh:** “Tiếp theo là cập nhật tiến độ chăm sóc. Tôi chuyển lead từ New sang Contacted. Mỗi lần chuyển stage được ghi nhận để có thể truy vết. Nếu đánh dấu Lost, người dùng phải nhập lý do. Lead Enrolled là trạng thái kết thúc nên không thể đổi stage; mở lại lead Lost về New chỉ dành cho Manager và cần lý do.”
+Bây giờ chúng ta sang use case **UC-LM-03 — Xem chi tiết hồ sơ lead**.
 
-**Kết quả cần chỉ ra:** Stage mới hiển thị; lịch sử stage phản ánh thay đổi. Không cần thực hiện nhánh Lost nếu thời lượng hạn chế.
+Từ bảng danh sách, mình bấm trực tiếp vào tên của lead **Nguyen Minh An**.
 
-## UC-LM-06 — Lưu trữ lead (Archive Lead) · 45 giây
+Màn hình chi tiết của lead Nguyễn Minh An mở ra. Tại đây, hệ thống gom nhóm thông tin rất trực quan và rõ ràng:
+- Khối **Lead** hiển thị trạng thái hiện tại, nguồn tiếp nhận, ngày tạo và người tạo.
+- Khối **Contact** hiển thị đầy đủ số điện thoại, email và thông tin người giám hộ.
+- Khối **Admissions context** cho biết khóa học quan tâm, nhu cầu học tập và các ghi chú tư vấn.
+- Khối **Assignment** cho biết người đang trực tiếp phụ trách là `Synthetic counselor`.
+- Đặc biệt ở phía dưới có hai bảng lịch sử cực kỳ quan trọng là **Stage history** ghi lại tiến trình thay đổi giai đoạn và **Assignment history** ghi lại lịch sử bàn giao.
 
-**Thao tác:** Với Manager, mở lead demo **Tran Gia Bao** (Contacted). Nhấn **Archive lead**, đọc hộp xác nhận, chọn xác nhận. Quay lại danh sách và tìm lead để chỉ ra lead không còn trong danh sách hoạt động. Không lưu trữ lead Enrolled.
+Mọi nút thao tác hiển thị trên màn hình đều được kiểm soát chặt chẽ theo đúng phân quyền của tài khoản đang đăng nhập.
 
-**Thuyết minh:** “Manager có thể lưu trữ lead cũ hoặc không còn phù hợp. Đây là lưu trữ mềm: lead được ẩn khỏi danh sách hoạt động, dữ liệu vẫn được giữ để bảo toàn tham chiếu và lịch sử. Counselor không có thao tác này; lead đã Enrolled không được lưu trữ.”
+---
 
-**Kết quả cần chỉ ra:** Lead rời khỏi danh sách hoạt động sau khi xác nhận. Đây là thao tác làm thay đổi dữ liệu; chỉ dùng bản ghi demo.
+### UC-LM-04: Chỉnh sửa thông tin lead (Edit Lead)
 
-## UC-LM-07 — Tìm nhanh (Quick Search Lead) · 45 giây
+Tiếp tục với use case **UC-LM-04 — Chỉnh sửa thông tin lead**.
 
-**Thao tác:** Tại trang Leads, nhập “Minh An” vào **Quick search** và nhấn **Quick search**. Mở lead Nguyen Minh An từ kết quả; sau đó chọn **Back to filtered list** để trở về kết quả lọc thông thường.
+Vẫn tại trang chi tiết của Nguyễn Minh An, mình bấm vào nút **Edit lead** ở góc trên bên phải.
 
-**Thuyết minh:** “Quick Search hỗ trợ tìm nhanh lead đang hoạt động mà người dùng có quyền truy cập, theo tên, số điện thoại hoặc email. Kết quả giới hạn tối đa 20 hồ sơ. Khác với bộ lọc danh sách, đây là luồng tìm riêng để đi nhanh đến hồ sơ cần xử lý.”
+Giao diện chỉnh sửa mở ra. Giả sử sau khi trao đổi thêm với phụ huynh, mình cần cập nhật lại thông tin:
+- Mình cuộn xuống ô **Notes**, và bổ sung thêm nội dung: `Ưu tiên gọi vào buổi tối sau 19h`.
 
-**Kết quả cần chỉ ra:** Kết quả khớp truy vấn và giới hạn kết quả; điều hướng vào chi tiết hoạt động.
+Sau đó, mình bấm nút **Save changes** ở cuối trang để lưu thay đổi.
 
-## UC-LM-08 — Phân công / chuyển giao lead (Assign / Reassign Leads) · 1 phút 15 giây
+Hệ thống thông báo thành công và chuyển về lại trang chi tiết. Nhìn vào mục Notes trong khối Admissions context, chúng ta thấy ghi chú mới `Ưu tiên gọi vào buổi tối sau 19h` đã được cập nhật ngay lập tức.
 
-**Thao tác:** Đăng nhập Manager. Mở **Nguyen Minh An** (đang do `Synthetic counselor` phụ trách) và chọn **Reassign lead**. Hộp thoại hiển thị hai Counselor cùng workload hiện tại; chọn `Synthetic counselor 2` có workload thấp hơn, nhập ghi chú bàn giao như “Ưu tiên gọi về lộ trình IELTS”, rồi xác nhận. Chỉ ra số task đang mở và lịch hẹn sắp tới đã chuyển trong thông báo thành công; sau đó xem lịch sử phân công trên chi tiết lead. Đăng nhập Counselor 2 để xác nhận lead xuất hiện trong phạm vi truy cập của người nhận. Hai task đang mở và lịch hẹn scheduled được chuyển; task done và lịch hẹn completed vẫn thuộc Counselor cũ.
+Lưu ý rằng những thông tin quan trọng như trạng thái pipeline và người phụ trách sẽ không sửa tùy tiện ở form này mà được quản lý qua các quy trình riêng để lưu vết lịch sử.
 
-**Thuyết minh:** “Cuối cùng là bàn giao lead. Mọi Manager có thể xem danh sách lead chưa phân công trên toàn tổ chức; mỗi Manager chỉ phân công cho Counselor thuộc team của mình. Việc chuyển giao Lead đã có người phụ trách vẫn theo phạm vi team. Tôi chọn lead, chọn Counselor nhận và thêm ghi chú để người tiếp nhận biết việc cần làm. Hệ thống ghi nhận thay đổi và hiển thị trạng thái gửi thông báo trong ứng dụng. Có thể phân công theo lô, tối đa 50 lead mỗi lần. Với lead Lost hoặc Enrolled, phải nhập ghi chú bàn giao đủ điều kiện.”
+---
 
-**Kết quả cần chỉ ra:** Workload Counselor đích thấp hơn trước khi nhận lead; thông báo cho biết số task/lịch hẹn được chuyển; chi tiết lead có assignment history mới; Audit log có action `assign`. Nếu notification có trạng thái pending, trình bày đúng trạng thái đó, không khẳng định đã gửi thành công.
+### UC-LM-05: Cập nhật giai đoạn pipeline (Update Pipeline Stage)
 
-## Kết thúc (20 giây)
+Bây giờ là use case **UC-LM-05 — Cập nhật giai đoạn pipeline**.
 
-**Thao tác:** Trở lại danh sách Leads.
+Hồ sơ của Nguyễn Minh An hiện đang ở giai đoạn `new`. Sau khi đã liên hệ được với học viên, mình sẽ tiến hành chuyển giai đoạn:
+- Ở phần thao tác nhanh phía trên, tại ô **Move to stage**, mình chọn chuyển sang giai đoạn `contacted`.
+- Sau đó, mình bấm nút **Update stage**.
 
-**Thuyết minh:** “Như vậy, demo đã đi qua đầy đủ tám use case của FG3: tạo lead, xem danh sách, xem chi tiết, chỉnh sửa, cập nhật pipeline, lưu trữ, tìm nhanh và phân công hoặc chuyển giao. Các thao tác được giới hạn theo vai trò, còn những thay đổi quan trọng như stage và assignment có lịch sử để hỗ trợ theo dõi. Cảm ơn mọi người.”
+Trạng thái của lead lập tức chuyển sang `contacted`.
 
-## Checklist quay demo
+Bây giờ mình cuộn xuống phần **Stage history**: một dòng lịch sử mới toanh vừa được hệ thống tự động ghi nhận, thể hiện rõ việc chuyển từ `new` sang `contacted`, có đầy đủ thời gian chính xác và tên người thực hiện thay đổi.
 
-- [ ] Đã thể hiện UC-LM-01 Create Lead.
-- [ ] Đã thể hiện UC-LM-02 View Lead List và ít nhất một bộ lọc.
-- [ ] Đã mở hồ sơ UC-LM-03 View Lead Detail.
-- [ ] Đã lưu thay đổi UC-LM-04 Edit Lead.
-- [ ] Đã đổi stage và chỉ ra lịch sử UC-LM-05.
-- [ ] Đã trình diễn lưu trữ bằng lead demo hợp lệ UC-LM-06.
-- [ ] Đã tìm và mở kết quả UC-LM-07 Quick Search.
-- [ ] Đã phân công hoặc chuyển giao UC-LM-08 và chỉ ra người nhận/lịch sử.
-- [ ] Không dùng dữ liệu cá nhân thật; không quay token, mật khẩu hoặc dữ liệu nhạy cảm.
-- [ ] Đã rà lại âm thanh, tên gọi vai trò và thông tin môi trường trước khi nộp.
+Hệ thống cũng có quy tắc ràng buộc rất chặt chẽ: nếu chọn chuyển sang trạng thái `lost`, người dùng bắt buộc phải nhập lý do mất lead; còn nếu lead đã đạt trạng thái `enrolled` thì đây là trạng thái kết thúc, không thể tự ý chuyển lùi lại.
 
-**Lưu ý phạm vi:** Bulk Import Leads không thuộc tám use case của FG3 và không nằm trong kịch bản này. Kịch bản trình bày cách vận hành giao diện; kiểm thử API/integration hiện có không thay thế cho việc xác nhận bằng video trên trình duyệt.
+---
+
+### UC-LM-06: Lưu trữ lead (Archive Lead)
+
+Tiếp theo là use case **UC-LM-06 — Lưu trữ lead**.
+
+Trước hết, mình bấm vào liên kết **← Back to leads** ở góc trên để quay lại danh sách chính.
+
+Để minh họa tính năng lưu trữ, mình tìm và bấm mở lead demo tên là **Tran Gia Bao**.
+
+Vì đang đăng nhập với quyền Manager, ở phần thao tác mình có nút **Archive lead**. Mình bấm vào nút **Archive lead** này.
+
+Một hộp thoại xác nhận hiện ra. Hệ thống giải thích rõ ràng đây là thao tác lưu trữ mềm: lead sẽ được ẩn khỏi danh sách làm việc thông thường để tránh làm rối mắt, nhưng toàn bộ dữ liệu và lịch sử vẫn được bảo toàn nguyên vẹn trong hệ thống.
+
+Mình bấm **OK** (hoặc nút xác nhận) trên hộp thoại.
+
+Hệ thống báo đã lưu trữ thành công. Bây giờ mình bấm **← Back to leads** để quay lại danh sách. Chúng ta quan sát thấy lead `Tran Gia Bao` đã hoàn toàn không còn xuất hiện trong danh sách lead hoạt động nữa.
+
+---
+
+### UC-LM-07: Tìm nhanh lead (Quick Search Lead)
+
+Bây giờ chúng ta sang use case **UC-LM-07 — Tìm nhanh lead**.
+
+Ngay tại màn hình danh sách Leads, ở thanh công cụ phía trên có ô **Quick search**.
+
+Mình nhấp vào ô này và gõ từ khóa: `Minh An`, rồi bấm nút **Quick search**.
+
+Hệ thống lập tức lọc ra kết quả tìm nhanh khớp chính xác với `Nguyen Minh An`. Tính năng Quick Search này tìm kiếm cực kỳ tiện lợi trên cả ba trường: Họ tên, Số điện thoại hoặc Email, và trả về nhanh tối đa 20 kết quả liên quan nhất.
+
+Từ kết quả tìm kiếm, mình có thể click trực tiếp vào tên **Nguyen Minh An** để truy cập thẳng vào hồ sơ chi tiết.
+
+Sau khi xem xong, mình bấm nút **Back to filtered list** để thoát khỏi chế độ tìm nhanh và quay lại danh sách bộ lọc ban đầu.
+
+---
+
+### UC-LM-08: Phân công và bàn giao lead (Assign / Reassign Lead)
+
+Và cuối cùng là use case **UC-LM-08 — Phân công và bàn giao lead**.
+
+Từ danh sách, mình bấm mở lại hồ sơ của lead **Nguyen Minh An**.
+
+Hiện tại ở khối Assignment, lead này đang được giao cho `Synthetic counselor` phụ trách. Mình sẽ thực hiện bàn giao học viên này sang cho một bạn tư vấn viên khác bằng cách bấm vào nút **Reassign lead** ở phía trên.
+
+Hộp thoại bàn giao hiện ra. Điểm rất hay là hệ thống hiển thị luôn danh sách các Counselor trong nhóm cùng với khối lượng công việc hiện tại (workload) của từng bạn.
+- Nhìn vào đây, mình thấy `Synthetic counselor 2` đang có ít lead hơn, nên mình sẽ chọn phân công cho `Synthetic counselor 2` để cân bằng tải cho nhóm.
+- Tại ô ghi chú bàn giao (**Handover note**), mình nhập: `Học viên cần tư vấn gấp lộ trình IELTS ca tối, nhờ bạn hỗ trợ sớm`.
+
+Sau đó, mình bấm nút xác nhận **Reassign**.
+
+Hệ thống thông báo bàn giao lead thành công! Điều đặc biệt là hệ thống tự động chuyển toàn bộ các công việc đang mở và lịch hẹn sắp tới của lead này sang cho Counselor mới tiếp quản.
+
+Bây giờ mình cuộn xuống phần **Assignment history** ở cuối trang: hệ thống đã ghi nhận một dòng lịch sử bàn giao mới, thể hiện rõ việc chuyển từ `Synthetic counselor` sang `Synthetic counselor 2`, ghi rõ ngày giờ, người thực hiện và đúng nguyên văn ghi chú bàn giao mà mình vừa nhập.
+
+---
+
+### Kết thúc
+
+Bây giờ mình bấm vào **← Back to leads** để quay trở lại giao diện chính.
+
+Như vậy, mình đã vừa trình diễn trọn vẹn cả 8 use case thuộc nhóm chức năng **FG3 — Quản lý Lead và Bàn giao** trên hệ thống Nexus CRM: từ tạo mới lead, xem danh sách và lọc đa tiêu chí, xem chi tiết hồ sơ, chỉnh sửa thông tin, cập nhật giai đoạn pipeline, lưu trữ lead, tìm kiếm nhanh cho đến bàn giao công việc kèm lưu vết lịch sử đầy đủ.
+
+Cảm ơn thầy cô và các bạn đã chú ý theo dõi phần demo này!
