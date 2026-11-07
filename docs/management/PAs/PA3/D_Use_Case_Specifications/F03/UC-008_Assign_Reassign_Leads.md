@@ -8,26 +8,25 @@ Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Ngu
 |---|---|
 | Project / group | Nexus_CRM / Group 07 |
 | Version / date | 1.0 / 2026-11-04 (English translation) |
-| Primary actors | Admissions Manager; System Admin |
+| Primary actor | Admissions Manager |
 | Related functional requirements | F02 (Team & Assignment), F03 (Lead Management), DEC-02, DEC-08, G3 (BE-23) |
 
 ## 1. Brief description
 
-An Admissions Manager or System Admin assigns or reassigns one or more leads to a Counselor. The system shows each eligible Counselor's current workload to support balanced assignment, updates access according to lead ownership, transfers open tasks and appointments, and records the handover in assignment history and the audit log.
+An Admissions Manager assigns or reassigns one or more leads to a Counselor. The system shows each eligible Counselor's current workload to support balanced assignment, updates access according to lead ownership, transfers open tasks and appointments, and records the handover in assignment history and the audit log.
 
 ## 2. Actors
 
-- **Admissions Manager:** Assigns leads in the Manager's team to an active Counselor on that same team (Team scope, T, under DEC-02).
-- **System Admin:** Assigns leads to active Counselors across teams within the current organization (organization-wide scope, A).
+- **Admissions Manager:** May view unassigned leads across the organization and assign them to an active Counselor on the Manager's team. Reassignment is limited to leads and Counselors within the Manager's team.
 - **Supporting systems:** In-app notification delivery; activity, assignment-history, and audit logging.
 
 Counselors cannot assign or reassign leads.
 
 ## 3. Preconditions
 
-1. The user is authenticated as a Manager or Admin.
-2. Every selected lead is within the actor's authorized team or organization scope.
-3. At least one eligible active Counselor exists in the applicable team or organization.
+1. The user is authenticated as a Manager.
+2. Each selected lead is either unassigned or within the Manager's team. All Managers may access the organization-wide unassigned-lead queue.
+3. At least one active Counselor is available on the Manager's team.
 
 ## 4. Trigger
 
@@ -39,7 +38,7 @@ The actor selects one or more leads in the Lead List and chooses **Assign** or *
 2. The actor selects three leads and chooses **Assign (3 leads)**.
 3. The system opens an assignment dialog showing the selected leads, interested courses, eligible Counselors, current workload, and a handover-note field.
 4. The actor chooses Counselor **Le Thi C**, enters a handover note, and confirms.
-5. The system verifies that the selected Counselor is active and within the actor's authority, and that every lead is still available at its expected version.
+5. The system verifies that the selected Counselor is active and on the Manager's team, and that every lead is still available at its expected version. Unassigned leads may be assigned by any Manager; an already assigned lead may be reassigned only by a Manager within that lead's team.
 6. The system starts one database transaction and:
    - Updates all selected leads' `owner_id`, timestamp, and version.
    - Transfers open tasks and scheduled appointments associated with those leads.
@@ -57,12 +56,12 @@ The actor selects one or more leads in the Lead List and chooses **Assign** or *
 - It rejects the operation without changing leads or related work and explains that the assignee is unavailable.
 - The actor selects another eligible Counselor or cancels.
 
-### 6.2 A Manager attempts to assign outside the Manager's team
+### 6.2 The selected Counselor is outside the Manager's team
 
 - **Branch:** Step 5 of the basic flow.
 - The request names a Counselor on another team.
 - The system returns `403 Forbidden`; no lead or related-work data changes.
-- The actor selects an eligible same-team Counselor. Admins may assign across teams in the organization.
+- The Manager selects an active Counselor on the Manager's team.
 
 ### 6.3 Concurrent reassignment or stale version
 
@@ -95,7 +94,7 @@ The actor selects one or more leads in the Lead List and chooses **Assign** or *
 ## 8. Special requirements
 
 - **History retention (DEC-08):** Reassignment must not delete or alter completed activities, calls, tasks, or appointments belonging to the prior owner.
-- **Authorization (DEC-02):** Only Managers and Admins may assign. Managers are limited to their team; Admins are limited to their organization.
+- **Authorization (DEC-02):** Only Managers may assign or reassign. All Managers may access unassigned leads across the organization, but each assignment target and each reassignment must remain within the acting Manager's team.
 - **Atomicity:** A bulk request contains 1–50 leads. A stale or invalid record rejects the entire request.
 - **Response time:** Bulk assignment of up to 50 leads should complete in under one second under the agreed load conditions (SC-005).
 
@@ -103,7 +102,7 @@ The actor selects one or more leads in the Lead List and chooses **Assign** or *
 
 | Relationship | Location | Related use case | Behavior |
 |---|---|---|---|
-| Include | Step 5 | `UC-001: Login & Authentication` | Validate session and Manager/Admin authority. |
+| Include | Step 5 | `UC-001: Login & Authentication` | Validate the session and Manager authority. |
 | Extend | Step 6 | `UC-011: Record Activity & Timeline` | Record the handover event in lead history. |
 | Extend | Step 6 | `UC-004: View Audit Log` | Record assignment changes in the audit log. |
 
