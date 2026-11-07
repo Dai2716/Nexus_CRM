@@ -13,14 +13,14 @@ Review history: Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 202
 | Sprint dates | 2026-10-26 to 2026-11-08 |
 | PA3 submission deadline | 2026-11-08 at 00:00 (Asia/Ho_Chi_Minh; start of the date) |
 | PA2 baseline | [PA2 Project Plan](../../PA2/01-Project-Plan.md) |
-| Current status | Sprint 3 is in progress as of 2026-11-07. The team received the PA2 grade and teaching-assistant feedback on 2026-10-31 and began PA3 revision work that day. PA3 submission is due at 00:00 on 2026-11-08 (Asia/Ho_Chi_Minh). |
+| Current status | Sprint 3 is in progress as of 2026-11-06. The team received the PA2 grade and teaching-assistant feedback on 2026-10-31 and began PA3 revision work that day. PA3 submission is due at 00:00 on 2026-11-08 (Asia/Ho_Chi_Minh). |
 
 ## 1. Purpose and sprint objective
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 This plan defines the PA3 scope, schedule, responsibilities, risks, and completion criteria for Nexus_CRM. Sprint 3 covers revision of the project baseline, preparation of the use-case model, specifications and PNG prototypes, and delivery of one selected functional group with its Spec Kit artifacts and verification evidence.
 
-The team received the PA2 grade and teaching-assistant feedback on 2026-10-31 and began revising the PA3 Project Plan and Vision Document that day. Sprint 3 planning had taken place earlier, on 2026-10-26; revision and implementation work began after the feedback arrived. The scheduled Sprint 3 window is 2026-10-26 to 2026-11-08, and the PA3 submission deadline is 00:00 on 2026-11-08 (Asia/Ho_Chi_Minh). The overall five-sprint schedule remains aligned with the PA2 baseline; this plan records progress as of 2026-11-07.
+The team received the PA2 grade and teaching-assistant feedback on 2026-10-31 and began revising the PA3 Project Plan and Vision Document that day. Sprint 3 planning had taken place earlier, on 2026-10-26; revision and implementation work began after the feedback arrived. The scheduled Sprint 3 window is 2026-10-26 to 2026-11-08, and the PA3 submission deadline is 00:00 on 2026-11-08 (Asia/Ho_Chi_Minh). The overall five-sprint schedule remains aligned with the PA2 baseline; this plan records progress as of 2026-11-06.
 
 ## 2. Project scope and current status
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex under user direction
@@ -46,7 +46,7 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex und
 ### 2.3 Status against the PA2 plan
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-| PA2 baseline item | PA3 status as of 2026-11-07 | Evidence / location |
+| PA2 baseline item | PA3 status as of 2026-11-06 | Evidence / location |
 |---|---|---|
 | Revise Project Plan and Vision for PA3 | Revision work began on 2026-10-31, the date the PA2 grade and teaching-assistant feedback were received. The Project Plan and Vision were reviewed by Tran Ngoc Truc Ly. | This document; [Vision Document](../B_Vision/Vision_Document.md); [Changes from PA2](../Changes.md). |
 | Prepare the use-case model and specifications | Part C contains the model and FR crosswalk. The active Part D inventory has 29 specifications with corresponding PNG prototype assets. | [Use-Case Model](../C_Use_Case_Model/Use_Case_Model.md); [Prototype gallery](../D_Use_Case_Specifications/Prototypes/index.html). |
@@ -84,7 +84,7 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex und
 ### 4.2 Sprint 3 work items
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-| Work item | Owner | Planned finish | Dependency / completion evidence | Status as of 2026-11-07 |
+| Work item | Owner | Planned finish | Dependency / completion evidence | Status as of 2026-11-06 |
 |---|---|---|---|---|
 | Revise the Project Plan and record changes from PA2 in response to the PA2 grade and teaching-assistant feedback. | Le Duy Tai | Before 2026-11-08 00:00 | PA2 Project Plan, received assessment feedback, current PA3 scope, and PA3 artifacts. | Revised and reviewed by Tran Ngoc Truc Ly. |
 | Revise the Vision in response to the PA2 grade and teaching-assistant feedback; link requirements to use cases. | Tran Ngoc Truc Ly | 2026-10-31 to 2026-11-07; submission due 2026-11-08 00:00 | PA2 Vision, received assessment feedback, PA3 scope decisions, Part C, and active Part D set. | Vision and crosswalk updated and reviewed by Tran Ngoc Truc Ly and Le Duy Tai. |

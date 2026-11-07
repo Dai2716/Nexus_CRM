@@ -1,10 +1,10 @@
 # Changes from PA2
-Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-This report compares the submitted [PA2 Project Plan](../PA2/01-Project-Plan.md) and [PA2 Vision Document](../PA2/02-Vision-Document.md) with their PA3 revisions. The PA3 use-case model, use-case specifications, prototypes, implementation report, and supporting reports are new assignment deliverables; they are recorded below where they change the planned scope and evidence structure.
+Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
 
 ## A. Revised Project Plan
-Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | PA2 submitted baseline | PA3 revision | Updated location |
 |---|---|---|
@@ -16,7 +16,18 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 | The PA2 plan left the implementation stack and several build details subject to later technical decisions. | The PA3 plan identifies the implementation stack from the recorded implementation report and links the selected functional group to its Spec Kit artifacts and verification record. Git and Jira evidence are organized under the PA3 submission-evidence directory. | [PA3 Project Plan, Sections 5 and 8](A_Project_Plan/Project_Plan.md); [Part E](E_Implementation/README.md); [Git log evidence](Submission_Evidence/gitlog/); [Jira evidence](Submission_Evidence/jira/) |
 
 ## B. Detailed Vision Document
-Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+| PA2 location / issue or TA feedback | Change made in PA3 | Reason / evidence | Updated location |
+|---|---|---|---|
+| Vision Document, Section 5.2 F01: PA2 excludes public self-registration and assigns staff-account creation to Managers. | PA3 use cases and the completed PA3 Vision specify open public registration for all people, registrant-selected initial role (Manager or Counselor), immediate account activation, and automatic redirect to Login. After registration, only a Manager may promote a Counselor to Manager. | This records the team's updated account-registration decision; Manager control over subsequent role promotion is retained. | F01/UC-001 Register, F01/UC-002 Login, F01/UC-005 Edit Staff Account, and PA3 Vision Document Sections 1.2, 4.1, 5, 5.1, and 7. |
+| Vision Document, Section 5.2 F01: Manager account editing is described broadly. | Use cases and the completed PA3 Vision specify Manager changes to Counselor role/access, team membership, and account status; personal profile details remain user-managed. Manager-created account creation is out of scope. | Clarifies Manager authority and aligns the account workflows with public registration and the team's decision. | F01/UC-001 Register, F01/UC-004 Update Personal Profile, F01/UC-005 Edit Staff Account, and PA3 Vision Document Sections 1.2, 4.1, 5, 5.1, and 7. |
+
+| PA2 Vision F03 includes validated CSV/Excel bulk import. | CSV/XLSX bulk Lead import is removed from the entire product scope. No Import Leads use case is part of the active PA3 model or specifications. | Product-scope decision confirmed by the user on 2026-11-07; this is not merely a PA3 implementation deferral. | PA3 Project Plan Section 2; Vision Sections 1.2 and 5; Part C F03 inventory; active Part D F03 set. |
+| Lead creation ownership was ambiguous across the form and specifications. | This report now follows the active F03/UC-001: Counselor-created Leads are owned by their creator; Manager-created Leads are assigned to an active Counselor on the Manager's team during creation. Later changes follow F03/UC-008. | F03 is the project source of truth for Lead workflows; the prior PA3 summary that Manager-created Leads start unassigned is superseded. | F03/UC-001 and F03/UC-008; Vision FR-001 and Part C lead-intake rules are aligned to these specifications. |
+
+### Other vision updates
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | PA2 submitted baseline | PA3 revision | Updated location |
 |---|---|---|
@@ -28,14 +39,20 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 | The PA2 Vision contained seven measurable quality requirements covering accessibility, performance, security, compatibility, reliability, AI degradation, and auditability. | The PA3 Vision retains these seven quality areas, renumbers them NFR-001–NFR-007, and presents their requirements, rationale, and verification methods alongside the final product scope. User-environment details include the supported desktop operating systems, browsers, and target viewports. | [PA3 Vision, Sections 3.3 and 6](B_Vision/Vision_Document.md) |
 | The PA2 Vision’s problem statement, user needs, stakeholder descriptions, feature summaries, and workflows formed the initial product baseline. Its alternatives section referenced both the PA1 survey and an external HubSpot product page. | These product areas are retained and reorganized around the PA3 scope and use-case traceability. The alternatives section now attributes observations to the submitted PA1 survey and states that it is not an independent reassessment of current vendor products. Section 8 records that no open issues remain for the agreed PA3 Vision scope. | [PA3 Vision, Sections 2–4, 7, and 8](B_Vision/Vision_Document.md) |
 
-## Additional PA3 deliverables
-Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
+## C and D consistency corrections after review
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-The following artifacts were not part of the submitted PA2 document set and were created for PA3:
+- Record the user-confirmed review dates, 2026-11-06 and 2026-11-07, without treating later generated corrections as already reviewed.
+- Normalize active F03 references to F03/UC-xxx, preserving existing file paths and the retired-case archive.
+- Expand operational alternatives for validation, expired or changed scope, concurrency, cancellation, persistence and audit failures where applicable.
+- Clarify task ownership for Manager-created follow-up tasks, enrollment source-stage eligibility, and exactly-once seat release on registration cancellation.
+- Add editable SVG prototype sources and PNG states for basic/alternative flows; embed linked screenshots so they appear in document exports. Correct the cancellation dialog to Manager-only with contained English text.
+- Link the supplied Jira screenshots as evidence; do not infer reviewer identity, completion timestamps, or build milestones from avatar initials or due dates.
+- Demo URL remains blank at the user's request. Build count and milestone dates have not yet been supplied.
 
-- A Mermaid use-case model and FR-to-use-case mapping for F01–F09.
-- Individual use-case specifications and linked prototype screenshots for the use cases in the PA3 model.
-- A Spec Kit specification, plan, tasks, research, data model, API contract, requirements checklist, quickstart, and verification record for Lead Management and Handover.
-- Sprint meeting and AI usage reports, Jira screenshots, per-member Git log exports, and implementation evidence.
+## Additional Vision changes from PA2
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-These additions document the PA3 assignment work; they do not represent edits to the submitted PA2 files.
+- PA3 enumerates 38 functional requirements and 7 quality requirements, with actor, acceptance and verification information and FR-to-UC traceability.
+- The product contains only Manager and Counselor roles; public registrants choose their initial role and become active immediately. Manager-only cancellation of class registration remains in force.
+- CSV/XLSX import is removed from the product rather than deferred. Manual Lead creation has explicit role-dependent initial ownership, as recorded above.

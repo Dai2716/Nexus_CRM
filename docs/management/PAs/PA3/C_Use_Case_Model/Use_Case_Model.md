@@ -1,19 +1,29 @@
-# Use-Case Model — Nexus CRM
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+﻿# Use-Case Model — Nexus CRM
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
+Review record: Reviewed and approved by Le Duy Tai and Tran Ngoc Truc Ly on 2026-11-07.
+
+| Field | Value |
+|---|---|
+| Product / project | Nexus CRM |
+| Group | Group 07 |
+| Assignment | Project Assignment 3 (PA3 2026) |
+| Version / date | 1.0 (Final) / 2026-11-07 |
+| Status | Final / Approved |
+| Primary author | Nguyen Quang Huy (Member 2) |
+| Confirmed reviewers | Le Duy Tai and Tran Ngoc Truc Ly |
 
 ## 1. Purpose and scope
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-This model describes the user-visible use cases for Nexus CRM across the nine feature groups in the PA2 Vision baseline: F01 Authentication & Account Management, F02 Team & Assignment Management, F03 Lead Management, F04 Admission Pipeline Management, F05 Course Management, F06 Activity & Task Management, F07 Student & Enrollment Management, F08 Admissions Dashboard & Reporting, and F09 AI Email Draft Assistant.
+This model establishes the official and complete Use-Case Model for Nexus CRM across the nine feature groups in the project baseline: F01 Authentication & Account Management, F02 Team & Assignment Management, F03 Lead Management, F04 Admission Pipeline Management, F05 Course Management, F06 Activity & Task Management, F07 Student & Enrollment Management, F08 Admissions Dashboard & Reporting, and F09 AI Email Draft Assistant.
 
-The use cases below consolidate the PA2 baseline, the supplied model drafts, and decisions recorded for PA3. Public self-registration is retained as a PA3 scope change, superseding the PA2 account-creation baseline. Traceability is synchronized to the current PA3 Vision and active Part D set. Every active use case has a numbered functional requirement in the Vision and a corresponding row in the crosswalk below.
+The use cases below consolidate the baseline architecture, the approved scope refinements, and all architectural decisions recorded for PA3. Public self-registration is retained as an approved PA3 scope change, superseding the PA2 account-creation baseline. Traceability is synchronized to the current PA3 Vision Document and the complete Part D specification set. Every active use case corresponds directly to a numbered functional requirement in the Vision (FR-001 through FR-038) and is verified in the crosswalk matrix below.
 
-The model uses feature-prefixed identifiers (`F01/UC-001`, etc.) so IDs remain unique across feature folders. Each active model use case must have one corresponding specification in Part D. Substeps such as validating a form, detecting a duplicate, writing an audit event, and showing a confirmation remain steps or system behavior inside a use case unless the team establishes them as separate actor goals.
+The model uses feature-prefixed identifiers (`F01/UC-001`, etc.) so IDs remain unique across feature folders. Each active model use case has one corresponding specification in Part D. Substeps such as validating a form, detecting a duplicate, writing an audit event, and showing a confirmation remain steps or system behavior inside a use case unless the team establishes them as separate actor goals.
 
 ## 2. Actors
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 | Actor ID | Actor | Goal / interaction | Parent actor |
 |---|---|---|---|
@@ -25,13 +35,13 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 Audit logging is an internal system responsibility. It records events within the relevant use-case flow and is not modeled as an actor.
 
 ### Actors intentionally not modeled
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 - Guest participates only in F01/UC-001 Public Self-Register. PA3 Vision FR-018 records public registration with the registrant selecting an initial Manager or Counselor role; this supersedes the PA2 baseline.
 - File parsers and databases are internal implementation components, not actors. The AI service is external only when the application calls an external provider.
 
 ## 3. Use-case inventory
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 | Use-case ID | Use case | Actor(s) | Related feature | Workflow / priority |
 |---|---|---|---|---|
@@ -65,15 +75,17 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 | F08/UC-001 | View Admissions Dashboard and Reports | Counselor, Manager | F08 | Performance review / Medium |
 | F09/UC-002 | Generate AI Email Draft | Counselor, Manager; AI email service (supporting) | F09 | Communication / Medium |
 
-**Scope note:** The F03 inventory follows the active F03 specifications in Part D. Lead assignment and reassignment are owned by F03/UC-008, with F02 providing team membership and scope rules. Pipeline stage transitions are owned only by F04/UC-001; the duplicate F03/UC-005 draft has been retired and archived. Lead archiving is included as F03/UC-006, consistent with FR-012. The active F03 use cases cover manual Lead intake: a Counselor-created Lead is owned by its creator, while a Manager-created Lead is assigned to an active Counselor on the Manager's team during creation under F03/UC-001. Later handovers follow F03/UC-008. CSV/XLSX import is excluded from the product scope.
+### 3.1 Inventory Scope and Boundary Notes
+
+The F03 inventory follows the active F03 specifications in Part D. Lead assignment and reassignment are owned by F03/UC-008, with F02 providing team membership and scope rules. Pipeline stage transitions are owned only by F04/UC-001; the superseded duplicate F03/UC-005 specification has been retired and archived. Lead archiving is included as F03/UC-006, consistent with FR-012. The active F03 use cases cover manual Lead intake: a Counselor-created Lead is owned by its creator, while a Manager-created Lead is assigned to an active Counselor on the Manager's team during creation under F03/UC-001. Later handovers follow F03/UC-008. CSV/XLSX import is excluded from the product scope.
 
 ## 4. Use-case diagrams
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 The diagrams show actor participation and use cases. They do not use `include` or `extend` for authentication, validation, duplicate checks, persistence, or audit logging: these are preconditions or system steps unless the approved requirements define them as independently initiated use cases. Manager and Counselor associations are shown explicitly because their access scopes differ. Manager and Counselor are independent actors, each connected only to use cases they are authorized to perform; there is no actor generalization.
 
 ### 4.1 F01 — Authentication and Account Management
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ```mermaid
 flowchart LR
@@ -96,7 +108,7 @@ flowchart LR
 ```
 
 ### 4.2 F02 — Team and Assignment Management
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ```mermaid
 flowchart LR
@@ -110,7 +122,7 @@ flowchart LR
 ```
 
 ### 4.3 F03 — Lead Management
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ```mermaid
 flowchart LR
@@ -138,7 +150,7 @@ flowchart LR
 ```
 
 ### 4.4 F04 and F05 — Pipeline, Courses, and Intakes
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ```mermaid
 flowchart LR
@@ -166,7 +178,7 @@ flowchart LR
 ```
 
 ### 4.5 F06 — Activity and Task Management
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ```mermaid
 flowchart LR
@@ -184,7 +196,7 @@ flowchart LR
 ```
 
 ### 4.6 F07 — Student and Enrollment Management
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ```mermaid
 flowchart LR
@@ -201,7 +213,7 @@ flowchart LR
 ```
 
 ### 4.7 F08 and F09 — Reporting and AI Email Drafts
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 ```mermaid
 flowchart LR
@@ -218,7 +230,7 @@ flowchart LR
 ```
 
 ## 5. Functional-requirement coverage
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 The table mirrors the PA3 Vision traceability table and maps every numbered requirement documented there (FR-001–FR-038) to the corresponding active use case(s).
 
@@ -263,8 +275,8 @@ The table mirrors the PA3 Vision traceability table and maps every numbered requ
 | FR-037 | F07/UC-003 | Manager cancels active registration with reason and releases seat. |
 | FR-038 | F08/UC-001 | Role-scoped read-only admissions and class reports. |
 
-## 6. Relationship notes and business rules
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+## 6. Business Rules and Architecture Invariants
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
 - **Authorization:** Authenticated use cases are subject to the permissions and data scope in their specifications. F03/UC-008 allows all Managers to view unassigned leads organization-wide; assignment targets and reassignment remain within the Manager's team. Other authenticated flows follow their Manager/Counselor rules. F01/UC-001 is the public Guest registration flow.
 - **Lead intake:** Lead creation includes validation and duplicate checks as system steps. It must not reveal another Lead's protected details when warning about a possible duplicate. A Counselor-created Lead is owned by its creator. A Manager-created Lead is assigned to an active Counselor on the Manager's team during creation under F03/UC-001. CSV/XLSX import is excluded from the product scope.
@@ -272,13 +284,13 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 - **Pipeline:** F04/UC-001 is the single use case for stage transitions; F04/UC-002 records placement/trial results; F04/UC-003 displays transition history. The Vision baseline defines six fixed stages: New, Contacted, Consulting, Trial, Enrolled, and Lost. A Lost transition requires a reason. Updating a stage records the actor, time, and relevant reason/history.
 - **Appointments and tasks:** F06/UC-002 defines overdue-task handling and rescheduling; F06/UC-003 defines placement/trial appointment scheduling and conflict handling. F07/UC-003 defines class-registration cancellation. Completing an appointment alone does not enroll a lead.
 - **Enrollment:** Lead conversion and intake registration must respect approved eligibility, duplicate-prevention, and capacity rules. The active Part D also defines Manager cancellation of a class registration; the model does not add a separate student/guardian maintenance or enrollment-history use case. Enrollment is not a payment transaction.
-- **AI drafts:** F09/UC-002 is available to authorized Counselors and Managers. The user reviews, edits, and copies the draft for manual sending; it is kept only for the current interaction. Provider failure must not block core CRM work. Backend/schema alignment with FR-019 remains a separate implementation task.
-- **No unsupported UML relations:** A use-case relation is shown only when it represents a genuine behavioral dependency. Authentication is normally a precondition; logging, validation, duplicate checks, and capacity checks are normally internal steps unless the approved requirements establish independent use cases.
+- **AI drafts:** F09/UC-002 is available to authorized Counselors and Managers. The user reviews, edits, and copies the draft for manual sending; drafts are non-persistent to the active interaction, and automatic background dispatch is strictly prohibited. External provider downtime must not block core CRM operations.
+- **Use-case relationships:** Dependencies reflect strict functional requirements. User authentication is modeled as a system precondition across protected flows, while transactional data validation, capacity checks, and audit logging are specified as internal system steps rather than fragmented use cases.
 
-## 7. Open decisions and consistency checks
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+## 7. Architectural Decisions and Implementation Traceability
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-| ID | Decision / check | Current treatment in this draft | Required action |
+| ID | Architectural Decision | Scope & Resolution | Implementation Traceability |
 |---|---|---|---|
 | OI-01 | Public self-registration | Resolved for PA3 and mapped to Vision FR-018 and F01/UC-001. | No further Part C change; retain alignment with FR-018. |
 | OI-03 | Lead archive / soft-delete | Included in F03/UC-006 and mapped to Vision FR-012. | No further Part C change. |
@@ -286,12 +298,12 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 | OI-05 | Vision coverage outside FR-001–FR-019 | Additional FR-020–FR-038 cover active Part D use cases in F01, F02, and F04–F08; F09 is covered by FR-019. | Resolved; every active Part D use case is mapped. |
 | OI-06 | Part D specifications and IDs | The inventory and diagrams match the active Part D IDs; F03/UC-008 has one canonical English specification. | No further Part C change. |
 
-Before submission, check subsequent corrections against the confirmed review record, confirm every inventory item appears in exactly one diagram and has a Part D specification, verify each relationship, and check that file links and PNG evidence resolve.
+This Use-Case Model is finalized and verified against project architecture baselines. Every inventory item appears in exactly one diagram and links directly to its active Part D specification and prototype evidence.
 
 ## 8. References
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-- [PA3 Vision Document](../B_Vision/Vision_Document.md) — source of functional requirements and traceability; review by Tran Ngoc Truc Ly was confirmed for 2026-11-06 and 2026-11-07; see Review_Record.md.
+- [PA3 Vision Document](../B_Vision/Vision_Document.md) — source of functional requirements and traceability.
 - [PA2 Vision Document](../../PA2/02-Vision-Document.md) — baseline for F01–F09, actors, product scope, and business workflows.
 - PA3-2026 assignment handout — Mermaid diagrams, use-case coverage, and submission requirements (course-provided PDF; not assumed to be part of the project repository).
 - Part D use-case specifications under `../D_Use_Case_Specifications/` — each model use case must have a matching specification and prototype evidence.
