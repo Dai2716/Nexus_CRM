@@ -2,13 +2,11 @@
 
 **Mục tiêu:** Trình diễn trọn vẹn 8 use case UC-LM-01–08 trên ứng dụng Nexus CRM, có lời thuyết minh và kiểm tra kết quả trên giao diện.  
 **Thời lượng gợi ý:** 8–10 phút.  
-**Người trình bày:** [Tên người trình bày] · **Môi trường:** [URL/môi trường demo] · **Tài khoản:** Counselor, Manager (cùng team), Admin (nếu sẵn có).
-
-> Kịch bản bám theo các thao tác đang có trong giao diện Lead Management. Chuẩn bị dữ liệu sạch trước khi quay; điều chỉnh tên mẫu nếu dữ liệu demo đã tồn tại. Không đưa dữ liệu cá nhân thật vào video.
+**Người trình bày:** [Tên người trình bày] · **Môi trường:** [URL/môi trường demo] · **Tài khoản:** Counselor, Manager.
 
 ## Chuẩn bị trước khi ghi hình
 
-- Dùng bộ dữ liệu tổng hợp do backend seed tạo ra (hướng dẫn tại [README backend](../../../../../src/backend/README.md#demo-data-seeding)). Tài khoản: `manager@demo.vn`, `tvv@demo.vn`, `tvv2@demo.vn` (hai Counselor cùng team), và `admin@demo.vn`; mật khẩu demo được ghi trong README backend.
+- Dùng bộ dữ liệu tổng hợp do backend seed tạo ra (hướng dẫn tại [README backend](../../../../../src/backend/README.md#demo-data-seeding)). Tài khoản: `manager@demo.vn`, `tvv@demo.vn`, `tvv2@demo.vn` (hai Counselor cùng team); mật khẩu demo được ghi trong README backend.
 - Bộ seed có lead ở các trạng thái New, Contacted, Consulting, Lost, Enrolled; một lead chưa phân công; hai Counselor có workload khác nhau; lead Nguyen Minh An có task đang mở và lịch hẹn sắp tới để thử chuyển giao.
 - Tạo lead mới **Nguyen Bao Demo**, số `+84900000007`, email `nguyen.bao.demo@example.test`, nguồn Facebook và ghi chú nhu cầu học IELTS. Tránh dùng thông tin liên hệ thật.
 - Chuẩn bị nội dung cập nhật ghi chú “Ưu tiên gọi buổi tối”; stage chuyển từ New sang Contacted; lý do Lost mẫu “Chưa phù hợp thời điểm”.
@@ -79,9 +77,9 @@
 
 ## UC-LM-08 — Phân công / chuyển giao lead (Assign / Reassign Leads) · 1 phút 15 giây
 
-**Thao tác:** Đăng nhập Manager. Mở **Nguyen Minh An** (đang do `Synthetic counselor` phụ trách) và chọn **Reassign lead**. Hộp thoại hiển thị hai Counselor cùng workload hiện tại; chọn `Synthetic counselor 2` có workload thấp hơn, nhập ghi chú bàn giao như “Ưu tiên gọi về lộ trình IELTS”, rồi xác nhận. Chỉ ra số task đang mở và lịch hẹn sắp tới đã chuyển trong thông báo thành công; sau đó xem lịch sử phân công trên chi tiết lead. Đăng nhập Counselor 2 để xác nhận lead xuất hiện trong phạm vi truy cập của người nhận. Đăng nhập Admin, mở **Audit log** và chỉ ra bản ghi assign. Hai task đang mở và lịch hẹn scheduled được chuyển; task done và lịch hẹn completed vẫn thuộc Counselor cũ.
+**Thao tác:** Đăng nhập Manager. Mở **Nguyen Minh An** (đang do `Synthetic counselor` phụ trách) và chọn **Reassign lead**. Hộp thoại hiển thị hai Counselor cùng workload hiện tại; chọn `Synthetic counselor 2` có workload thấp hơn, nhập ghi chú bàn giao như “Ưu tiên gọi về lộ trình IELTS”, rồi xác nhận. Chỉ ra số task đang mở và lịch hẹn sắp tới đã chuyển trong thông báo thành công; sau đó xem lịch sử phân công trên chi tiết lead. Đăng nhập Counselor 2 để xác nhận lead xuất hiện trong phạm vi truy cập của người nhận. Hai task đang mở và lịch hẹn scheduled được chuyển; task done và lịch hẹn completed vẫn thuộc Counselor cũ.
 
-**Thuyết minh:** “Cuối cùng là bàn giao lead. Manager có thể phân công trong team; Admin có quyền trong phạm vi tổ chức. Tôi chọn lead, chọn Counselor nhận và thêm ghi chú để người tiếp nhận biết việc cần làm. Hệ thống ghi nhận thay đổi và hiển thị trạng thái gửi thông báo trong ứng dụng. Có thể phân công theo lô, tối đa 50 lead mỗi lần. Với lead Lost hoặc Enrolled, phải nhập ghi chú bàn giao đủ điều kiện.”
+**Thuyết minh:** “Cuối cùng là bàn giao lead. Mọi Manager có thể xem danh sách lead chưa phân công trên toàn tổ chức; mỗi Manager chỉ phân công cho Counselor thuộc team của mình. Việc chuyển giao Lead đã có người phụ trách vẫn theo phạm vi team. Tôi chọn lead, chọn Counselor nhận và thêm ghi chú để người tiếp nhận biết việc cần làm. Hệ thống ghi nhận thay đổi và hiển thị trạng thái gửi thông báo trong ứng dụng. Có thể phân công theo lô, tối đa 50 lead mỗi lần. Với lead Lost hoặc Enrolled, phải nhập ghi chú bàn giao đủ điều kiện.”
 
 **Kết quả cần chỉ ra:** Workload Counselor đích thấp hơn trước khi nhận lead; thông báo cho biết số task/lịch hẹn được chuyển; chi tiết lead có assignment history mới; Audit log có action `assign`. Nếu notification có trạng thái pending, trình bày đúng trạng thái đó, không khẳng định đã gửi thành công.
 

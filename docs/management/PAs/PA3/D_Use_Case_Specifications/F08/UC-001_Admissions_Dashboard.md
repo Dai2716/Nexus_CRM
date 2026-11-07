@@ -177,7 +177,7 @@ This is the target F08 specification approved through stakeholder discussion. Ex
 ### 8.1 Access control
 Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-- **F08-SR-01:** Only two roles apply: Manager and Counselor. A Manager may report only within the authorized management scope, including individual Counselors in that scope. A Counselor may report only on their own work and access shared general class information. No Admin role is part of this use case.
+- **F08-SR-01:** Only two roles apply: Manager and Counselor. A Manager may report only within the authorized management scope, including individual Counselors in that scope. A Counselor may report only on their own work and access shared general class information.
 - **F08-SR-02:** Validate the active account, session, and data scope on every report request, including chart requests. Apply scope before aggregation; hiding controls alone is insufficient. No student roster, personal student information, or other Counselors' results may appear in a Counselor's reports.
 
 ### 8.2 Time, ownership, and calculation rules
