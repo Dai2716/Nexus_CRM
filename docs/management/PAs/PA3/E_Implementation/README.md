@@ -38,6 +38,11 @@ The 006 artifacts remain at their canonical repository paths. The table below li
 | Design decisions | `src/specs/006-pa3-lead-management/attention.md` | Resolved decisions and remaining submission-phase items. |
 | Verification | `src/specs/006-pa3-lead-management/verification.md` | Actual test and performance outcomes, including limitations. |
 
+## Demo script and video
+
+- **Narrated demo script (Vietnamese):** [FG3_Demo_Script_VI.md](FG3_Demo_Script_VI.md)
+- **Demonstrated flow:** Covers all eight UC-LM use cases in order.
+
 ## Demo video
 
 - **YouTube link:** Not supplied; demo capture and link are deferred until submission preparation.

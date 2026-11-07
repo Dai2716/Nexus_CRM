@@ -187,7 +187,10 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
           owner_id: ownerId, expected_version: lead.version, ...(note.trim() ? { note: note.trim() } : {}),
         });
         const delivery = response.data.notification_delivery?.status || 'pending';
-        setResult(`Lead assigned. Notification: ${delivery}.`);
+        const work = response.data.transferred_work || {};
+        setResult(<><span>Lead assigned.</span>{' '}<span>Transferred</span>{' '}{work.openTasksTransferred || 0}{' '}
+          <span>open tasks and</span>{' '}{work.scheduledAppointmentsTransferred || 0}{' '}
+          <span>scheduled appointments.</span>{' '}<span>Notification:</span>{' '}<span>{delivery}</span>.</>);
       } else {
         const response = await api.post('/leads/assignments', {
           owner_id: ownerId,

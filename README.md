@@ -2,20 +2,22 @@
 
 Stack: **React (Vite)** · **Node.js + Express (REST)** · **PostgreSQL 16** · JWT + refresh token (httpOnly cookie) · Multi-tenant (`org_id` trên mọi bảng).
 
-## Chạy thử
-```bash
-docker compose up -d                      # PostgreSQL
-cd src/backend && cp .env.example .env && npm ci
-# Set JWT_SECRET (at least 32 random characters) and verify DATABASE_URL in .env
-npm run db:migrate                       # fresh DB; versioned migrations
-ALLOW_DEMO_SEED=true npm run db:seed      # synthetic dev/test data only
-npm run dev                               # API :4000
-cd ../frontend && npm ci && npm run dev   # Web :5173
-```
-Tài khoản mẫu mới (mật khẩu `synthetic-demo-password`; seed chạy lại không đổi mật khẩu đã có): `admin@demo.vn`, `manager@demo.vn`, `tvv@demo.vn`.
+## Chạy thử trên Windows
 
-Backend cần Node ≥22. Hướng dẫn runtime, baseline DB cũ và test guard: [backend README](src/backend/README.md).
-DB cũ chưa có ledger phải được review rồi dùng `npm run db:migrate -- --baseline-existing`; không reset dữ liệu.
+### Cần cài trước
+
+- Windows 10/11 với WSL2 và một distro Linux (ví dụ Ubuntu).
+- Docker Engine và Docker Compose dùng được trong distro WSL mặc định, hoặc Docker Desktop với WSL integration bật cho distro đó.
+- Node.js 22 trở lên trên Windows (npm được cài cùng Node.js).
+- Các cổng `4000`, `5173`, `5432` chưa bị ứng dụng khác chiếm.
+
+### Khởi động
+
+Chạy [`quick-launch.bat`](quick-launch.bat) ở thư mục gốc. Lần đầu, script tạo `src/backend/.env` với JWT secret dùng riêng trên máy, cài dependencies, khởi động PostgreSQL, chạy migrations và mở API/web trong hai cửa sổ terminal. Cuối quá trình, bạn có thể chọn có tạo dữ liệu demo tổng hợp hay không.
+
+Chỉ chọn seed cho database local đang phát triển. Seed tạo tài khoản demo và lead mẫu; với database có dữ liệu, seed chỉ thêm vào database có đúng một tổ chức và giữ nguyên các bản ghi hiện có. Tài khoản demo có mật khẩu `synthetic-demo-password`. Bộ demo bao gồm hai Counselor với workload khác nhau, các stage mẫu, và một lead có task/lịch hẹn đang mở để thử bàn giao. Trước buổi ghi hình, dùng lệnh `db:seed:reset` để khôi phục fixture; xem [backend README](src/backend/README.md#demo-data-seeding).
+
+Database cũ chưa có migration ledger cần được review rồi mới chạy `npm run db:migrate -- --baseline-existing`; không reset dữ liệu. Xem [backend README](src/backend/README.md) để biết runtime, cấu hình và hướng dẫn database cũ.
 
 ## Cấu trúc
 ```
