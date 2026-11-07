@@ -48,6 +48,9 @@ const translations = {
   'Converted': 'Đã chuyển đổi', 'Enrolled': 'Đã đăng ký', 'Tasks completed': 'Task xong',
   'Staff & Teams': 'Nhân sự & Nhóm', 'AI email': 'Email AI', 'Search...': 'Tìm kiếm...',
   'Unable to load data': 'Lỗi tải dữ liệu',
+  'Lead assigned.': 'Đã phân công lead.', 'Transferred': 'Đã chuyển giao',
+  'open tasks and': 'công việc đang mở và', 'scheduled appointments.': 'lịch hẹn sắp tới.',
+  'Notification:': 'Thông báo:', 'delivered': 'đã gửi', 'pending': 'đang chờ', 'failed': 'thất bại',
 };
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([english, vietnamese]) => [vietnamese, english]));
 

@@ -28,10 +28,44 @@ SIGTERM/SIGINT drains HTTP and closes pool; exceeded SHUTDOWN_TIMEOUT_MS forces 
   No automatic down migration; roll forward with reviewed SQL. Destructive files are rejected.
 - `src/db/schema.sql` is a legacy reference; versioned files under `src/db/migrations/` are applied.
   Snapshot preserves preexisting tables, not new business functionality; later BE tasks refine schema.
-- Demo only: `ALLOW_DEMO_SEED=true npm run db:seed` with NODE_ENV=development/test and a
-  synthetic DB. Known demo emails from the existing app are retained; demo password is
-  `synthetic-demo-password`. Repeat preserves accounts/passwords; partial account set fails. A preexisting non-demo organization blocks new demo creation.
-  Never run seed against real data; production mode refuses it even with ALLOW_DEMO_SEED=true.
+
+## Demo data seeding
+
+After configuring `.env` to point to a local development database, run migrations first,
+then seed from `src/backend`. On an empty database, this creates a demo organization. To add
+synthetic demo records to a database that already has sample data, explicitly enable the
+single-organization development mode as shown below:
+
+```powershell
+npm run db:migrate
+$env:ALLOW_DEMO_SEED = 'true'
+$env:ALLOW_DEMO_SEED_IN_EXISTING_ORG = 'true'
+npm run db:seed
+Remove-Item Env:ALLOW_DEMO_SEED
+Remove-Item Env:ALLOW_DEMO_SEED_IN_EXISTING_ORG
+```
+
+The same commands work on Bash with both `ALLOW_DEMO_SEED=true` and
+`ALLOW_DEMO_SEED_IN_EXISTING_ORG=true` exported before the seed, then unset afterward.
+
+The seed creates the demo organization, Admin/Manager/two Counselor accounts, a course, and
+synthetic leads across New, Contacted, Consulting, Lost, and Enrolled stages with
+stage/assignment history. It includes two active assigned Counselors with different workloads,
+one unassigned lead, and two open tasks plus a scheduled appointment on the handover lead.
+In an existing database the seed adds a dedicated synthetic team
+and demo accounts/leads to its only organization; other records and accounts are left intact.
+It refuses databases with multiple organizations, partial/conflicting demo accounts, or
+colliding demo lead contacts. Demo emails are `admin@demo.vn`, `manager@demo.vn`, and
+`tvv@demo.vn`, and `tvv2@demo.vn`; password is `synthetic-demo-password`. The run is repeat-safe: existing
+complete accounts/passwords and their data are left unchanged; partial/conflicting accounts
+fail. Production mode refuses the seed even when enabled. Never point this command at real or
+shared data.
+
+To reset the FG3 sample leads to their original stages and assignments before a demo, run
+`npm run db:seed:reset` with the same two environment flags. This removes only verified demo
+fixture leads plus their stage and assignment history, then recreates them. Demo accounts and
+passwords are preserved. Do this only in a development database; related child records attached
+to those fixture leads may be removed by their database cascade rules.
 
 ## Tests — BE-06
 
