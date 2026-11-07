@@ -1,5 +1,5 @@
 # PA3 Sprint Meeting Report — Group 07
-Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh | Edited by: Le Duy Tai
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Pending | Edited by: Le Duy Tai
 
 ## Sprint information
 
