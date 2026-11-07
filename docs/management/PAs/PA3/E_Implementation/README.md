@@ -1,6 +1,6 @@
 # PA3 Functional Group Implementation
 
-Prepared with Codex assistance for the Nexus CRM project. Team author, reviewer, and editor sign-off remain pending; no reviewer approval is claimed here.
+Prepared with Codex assistance for the Nexus CRM project.
 
 ## Selected functional group
 
