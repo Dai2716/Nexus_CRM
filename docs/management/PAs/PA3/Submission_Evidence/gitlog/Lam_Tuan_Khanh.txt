@@ -1,0 +1,1193 @@
+Git commit history — Lam Tuan Khanh
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author identities included: 2
+  - Lâm Tuấn Khanh <ltk54264@gmail.com>
+  - ltk6 <ltk54264@gmail.com>
+Attributed commits: 15
+
+commit 394eea578eb362eb136b9d1152dd3519822e13f2
+Merge: d710191 2b36d5b
+Author:     Lâm Tuấn Khanh <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T16:14:07+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-07T16:14:07+07:00
+
+    Merge pull request #34 from Dai2716/feat/lead-management
+    
+    docs: align ai usage report
+
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           | 121 +++++++++++----------
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/1.png  | Bin 66421 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/2.png  | Bin 95092 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/3.png  | Bin 104535 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/4.png  | Bin 75159 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/5.png  | Bin 122331 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/1.png  | Bin 0 -> 66421 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/2.png  | Bin 0 -> 95092 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/3.png  | Bin 0 -> 104535 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/4.png  | Bin 0 -> 75159 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/5.png  | Bin 0 -> 122331 bytes
+ 11 files changed, 61 insertions(+), 60 deletions(-)
+
+
+commit 2b36d5b2f0e4580c44014633047da029dd38a3cf
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T16:12:59+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-07T16:12:59+07:00
+
+    docs: align ai usage report
+
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           | 121 +++++++++++----------
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/1.png  | Bin 66421 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/2.png  | Bin 95092 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/3.png  | Bin 104535 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/4.png  | Bin 75159 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/5.png  | Bin 122331 -> 0 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/1.png  | Bin 0 -> 66421 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/2.png  | Bin 0 -> 95092 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/3.png  | Bin 0 -> 104535 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/4.png  | Bin 0 -> 75159 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-53/History/5.png  | Bin 0 -> 122331 bytes
+ 11 files changed, 61 insertions(+), 60 deletions(-)
+
+
+commit d710191a387e71b3f4dee86922cee2a46b5f0a8d
+Merge: 91926e3 93c914e
+Author:     Lâm Tuấn Khanh <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T14:28:12+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-07T14:28:12+07:00
+
+    Merge pull request #32 from Dai2716/feat/lead-management
+    
+    Feat/lead management
+
+ .../PAs/PA3/A_Project_Plan/Project_Plan.md         |   2 +-
+ .../management/PAs/PA3/B_Vision/Vision_Document.md |  18 +-
+ .../PAs/PA3/C_Use_Case_Model/Use_Case_Model.md     |  19 +-
+ docs/management/PAs/PA3/Changes.md                 |   2 +-
+ .../F03/UC-001_Create_Lead.md                      | 179 ++++---------
+ .../F03/UC-002_View_Lead_List.md                   | 192 ++++----------
+ .../F03/UC-003_View_Lead_Detail.md                 | 114 ++++----
+ .../F03/UC-004_Edit_Lead.md                        | 172 ++++--------
+ .../F03/UC-005_Update_Pipeline_Stage.md            | 164 ++++++++++++
+ .../F03/UC-006_Archive_Lead.md                     | 140 +++-------
+ .../F03/UC-007_Quick_Search_Lead.md                | 111 +++-----
+ .../F03/UC-008_Assign_Reassign_Leads.md            | 295 ++++++---------------
+ .../Prototypes/F03/UC-001/UI-ALT-01.png            | Bin 80418 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-02.png            | Bin 77652 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-03.png            | Bin 81186 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-04.png            | Bin 80576 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-05.png            | Bin 77062 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-06.png            | Bin 79413 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-07.png            | Bin 78347 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-BASIC-01.png          | Bin 76926 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-BASIC-01.svg          |   1 -
+ .../Prototypes/F03/UC-001/UI-BASIC-02.png          | Bin 75325 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-BASIC-02.svg          |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-01.png            | Bin 79925 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-02.png            | Bin 80697 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-03.png            | Bin 82541 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-04.png            | Bin 84730 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-05.png            | Bin 79534 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-06.png            | Bin 80781 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-07.png            | Bin 82452 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-08.png            | Bin 83894 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-08.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-09.png            | Bin 78356 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-09.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-10.png            | Bin 80398 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-10.svg            |   1 -
+ .../Prototypes/F03/UC-003/UI-ALT-01.png            | Bin 75340 -> 0 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-003/UI-ALT-02.png            | Bin 77717 -> 0 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-003/UI-ALT-03.png            | Bin 76140 -> 0 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-01.png            | Bin 77972 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-02.png            | Bin 82601 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-03.png            | Bin 80193 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-04.png            | Bin 76400 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-05.png            | Bin 78573 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-06.png            | Bin 80772 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-07.png            | Bin 74854 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-08.png            | Bin 79299 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-08.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-BASIC-01.png          | Bin 76273 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-BASIC-01.svg          |   1 -
+ .../F03/UC-005/UI-01_Pipeline-Stage-Selection.png  | Bin 0 -> 41906 bytes
+ .../UC-005/UI-02_Lost-Stage-Reason-Required.png    | Bin 0 -> 45324 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-01.png            | Bin 81436 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-02.png            | Bin 78029 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-03.png            | Bin 76944 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-04.png            | Bin 78991 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-05.png            | Bin 81253 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-06.png            | Bin 75492 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-01.png            | Bin 77007 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-02.png            | Bin 82152 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-03.png            | Bin 78453 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-04.png            | Bin 79757 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-04.svg            |   1 -
+ .../F03/UC-008/UI-01_Lead-Assignment-Dialog.png    | Bin 0 -> 87486 bytes
+ .../F03/UC-008/UI-01_Lead-Assignment-Dialog.svg    | 293 ++++++++++++++++++++
+ .../F03/UC-008/UI-01_Lead-Assignment-List.png      | Bin 67417 -> 0 bytes
+ .../F03/UC-008/UI-02_Lead-Assignment-Dialog.png    | Bin 68973 -> 0 bytes
+ .../F03/UC-008/UI-03_Lead-Assignment-Conflict.png  | Bin 66843 -> 0 bytes
+ .../F03/UC-008/UI-04_Unassigned-Lead-Queue.png     | Bin 81330 -> 0 bytes
+ .../UI-05_Select-Counselor-For-Assignment.png      | Bin 80587 -> 0 bytes
+ .../UI-06_Initial-Assignment-Confirmation.png      | Bin 65074 -> 0 bytes
+ .../UC-008/UI-07_Initial-Assignment-Failure.png    | Bin 75306 -> 0 bytes
+ .../F03/UC-008/UI-08_No-Eligible-Counselor.png     | Bin 63156 -> 0 bytes
+ .../F03/UC-008/UI-09_Lead-Already-Assigned.png     | Bin 65323 -> 0 bytes
+ .../F03/UC-008/UI-10_Assignment-Access-Denied.png  | Bin 67496 -> 0 bytes
+ ...I-11_Initial-Assignment-Concurrency-Failure.png | Bin 60343 -> 0 bytes
+ .../F03/UC-008/UI-12_Lead-Current-Owner.png        | Bin 64359 -> 0 bytes
+ .../UC-008/UI-13_Select-Replacement-Counselor.png  | Bin 71531 -> 0 bytes
+ .../F03/UC-008/UI-14_Reassignment-Success.png      | Bin 61791 -> 0 bytes
+ .../F03/UC-008/UI-15_Reassignment-Failure.png      | Bin 67143 -> 0 bytes
+ .../UI-16_Former-Counselor-Read-Only-Lead.png      | Bin 63899 -> 0 bytes
+ .../UC-008/UI-17_Invalid-Reassignment-Target.png   | Bin 64809 -> 0 bytes
+ .../UI-18_Task-Appointment-Transfer-Rollback.png   | Bin 66180 -> 0 bytes
+ .../UI-19_Reassignment-Access-Or-Conflict.png      | Bin 64994 -> 0 bytes
+ .../UI-20_Reassignment-Notification-Retry.png      | Bin 68776 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-01.png            | Bin 83357 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-02.png            | Bin 86690 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-03.png            | Bin 85438 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-04.png            | Bin 86386 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-05.png            | Bin 82439 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-06.png            | Bin 87370 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-07.png            | Bin 81188 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-08.png            | Bin 87729 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-08.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-09.png            | Bin 84808 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-09.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-10.png            | Bin 82698 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-10.svg            |   1 -
+ .../F03/UC-005/UI-01_Pipeline-Stage-Selection.png  | Bin 41906 -> 0 bytes
+ .../UC-005/UI-02_Lost-Stage-Reason-Required.png    | Bin 45324 -> 0 bytes
+ .../F03/UC-005_Update_Pipeline_Stage.md            | 174 ------------
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |   6 +-
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/1.png  | Bin 0 -> 66421 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/2.png  | Bin 0 -> 95092 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/3.png  | Bin 0 -> 104535 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/4.png  | Bin 0 -> 75159 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/5.png  | Bin 0 -> 122331 bytes
+ 147 files changed, 842 insertions(+), 1090 deletions(-)
+
+
+commit 93c914e2f5ab30fd8e6194110131986c1279a7c5
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T14:26:56+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-07T14:26:56+07:00
+
+    docs: align PA3 to F3
+
+ .../management/PAs/PA3/A_Project_Plan/Project_Plan.md |  2 +-
+ docs/management/PAs/PA3/B_Vision/Vision_Document.md   | 18 +++++++++---------
+ .../PAs/PA3/C_Use_Case_Model/Use_Case_Model.md        | 19 +++++++++++--------
+ docs/management/PAs/PA3/Changes.md                    |  2 +-
+ docs/management/PAs/PA3/F_Reports/AI_Usage_Report.md  |  4 +++-
+ 5 files changed, 25 insertions(+), 20 deletions(-)
+
+
+commit 862e9f43cd780783852ab4d54d44cbe522d5b813
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T14:10:34+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-07T14:14:35+07:00
+
+    docs: revert FG3 specs
+
+ .../F03/UC-001_Create_Lead.md                      | 179 ++++---------
+ .../F03/UC-002_View_Lead_List.md                   | 192 ++++----------
+ .../F03/UC-003_View_Lead_Detail.md                 | 114 ++++----
+ .../F03/UC-004_Edit_Lead.md                        | 172 ++++--------
+ .../F03/UC-005_Update_Pipeline_Stage.md            | 164 ++++++++++++
+ .../F03/UC-006_Archive_Lead.md                     | 140 +++-------
+ .../F03/UC-007_Quick_Search_Lead.md                | 111 +++-----
+ .../F03/UC-008_Assign_Reassign_Leads.md            | 295 ++++++---------------
+ .../Prototypes/F03/UC-001/UI-ALT-01.png            | Bin 80418 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-02.png            | Bin 77652 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-03.png            | Bin 81186 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-04.png            | Bin 80576 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-05.png            | Bin 77062 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-06.png            | Bin 79413 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-ALT-07.png            | Bin 78347 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-001/UI-BASIC-01.png          | Bin 76926 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-BASIC-01.svg          |   1 -
+ .../Prototypes/F03/UC-001/UI-BASIC-02.png          | Bin 75325 -> 0 bytes
+ .../Prototypes/F03/UC-001/UI-BASIC-02.svg          |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-01.png            | Bin 79925 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-02.png            | Bin 80697 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-03.png            | Bin 82541 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-04.png            | Bin 84730 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-05.png            | Bin 79534 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-06.png            | Bin 80781 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-07.png            | Bin 82452 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-08.png            | Bin 83894 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-08.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-09.png            | Bin 78356 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-09.svg            |   1 -
+ .../Prototypes/F03/UC-002/UI-ALT-10.png            | Bin 80398 -> 0 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-10.svg            |   1 -
+ .../Prototypes/F03/UC-003/UI-ALT-01.png            | Bin 75340 -> 0 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-003/UI-ALT-02.png            | Bin 77717 -> 0 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-003/UI-ALT-03.png            | Bin 76140 -> 0 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-01.png            | Bin 77972 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-02.png            | Bin 82601 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-03.png            | Bin 80193 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-04.png            | Bin 76400 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-05.png            | Bin 78573 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-06.png            | Bin 80772 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-07.png            | Bin 74854 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-ALT-08.png            | Bin 79299 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-08.svg            |   1 -
+ .../Prototypes/F03/UC-004/UI-BASIC-01.png          | Bin 76273 -> 0 bytes
+ .../Prototypes/F03/UC-004/UI-BASIC-01.svg          |   1 -
+ .../F03/UC-005/UI-01_Pipeline-Stage-Selection.png  | Bin 0 -> 41906 bytes
+ .../UC-005/UI-02_Lost-Stage-Reason-Required.png    | Bin 0 -> 45324 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-01.png            | Bin 81436 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-02.png            | Bin 78029 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-03.png            | Bin 76944 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-04.png            | Bin 78991 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-05.png            | Bin 81253 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-006/UI-ALT-06.png            | Bin 75492 -> 0 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-01.png            | Bin 77007 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-02.png            | Bin 82152 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-03.png            | Bin 78453 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-007/UI-ALT-04.png            | Bin 79757 -> 0 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-04.svg            |   1 -
+ .../F03/UC-008/UI-01_Lead-Assignment-Dialog.png    | Bin 0 -> 87486 bytes
+ .../F03/UC-008/UI-01_Lead-Assignment-Dialog.svg    | 293 ++++++++++++++++++++
+ .../F03/UC-008/UI-01_Lead-Assignment-List.png      | Bin 67417 -> 0 bytes
+ .../F03/UC-008/UI-02_Lead-Assignment-Dialog.png    | Bin 68973 -> 0 bytes
+ .../F03/UC-008/UI-03_Lead-Assignment-Conflict.png  | Bin 66843 -> 0 bytes
+ .../F03/UC-008/UI-04_Unassigned-Lead-Queue.png     | Bin 81330 -> 0 bytes
+ .../UI-05_Select-Counselor-For-Assignment.png      | Bin 80587 -> 0 bytes
+ .../UI-06_Initial-Assignment-Confirmation.png      | Bin 65074 -> 0 bytes
+ .../UC-008/UI-07_Initial-Assignment-Failure.png    | Bin 75306 -> 0 bytes
+ .../F03/UC-008/UI-08_No-Eligible-Counselor.png     | Bin 63156 -> 0 bytes
+ .../F03/UC-008/UI-09_Lead-Already-Assigned.png     | Bin 65323 -> 0 bytes
+ .../F03/UC-008/UI-10_Assignment-Access-Denied.png  | Bin 67496 -> 0 bytes
+ ...I-11_Initial-Assignment-Concurrency-Failure.png | Bin 60343 -> 0 bytes
+ .../F03/UC-008/UI-12_Lead-Current-Owner.png        | Bin 64359 -> 0 bytes
+ .../UC-008/UI-13_Select-Replacement-Counselor.png  | Bin 71531 -> 0 bytes
+ .../F03/UC-008/UI-14_Reassignment-Success.png      | Bin 61791 -> 0 bytes
+ .../F03/UC-008/UI-15_Reassignment-Failure.png      | Bin 67143 -> 0 bytes
+ .../UI-16_Former-Counselor-Read-Only-Lead.png      | Bin 63899 -> 0 bytes
+ .../UC-008/UI-17_Invalid-Reassignment-Target.png   | Bin 64809 -> 0 bytes
+ .../UI-18_Task-Appointment-Transfer-Rollback.png   | Bin 66180 -> 0 bytes
+ .../UI-19_Reassignment-Access-Or-Conflict.png      | Bin 64994 -> 0 bytes
+ .../UI-20_Reassignment-Notification-Retry.png      | Bin 68776 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-01.png            | Bin 83357 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-01.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-02.png            | Bin 86690 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-02.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-03.png            | Bin 85438 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-03.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-04.png            | Bin 86386 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-04.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-05.png            | Bin 82439 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-05.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-06.png            | Bin 87370 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-06.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-07.png            | Bin 81188 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-07.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-08.png            | Bin 87729 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-08.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-09.png            | Bin 84808 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-09.svg            |   1 -
+ .../Prototypes/F03/UC-008/UI-ALT-10.png            | Bin 82698 -> 0 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-10.svg            |   1 -
+ .../F03/UC-005/UI-01_Pipeline-Stage-Selection.png  | Bin 41906 -> 0 bytes
+ .../UC-005/UI-02_Lost-Stage-Reason-Required.png    | Bin 45324 -> 0 bytes
+ .../F03/UC-005_Update_Pipeline_Stage.md            | 174 ------------
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |   4 +-
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/1.png  | Bin 0 -> 66421 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/2.png  | Bin 0 -> 95092 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/3.png  | Bin 0 -> 104535 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/4.png  | Bin 0 -> 75159 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-52/History/5.png  | Bin 0 -> 122331 bytes
+ 143 files changed, 818 insertions(+), 1071 deletions(-)
+
+
+commit 91926e38be96b6ffe3d7b538285950fda063d3fe
+Merge: 71195e9 d31d3c8
+Author:     Lâm Tuấn Khanh <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T13:26:57+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-07T13:26:57+07:00
+
+    Merge pull request #31 from Dai2716/feat/lead-management
+    
+    Feat/lead management
+
+ README.md                                          |  28 +--
+ .../PAs/PA3/E_Implementation/FG3_Demo_Script_VI.md | 107 +++++++++++
+ docs/management/PAs/PA3/E_Implementation/README.md |   5 +
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |   8 +-
+ quick-launch.bat                                   |  92 ++++++---
+ src/backend/README.md                              |  42 ++++-
+ src/backend/package.json                           |   1 +
+ src/backend/src/db/seed-service.js                 | 208 ++++++++++++++++++---
+ src/backend/src/db/seed.js                         |  14 +-
+ src/frontend/src/i18n.jsx                          |   3 +
+ src/frontend/src/pages/pages.jsx                   |   5 +-
+ 11 files changed, 447 insertions(+), 66 deletions(-)
+
+
+commit d31d3c8c7da4fc130f3b0ec9db77ed548e9d9221
+Merge: 388f99c 71195e9
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T13:22:04+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-07T13:22:04+07:00
+
+    Merge branch 'main' of https://github.com/Dai2716/Nexus_CRM into feat/lead-management
+
+ .../PAs/PA2/src/specs/004-staff-identity/tasks.md  |   2 +-
+ .../PAs/PA3/A_Project_Plan/Project_Plan.md         | 211 +++++++++----
+ .../management/PAs/PA3/B_Vision/Vision_Document.md | 296 ++++++++++++------
+ .../PAs/PA3/C_Use_Case_Model/Use_Case_Model.md     | 348 ++++++++++++++++-----
+ docs/management/PAs/PA3/Changes.md                 |  46 ++-
+ .../Assets/Prototypes/README.md                    |   8 -
+ .../Assets/Prototypes/UC-LM-01/UI-01.svg           |  13 -
+ .../Assets/Prototypes/UC-LM-01/UI-02.svg           |  10 -
+ .../Assets/Prototypes/UC-LM-01/UI-03.svg           |   9 -
+ .../Assets/Prototypes/UC-LM-02/UI-01.svg           |  11 -
+ .../Assets/Prototypes/UC-LM-03/UI-01.svg           |   9 -
+ .../Assets/Prototypes/UC-LM-04/UI-01.svg           |  11 -
+ .../Assets/Prototypes/UC-LM-05/UI-01.svg           |   9 -
+ .../Assets/Prototypes/UC-LM-05/UI-02.svg           |   7 -
+ .../Assets/Prototypes/UC-LM-06/UI-01.svg           |   7 -
+ .../Assets/Prototypes/UC-LM-07/UI-01.svg           |  10 -
+ .../Assets/Prototypes/UC-LM-08/UI-01.svg           |  58 ----
+ .../Assets/Prototypes/UC-LM-08/UI-02.svg           |  39 ---
+ .../Assets/Prototypes/UC-LM-08/UI-03.svg           |  25 --
+ .../Assets/Prototypes/index.html                   |  84 -----
+ .../F01/UC-001_Register.md                         | 171 ++++++++++
+ .../D_Use_Case_Specifications/F01/UC-002_Login.md  | 156 +++++++++
+ .../D_Use_Case_Specifications/F01/UC-003_Logout.md | 130 ++++++++
+ .../F01/UC-004_Update_Personal_Profile.md          | 200 ++++++++++++
+ .../F01/UC-005_Edit_Staff_Account.md               | 189 +++++++++++
+ .../F02/UC-001_Manage_Teams.md                     | 230 ++++++++++++++
+ .../F02/UC-004_View_Workload.md                    | 198 ++++++++++++
+ .../F03/UC-001_Create_Lead.md                      | 250 +++++++++++++++
+ .../F03/UC-002_View_Lead_List.md                   | 244 +++++++++++++++
+ .../F03/UC-003_View_Lead_Detail.md                 | 150 +++++++++
+ .../F03/UC-004_Edit_Lead.md                        | 220 +++++++++++++
+ .../F03/UC-006_Archive_Lead.md                     | 183 +++++++++++
+ .../F03/UC-007_Quick_Search_Lead.md                | 157 ++++++++++
+ .../F03/UC-008_Assign_Reassign_Leads.md            | 270 ++++++++++++++++
+ .../F04/UC-001_Pipeline_Transition.md              | 260 +++++++++++++++
+ .../F04/UC-002_Trial_Result.md                     | 290 +++++++++++++++++
+ .../F04/UC-003_View_Pipeline_History.md            | 204 ++++++++++++
+ .../F05/UC-001_Course_Catalog.md                   | 241 ++++++++++++++
+ .../F05/UC-002_Intake_Management.md                | 299 ++++++++++++++++++
+ .../F05/UC-003_Search_Course.md                    | 226 +++++++++++++
+ .../F05/UC-004_Course_Suggestion.md                | 238 ++++++++++++++
+ .../F06/UC-001_Log_Lead_Interaction.md             | 157 ++++++++++
+ .../F06/UC-002_Manage_Follow_Up_Tasks.md           | 189 +++++++++++
+ .../F06/UC-003_Schedule_Placement_and_Trial.md     | 161 ++++++++++
+ .../F07/UC-001_Convert_Lead_To_Student.md          | 183 +++++++++++
+ .../F07/UC-002_Enroll_Class_Intake.md              | 167 ++++++++++
+ .../F07/UC-003_Cancel_Class_Registration.md        | 179 +++++++++++
+ .../F08/UC-001_Admissions_Dashboard.md             | 297 ++++++++++++++++++
+ .../F09/UC-002_Generate_AI_Draft.md                | 232 ++++++++++++++
+ .../UI-01_Login-Page-With-Register-Option.png      | Bin 0 -> 1125025 bytes
+ .../F01/UC-001/UI-02_Registration-Form.png         | Bin 0 -> 1153263 bytes
+ .../F01/UC-001/UI-03_Duplicate-Email-Error.png     | Bin 0 -> 1129257 bytes
+ .../F01/UC-001/UI-04_Registration-Success.png      | Bin 0 -> 1150350 bytes
+ .../F01/UC-001/UI-05_Registration-Failure.png      | Bin 0 -> 1181945 bytes
+ .../UC-001/UI-06_Registration-Field-Validation.png | Bin 0 -> 1145907 bytes
+ .../Prototypes/F01/UC-002/UI-01_Login-Form.png     | Bin 0 -> 1113388 bytes
+ .../Prototypes/F01/UC-002/UI-02_Login-Lockout.png  | Bin 0 -> 1187489 bytes
+ .../F01/UC-002/UI-03_Deactivated-Account.png       | Bin 0 -> 1239244 bytes
+ .../F01/UC-002/UI-04_Manager-Workspace.png         | Bin 0 -> 1330487 bytes
+ .../F01/UC-002/UI-05_Counselor-Workspace.png       | Bin 0 -> 1311243 bytes
+ .../F01/UC-002/UI-06_Incorrect-Credentials.png     | Bin 0 -> 1125605 bytes
+ .../UI-07_Authentication-Service-Unavailable.png   | Bin 0 -> 1077955 bytes
+ .../F01/UC-003/UI-01_Account-Menu-For-Logout.png   | Bin 0 -> 1235010 bytes
+ .../F01/UC-003/UI-02_Session-Expired-Login.png     | Bin 0 -> 1186438 bytes
+ .../Prototypes/F01/UC-003/UI-03_Logout-Failure.png | Bin 0 -> 1240029 bytes
+ .../F01/UC-004/UI-01_Profile-Overview.png          | Bin 0 -> 1543625 bytes
+ .../F01/UC-004/UI-02_Edit-Profile-Form.png         | Bin 0 -> 1555338 bytes
+ .../F01/UC-004/UI-03_Profile-Validation-Errors.png | Bin 0 -> 1585715 bytes
+ .../F01/UC-004/UI-04_Profile-Save-Failure.png      | Bin 0 -> 1555684 bytes
+ .../F01/UC-005/UI-01_Staff-Account-List.png        | Bin 0 -> 1308341 bytes
+ .../F01/UC-005/UI-02_Edit-Counselor-Account.png    | Bin 0 -> 1315421 bytes
+ .../F01/UC-005/UI-03_Account-Update-Result.png     | Bin 0 -> 1214959 bytes
+ .../F01/UC-005/UI-04_Staff-Account-Validation.png  | Bin 0 -> 1330143 bytes
+ .../F01/UC-005/UI-05_Staff-Account-Not-Found.png   | Bin 0 -> 1264696 bytes
+ .../UC-005/UI-06_Staff-Account-Access-Denied.png   | Bin 0 -> 1262877 bytes
+ .../F01/UC-005/UI-07_Staff-Account-Conflict.png    | Bin 0 -> 1273726 bytes
+ .../UC-005/UI-08_Staff-Account-Save-Failure.png    | Bin 0 -> 1344253 bytes
+ .../Prototypes/F02/UC-001/UI-01_Team-List.png      | Bin 0 -> 1475455 bytes
+ .../Prototypes/F02/UC-001/UI-02_Create-Team.png    | Bin 0 -> 1263100 bytes
+ .../Prototypes/F02/UC-001/UI-03_Edit-Team.png      | Bin 0 -> 1290757 bytes
+ .../F02/UC-001/UI-04_Confirm-Team-Disbandment.png  | Bin 0 -> 1386239 bytes
+ .../F02/UC-001/UI-05_Edit-Team-Member-Account.png  | Bin 0 -> 1349200 bytes
+ .../F02/UC-001/UI-06_Team-Required-Fields.png      | Bin 0 -> 1311734 bytes
+ .../UC-001/UI-07_Duplicate-Team-Code-Or-Name.png   | Bin 0 -> 1279090 bytes
+ .../F02/UC-001/UI-08_Team-Access-Or-Not-Found.png  | Bin 0 -> 1264842 bytes
+ .../UC-001/UI-09_Team-Save-Or-Disband-Failure.png  | Bin 0 -> 1296452 bytes
+ .../Prototypes/F02/UC-004/UI-01_Team-Workload.png  | Bin 0 -> 1397301 bytes
+ .../F02/UC-004/UI-02_Personal-Workload.png         | Bin 0 -> 1600811 bytes
+ .../F02/UC-004/UI-03_Workload-Unavailable.png      | Bin 0 -> 1268724 bytes
+ .../F02/UC-004/UI-04_Workload-Access-Denied.png    | Bin 0 -> 1292697 bytes
+ .../F02/UC-004/UI-05_Workload-Empty-State.png      | Bin 0 -> 1265535 bytes
+ .../UI-06_Historical-Snapshot-Unavailable.png      | Bin 0 -> 1313549 bytes
+ .../UC-004/UI-07_Workload-Retrieval-Failure.png    | Bin 0 -> 1296536 bytes
+ .../F02/UC-004/UI-08_Session-Expired.png           | Bin 0 -> 1135937 bytes
+ .../F03/UC-001/UI-01_Lead-Creation-Form.png        | Bin 0 -> 39895 bytes
+ .../F03/UC-001/UI-02_Lead-Validation-Errors.png    | Bin 0 -> 29112 bytes
+ .../F03/UC-001/UI-03_Potential-Duplicate-Lead.png  | Bin 0 -> 49287 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-01.png            | Bin 0 -> 80418 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F03/UC-001/UI-ALT-02.png            | Bin 0 -> 77652 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F03/UC-001/UI-ALT-03.png            | Bin 0 -> 81186 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F03/UC-001/UI-ALT-04.png            | Bin 0 -> 80576 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F03/UC-001/UI-ALT-05.png            | Bin 0 -> 77062 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F03/UC-001/UI-ALT-06.png            | Bin 0 -> 79413 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F03/UC-001/UI-ALT-07.png            | Bin 0 -> 78347 bytes
+ .../Prototypes/F03/UC-001/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F03/UC-001/UI-BASIC-01.png          | Bin 0 -> 76926 bytes
+ .../Prototypes/F03/UC-001/UI-BASIC-01.svg          |   1 +
+ .../Prototypes/F03/UC-001/UI-BASIC-02.png          | Bin 0 -> 75325 bytes
+ .../Prototypes/F03/UC-001/UI-BASIC-02.svg          |   1 +
+ .../Prototypes/F03/UC-002/UI-01_Lead-List.png      | Bin 0 -> 58493 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-01.png            | Bin 0 -> 79925 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-02.png            | Bin 0 -> 80697 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-03.png            | Bin 0 -> 82541 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-04.png            | Bin 0 -> 84730 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-05.png            | Bin 0 -> 79534 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-06.png            | Bin 0 -> 80781 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-07.png            | Bin 0 -> 82452 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-08.png            | Bin 0 -> 83894 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-08.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-09.png            | Bin 0 -> 78356 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-09.svg            |   1 +
+ .../Prototypes/F03/UC-002/UI-ALT-10.png            | Bin 0 -> 80398 bytes
+ .../Prototypes/F03/UC-002/UI-ALT-10.svg            |   1 +
+ .../Prototypes/F03/UC-003/UI-01_Lead-Detail.png    | Bin 0 -> 52367 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-01.png            | Bin 0 -> 75340 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F03/UC-003/UI-ALT-02.png            | Bin 0 -> 77717 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F03/UC-003/UI-ALT-03.png            | Bin 0 -> 76140 bytes
+ .../Prototypes/F03/UC-003/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-01_Edit-Lead-Form.png | Bin 0 -> 42067 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-01.png            | Bin 0 -> 77972 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-ALT-02.png            | Bin 0 -> 82601 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-ALT-03.png            | Bin 0 -> 80193 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-ALT-04.png            | Bin 0 -> 76400 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-ALT-05.png            | Bin 0 -> 78573 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-ALT-06.png            | Bin 0 -> 80772 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-ALT-07.png            | Bin 0 -> 74854 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-ALT-08.png            | Bin 0 -> 79299 bytes
+ .../Prototypes/F03/UC-004/UI-ALT-08.svg            |   1 +
+ .../Prototypes/F03/UC-004/UI-BASIC-01.png          | Bin 0 -> 76273 bytes
+ .../Prototypes/F03/UC-004/UI-BASIC-01.svg          |   1 +
+ .../F03/UC-006/UI-01_Archive-Lead-Confirmation.png | Bin 0 -> 47830 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-01.png            | Bin 0 -> 81436 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F03/UC-006/UI-ALT-02.png            | Bin 0 -> 78029 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F03/UC-006/UI-ALT-03.png            | Bin 0 -> 76944 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F03/UC-006/UI-ALT-04.png            | Bin 0 -> 78991 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F03/UC-006/UI-ALT-05.png            | Bin 0 -> 81253 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F03/UC-006/UI-ALT-06.png            | Bin 0 -> 75492 bytes
+ .../Prototypes/F03/UC-006/UI-ALT-06.svg            |   1 +
+ .../F03/UC-007/UI-01_Quick-Search-Lead.png         | Bin 0 -> 50409 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-01.png            | Bin 0 -> 77007 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F03/UC-007/UI-ALT-02.png            | Bin 0 -> 82152 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F03/UC-007/UI-ALT-03.png            | Bin 0 -> 78453 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F03/UC-007/UI-ALT-04.png            | Bin 0 -> 79757 bytes
+ .../Prototypes/F03/UC-007/UI-ALT-04.svg            |   1 +
+ .../F03/UC-008/UI-01_Lead-Assignment-List.png      | Bin 0 -> 67417 bytes
+ .../F03/UC-008/UI-02_Lead-Assignment-Dialog.png    | Bin 0 -> 68973 bytes
+ .../F03/UC-008/UI-03_Lead-Assignment-Conflict.png  | Bin 0 -> 66843 bytes
+ .../F03/UC-008/UI-04_Unassigned-Lead-Queue.png     | Bin 0 -> 81330 bytes
+ .../UI-05_Select-Counselor-For-Assignment.png      | Bin 0 -> 80587 bytes
+ .../UI-06_Initial-Assignment-Confirmation.png      | Bin 0 -> 65074 bytes
+ .../UC-008/UI-07_Initial-Assignment-Failure.png    | Bin 0 -> 75306 bytes
+ .../F03/UC-008/UI-08_No-Eligible-Counselor.png     | Bin 0 -> 63156 bytes
+ .../F03/UC-008/UI-09_Lead-Already-Assigned.png     | Bin 0 -> 65323 bytes
+ .../F03/UC-008/UI-10_Assignment-Access-Denied.png  | Bin 0 -> 67496 bytes
+ ...I-11_Initial-Assignment-Concurrency-Failure.png | Bin 0 -> 60343 bytes
+ .../F03/UC-008/UI-12_Lead-Current-Owner.png        | Bin 0 -> 64359 bytes
+ .../UC-008/UI-13_Select-Replacement-Counselor.png  | Bin 0 -> 71531 bytes
+ .../F03/UC-008/UI-14_Reassignment-Success.png      | Bin 0 -> 61791 bytes
+ .../F03/UC-008/UI-15_Reassignment-Failure.png      | Bin 0 -> 67143 bytes
+ .../UI-16_Former-Counselor-Read-Only-Lead.png      | Bin 0 -> 63899 bytes
+ .../UC-008/UI-17_Invalid-Reassignment-Target.png   | Bin 0 -> 64809 bytes
+ .../UI-18_Task-Appointment-Transfer-Rollback.png   | Bin 0 -> 66180 bytes
+ .../UI-19_Reassignment-Access-Or-Conflict.png      | Bin 0 -> 64994 bytes
+ .../UI-20_Reassignment-Notification-Retry.png      | Bin 0 -> 68776 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-01.png            | Bin 0 -> 83357 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-02.png            | Bin 0 -> 86690 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-03.png            | Bin 0 -> 85438 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-04.png            | Bin 0 -> 86386 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-05.png            | Bin 0 -> 82439 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-06.png            | Bin 0 -> 87370 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-07.png            | Bin 0 -> 81188 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-08.png            | Bin 0 -> 87729 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-08.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-09.png            | Bin 0 -> 84808 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-09.svg            |   1 +
+ .../Prototypes/F03/UC-008/UI-ALT-10.png            | Bin 0 -> 82698 bytes
+ .../Prototypes/F03/UC-008/UI-ALT-10.svg            |   1 +
+ ...sion-Pipeline-Board-And-Stage-Drag-And-Drop.png | Bin 0 -> 917407 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-01.png            | Bin 0 -> 82495 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F04/UC-001/UI-ALT-02.png            | Bin 0 -> 79140 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F04/UC-001/UI-ALT-03.png            | Bin 0 -> 82264 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F04/UC-001/UI-ALT-04.png            | Bin 0 -> 84913 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F04/UC-001/UI-ALT-05.png            | Bin 0 -> 85554 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F04/UC-001/UI-ALT-06.png            | Bin 0 -> 83806 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F04/UC-001/UI-ALT-07.png            | Bin 0 -> 87006 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F04/UC-001/UI-ALT-08.png            | Bin 0 -> 83506 bytes
+ .../Prototypes/F04/UC-001/UI-ALT-08.svg            |   1 +
+ ..._Placement-And-Trial-Assessment-Result-Form.png | Bin 0 -> 1146054 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-01.png            | Bin 0 -> 80644 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-02.png            | Bin 0 -> 79559 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-03.png            | Bin 0 -> 79077 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-04.png            | Bin 0 -> 86139 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-05.png            | Bin 0 -> 80562 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-06.png            | Bin 0 -> 81555 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-07.png            | Bin 0 -> 82786 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-08.png            | Bin 0 -> 81653 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-08.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-ALT-09.png            | Bin 0 -> 76572 bytes
+ .../Prototypes/F04/UC-002/UI-ALT-09.svg            |   1 +
+ .../Prototypes/F04/UC-002/UI-BASIC-01.png          | Bin 0 -> 80256 bytes
+ .../Prototypes/F04/UC-002/UI-BASIC-01.svg          |   1 +
+ .../UC-003/UI-01_Lead-Pipeline-History-Feed.png    | Bin 0 -> 241543 bytes
+ .../Prototypes/F04/UC-003/UI-ALT-01.png            | Bin 0 -> 76582 bytes
+ .../Prototypes/F04/UC-003/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F04/UC-003/UI-ALT-02.png            | Bin 0 -> 79864 bytes
+ .../Prototypes/F04/UC-003/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F04/UC-003/UI-ALT-03.png            | Bin 0 -> 77270 bytes
+ .../Prototypes/F04/UC-003/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F04/UC-003/UI-ALT-04.png            | Bin 0 -> 81092 bytes
+ .../Prototypes/F04/UC-003/UI-ALT-04.svg            |   1 +
+ ...urse-Catalog-Management-And-Program-Details.png | Bin 0 -> 1036316 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-01.png            | Bin 0 -> 82341 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F05/UC-001/UI-ALT-02.png            | Bin 0 -> 82502 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F05/UC-001/UI-ALT-03.png            | Bin 0 -> 84628 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F05/UC-001/UI-ALT-04.png            | Bin 0 -> 83508 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F05/UC-001/UI-ALT-05.png            | Bin 0 -> 81333 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F05/UC-001/UI-ALT-06.png            | Bin 0 -> 82909 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F05/UC-001/UI-ALT-07.png            | Bin 0 -> 77881 bytes
+ .../Prototypes/F05/UC-001/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F05/UC-001/UI-BASIC-01.png          | Bin 0 -> 77472 bytes
+ .../Prototypes/F05/UC-001/UI-BASIC-01.svg          |   1 +
+ ...1_Intake-Management-And-Capacity-Allocation.png | Bin 0 -> 229628 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-01.png            | Bin 0 -> 82955 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-02.png            | Bin 0 -> 81291 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-03.png            | Bin 0 -> 80885 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-04.png            | Bin 0 -> 82004 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-05.png            | Bin 0 -> 86317 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-06.png            | Bin 0 -> 88457 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-07.png            | Bin 0 -> 83286 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-07.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-08.png            | Bin 0 -> 84140 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-08.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-ALT-09.png            | Bin 0 -> 79617 bytes
+ .../Prototypes/F05/UC-002/UI-ALT-09.svg            |   1 +
+ .../Prototypes/F05/UC-002/UI-BASIC-01.png          | Bin 0 -> 81570 bytes
+ .../Prototypes/F05/UC-002/UI-BASIC-01.svg          |   1 +
+ ...urse-Search-And-Real-Time-Seat-Availability.png | Bin 0 -> 193703 bytes
+ .../Prototypes/F05/UC-003/UI-ALT-01.png            | Bin 0 -> 82576 bytes
+ .../Prototypes/F05/UC-003/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F05/UC-003/UI-ALT-02.png            | Bin 0 -> 83188 bytes
+ .../Prototypes/F05/UC-003/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F05/UC-003/UI-ALT-03.png            | Bin 0 -> 84894 bytes
+ .../Prototypes/F05/UC-003/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F05/UC-003/UI-ALT-04.png            | Bin 0 -> 86870 bytes
+ .../Prototypes/F05/UC-003/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F05/UC-003/UI-ALT-05.png            | Bin 0 -> 87322 bytes
+ .../Prototypes/F05/UC-003/UI-ALT-05.svg            |   1 +
+ ...e-Based-Course-Suggestion-And-Match-Reasons.png | Bin 0 -> 176594 bytes
+ .../Prototypes/F05/UC-004/UI-ALT-01.png            | Bin 0 -> 87809 bytes
+ .../Prototypes/F05/UC-004/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F05/UC-004/UI-ALT-02.png            | Bin 0 -> 84524 bytes
+ .../Prototypes/F05/UC-004/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F05/UC-004/UI-ALT-03.png            | Bin 0 -> 87076 bytes
+ .../Prototypes/F05/UC-004/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F05/UC-004/UI-ALT-04.png            | Bin 0 -> 85742 bytes
+ .../Prototypes/F05/UC-004/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F05/UC-004/UI-ALT-05.png            | Bin 0 -> 82495 bytes
+ .../Prototypes/F05/UC-004/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F05/UC-004/UI-ALT-06.png            | Bin 0 -> 85427 bytes
+ .../Prototypes/F05/UC-004/UI-ALT-06.svg            |   1 +
+ .../F06/UC-001/UI-01_Lead-Interaction-Timeline.png | Bin 0 -> 258956 bytes
+ .../Prototypes/F06/UC-001/UI-ALT-01.png            | Bin 0 -> 82454 bytes
+ .../Prototypes/F06/UC-001/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F06/UC-001/UI-ALT-02.png            | Bin 0 -> 83596 bytes
+ .../Prototypes/F06/UC-001/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F06/UC-001/UI-ALT-03.png            | Bin 0 -> 80003 bytes
+ .../Prototypes/F06/UC-001/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F06/UC-001/UI-ALT-04.png            | Bin 0 -> 84294 bytes
+ .../Prototypes/F06/UC-001/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F06/UC-001/UI-ALT-05.png            | Bin 0 -> 77841 bytes
+ .../Prototypes/F06/UC-001/UI-ALT-05.svg            |   1 +
+ .../F06/UC-002/UI-01_Create-Follow-Up-Task.png     | Bin 0 -> 138639 bytes
+ .../UI-02_Overdue-Task-Alert-And-Extension.png     | Bin 0 -> 40374 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-01.png            | Bin 0 -> 83816 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F06/UC-002/UI-ALT-02.png            | Bin 0 -> 84606 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F06/UC-002/UI-ALT-03.png            | Bin 0 -> 82366 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F06/UC-002/UI-ALT-04.png            | Bin 0 -> 81531 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F06/UC-002/UI-ALT-05.png            | Bin 0 -> 81656 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F06/UC-002/UI-ALT-06.png            | Bin 0 -> 86286 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F06/UC-002/UI-ALT-07.png            | Bin 0 -> 80350 bytes
+ .../Prototypes/F06/UC-002/UI-ALT-07.svg            |   1 +
+ ...I-01_Schedule-Placement-Test-Or-Trial-Class.png | Bin 0 -> 149528 bytes
+ .../F06/UC-003/UI-02_Appointment-Time-Conflict.png | Bin 0 -> 39408 bytes
+ .../Prototypes/F06/UC-003/UI-ALT-01.png            | Bin 0 -> 89194 bytes
+ .../Prototypes/F06/UC-003/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F06/UC-003/UI-ALT-02.png            | Bin 0 -> 84256 bytes
+ .../Prototypes/F06/UC-003/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F06/UC-003/UI-ALT-03.png            | Bin 0 -> 83292 bytes
+ .../Prototypes/F06/UC-003/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F06/UC-003/UI-ALT-04.png            | Bin 0 -> 89007 bytes
+ .../Prototypes/F06/UC-003/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F06/UC-003/UI-ALT-05.png            | Bin 0 -> 81222 bytes
+ .../Prototypes/F06/UC-003/UI-ALT-05.svg            |   1 +
+ ...onvert-Lead-To-Student-And-Guardian-Profile.png | Bin 0 -> 157084 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-01.png            | Bin 0 -> 81565 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F07/UC-001/UI-ALT-02.png            | Bin 0 -> 81533 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F07/UC-001/UI-ALT-03.png            | Bin 0 -> 85405 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F07/UC-001/UI-ALT-04.png            | Bin 0 -> 84710 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F07/UC-001/UI-ALT-05.png            | Bin 0 -> 84134 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F07/UC-001/UI-ALT-06.png            | Bin 0 -> 85347 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F07/UC-001/UI-ALT-07.png            | Bin 0 -> 77595 bytes
+ .../Prototypes/F07/UC-001/UI-ALT-07.svg            |   1 +
+ .../UI-01_Class-Intake-Selection-And-Capacity.png  | Bin 0 -> 182481 bytes
+ ...I-02_Student-Profile-And-Enrollment-Success.png | Bin 0 -> 29568 bytes
+ .../UI-03_Class-Full-Enrollment-Rejection.png      | Bin 0 -> 38123 bytes
+ .../UI-04_Duplicate-Class-Enrollment-Conflict.png  | Bin 0 -> 38328 bytes
+ .../Prototypes/F07/UC-002/UI-ALT-01.png            | Bin 0 -> 82706 bytes
+ .../Prototypes/F07/UC-002/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F07/UC-002/UI-ALT-02.png            | Bin 0 -> 89679 bytes
+ .../Prototypes/F07/UC-002/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F07/UC-002/UI-ALT-03.png            | Bin 0 -> 83421 bytes
+ .../Prototypes/F07/UC-002/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F07/UC-002/UI-ALT-04.png            | Bin 0 -> 84715 bytes
+ .../Prototypes/F07/UC-002/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F07/UC-002/UI-ALT-05.png            | Bin 0 -> 78501 bytes
+ .../Prototypes/F07/UC-002/UI-ALT-05.svg            |   1 +
+ .../UI-01_Cancel-Class-Enrollment-With-Reason.png  | Bin 0 -> 1412087 bytes
+ .../Prototypes/F07/UC-003/UI-ALT-01.png            | Bin 0 -> 83106 bytes
+ .../Prototypes/F07/UC-003/UI-ALT-01.svg            |   1 +
+ .../Prototypes/F07/UC-003/UI-ALT-02.png            | Bin 0 -> 92070 bytes
+ .../Prototypes/F07/UC-003/UI-ALT-02.svg            |   1 +
+ .../Prototypes/F07/UC-003/UI-ALT-03.png            | Bin 0 -> 87866 bytes
+ .../Prototypes/F07/UC-003/UI-ALT-03.svg            |   1 +
+ .../Prototypes/F07/UC-003/UI-ALT-04.png            | Bin 0 -> 83008 bytes
+ .../Prototypes/F07/UC-003/UI-ALT-04.svg            |   1 +
+ .../Prototypes/F07/UC-003/UI-ALT-05.png            | Bin 0 -> 87211 bytes
+ .../Prototypes/F07/UC-003/UI-ALT-05.svg            |   1 +
+ .../Prototypes/F07/UC-003/UI-ALT-06.png            | Bin 0 -> 81788 bytes
+ .../Prototypes/F07/UC-003/UI-ALT-06.svg            |   1 +
+ .../Prototypes/F07/UC-003/UI-BASIC-01.png          | Bin 0 -> 84560 bytes
+ .../Prototypes/F07/UC-003/UI-BASIC-01.svg          |   1 +
+ .../F08/UC-001/UI-01_Report-Choices-By-Role.png    | Bin 0 -> 80766 bytes
+ .../UC-001/UI-02_Lead-Stage-Table-And-Chart.png    | Bin 0 -> 75709 bytes
+ .../F08/UC-001/UI-03_Admissions-Results.png        | Bin 0 -> 87002 bytes
+ ...I-04_Conversion-Cohort-And-Zero-Denominator.png | Bin 0 -> 99366 bytes
+ .../Prototypes/F08/UC-001/UI-05_Lost-Reasons.png   | Bin 0 -> 72097 bytes
+ .../F08/UC-001/UI-06_Counselor-Workload.png        | Bin 0 -> 72867 bytes
+ .../UC-001/UI-07_Counselor-Outcomes-All-Or-One.png | Bin 0 -> 76213 bytes
+ ...I-08_Task-Reports-Manager-And-Personal-View.png | Bin 0 -> 107561 bytes
+ .../F08/UC-001/UI-09_Shared-Class-Capacity.png     | Bin 0 -> 105435 bytes
+ .../F08/UC-001/UI-10_Registrations-By-Class.png    | Bin 0 -> 72243 bytes
+ .../UC-001/UI-11_Filter-Validation-Variants.png    | Bin 0 -> 97173 bytes
+ .../F08/UC-001/UI-12_No-Matching-Data.png          | Bin 0 -> 44652 bytes
+ .../UI-13_Session-Account-And-Access-Failures.png  | Bin 0 -> 98542 bytes
+ ...UI-14_Loading-Failures-And-Previous-Results.png | Bin 0 -> 98590 bytes
+ .../UC-001/UI-15_Chart-Failure-Retaining-Table.png | Bin 0 -> 48575 bytes
+ .../Prototypes/F08/UC-001/index.html               |   1 +
+ .../UI-01_Lead-Detail-Drafting-Entry-Point.png     | Bin 0 -> 37587 bytes
+ ...UI-02_AI-Drafting-Form-And-Course-Selection.png | Bin 0 -> 51281 bytes
+ ...nerated-Draft-Editing-Regeneration-And-Copy.png | Bin 0 -> 53925 bytes
+ .../UI-04_Validation-And-Unavailable-Context.png   | Bin 0 -> 58972 bytes
+ ...05_Generation-Progress-And-Service-Failures.png | Bin 0 -> 49877 bytes
+ ...6_Authentication-And-Authorization-Failures.png | Bin 0 -> 48436 bytes
+ .../UI-07_Regeneration-And-Close-Confirmations.png | Bin 0 -> 90071 bytes
+ .../UI-08_Clipboard-Failure-And-Manual-Copy.png    | Bin 0 -> 58611 bytes
+ .../Prototypes/F09/UC-002/index.html               |   1 +
+ .../Prototypes/Review_Assets.md                    |   8 +
+ .../Prototypes/english-f01-f02.html                |   1 +
+ .../Prototypes/index.html                          | 291 +++++++++++++++++
+ .../Prototypes/review-states.html                  |   1 +
+ .../PAs/PA3/D_Use_Case_Specifications/README.md    |   6 -
+ .../UC-LM-01_Create_Lead.md                        | 192 ------------
+ .../UC-LM-02_View_Lead_List.md                     | 162 ----------
+ .../UC-LM-03_View_Lead_Detail.md                   | 133 --------
+ .../UC-LM-04_Edit_Lead.md                          | 154 ---------
+ .../UC-LM-05_Update_Pipeline_Stage.md              | 172 ----------
+ .../UC-LM-06_Archive_Lead.md                       | 136 --------
+ .../UC-LM-07_Quick_Search_Lead.md                  | 133 --------
+ .../UC-LM-08_Assign_Reassign_Leads.md              | 158 ----------
+ .../UC-LM-08_Assign_Reassign_Leads_EN.md           | 121 -------
+ .../D_Use_Case_Specifications/UC-XXX_Template.md   | 103 ------
+ .../_superseded/F02/UC-002_Assign_Lead.md          | 197 ++++++++++++
+ .../_superseded/F02/UC-003_Reassign_Lead.md        | 218 +++++++++++++
+ .../F03/UC-005/UI-01_Pipeline-Stage-Selection.png  | Bin 0 -> 41906 bytes
+ .../UC-005/UI-02_Lost-Stage-Reason-Required.png    | Bin 0 -> 45324 bytes
+ .../F03/UC-005_Update_Pipeline_Stage.md            | 174 +++++++++++
+ .../PAs/PA3/D_Use_Case_Specifications/index.html   | 194 ++++++++++++
+ docs/management/PAs/PA3/E_Implementation/README.md |   8 +-
+ .../E_Implementation/Spec_Kit_Artifacts/README.md  |  21 --
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |   3 +-
+ .../PAs/PA3/F_Reports/Evidence/AI/README.md        |   4 -
+ .../PAs/PA3/F_Reports/Evidence/Jira/README.md      |   4 -
+ .../management/PAs/PA3/F_Reports/Weekly_Reports.md | 128 --------
+ .../F_Reports/Weekly_Reports/PA3_Meeting_Report.md |  83 +++++
+ .../F_Reports/Weekly_Reports/PA3_Sprint_Plan.md    |  59 ++++
+ docs/management/PAs/PA3/README.md                  |  38 ---
+ docs/management/PAs/PA3/Review_Record.md           |  21 ++
+ .../PAs/PA3/Submission_Evidence/README.md          |  23 --
+ .../PAs/PA3/Submission_Evidence/jira/Jira_01.png   | Bin 0 -> 697150 bytes
+ .../PAs/PA3/Submission_Evidence/jira/Jira_02.png   | Bin 0 -> 620006 bytes
+ src/backend/src/app.js                             |   2 +
+ .../0009_class_intakes_registrations.sql           |  53 ++++
+ .../src/modules/crm/class-intake.service.js        | 245 +++++++++++++++
+ src/backend/src/modules/crm/crm.routes.js          | 117 +++++--
+ .../src/modules/crm/lead-assignment.service.js     |  13 +-
+ src/backend/src/modules/crm/lead-detail.service.js |  31 +-
+ src/backend/src/modules/crm/lead-list.service.js   |  15 +-
+ src/backend/src/modules/crm/lead-policy.js         |  20 +-
+ src/backend/src/modules/crm/lead-search.service.js |   9 +-
+ src/backend/src/modules/crm/lead-stage.service.js  |   4 +-
+ src/backend/src/utils/scope.js                     |   9 +-
+ src/frontend/src/index.css                         |  11 +
+ src/frontend/src/pages/pages.jsx                   | 135 +++++++-
+ src/specs/006-pa3-lead-management/attention.md     |  22 +-
+ .../checklists/requirements.md                     |   6 +-
+ .../006-pa3-lead-management/contracts/lead-api.md  |  19 +-
+ src/specs/006-pa3-lead-management/data-model.md    |   6 +-
+ src/specs/006-pa3-lead-management/plan.md          |  22 +-
+ src/specs/006-pa3-lead-management/quickstart.md    |   2 +-
+ src/specs/006-pa3-lead-management/research.md      |  10 +-
+ src/specs/006-pa3-lead-management/spec.md          |  32 +-
+ src/specs/006-pa3-lead-management/tasks.md         |  18 +-
+ src/specs/006-pa3-lead-management/verification.md  |   4 +-
+ 498 files changed, 8791 insertions(+), 2384 deletions(-)
+
+
+commit 388f99cfd80bdaca918e80a32fc6786cae486ec6
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-07T13:20:11+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-07T13:20:11+07:00
+
+    feat: demo script, seed database to prep for demo and update launch script
+
+ README.md                                          |  28 +--
+ .../PAs/PA3/E_Implementation/FG3_Demo_Script_VI.md | 107 +++++++++++
+ docs/management/PAs/PA3/E_Implementation/README.md |   5 +
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |   8 +-
+ quick-launch.bat                                   |  92 ++++++---
+ src/backend/README.md                              |  42 ++++-
+ src/backend/package.json                           |   1 +
+ src/backend/src/db/seed-service.js                 | 208 ++++++++++++++++++---
+ src/backend/src/db/seed.js                         |  14 +-
+ src/frontend/src/i18n.jsx                          |   3 +
+ src/frontend/src/pages/pages.jsx                   |   5 +-
+ 11 files changed, 447 insertions(+), 66 deletions(-)
+
+
+commit a290240da633d97931fb5173b9ac2b9758d69524
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-06T09:45:00+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-06T09:48:48+07:00
+
+    feat: implement remaining tasks and wrap-up fg3
+
+ docker-compose.yml                                 |   1 +
+ .../Assets/Prototypes/index.html                   |   3 +
+ .../PAs/PA3/D_Use_Case_Specifications/README.md    |   2 +-
+ .../UC-LM-01_Create_Lead.md                        |   8 +-
+ .../UC-LM-02_View_Lead_List.md                     |   6 +-
+ .../UC-LM-03_View_Lead_Detail.md                   |   6 +-
+ .../UC-LM-04_Edit_Lead.md                          |   6 +-
+ .../UC-LM-05_Update_Pipeline_Stage.md              |   6 +-
+ .../UC-LM-06_Archive_Lead.md                       |   6 +-
+ .../UC-LM-07_Quick_Search_Lead.md                  |   6 +-
+ .../UC-LM-08_Assign_Reassign_Leads.md              |   4 +-
+ .../UC-LM-08_Assign_Reassign_Leads_EN.md           | 121 ++++++++++++
+ .../Evidence/bulk-assignment-benchmark.json        |  25 +++
+ docs/management/PAs/PA3/E_Implementation/README.md |  60 +++---
+ .../E_Implementation/Spec_Kit_Artifacts/README.md  |  23 ++-
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |  67 ++++---
+ docs/management/PAs/PA3/README.md                  |   4 +-
+ quick-launch.bat                                   |  58 ++++++
+ src/backend/scripts/benchmark-bulk-assignment.js   | 105 ++++++++++
+ src/backend/scripts/benchmark-leads.js             |  80 ++++++++
+ src/backend/src/db/pool.js                         |   4 +-
+ src/backend/src/middleware/error.js                |  15 +-
+ src/backend/src/middleware/request.js              |   1 +
+ src/backend/src/modules/auth/auth.security.js      |   4 +-
+ src/backend/src/modules/crm/crm.routes.js          |  52 +++--
+ .../src/modules/crm/lead-archive.service.js        |  26 +++
+ .../src/modules/crm/lead-assignment.service.js     | 159 +++++++++++++++
+ src/backend/src/modules/crm/lead-detail.service.js |  34 ++--
+ .../src/modules/crm/notification-outbox.service.js |  84 ++++++++
+ src/backend/src/server.js                          |   5 +-
+ src/backend/src/utils/logger.js                    |   2 +-
+ .../tests/integration/lead-management.test.js      | 217 +++++++++++++++++++++
+ src/backend/tests/integration/migrations.test.js   |  11 +-
+ src/backend/tests/integration/staff.test.js        |   3 +-
+ src/frontend/src/App.jsx                           |   2 +-
+ src/frontend/src/api/client.js                     |   3 +
+ src/frontend/src/components/Layout.jsx             |  24 ++-
+ src/frontend/src/i18n.jsx                          | 118 +++++++++++
+ src/frontend/src/index.css                         |  19 +-
+ src/frontend/src/main.jsx                          |   3 +-
+ src/frontend/src/pages/Login.jsx                   |   2 +-
+ src/frontend/src/pages/Pipeline.jsx                |  18 +-
+ src/frontend/src/pages/pages.jsx                   | 161 ++++++++++++++-
+ src/specs/006-pa3-lead-management/attention.md     |   6 +-
+ .../006-pa3-lead-management/contracts/lead-api.md  |   7 +-
+ src/specs/006-pa3-lead-management/plan.md          |   6 +-
+ src/specs/006-pa3-lead-management/tasks.md         |  38 ++--
+ src/specs/006-pa3-lead-management/verification.md  |  52 +++++
+ 48 files changed, 1488 insertions(+), 185 deletions(-)
+
+
+commit 1fa25785d3a9e525ee403d3f68ce55549c089c54
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-05T15:12:18+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-05T15:12:18+07:00
+
+    feat: implement task 1-30 of specs 006
+
+ .../management/PAs/PA3/B_Vision/Vision_Document.md |  38 ++-
+ .../PAs/PA3/C_Use_Case_Model/Use_Case_Model.md     |  41 +--
+ .../UC-LM-01_Create_Lead.md                        |   4 +-
+ .../UC-LM-04_Edit_Lead.md                          |   2 +-
+ .../UC-LM-08_Assign_Reassign_Leads.md              |  16 +-
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |  34 +++
+ .../db/migrations/0004_lead_lifecycle_courses.sql  |  55 ++++
+ .../src/db/migrations/0005_lead_stage_history.sql  |  27 ++
+ .../db/migrations/0006_lead_assignment_history.sql |  30 ++
+ .../0007_appointments_notification_outbox.sql      |  76 +++++
+ .../src/db/migrations/0008_lead_create_support.sql |  27 ++
+ src/backend/src/db/pool.js                         |   5 +-
+ src/backend/src/middleware/audit.js                |  10 +-
+ src/backend/src/modules/crm/crm.routes.js          | 112 ++++++-
+ src/backend/src/modules/crm/lead-detail.service.js |  67 ++++
+ src/backend/src/modules/crm/lead-history.js        |  17 ++
+ src/backend/src/modules/crm/lead-list.service.js   | 116 +++++++
+ src/backend/src/modules/crm/lead-normalization.js  |  93 ++++++
+ src/backend/src/modules/crm/lead-policy.js         |  74 +++++
+ src/backend/src/modules/crm/lead-search.service.js |  41 +++
+ src/backend/src/modules/crm/lead-stage.service.js  |  47 +++
+ src/backend/src/modules/crm/lead.service.js        | 273 +++++++++++++++++
+ src/frontend/src/App.jsx                           |   3 +
+ src/frontend/src/index.css                         |  39 +++
+ src/frontend/src/pages/pages.jsx                   | 337 +++++++++++++++++++++
+ src/specs/006-pa3-lead-management/attention.md     |  45 +++
+ .../checklists/requirements.md                     |  33 ++
+ .../006-pa3-lead-management/contracts/lead-api.md  |  28 ++
+ src/specs/006-pa3-lead-management/data-model.md    |  40 +++
+ src/specs/006-pa3-lead-management/plan.md          | 128 ++++++++
+ src/specs/006-pa3-lead-management/quickstart.md    |  22 ++
+ src/specs/006-pa3-lead-management/research.md      |  25 ++
+ src/specs/006-pa3-lead-management/spec.md          | 139 +++++++++
+ src/specs/006-pa3-lead-management/tasks.md         |  89 ++++++
+ 34 files changed, 2087 insertions(+), 46 deletions(-)
+
+
+commit 7ad347e0b8c56c67418ae0b2a8ee04aa8f66702a
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-05T13:23:25+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-05T13:23:25+07:00
+
+    docs: add FG3 use case specs and failed 005 spec-kit
+
+ BACKEND_VIBECODE_CONTRACT.md                       | 439 ---------------------
+ BACKEND_WORKLOG.md                                 | 198 ----------
+ docs/backend/API_CONTRACT.md                       |  11 -
+ docs/backend/BASELINE.md                           |  93 -----
+ docs/backend/REQUIREMENTS.md                       |  67 ----
+ .../PAs/PA3/C_Use_Case_Model/Use_Case_Model.md     | 111 ++++--
+ .../Assets/Prototypes/README.md                    |  10 +-
+ .../Assets/Prototypes/UC-006/UI-01.svg             |  56 ---
+ .../Assets/Prototypes/UC-006/UI-02.svg             |  66 ----
+ .../Assets/Prototypes/UC-006/UI-03.svg             |  53 ---
+ .../Assets/Prototypes/UC-007/UI-01.svg             |  58 ---
+ .../Assets/Prototypes/UC-007/UI-02.svg             |  39 --
+ .../Assets/Prototypes/UC-007/UI-03.svg             |  25 --
+ .../Assets/Prototypes/UC-LM-01/UI-01.svg           |  13 +
+ .../Assets/Prototypes/UC-LM-01/UI-02.svg           |  10 +
+ .../Assets/Prototypes/UC-LM-01/UI-03.svg           |   9 +
+ .../Assets/Prototypes/UC-LM-02/UI-01.svg           |  11 +
+ .../Assets/Prototypes/UC-LM-03/UI-01.svg           |   9 +
+ .../Assets/Prototypes/UC-LM-04/UI-01.svg           |  11 +
+ .../Assets/Prototypes/UC-LM-05/UI-01.svg           |   9 +
+ .../Assets/Prototypes/UC-LM-05/UI-02.svg           |   7 +
+ .../Assets/Prototypes/UC-LM-06/UI-01.svg           |   7 +
+ .../Assets/Prototypes/UC-LM-07/UI-01.svg           |  10 +
+ .../Assets/Prototypes/UC-LM-08/UI-01.svg           |  58 +++
+ .../Assets/Prototypes/UC-LM-08/UI-02.svg           |  39 ++
+ .../Assets/Prototypes/UC-LM-08/UI-03.svg           |  25 ++
+ .../Assets/Prototypes/index.html                   |  53 +--
+ .../UC-006_Import_Leads.md                         | 174 --------
+ .../UC-007_Assign_Reassign_Leads.md                | 158 --------
+ .../UC-LM-01_Create_Lead.md                        | 192 +++++++++
+ .../UC-LM-02_View_Lead_List.md                     | 162 ++++++++
+ .../UC-LM-03_View_Lead_Detail.md                   | 133 +++++++
+ .../UC-LM-04_Edit_Lead.md                          | 154 ++++++++
+ .../UC-LM-05_Update_Pipeline_Stage.md              | 172 ++++++++
+ .../UC-LM-06_Archive_Lead.md                       | 136 +++++++
+ .../UC-LM-07_Quick_Search_Lead.md                  | 133 +++++++
+ .../UC-LM-08_Assign_Reassign_Leads.md              | 158 ++++++++
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |  47 ++-
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/1.png  | Bin 0 -> 72043 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/2.png  | Bin 0 -> 92882 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/3.png  | Bin 0 -> 75114 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/4.png  | Bin 0 -> 109405 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/5.png  | Bin 0 -> 66827 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-03/History/1.png  | Bin 0 -> 67934 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-03/History/2.png  | Bin 0 -> 37091 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-03/History/3.png  | Bin 0 -> 62041 bytes
+ src/frontend/src/pages/pages.jsx                   |  48 ---
+ .../005-lead-management/checklists/requirements.md |  35 ++
+ .../005-lead-management/contracts/lead-api.md      |  41 ++
+ src/specs/005-lead-management/data-model.md        |  58 +++
+ src/specs/005-lead-management/plan.md              |  89 +++++
+ src/specs/005-lead-management/quickstart.md        |  30 ++
+ src/specs/005-lead-management/research.md          |  75 ++++
+ src/specs/005-lead-management/spec.md              | 138 +++++++
+ src/specs/005-lead-management/tasks.md             | 121 ++++++
+ src/specs/ROADMAP.md                               |  67 ----
+ 56 files changed, 2175 insertions(+), 1643 deletions(-)
+
+
+commit 68de51afb7a0eecc98bc847c947425624b9e4c10
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-10-24T13:09:06+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-10-24T13:09:06+07:00
+
+    docs: add git log
+
+ .../PA2/evidence/git/git_log_lam_tuan_khanh.txt    | 943 +++++++++++++++++++++
+ 1 file changed, 943 insertions(+)
+
+
+commit 781d1ec725e5b5248cc9f0d4d7ac6a40b07e6218
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-10-21T13:14:19+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-10-21T13:14:19+07:00
+
+    docs: draft and polish vision document non functional requirements
+
+ docs/management/PAs/PA2/02-Vision-Document.md | 16 ++++++-----
+ docs/management/PAs/PA2/04-AI-Usage-Report.md | 39 ++++++++++++++++++++++++++-
+ 2 files changed, 47 insertions(+), 8 deletions(-)
+
+
+commit 507e9953b624c28dfe7e31f673cce6a220ba6444
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-10-10T23:19:32+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-10-10T23:19:32+07:00
+
+    docs: complete some more of pa1 report
+
+ docs/management/PA1_report.md                      |  63 ++++----
+ docs/management/images/OnePageCRM/10.png           | Bin 0 -> 199391 bytes
+ docs/management/images/OnePageCRM/11.png           | Bin 0 -> 184654 bytes
+ docs/management/images/OnePageCRM/12.png           | Bin 0 -> 144215 bytes
+ docs/management/images/OnePageCRM/13.png           | Bin 0 -> 129422 bytes
+ docs/management/images/OnePageCRM/14.png           | Bin 0 -> 370798 bytes
+ docs/management/images/OnePageCRM/15.png           | Bin 0 -> 367179 bytes
+ docs/management/images/OnePageCRM/16.png           | Bin 0 -> 142056 bytes
+ docs/management/images/OnePageCRM/17.png           | Bin 0 -> 129192 bytes
+ docs/management/images/OnePageCRM/19.png           | Bin 0 -> 146595 bytes
+ docs/management/images/OnePageCRM/20.png           | Bin 0 -> 106315 bytes
+ docs/management/images/OnePageCRM/21.png           | Bin 0 -> 168317 bytes
+ docs/management/images/OnePageCRM/22.png           | Bin 0 -> 121711 bytes
+ docs/management/images/OnePageCRM/23.png           | Bin 0 -> 113459 bytes
+ docs/management/images/OnePageCRM/24.png           | Bin 0 -> 117208 bytes
+ docs/management/images/OnePageCRM/25.png           | Bin 0 -> 181086 bytes
+ docs/management/images/OnePageCRM/26.png           | Bin 0 -> 105382 bytes
+ docs/management/images/OnePageCRM/27.png           | Bin 0 -> 111903 bytes
+ docs/management/images/OnePageCRM/28.png           | Bin 0 -> 163253 bytes
+ docs/management/images/OnePageCRM/29.png           | Bin 0 -> 130663 bytes
+ docs/management/images/OnePageCRM/3.png            | Bin 0 -> 257721 bytes
+ docs/management/images/OnePageCRM/30.png           | Bin 0 -> 384866 bytes
+ docs/management/images/OnePageCRM/4.png            | Bin 0 -> 243491 bytes
+ docs/management/images/OnePageCRM/5.png            | Bin 0 -> 189901 bytes
+ docs/management/images/OnePageCRM/6.png            | Bin 0 -> 211998 bytes
+ docs/management/images/OnePageCRM/7.png            | Bin 0 -> 248947 bytes
+ docs/management/images/OnePageCRM/9.png            | Bin 0 -> 178151 bytes
+ docs/management/images/app2-screen1.png            | Bin 0 -> 143777 bytes
+ docs/management/images/app2-screen18.png           | Bin 0 -> 169176 bytes
+ docs/management/images/app2-screen2.png            | Bin 0 -> 206603 bytes
+ .../images/lam-tuan-khanh-ai-account.png           | Bin 0 -> 97434 bytes
+ docs/management/images/lam-tuan-khanh-git-log.png  | Bin 0 -> 174865 bytes
+ docs/management/oct-10th-codex-chat-history.md     | 169 +++++++++++++++++++++
+ 33 files changed, 202 insertions(+), 30 deletions(-)
+
+
+commit 89b52de8f33068b36d4de92b7f79c48d0a42530a
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-10-10T21:13:40+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-10-10T21:13:40+07:00
+
+    docs: complete team contract section of pa1 report
+
+ docs/management/PA1_report.md | 66 ++++++++++++++++++++-----------------------
+ 1 file changed, 30 insertions(+), 36 deletions(-)

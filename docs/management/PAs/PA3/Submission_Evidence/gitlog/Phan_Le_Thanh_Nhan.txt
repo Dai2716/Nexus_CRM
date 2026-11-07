@@ -1,0 +1,878 @@
+Git commit history — Phan Le Thanh Nhan
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author identities included: 2
+  - Congahoccode <141097890+congahoccode@users.noreply.github.com>
+  - congahoccode <thanhnhan01081209@gmail.com>
+Attributed commits: 22
+
+commit 516b2f80fa6e0cbe6a69e8f3403d5d4657e0b6cd
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-11-06T16:01:54+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-11-06T16:01:54+07:00
+
+    delete dump file PA2
+
+ docs/management/PAs/Group07/PA2/01-Project-Plan.md | 188 ----
+ .../management/PAs/Group07/PA2/01-Project-Plan.pdf | Bin 279654 -> 0 bytes
+ .../PAs/Group07/PA2/02-Vision-Document.md          | 311 -------
+ .../PAs/Group07/PA2/02-Vision-Document.pdf         | Bin 745167 -> 0 bytes
+ .../PAs/Group07/PA2/03-Spec-Kit-Initialization.md  |  78 --
+ .../PAs/Group07/PA2/03-Spec-Kit-Initialization.pdf | Bin 178513 -> 0 bytes
+ .../PAs/Group07/PA2/04-AI-Usage-Report.md          |  18 -
+ .../PAs/Group07/PA2/04-AI-Usage-Report.pdf         | Bin 124879 -> 0 bytes
+ .../management/PAs/Group07/PA2/05-Weekly-Report.md | 113 ---
+ .../PAs/Group07/PA2/05-Weekly-Report.pdf           | Bin 629701 -> 0 bytes
+ .../Group07/PA2/evidence/git/Lam_Tuan_Khanh.txt    |   8 -
+ .../PAs/Group07/PA2/evidence/git/Le_Duy_Tai.txt    | 161 ----
+ .../Group07/PA2/evidence/git/Nguyen_Quang_Huy.txt  |  11 -
+ .../PA2/evidence/git/Phan_Le_Thanh_Nhan.txt        |  11 -
+ .../Group07/PA2/evidence/git/Tran_Ngoc_Truc_Ly.txt |  16 -
+ .../evidence/jira/J01-jira-sprint-2-2026-10-23.png | Bin 766405 -> 0 bytes
+ .../PA2/evidence/training/Lam_Tuan_Khanh.jpg       | Bin 229116 -> 0 bytes
+ .../Group07/PA2/evidence/training/Le_Duy_Tai.png   | Bin 902887 -> 0 bytes
+ .../PA2/evidence/training/Nguyen_Quang_Huy.jpg     | Bin 109709 -> 0 bytes
+ .../PA2/evidence/training/Phan_Le_Thanh_Nhan.jpg   | Bin 153151 -> 0 bytes
+ .../PA2/evidence/training/Tran_Ngoc_Truc_Ly.jpg    | Bin 148165 -> 0 bytes
+ .../PAs/Group07/PA2/src/.specify/.gitignore        |   9 -
+ .../PAs/Group07/PA2/src/.specify/init-options.json |   9 -
+ .../PAs/Group07/PA2/src/.specify/integration.json  |  15 -
+ .../src/.specify/integrations/codex.manifest.json  |  17 -
+ .../.specify/integrations/speckit.manifest.json    |  19 -
+ .../.specify/memory/.constitution-template.json    |   4 -
+ .../PA2/src/.specify/memory/constitution.md        |  54 --
+ .../.specify/scripts/bash/check-prerequisites.sh   | 243 ------
+ .../PA2/src/.specify/scripts/bash/common.sh        | 942 ---------------------
+ .../.specify/scripts/bash/create-new-feature.sh    | 504 -----------
+ .../src/.specify/scripts/bash/resolve-template.sh  |  57 --
+ .../PA2/src/.specify/scripts/bash/setup-plan.sh    |  85 --
+ .../PA2/src/.specify/scripts/bash/setup-tasks.sh   |  94 --
+ .../src/.specify/templates/checklist-template.md   |  45 -
+ .../.specify/templates/constitution-template.md    |  50 --
+ .../PA2/src/.specify/templates/plan-template.md    | 113 ---
+ .../PA2/src/.specify/templates/spec-template.md    | 131 ---
+ .../PA2/src/.specify/templates/tasks-template.md   | 252 ------
+ .../src/.specify/workflows/speckit/workflow.yml    |  74 --
+ .../src/.specify/workflows/workflow-registry.json  |  13 -
+ .../checklists/requirements.md                     |  11 -
+ .../specs/001-backend-spec-workflow/data-model.md  |  11 -
+ .../src/specs/001-backend-spec-workflow/plan.md    |  47 -
+ .../specs/001-backend-spec-workflow/quickstart.md  |  19 -
+ .../specs/001-backend-spec-workflow/research.md    |  15 -
+ .../src/specs/001-backend-spec-workflow/spec.md    |  62 --
+ .../src/specs/001-backend-spec-workflow/tasks.md   |  35 -
+ .../checklists/requirements.md                     |  10 -
+ .../002-backend-api-contract/contracts/api.md      | 153 ----
+ .../specs/002-backend-api-contract/data-model.md   |   9 -
+ .../PA2/src/specs/002-backend-api-contract/plan.md |  35 -
+ .../specs/002-backend-api-contract/quickstart.md   |  15 -
+ .../src/specs/002-backend-api-contract/research.md |  18 -
+ .../PA2/src/specs/002-backend-api-contract/spec.md |  61 --
+ .../src/specs/002-backend-api-contract/tasks.md    |  32 -
+ .../checklists/requirements.md                     |   8 -
+ .../src/specs/003-backend-foundation/data-model.md |  10 -
+ .../src/specs/003-backend-foundation/evidence.md   |  43 -
+ .../PA2/src/specs/003-backend-foundation/plan.md   |  29 -
+ .../src/specs/003-backend-foundation/quickstart.md |  11 -
+ .../src/specs/003-backend-foundation/research.md   |  11 -
+ .../PA2/src/specs/003-backend-foundation/spec.md   |  58 --
+ .../PA2/src/specs/003-backend-foundation/tasks.md  |  25 -
+ .../004-staff-identity/checklists/requirements.md  |  10 -
+ .../src/specs/004-staff-identity/contracts/auth.md |  23 -
+ .../004-staff-identity/contracts/bootstrap.md      |  15 -
+ .../PA2/src/specs/004-staff-identity/data-model.md |  27 -
+ .../PA2/src/specs/004-staff-identity/plan.md       |  46 -
+ .../PA2/src/specs/004-staff-identity/quickstart.md |  53 --
+ .../PA2/src/specs/004-staff-identity/research.md   |  27 -
+ .../PA2/src/specs/004-staff-identity/spec.md       | 100 ---
+ .../PA2/src/specs/004-staff-identity/tasks.md      |  50 --
+ .../PAs/Group07/PA2/src/specs/ROADMAP.md           |  67 --
+ 74 files changed, 4791 deletions(-)
+
+
+commit 8f5661366f7fffed355fe8a601ea0a7f30ece6a7
+Merge: cebd2ea e4ec4f8
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-11-06T15:59:35+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-06T15:59:35+07:00
+
+    Merge pull request #26 from Dai2716/docs/nhan/PA3
+    
+    Complete the F4 and F5 usecase, UI and report markdown
+
+ docs/management/PAs/Group07/PA2/01-Project-Plan.md | 188 ++++
+ .../management/PAs/Group07/PA2/01-Project-Plan.pdf | Bin 0 -> 279654 bytes
+ .../PAs/Group07/PA2/02-Vision-Document.md          | 311 +++++++
+ .../PAs/Group07/PA2/02-Vision-Document.pdf         | Bin 0 -> 745167 bytes
+ .../PAs/Group07/PA2/03-Spec-Kit-Initialization.md  |  78 ++
+ .../PAs/Group07/PA2/03-Spec-Kit-Initialization.pdf | Bin 0 -> 178513 bytes
+ .../PAs/Group07/PA2/04-AI-Usage-Report.md          |  18 +
+ .../PAs/Group07/PA2/04-AI-Usage-Report.pdf         | Bin 0 -> 124879 bytes
+ .../management/PAs/Group07/PA2/05-Weekly-Report.md | 113 +++
+ .../PAs/Group07/PA2/05-Weekly-Report.pdf           | Bin 0 -> 629701 bytes
+ .../Group07/PA2/evidence/git/Lam_Tuan_Khanh.txt    |   8 +
+ .../PAs/Group07/PA2/evidence/git/Le_Duy_Tai.txt    | 161 ++++
+ .../Group07/PA2/evidence/git/Nguyen_Quang_Huy.txt  |  11 +
+ .../PA2/evidence/git/Phan_Le_Thanh_Nhan.txt        |  11 +
+ .../Group07/PA2/evidence/git/Tran_Ngoc_Truc_Ly.txt |  16 +
+ .../evidence/jira/J01-jira-sprint-2-2026-10-23.png | Bin 0 -> 766405 bytes
+ .../PA2/evidence/training/Lam_Tuan_Khanh.jpg       | Bin 0 -> 229116 bytes
+ .../Group07/PA2/evidence/training/Le_Duy_Tai.png   | Bin 0 -> 902887 bytes
+ .../PA2/evidence/training/Nguyen_Quang_Huy.jpg     | Bin 0 -> 109709 bytes
+ .../PA2/evidence/training/Phan_Le_Thanh_Nhan.jpg   | Bin 0 -> 153151 bytes
+ .../PA2/evidence/training/Tran_Ngoc_Truc_Ly.jpg    | Bin 0 -> 148165 bytes
+ .../PAs/Group07/PA2/src/.specify/.gitignore        |   9 +
+ .../PAs/Group07/PA2/src/.specify/init-options.json |   9 +
+ .../PAs/Group07/PA2/src/.specify/integration.json  |  15 +
+ .../src/.specify/integrations/codex.manifest.json  |  17 +
+ .../.specify/integrations/speckit.manifest.json    |  19 +
+ .../.specify/memory/.constitution-template.json    |   4 +
+ .../PA2/src/.specify/memory/constitution.md        |  54 ++
+ .../.specify/scripts/bash/check-prerequisites.sh   | 243 ++++++
+ .../PA2/src/.specify/scripts/bash/common.sh        | 942 +++++++++++++++++++++
+ .../.specify/scripts/bash/create-new-feature.sh    | 504 +++++++++++
+ .../src/.specify/scripts/bash/resolve-template.sh  |  57 ++
+ .../PA2/src/.specify/scripts/bash/setup-plan.sh    |  85 ++
+ .../PA2/src/.specify/scripts/bash/setup-tasks.sh   |  94 ++
+ .../src/.specify/templates/checklist-template.md   |  45 +
+ .../.specify/templates/constitution-template.md    |  50 ++
+ .../PA2/src/.specify/templates/plan-template.md    | 113 +++
+ .../PA2/src/.specify/templates/spec-template.md    | 131 +++
+ .../PA2/src/.specify/templates/tasks-template.md   | 252 ++++++
+ .../src/.specify/workflows/speckit/workflow.yml    |  74 ++
+ .../src/.specify/workflows/workflow-registry.json  |  13 +
+ .../checklists/requirements.md                     |  11 +
+ .../specs/001-backend-spec-workflow/data-model.md  |  11 +
+ .../src/specs/001-backend-spec-workflow/plan.md    |  47 +
+ .../specs/001-backend-spec-workflow/quickstart.md  |  19 +
+ .../specs/001-backend-spec-workflow/research.md    |  15 +
+ .../src/specs/001-backend-spec-workflow/spec.md    |  62 ++
+ .../src/specs/001-backend-spec-workflow/tasks.md   |  35 +
+ .../checklists/requirements.md                     |  10 +
+ .../002-backend-api-contract/contracts/api.md      | 153 ++++
+ .../specs/002-backend-api-contract/data-model.md   |   9 +
+ .../PA2/src/specs/002-backend-api-contract/plan.md |  35 +
+ .../specs/002-backend-api-contract/quickstart.md   |  15 +
+ .../src/specs/002-backend-api-contract/research.md |  18 +
+ .../PA2/src/specs/002-backend-api-contract/spec.md |  61 ++
+ .../src/specs/002-backend-api-contract/tasks.md    |  32 +
+ .../checklists/requirements.md                     |   8 +
+ .../src/specs/003-backend-foundation/data-model.md |  10 +
+ .../src/specs/003-backend-foundation/evidence.md   |  43 +
+ .../PA2/src/specs/003-backend-foundation/plan.md   |  29 +
+ .../src/specs/003-backend-foundation/quickstart.md |  11 +
+ .../src/specs/003-backend-foundation/research.md   |  11 +
+ .../PA2/src/specs/003-backend-foundation/spec.md   |  58 ++
+ .../PA2/src/specs/003-backend-foundation/tasks.md  |  25 +
+ .../004-staff-identity/checklists/requirements.md  |  10 +
+ .../src/specs/004-staff-identity/contracts/auth.md |  23 +
+ .../004-staff-identity/contracts/bootstrap.md      |  15 +
+ .../PA2/src/specs/004-staff-identity/data-model.md |  27 +
+ .../PA2/src/specs/004-staff-identity/plan.md       |  46 +
+ .../PA2/src/specs/004-staff-identity/quickstart.md |  53 ++
+ .../PA2/src/specs/004-staff-identity/research.md   |  27 +
+ .../PA2/src/specs/004-staff-identity/spec.md       | 100 +++
+ .../PA2/src/specs/004-staff-identity/tasks.md      |  50 ++
+ .../PAs/Group07/PA2/src/specs/ROADMAP.md           |  67 ++
+ .../PAs/PA2/src/specs/004-staff-identity/tasks.md  |   2 +-
+ .../Assets/F04/UC-001/F4-UC001-UI01.svg            |   9 +
+ .../Assets/F04/UC-002/F4-UC002_UI01.svg            |   9 +
+ .../Assets/F04/UC-003/F4-UC003-UI-01.svg           |  15 +
+ .../Assets/F05/UC-001/F5-UC001-UI01.svg            |   9 +
+ .../Assets/F05/UC-002/F5-UC002-UI01.svg            | 192 +++++
+ .../Assets/F05/UC-003/F5-UC003-UI01.svg            | 136 +++
+ .../Assets/F05/UC-004/F5-UC004-UI01.svg            | 106 +++
+ .../F04/UC-001_Pipeline_Transition.md              | 171 ++++
+ .../F04/UC-002_Trial_Result.md                     | 190 +++++
+ .../F04/UC-003_View_Pipeline_History.md            | 160 ++++
+ .../F05/UC-001_Course_Catalog.md                   | 153 ++++
+ .../F05/UC-002_Intake_Management.md                | 196 +++++
+ .../F05/UC-003_Search_Course.md                    | 172 ++++
+ .../F05/UC-004_Course_Suggestion.md                | 176 ++++
+ 89 files changed, 6486 insertions(+), 1 deletion(-)
+
+
+commit e4ec4f87e2de0622ff7db780f1afd0b08e072728
+Merge: 2df4134 cebd2ea
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-11-06T15:07:53+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-06T15:07:53+07:00
+
+    Merge branch 'main' into docs/nhan/PA3
+
+ BACKEND_VIBECODE_CONTRACT.md                       | 439 -----------------
+ BACKEND_WORKLOG.md                                 | 198 --------
+ docker-compose.yml                                 |   1 +
+ docs/backend/API_CONTRACT.md                       |  11 -
+ docs/backend/BASELINE.md                           |  93 ----
+ docs/backend/REQUIREMENTS.md                       |  67 ---
+ .../management/PAs/PA3/B_Vision/Vision_Document.md |  38 +-
+ .../PAs/PA3/C_Use_Case_Model/Use_Case_Model.md     | 474 ++++++++----------
+ docs/management/PAs/PA3/Changes.md                 |   5 +-
+ .../Assets/Prototypes/F01/README.md                |  26 +
+ .../UI-01_Login-Page-With-Register-Option.svg      |  17 +
+ .../F01/UC-001/UI-02_Registration-Form.svg         |  20 +
+ .../F01/UC-001/UI-03_Duplicate-Email-Error.svg     |  21 +
+ .../F01/UC-001/UI-04_Registration-Success.svg      |  19 +
+ .../F01/UC-001/UI-05_Registration-Failure.svg      |  18 +
+ .../UC-001/UI-06_Registration-Field-Validation.svg |  26 +
+ .../Prototypes/F01/UC-002/UI-01_Login-Form.svg     |  16 +
+ .../Prototypes/F01/UC-002/UI-02_Login-Lockout.svg  |  18 +
+ .../F01/UC-002/UI-03_Deactivated-Account.svg       |  19 +
+ .../F01/UC-002/UI-04_Manager-Workspace.svg         |  66 +++
+ .../F01/UC-002/UI-05_Counselor-Workspace.svg       |  63 +++
+ .../F01/UC-002/UI-06_Incorrect-Credentials.svg     |  21 +
+ .../UI-07_Authentication-Service-Unavailable.svg   |  20 +
+ .../F01/UC-003/UI-01_Account-Menu-For-Logout.svg   |  38 ++
+ .../F01/UC-003/UI-02_Session-Expired-Login.svg     |  16 +
+ .../Prototypes/F01/UC-003/UI-03_Logout-Failure.svg |  39 ++
+ .../F01/UC-004/UI-01_Profile-Overview.svg          |  47 ++
+ .../F01/UC-004/UI-02_Edit-Profile-Form.svg         |  42 ++
+ .../F01/UC-004/UI-03_Profile-Validation-Errors.svg |  45 ++
+ .../F01/UC-004/UI-04_Profile-Save-Failure.svg      |  38 ++
+ .../F01/UC-005/UI-01_Staff-Account-List.svg        |  77 +++
+ .../F01/UC-005/UI-02_Edit-Counselor-Account.svg    |  48 ++
+ .../F01/UC-005/UI-03_Account-Update-Result.svg     |  42 ++
+ .../F01/UC-005/UI-04_Staff-Account-Validation.svg  |  43 ++
+ .../F01/UC-005/UI-05_Staff-Account-Not-Found.svg   |  41 ++
+ .../UC-005/UI-06_Staff-Account-Access-Denied.svg   |  41 ++
+ .../F01/UC-005/UI-07_Staff-Account-Conflict.svg    |  41 ++
+ .../UC-005/UI-08_Staff-Account-Save-Failure.svg    |  41 ++
+ .../Assets/Prototypes/F02/README.md                |  26 +
+ .../Prototypes/F02/UC-001/UI-01_Team-List.svg      |  88 ++++
+ .../Prototypes/F02/UC-001/UI-02_Create-Team.svg    |  48 ++
+ .../Prototypes/F02/UC-001/UI-03_Edit-Team.svg      |  50 ++
+ .../F02/UC-001/UI-04_Confirm-Team-Disbandment.svg  |  50 ++
+ .../F02/UC-001/UI-05_Edit-Team-Member-Account.svg  |  48 ++
+ .../F02/UC-001/UI-06_Team-Required-Fields.svg      |  43 ++
+ .../UC-001/UI-07_Duplicate-Team-Code-Or-Name.svg   |  43 ++
+ .../F02/UC-001/UI-08_Team-Access-Or-Not-Found.svg  |  41 ++
+ .../UC-001/UI-09_Team-Save-Or-Disband-Failure.svg  |  43 ++
+ .../F02/UC-002/UI-01_Unassigned-Lead-List.svg      |  77 +++
+ .../UI-02_Select-Counselor-For-Assignment.svg      |  77 +++
+ .../F02/UC-002/UI-03_Assignment-Confirmation.svg   |  47 ++
+ .../F02/UC-002/UI-04_Assignment-Failure.svg        |  48 ++
+ .../F02/UC-002/UI-05_No-Eligible-Counselor.svg     |  41 ++
+ .../F02/UC-002/UI-06_Lead-Already-Assigned.svg     |  41 ++
+ .../F02/UC-002/UI-07_Assignment-Access-Denied.svg  |  41 ++
+ .../F02/UC-002/UI-08_Assignment-Save-Failure.svg   |  41 ++
+ .../F02/UC-003/UI-01_Lead-Detail-Current-Owner.svg |  51 ++
+ .../UC-003/UI-02_Select-Replacement-Counselor.svg  |  59 +++
+ .../F02/UC-003/UI-03_Reassignment-Success.svg      |  44 ++
+ .../F02/UC-003/UI-04_Reassignment-Failure.svg      |  47 ++
+ .../F02/UC-003/UI-05_Lead-Read-Only-Detail.svg     |  50 ++
+ .../UC-003/UI-06_Invalid-Reassignment-Target.svg   |  41 ++
+ .../F02/UC-003/UI-07_Task-Appointment-Rollback.svg |  43 ++
+ .../UI-08_Reassignment-Access-Or-Conflict.svg      |  41 ++
+ .../UC-003/UI-09_Notification-Delivery-Warning.svg |  43 ++
+ .../Prototypes/F02/UC-004/UI-01_Team-Workload.svg  |  89 ++++
+ .../F02/UC-004/UI-02_Personal-Workload.svg         |  58 +++
+ .../F02/UC-004/UI-03_Workload-Unavailable.svg      |  45 ++
+ .../F02/UC-004/UI-04_Workload-Access-Denied.svg    |  43 ++
+ .../F02/UC-004/UI-05_Workload-Empty-State.svg      |  43 ++
+ .../UI-06_Historical-Snapshot-Unavailable.svg      |  41 ++
+ .../UC-004/UI-07_Workload-Retrieval-Failure.svg    |  41 ++
+ .../F02/UC-004/UI-08_Session-Expired.svg           |  21 +
+ .../Assets/Prototypes/README.md                    |  11 +-
+ .../Assets/Prototypes/UC-LM-01/UI-01.svg           |  13 +
+ .../Assets/Prototypes/UC-LM-01/UI-02.svg           |  10 +
+ .../Assets/Prototypes/UC-LM-01/UI-03.svg           |   9 +
+ .../Assets/Prototypes/UC-LM-02/UI-01.svg           |  11 +
+ .../Assets/Prototypes/UC-LM-03/UI-01.svg           |   9 +
+ .../Assets/Prototypes/UC-LM-04/UI-01.svg           |  11 +
+ .../Assets/Prototypes/UC-LM-05/UI-01.svg           |   9 +
+ .../Assets/Prototypes/UC-LM-05/UI-02.svg           |   7 +
+ .../Assets/Prototypes/UC-LM-06/UI-01.svg           |   7 +
+ .../Assets/Prototypes/UC-LM-07/UI-01.svg           |  10 +
+ .../Assets/Prototypes/UC-LM-08/UI-01.svg           |  58 +++
+ .../Assets/Prototypes/UC-LM-08/UI-02.svg           |  39 ++
+ .../Assets/Prototypes/UC-LM-08/UI-03.svg           |  25 +
+ .../Assets/Prototypes/index.html                   | 447 ++++++++++-------
+ .../F01/UC-001_Register.md                         | 168 +++++++
+ .../D_Use_Case_Specifications/F01/UC-002_Login.md  | 154 ++++++
+ .../D_Use_Case_Specifications/F01/UC-003_Logout.md | 127 +++++
+ .../F01/UC-004_Update_Personal_Profile.md          | 165 +++++++
+ .../F01/UC-005_Edit_Staff_Account.md               | 186 ++++++++
+ .../F02/UC-001_Manage_Teams.md                     | 227 +++++++++
+ .../F02/UC-002_Assign_Lead.md                      | 195 ++++++++
+ .../F02/UC-003_Reassign_Lead.md                    | 216 +++++++++
+ .../F02/UC-004_View_Workload.md                    | 199 ++++++++
+ .../PAs/PA3/D_Use_Case_Specifications/README.md    |   4 +-
+ .../UC-LM-01_Create_Lead.md                        | 192 ++++++++
+ .../UC-LM-02_View_Lead_List.md                     | 162 +++++++
+ .../UC-LM-03_View_Lead_Detail.md                   | 133 ++++++
+ .../UC-LM-04_Edit_Lead.md                          | 154 ++++++
+ .../UC-LM-05_Update_Pipeline_Stage.md              | 172 +++++++
+ .../UC-LM-06_Archive_Lead.md                       | 136 ++++++
+ .../UC-LM-07_Quick_Search_Lead.md                  | 133 ++++++
+ .../UC-LM-08_Assign_Reassign_Leads.md              | 158 ++++++
+ .../UC-LM-08_Assign_Reassign_Leads_EN.md           | 121 +++++
+ .../Evidence/bulk-assignment-benchmark.json        |  25 +
+ docs/management/PAs/PA3/E_Implementation/README.md |  60 ++-
+ .../E_Implementation/Spec_Kit_Artifacts/README.md  |  23 +-
+ .../PAs/PA3/F_Reports/AI_Usage_Report.md           |  98 +++-
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/1.png  | Bin 0 -> 72043 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/2.png  | Bin 0 -> 92882 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/3.png  | Bin 0 -> 75114 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/4.png  | Bin 0 -> 109405 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-02/History/5.png  | Bin 0 -> 66827 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-03/History/1.png  | Bin 0 -> 67934 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-03/History/2.png  | Bin 0 -> 37091 bytes
+ .../F_Reports/Evidence/AI/PA3-AI-03/History/3.png  | Bin 0 -> 62041 bytes
+ docs/management/PAs/PA3/README.md                  |   4 +-
+ quick-launch.bat                                   |  58 +++
+ src/backend/scripts/benchmark-bulk-assignment.js   | 105 ++++
+ src/backend/scripts/benchmark-leads.js             |  80 ++++
+ .../db/migrations/0004_lead_lifecycle_courses.sql  |  55 +++
+ .../src/db/migrations/0005_lead_stage_history.sql  |  27 ++
+ .../db/migrations/0006_lead_assignment_history.sql |  30 ++
+ .../0007_appointments_notification_outbox.sql      |  76 +++
+ .../src/db/migrations/0008_lead_create_support.sql |  27 ++
+ src/backend/src/db/pool.js                         |   9 +-
+ src/backend/src/middleware/audit.js                |  10 +-
+ src/backend/src/middleware/error.js                |  15 +-
+ src/backend/src/middleware/request.js              |   1 +
+ src/backend/src/modules/auth/auth.security.js      |   4 +-
+ src/backend/src/modules/crm/crm.routes.js          | 108 ++++-
+ .../src/modules/crm/lead-archive.service.js        |  26 +
+ .../src/modules/crm/lead-assignment.service.js     | 159 +++++++
+ src/backend/src/modules/crm/lead-detail.service.js |  65 +++
+ src/backend/src/modules/crm/lead-history.js        |  17 +
+ src/backend/src/modules/crm/lead-list.service.js   | 116 +++++
+ src/backend/src/modules/crm/lead-normalization.js  |  93 ++++
+ src/backend/src/modules/crm/lead-policy.js         |  74 +++
+ src/backend/src/modules/crm/lead-search.service.js |  41 ++
+ src/backend/src/modules/crm/lead-stage.service.js  |  47 ++
+ src/backend/src/modules/crm/lead.service.js        | 273 +++++++++++
+ .../src/modules/crm/notification-outbox.service.js |  84 ++++
+ src/backend/src/server.js                          |   5 +-
+ src/backend/src/utils/logger.js                    |   2 +-
+ .../tests/integration/lead-management.test.js      | 217 +++++++++
+ src/backend/tests/integration/migrations.test.js   |  11 +-
+ src/backend/tests/integration/staff.test.js        |   3 +-
+ src/frontend/src/App.jsx                           |   3 +
+ src/frontend/src/api/client.js                     |   3 +
+ src/frontend/src/components/Layout.jsx             |  24 +-
+ src/frontend/src/i18n.jsx                          | 118 +++++
+ src/frontend/src/index.css                         |  58 ++-
+ src/frontend/src/main.jsx                          |   3 +-
+ src/frontend/src/pages/Login.jsx                   |   2 +-
+ src/frontend/src/pages/Pipeline.jsx                |  18 +-
+ src/frontend/src/pages/pages.jsx                   | 528 +++++++++++++++++++--
+ .../005-lead-management/checklists/requirements.md |  35 ++
+ .../005-lead-management/contracts/lead-api.md      |  41 ++
+ src/specs/005-lead-management/data-model.md        |  58 +++
+ src/specs/005-lead-management/plan.md              |  89 ++++
+ src/specs/005-lead-management/quickstart.md        |  30 ++
+ src/specs/005-lead-management/research.md          |  75 +++
+ src/specs/005-lead-management/spec.md              | 138 ++++++
+ src/specs/005-lead-management/tasks.md             | 121 +++++
+ src/specs/006-pa3-lead-management/attention.md     |  45 ++
+ .../checklists/requirements.md                     |  33 ++
+ .../006-pa3-lead-management/contracts/lead-api.md  |  29 ++
+ src/specs/006-pa3-lead-management/data-model.md    |  40 ++
+ src/specs/006-pa3-lead-management/plan.md          | 128 +++++
+ src/specs/006-pa3-lead-management/quickstart.md    |  22 +
+ src/specs/006-pa3-lead-management/research.md      |  25 +
+ src/specs/006-pa3-lead-management/spec.md          | 139 ++++++
+ src/specs/006-pa3-lead-management/tasks.md         |  89 ++++
+ src/specs/006-pa3-lead-management/verification.md  |  52 ++
+ src/specs/ROADMAP.md                               |  67 ---
+ 178 files changed, 10292 insertions(+), 1475 deletions(-)
+
+
+commit 2df41342f33ba1c4f958b38e9badff0925f29fc1
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-11-06T14:58:10+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-11-06T14:58:10+07:00
+
+    Complete the F4 and F5 usecase, UI and report markdown
+
+ docs/management/PAs/Group07/PA2/01-Project-Plan.md | 188 ++++
+ .../management/PAs/Group07/PA2/01-Project-Plan.pdf | Bin 0 -> 279654 bytes
+ .../PAs/Group07/PA2/02-Vision-Document.md          | 311 +++++++
+ .../PAs/Group07/PA2/02-Vision-Document.pdf         | Bin 0 -> 745167 bytes
+ .../PAs/Group07/PA2/03-Spec-Kit-Initialization.md  |  78 ++
+ .../PAs/Group07/PA2/03-Spec-Kit-Initialization.pdf | Bin 0 -> 178513 bytes
+ .../PAs/Group07/PA2/04-AI-Usage-Report.md          |  18 +
+ .../PAs/Group07/PA2/04-AI-Usage-Report.pdf         | Bin 0 -> 124879 bytes
+ .../management/PAs/Group07/PA2/05-Weekly-Report.md | 113 +++
+ .../PAs/Group07/PA2/05-Weekly-Report.pdf           | Bin 0 -> 629701 bytes
+ .../Group07/PA2/evidence/git/Lam_Tuan_Khanh.txt    |   8 +
+ .../PAs/Group07/PA2/evidence/git/Le_Duy_Tai.txt    | 161 ++++
+ .../Group07/PA2/evidence/git/Nguyen_Quang_Huy.txt  |  11 +
+ .../PA2/evidence/git/Phan_Le_Thanh_Nhan.txt        |  11 +
+ .../Group07/PA2/evidence/git/Tran_Ngoc_Truc_Ly.txt |  16 +
+ .../evidence/jira/J01-jira-sprint-2-2026-10-23.png | Bin 0 -> 766405 bytes
+ .../PA2/evidence/training/Lam_Tuan_Khanh.jpg       | Bin 0 -> 229116 bytes
+ .../Group07/PA2/evidence/training/Le_Duy_Tai.png   | Bin 0 -> 902887 bytes
+ .../PA2/evidence/training/Nguyen_Quang_Huy.jpg     | Bin 0 -> 109709 bytes
+ .../PA2/evidence/training/Phan_Le_Thanh_Nhan.jpg   | Bin 0 -> 153151 bytes
+ .../PA2/evidence/training/Tran_Ngoc_Truc_Ly.jpg    | Bin 0 -> 148165 bytes
+ .../PAs/Group07/PA2/src/.specify/.gitignore        |   9 +
+ .../PAs/Group07/PA2/src/.specify/init-options.json |   9 +
+ .../PAs/Group07/PA2/src/.specify/integration.json  |  15 +
+ .../src/.specify/integrations/codex.manifest.json  |  17 +
+ .../.specify/integrations/speckit.manifest.json    |  19 +
+ .../.specify/memory/.constitution-template.json    |   4 +
+ .../PA2/src/.specify/memory/constitution.md        |  54 ++
+ .../.specify/scripts/bash/check-prerequisites.sh   | 243 ++++++
+ .../PA2/src/.specify/scripts/bash/common.sh        | 942 +++++++++++++++++++++
+ .../.specify/scripts/bash/create-new-feature.sh    | 504 +++++++++++
+ .../src/.specify/scripts/bash/resolve-template.sh  |  57 ++
+ .../PA2/src/.specify/scripts/bash/setup-plan.sh    |  85 ++
+ .../PA2/src/.specify/scripts/bash/setup-tasks.sh   |  94 ++
+ .../src/.specify/templates/checklist-template.md   |  45 +
+ .../.specify/templates/constitution-template.md    |  50 ++
+ .../PA2/src/.specify/templates/plan-template.md    | 113 +++
+ .../PA2/src/.specify/templates/spec-template.md    | 131 +++
+ .../PA2/src/.specify/templates/tasks-template.md   | 252 ++++++
+ .../src/.specify/workflows/speckit/workflow.yml    |  74 ++
+ .../src/.specify/workflows/workflow-registry.json  |  13 +
+ .../checklists/requirements.md                     |  11 +
+ .../specs/001-backend-spec-workflow/data-model.md  |  11 +
+ .../src/specs/001-backend-spec-workflow/plan.md    |  47 +
+ .../specs/001-backend-spec-workflow/quickstart.md  |  19 +
+ .../specs/001-backend-spec-workflow/research.md    |  15 +
+ .../src/specs/001-backend-spec-workflow/spec.md    |  62 ++
+ .../src/specs/001-backend-spec-workflow/tasks.md   |  35 +
+ .../checklists/requirements.md                     |  10 +
+ .../002-backend-api-contract/contracts/api.md      | 153 ++++
+ .../specs/002-backend-api-contract/data-model.md   |   9 +
+ .../PA2/src/specs/002-backend-api-contract/plan.md |  35 +
+ .../specs/002-backend-api-contract/quickstart.md   |  15 +
+ .../src/specs/002-backend-api-contract/research.md |  18 +
+ .../PA2/src/specs/002-backend-api-contract/spec.md |  61 ++
+ .../src/specs/002-backend-api-contract/tasks.md    |  32 +
+ .../checklists/requirements.md                     |   8 +
+ .../src/specs/003-backend-foundation/data-model.md |  10 +
+ .../src/specs/003-backend-foundation/evidence.md   |  43 +
+ .../PA2/src/specs/003-backend-foundation/plan.md   |  29 +
+ .../src/specs/003-backend-foundation/quickstart.md |  11 +
+ .../src/specs/003-backend-foundation/research.md   |  11 +
+ .../PA2/src/specs/003-backend-foundation/spec.md   |  58 ++
+ .../PA2/src/specs/003-backend-foundation/tasks.md  |  25 +
+ .../004-staff-identity/checklists/requirements.md  |  10 +
+ .../src/specs/004-staff-identity/contracts/auth.md |  23 +
+ .../004-staff-identity/contracts/bootstrap.md      |  15 +
+ .../PA2/src/specs/004-staff-identity/data-model.md |  27 +
+ .../PA2/src/specs/004-staff-identity/plan.md       |  46 +
+ .../PA2/src/specs/004-staff-identity/quickstart.md |  53 ++
+ .../PA2/src/specs/004-staff-identity/research.md   |  27 +
+ .../PA2/src/specs/004-staff-identity/spec.md       | 100 +++
+ .../PA2/src/specs/004-staff-identity/tasks.md      |  50 ++
+ .../PAs/Group07/PA2/src/specs/ROADMAP.md           |  67 ++
+ .../PAs/PA2/src/specs/004-staff-identity/tasks.md  |   2 +-
+ .../PAs/PA3/C_Use_Case_Model/Use_Case_Model.md     |  50 +-
+ .../Assets/F04/UC-001/F4-UC001-UI01.svg            |   9 +
+ .../Assets/F04/UC-002/F4-UC002_UI01.svg            |   9 +
+ .../Assets/F04/UC-003/F4-UC003-UI-01.svg           |  15 +
+ .../Assets/F05/UC-001/F5-UC001-UI01.svg            |   9 +
+ .../Assets/F05/UC-002/F5-UC002-UI01.svg            | 192 +++++
+ .../Assets/F05/UC-003/F5-UC003-UI01.svg            | 136 +++
+ .../Assets/F05/UC-004/F5-UC004-UI01.svg            | 106 +++
+ .../F04/UC-001_Pipeline_Transition.md              | 171 ++++
+ .../F04/UC-002_Trial_Result.md                     | 190 +++++
+ .../F04/UC-003_View_Pipeline_History.md            | 160 ++++
+ .../F05/UC-001_Course_Catalog.md                   | 153 ++++
+ .../F05/UC-002_Intake_Management.md                | 196 +++++
+ .../F05/UC-003_Search_Course.md                    | 172 ++++
+ .../F05/UC-004_Course_Suggestion.md                | 176 ++++
+ 90 files changed, 6521 insertions(+), 16 deletions(-)
+
+
+commit 2184540849943ccac0eb44fc2f00cfd130555354
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-24T23:03:47+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-24T23:03:47+07:00
+
+    fix something and prepare source docs for submission
+
+ docs/management/PAs/PA2/01-Project-Plan.md         | 16 +++---
+ .../PAs/PA2/03-Spec-Kit-Initialization.md          | 20 +++----
+ docs/management/PAs/PA2/04-AI-Usage-Report.md      |  6 +--
+ docs/management/PAs/PA2/05-Weekly-Report.md        | 61 ++++++++++++++++------
+ 4 files changed, 68 insertions(+), 35 deletions(-)
+
+
+commit a2fe4c13ca864ee91abed50890e5e28eeb16a8c3
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-24T22:24:32+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-24T22:24:32+07:00
+
+    chore: remove unnecessary DS_Store files.
+
+ .DS_Store                                           | Bin 6148 -> 0 bytes
+ .gitignore                                          |  16 ++++++++++++++++
+ docs/.DS_Store                                      | Bin 8196 -> 0 bytes
+ docs/management/.DS_Store                           | Bin 6148 -> 0 bytes
+ docs/management/PAs/.DS_Store                       | Bin 6148 -> 0 bytes
+ docs/management/PAs/PA1/.DS_Store                   | Bin 6148 -> 0 bytes
+ docs/management/PAs/PA1/evidences/.DS_Store         | Bin 6148 -> 0 bytes
+ docs/management/PAs/PA1/evidences/Jira/.DS_Store    | Bin 6148 -> 0 bytes
+ docs/management/PAs/PA1/img/.DS_Store               | Bin 6148 -> 0 bytes
+ docs/management/PAs/PA2/.DS_Store                   | Bin 6148 -> 0 bytes
+ docs/management/PAs/PA2/evidence/.DS_Store          | Bin 6148 -> 0 bytes
+ docs/management/PAs/PA2/evidence/training/.DS_Store | Bin 6148 -> 0 bytes
+ src/.DS_Store                                       | Bin 6148 -> 0 bytes
+ src/.gitignore                                      |   2 ++
+ src/backend/.DS_Store                               | Bin 8196 -> 0 bytes
+ src/backend/src/.DS_Store                           | Bin 6148 -> 0 bytes
+ src/backend/src/modules/.DS_Store                   | Bin 8196 -> 0 bytes
+ src/frontend/.DS_Store                              | Bin 6148 -> 0 bytes
+ 18 files changed, 18 insertions(+)
+
+
+commit b95d05e0779c2845e8c97f1f4c710192daf576c6
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-24T21:52:40+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-24T21:57:56+07:00
+
+    Review the missing sections to prepare for PA2 submission
+
+ docs/management/PAs/PA2/03-Spec-Kit-Initialization.md  |   4 ++--
+ .../PAs/PA2/evidence/training/Tran_Ngoc_Truc_Ly.jpg    | Bin 0 -> 148165 bytes
+ tran_ngoc_truc_ly.txt                                  | Bin 82434 -> 0 bytes
+ 3 files changed, 2 insertions(+), 2 deletions(-)
+
+
+commit bc83e33678e059fb8997d394cae37ca08e8fca17
+Merge: fb3de94 6f2c2e1
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-10-20T23:17:43+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-10-20T23:17:43+07:00
+
+    Merge pull request #11 from Dai2716/Backend
+    
+    [SCRUM-20] Describe product perspective assumptions and dependencies
+
+ docs/management/PAs/PA2/02-Vision-Document.md | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+
+commit 6f2c2e13560bc02cccd68b67c8b81fdcfb66f5b4
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-20T23:16:36+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-20T23:16:36+07:00
+
+    [SCRUM-20] Describe product perspective assumptions and dependencies
+
+ docs/management/PAs/PA2/02-Vision-Document.md | 17 +++++++++++++----
+ 1 file changed, 13 insertions(+), 4 deletions(-)
+
+
+commit fb3de9484f0fed54512be390ca5f23406f1de9a6
+Merge: 22e9e0e f7eaa0b
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-10-20T16:32:04+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-10-20T16:32:04+07:00
+
+    Merge pull request #10 from Dai2716/Backend
+    
+    [SCRUM-19] Draft project overview, team organization and risk management
+
+ docs/management/PAs/PA2/01-Project-Plan.md | 79 +++++++++++++++++++-----------
+ 1 file changed, 51 insertions(+), 28 deletions(-)
+
+
+commit f7eaa0b1a865aab6a7904eaf46b6ee71ffaf4182
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-20T16:27:58+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-20T16:27:58+07:00
+
+    [SCRUM-19] Draft project overview, team organization and risk management
+
+ docs/management/PAs/PA2/01-Project-Plan.md | 79 +++++++++++++++++++-----------
+ 1 file changed, 51 insertions(+), 28 deletions(-)
+
+
+commit 511d13cdcef971efe4bb5d43f2dfdef42668e53a
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-10-11T10:35:23+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-10-11T10:35:23+07:00
+
+    Update PA1 report with new contributions
+    
+    Added new entries for Lam Tuan Khanh and Nguyen Quang Huy detailing their contributions to the OnePageCRM App 2 survey and report translation tasks, respectively.
+
+ docs/management/PA1_report.md | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+
+commit 5fdc1cd8aff395034e437e6848a70d8a23f548a3
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-10-11T10:23:48+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-10-11T10:23:48+07:00
+
+    Update PA1 report with new contributions and revisions
+    
+    Added entries for new contributions and revisions in the PA1 report, including a template request and drafting of specific sections.
+
+ docs/management/PA1_report.md | 2 ++
+ 1 file changed, 2 insertions(+)
+
+
+commit 4479bfc30f4935811a57335988a1d0c9c402eab3
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-10-11T10:20:48+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-10-11T10:20:48+07:00
+
+    Revise AI Usage Notes in PA1 Report
+    
+    Updated AI usage notes with detailed entries for ChatGPT and Claude Sonnet, including tool names, access times, prompts, purposes, and evidence links.
+
+ docs/management/PA1_report.md | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+
+commit fff006b498555cbef72cddf82a58f83c279e4a06
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-11T09:51:21+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-11T09:51:27+07:00
+
+    (docs): update PA1 report AI usage notes
+
+ docs/management/PA1_report.md | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+
+
+commit f242362781a3109284234519faf45af04332b60f
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-11T09:24:21+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-11T09:24:21+07:00
+
+    (docs): update saved Codex backend chat log
+
+ docs/management/codex_chat_log_backend.md | 409 ++++++++++++++++++++++++++++++
+ 1 file changed, 409 insertions(+)
+
+
+commit 1cdfffc6515bacd67c9b817bd062687dec54c30f
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-11T09:23:12+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-11T09:23:12+07:00
+
+    (docs): add Nhan evidence images and Codex chat log
+
+ docs/management/codex_chat_log_backend.md             |   0
+ docs/management/img/phan_le_thanh_nhan_AI_account.png | Bin 0 -> 65053 bytes
+ docs/management/img/phan_le_thanh_nhan_gitlog.png     | Bin 0 -> 137411 bytes
+ 3 files changed, 0 insertions(+), 0 deletions(-)
+
+
+commit 30d986baf07f417b4b5ead27f708cd9825543e45
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-11T09:08:09+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-11T09:08:09+07:00
+
+    (edit): edit something part 2 PA1 report
+
+ docs/management/PA1_report.md                      | 572 +++++++++++++++++++++
+ docs/management/img/Hubspot/Lead_Management.png    | Bin 0 -> 486791 bytes
+ docs/management/img/Hubspot/auditlog.png           | Bin 0 -> 550471 bytes
+ docs/management/img/Hubspot/auth.png               | Bin 0 -> 278091 bytes
+ docs/management/img/Hubspot/dashboard.png          | Bin 0 -> 503920 bytes
+ docs/management/img/Hubspot/deals.png              | Bin 0 -> 517805 bytes
+ docs/management/img/Hubspot/product_management.png | Bin 0 -> 511153 bytes
+ docs/management/img/Hubspot/report.png             | Bin 0 -> 513254 bytes
+ docs/management/img/Hubspot/tasks.png              | Bin 0 -> 475388 bytes
+ docs/management/img/Hubspot/user_and_team.png      | Bin 0 -> 572668 bytes
+ .../img/OnePageCRM/Prospect_Lead_Management.png    | Bin 0 -> 276434 bytes
+ docs/management/img/OnePageCRM/activity.png        | Bin 0 -> 168317 bytes
+ docs/management/img/OnePageCRM/dashboard.png       | Bin 0 -> 146595 bytes
+ docs/management/img/OnePageCRM/deals.png           | Bin 0 -> 169176 bytes
+ docs/management/img/OnePageCRM/login.png           | Bin 0 -> 239589 bytes
+ .../img/OnePageCRM/product_management.png          | Bin 0 -> 113459 bytes
+ docs/management/img/OnePageCRM/report.png          | Bin 0 -> 121711 bytes
+ docs/management/img/OnePageCRM/tasks.png           | Bin 0 -> 243491 bytes
+ docs/management/img/OnePageCRM/user_and_team.png   | Bin 0 -> 111903 bytes
+ 19 files changed, 572 insertions(+)
+
+
+commit 183aa66d2cc5a34cafedfeb07fa9492202a89881
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-05T17:15:52+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-05T17:15:52+07:00
+
+    docs(backend): record verified BE-07–10 push
+
+ BACKEND_WORKLOG.md | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+
+commit 34d8305acaf96f62d1716aa1591e411dfedad829
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-05T17:15:23+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-05T17:15:23+07:00
+
+    feat(backend): implement BE-07–10 staff authentication and sessions
+
+ BACKEND_WORKLOG.md                                 |  61 +++++-
+ README.md                                          |   4 +-
+ docs/backend/API_CONTRACT.md                       |   2 +
+ src/backend/.env.example                           |   8 +
+ src/backend/README.md                              |  51 ++++-
+ src/backend/package.json                           |   3 +-
+ src/backend/src/db/bootstrap-service.js            |  42 ++++
+ src/backend/src/db/bootstrap.js                    |  11 +
+ .../src/db/migrations/0002_staff_identity.sql      |  42 ++++
+ .../src/db/migrations/0003_auth_lifecycle.sql      |  13 ++
+ src/backend/src/db/seed-service.js                 |   7 +-
+ src/backend/src/middleware/auth.js                 |  36 +--
+ src/backend/src/modules/auth/auth.routes.js        |  43 ++--
+ src/backend/src/modules/auth/auth.security.js      |  32 +++
+ src/backend/src/modules/auth/auth.service.js       | 109 +++++----
+ src/backend/tests/helpers/fixtures.js              |   3 +-
+ src/backend/tests/helpers/http.js                  |   8 +-
+ src/backend/tests/integration/auth.test.js         | 243 +++++++++++++++++++++
+ src/backend/tests/integration/http.test.js         |   6 +-
+ src/backend/tests/integration/migrations.test.js   |  29 ++-
+ src/backend/tests/integration/staff.test.js        | 193 ++++++++++++++++
+ src/backend/tests/unit/auth.test.js                |  14 ++
+ src/backend/tests/unit/runtime.test.js             |   2 +-
+ .../004-staff-identity/checklists/requirements.md  |  10 +
+ src/specs/004-staff-identity/contracts/auth.md     |  23 ++
+ .../004-staff-identity/contracts/bootstrap.md      |  13 ++
+ src/specs/004-staff-identity/data-model.md         |  26 +++
+ src/specs/004-staff-identity/plan.md               |  46 ++++
+ src/specs/004-staff-identity/quickstart.md         |  53 +++++
+ src/specs/004-staff-identity/research.md           |  25 +++
+ src/specs/004-staff-identity/spec.md               |  96 ++++++++
+ src/specs/004-staff-identity/tasks.md              |  50 +++++
+ src/specs/ROADMAP.md                               |  24 +-
+ 33 files changed, 1217 insertions(+), 111 deletions(-)
+
+
+commit e0aa1c485c2f94b76024146fbd2e3cd7fba0ea3e
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-04T21:08:43+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-04T21:08:43+07:00
+
+    docs(backend): record verified BE-00–06 push
+
+ BACKEND_WORKLOG.md | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+
+commit e9db8ae9a53b22d10840b85dda09b8c121dfd59a
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-10-04T21:08:08+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-10-04T21:08:08+07:00
+
+    feat(backend): establish BE-00–06 foundation and verification
+
+ .dockerignore                                      |   8 +
+ BACKEND_VIBECODE_CONTRACT.md                       | 439 ++++++++++
+ BACKEND_WORKLOG.md                                 | 153 ++++
+ README.md                                          |  16 +-
+ docs/backend/API_CONTRACT.md                       |   9 +
+ docs/backend/BASELINE.md                           |  93 ++
+ docs/backend/REQUIREMENTS.md                       |  67 ++
+ src/.agents/skills/speckit-analyze/SKILL.md        | 259 ++++++
+ src/.agents/skills/speckit-checklist/SKILL.md      | 383 +++++++++
+ src/.agents/skills/speckit-clarify/SKILL.md        | 291 +++++++
+ src/.agents/skills/speckit-constitution/SKILL.md   | 179 ++++
+ src/.agents/skills/speckit-converge/SKILL.md       | 283 +++++++
+ src/.agents/skills/speckit-implement/SKILL.md      | 226 +++++
+ src/.agents/skills/speckit-plan/SKILL.md           | 166 ++++
+ src/.agents/skills/speckit-specify/SKILL.md        | 345 ++++++++
+ src/.agents/skills/speckit-tasks/SKILL.md          | 215 +++++
+ src/.agents/skills/speckit-taskstoissues/SKILL.md  | 109 +++
+ src/.gitignore                                     |   2 +
+ src/.specify/.gitignore                            |   9 +
+ src/.specify/init-options.json                     |   9 +
+ src/.specify/integration.json                      |  15 +
+ src/.specify/integrations/codex.manifest.json      |  17 +
+ src/.specify/integrations/speckit.manifest.json    |  19 +
+ src/.specify/memory/.constitution-template.json    |   4 +
+ src/.specify/memory/constitution.md                |  54 ++
+ src/.specify/scripts/bash/check-prerequisites.sh   | 243 ++++++
+ src/.specify/scripts/bash/common.sh                | 942 +++++++++++++++++++++
+ src/.specify/scripts/bash/create-new-feature.sh    | 504 +++++++++++
+ src/.specify/scripts/bash/resolve-template.sh      |  57 ++
+ src/.specify/scripts/bash/setup-plan.sh            |  85 ++
+ src/.specify/scripts/bash/setup-tasks.sh           |  94 ++
+ src/.specify/templates/checklist-template.md       |  45 +
+ src/.specify/templates/constitution-template.md    |  50 ++
+ src/.specify/templates/plan-template.md            | 113 +++
+ src/.specify/templates/spec-template.md            | 131 +++
+ src/.specify/templates/tasks-template.md           | 252 ++++++
+ src/.specify/workflows/speckit/workflow.yml        |  74 ++
+ src/.specify/workflows/workflow-registry.json      |  13 +
+ src/backend/.env.example                           |  11 +-
+ src/backend/README.md                              |  68 ++
+ src/backend/package-lock.json                      |   3 +
+ src/backend/package.json                           |   8 +-
+ src/backend/scripts/test-docker.sh                 |  35 +
+ src/backend/src/app.js                             |  77 +-
+ src/backend/src/config/env.js                      |  12 +-
+ src/backend/src/config/settings.js                 |  35 +
+ src/backend/src/db/migrate.js                      |  17 +-
+ src/backend/src/db/migration-runner.js             |  92 ++
+ .../src/db/migrations/0001_legacy_baseline.sql     | 201 +++++
+ src/backend/src/db/pool.js                         |  16 +-
+ src/backend/src/db/schema.sql                      |   1 +
+ src/backend/src/db/seed-service.js                 |  36 +
+ src/backend/src/db/seed.js                         |  33 +-
+ src/backend/src/middleware/audit.js                |   3 +-
+ src/backend/src/middleware/error.js                |  36 +-
+ src/backend/src/middleware/request.js              |  14 +
+ src/backend/src/server.js                          |  48 +-
+ src/backend/src/utils/logger.js                    |   8 +
+ src/backend/tests/helpers/fixtures.js              |  32 +
+ src/backend/tests/helpers/guard.js                 |  25 +
+ src/backend/tests/helpers/http.js                  |  24 +
+ src/backend/tests/integration/http.test.js         |  37 +
+ src/backend/tests/integration/migrations.test.js   | 114 +++
+ src/backend/tests/run.js                           |  21 +
+ src/backend/tests/unit/guard.test.js               |  14 +
+ src/backend/tests/unit/runtime.test.js             | 105 +++
+ src/backend/tests/unit/settings.test.js            |  28 +
+ .../checklists/requirements.md                     |  11 +
+ src/specs/001-backend-spec-workflow/data-model.md  |  11 +
+ src/specs/001-backend-spec-workflow/plan.md        |  47 +
+ src/specs/001-backend-spec-workflow/quickstart.md  |  19 +
+ src/specs/001-backend-spec-workflow/research.md    |  15 +
+ src/specs/001-backend-spec-workflow/spec.md        |  62 ++
+ src/specs/001-backend-spec-workflow/tasks.md       |  35 +
+ .../checklists/requirements.md                     |  10 +
+ .../002-backend-api-contract/contracts/api.md      | 153 ++++
+ src/specs/002-backend-api-contract/data-model.md   |   9 +
+ src/specs/002-backend-api-contract/plan.md         |  35 +
+ src/specs/002-backend-api-contract/quickstart.md   |  15 +
+ src/specs/002-backend-api-contract/research.md     |  18 +
+ src/specs/002-backend-api-contract/spec.md         |  61 ++
+ src/specs/002-backend-api-contract/tasks.md        |  32 +
+ .../checklists/requirements.md                     |   8 +
+ src/specs/003-backend-foundation/data-model.md     |  10 +
+ src/specs/003-backend-foundation/evidence.md       |  43 +
+ src/specs/003-backend-foundation/plan.md           |  29 +
+ src/specs/003-backend-foundation/quickstart.md     |  11 +
+ src/specs/003-backend-foundation/research.md       |  11 +
+ src/specs/003-backend-foundation/spec.md           |  58 ++
+ src/specs/003-backend-foundation/tasks.md          |  25 +
+ src/specs/README.md                                |  45 +
+ src/specs/ROADMAP.md                               |  67 ++
+ 92 files changed, 7876 insertions(+), 91 deletions(-)
