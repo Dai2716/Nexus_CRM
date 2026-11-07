@@ -1,117 +1,299 @@
-# Use-Case Model
+# Use-Case Model — Nexus CRM
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex with source content retained
+Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
 
 ## 1. Purpose and scope
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
+This model describes the user-visible use cases for Nexus CRM across the nine feature groups in the PA2 Vision baseline: F01 Authentication & Account Management, F02 Team & Assignment Management, F03 Lead Management, F04 Admission Pipeline Management, F05 Course Management, F06 Activity & Task Management, F07 Student & Enrollment Management, F08 Admissions Dashboard & Reporting, and F09 AI Email Draft Assistant.
 
-This model describes the Lead Management module of Nexus CRM for PA3. It covers lead creation, viewing, editing, stage transitions, archiving, quick search, and assignment/reassignment. Admin has organization-wide assignment authority in UC-LM-08; Managers are limited to their own teams. Feature-level requirements are mapped one-to-one to Vision FR-001–FR-017; see the Vision document and `src/specs/006-pa3-lead-management/spec.md`. The `UC-LM-*` identifiers are retained for the Lead Management module.
+The use cases below consolidate the PA2 baseline, the supplied model drafts, and decisions recorded for PA3. Public self-registration is retained as a PA3 scope change, superseding the PA2 account-creation baseline. Traceability is synchronized to the current PA3 Vision and active Part D set. Every active use case has a numbered functional requirement in the Vision and a corresponding row in the crosswalk below.
+
+The model uses feature-prefixed identifiers (`F01/UC-001`, etc.) so IDs remain unique across feature folders. Each active model use case must have one corresponding specification in Part D. Substeps such as validating a form, detecting a duplicate, writing an audit event, and showing a confirmation remain steps or system behavior inside a use case unless the team establishes them as separate actor goals.
 
 ## 2. Actors
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
-
-| Actor ID | Actor | Description / goal | Parent actor, if generalized |
+| Actor ID | Actor | Goal / interaction | Parent actor |
 |---|---|---|---|
-| ACT-LM-01 | Counselor | Manage and follow up the leads assigned to the counselor. | N/A |
-| ACT-LM-02 | Manager | Oversee the team's leads, manage assignments, and supervise pipeline progress. | N/A |
-| ACT-LM-03 | Admin | Assign or reassign leads across teams within the current organization. | N/A |
+| ACT-01 | Counselor | Work on assigned leads, record interactions, manage follow-up work, advise prospective students, and review personal results. | N/A |
+| ACT-02 | Manager | Manage staff and counseling teams, assign work, oversee admissions within the authorized management scope, and review team results. | N/A |
+| ACT-03 | AI email service | Receive the permitted, minimized context for an email-draft request and return a subject and body. Used only for F09 if the external service remains in the approved product design. | N/A |
+| ACT-04 | Guest | Create an account through public self-registration and select an initial Manager or Counselor role. | N/A |
+
+Audit logging is an internal system responsibility. It records events within the relevant use-case flow and is not modeled as an actor.
+
+### Actors intentionally not modeled
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+- Guest participates only in F01/UC-001 Public Self-Register. PA3 Vision FR-018 records public registration with the registrant selecting an initial Manager or Counselor role; this supersedes the PA2 baseline.
+- No System Admin actor is included. The PA3 role model has only Manager and Counselor roles; Manager actions remain limited to the authorized management scope, as recorded in the PA3 Vision.
+- File parsers and databases are internal implementation components, not actors. The AI service is external only when the application calls an external provider.
 
 ## 3. Use-case inventory
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
-
-| Use-case ID | Use case | Primary actor(s) | Related FR IDs | Workflow / priority |
+| Use-case ID | Use case | Actor(s) | Related feature | Workflow / priority |
 |---|---|---|---|---|
-| UC-LM-01 | Create Lead | Counselor, Manager | FR-001–004, FR-016–017 | Lead intake / High |
-| UC-LM-02 | View Lead List | Counselor, Manager | FR-004–006, FR-017 | Lead review / High |
-| UC-LM-03 | View Lead Detail | Counselor, Manager | FR-004, FR-008, FR-017 | Lead review / High |
-| UC-LM-04 | Edit Lead | Counselor, Manager | FR-002–004, FR-009, FR-016–017 | Lead maintenance / High |
-| UC-LM-05 | Update Pipeline Stage | Counselor, Manager | FR-004, FR-010–011, FR-016–017 | Pipeline / High |
-| UC-LM-06 | Archive Lead | Manager | FR-004, FR-012, FR-016–017 | Data lifecycle / Medium |
-| UC-LM-07 | Quick Search Lead | Counselor, Manager | FR-004, FR-007, FR-017 | Cross-module lookup / High |
-| UC-LM-08 | Assign / Reassign Leads | Manager, Admin | FR-004, FR-013–017 | Ownership handover / High |
+| F01/UC-001 | Register Account | Guest | F01 | Account registration / High |
+| F01/UC-002 | Log In | Manager, Counselor | F01 | Authentication / High |
+| F01/UC-003 | Log Out | Manager, Counselor | F01 | Authentication / High |
+| F01/UC-004 | Update Personal Profile | Manager, Counselor | F01 | Account maintenance / Medium |
+| F01/UC-005 | Edit Staff Account | Manager | F01 | Staff administration / High |
+| F02/UC-001 | Manage Counseling Teams | Manager | F02 | Team administration / High |
+| F02/UC-004 | View Workload | Manager, Counselor | F02, F03, F06 | Workload review / Medium |
+| F03/UC-001 | Create Lead | Manager, Counselor | F03 | Lead intake / High |
+| F03/UC-002 | View Lead List | Manager, Counselor | F03 | Lead review / High |
+| F03/UC-003 | View Lead Detail | Manager, Counselor | F03 | Lead review / High |
+| F03/UC-004 | Edit Lead | Manager, Counselor | F03 | Lead maintenance / High |
+| F03/UC-006 | Archive Lead | Manager | F03 | Lead lifecycle / Medium |
+| F03/UC-007 | Quick Search Lead | Manager, Counselor | F03 | Lead retrieval / High |
+| F03/UC-008 | Assign and Reassign Leads | Manager | F03, F02, F06 | Lead ownership / High |
+| F04/UC-001 | Pipeline Stage Transitions | Counselor, Manager | F04 | Pipeline progress / High |
+| F04/UC-002 | Record Placement / Trial Results | Counselor, Manager | F04, F06 | Assessment results / High |
+| F04/UC-003 | View Pipeline History | Counselor, Manager | F04 | Pipeline review / Medium |
+| F05/UC-001 | Course Catalog Management | Manager | F05 | Course administration / High |
+| F05/UC-002 | Intake Management | Manager | F05 | Intake administration / High |
+| F05/UC-003 | Search Courses and Check Seat Capacity | Counselor, Manager | F05 | Course consultation / High |
+| F05/UC-004 | Generate Rule-Based Course Suggestions | Counselor, Manager | F05 | Course consultation / Medium |
+| F06/UC-001 | Record Lead Interaction | Counselor, Manager | F06 | Consultation history / High |
+| F06/UC-002 | Manage Follow-up Tasks | Counselor, Manager | F06 | Follow-up / High |
+| F06/UC-003 | Schedule Placement / Trial Appointment | Counselor, Manager | F04, F06, F07 | Admissions appointment / High |
+| F07/UC-001 | Convert Lead to Student and Link Guardian | Counselor, Manager | F07 | Student onboarding / High |
+| F07/UC-002 | Enroll in Class Intake and Check Capacity | Counselor, Manager | F05, F07 | Enrollment / High |
+| F07/UC-003 | Cancel Class Registration | Manager | F07 | Enrollment maintenance / Medium |
+| F08/UC-001 | View Admissions Dashboard and Reports | Counselor, Manager | F08 | Performance review / Medium |
+| F09/UC-002 | Generate AI Email Draft | Counselor, Manager; AI email service (supporting) | F09 | Communication / Medium |
 
-The FR-001–FR-017 identifiers above are the PA3 Vision IDs mapped one-to-one to the 006 feature requirements. The Vision document and `src/specs/006-pa3-lead-management/spec.md` contain the crosswalk; team review remains pending.
+**Scope note:** The F03 inventory now follows the active F03 specifications in Part D. Lead assignment and reassignment are owned by F03/UC-008, with F02 providing team membership and scope rules. Pipeline stage transitions are owned only by F04/UC-001; the duplicate F03/UC-005 draft has been retired and archived. Lead archiving is included as F03/UC-006, consistent with FR-012. The active F03 use cases cover manual Lead intake; a Counselor-created Lead is owned by its creator, while a Manager-created Lead is initially unassigned and assigned separately through F03/UC-008. CSV/XLSX import is excluded from the product scope.
 
 ## 4. Use-case diagrams
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
+The diagrams show actor participation and use cases. They do not use `include` or `extend` for authentication, validation, duplicate checks, persistence, or audit logging: these are preconditions or system steps unless the approved requirements define them as independently initiated use cases. Manager and Counselor associations are shown explicitly because their access scopes differ. Manager and Counselor are independent actors, each connected only to use cases they are authorized to perform; there is no actor generalization.
 
-### 4.1 Lead Management
-
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
+### 4.1 F01 — Authentication and Account Management
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ```mermaid
-graph TD
-  Counselor([Counselor])
-  Manager([Manager])
-  Admin([Admin — organization-wide assignment])
-  UC01([UC-LM-01 Create Lead])
-  UC02([UC-LM-02 View Lead List])
-  UC03([UC-LM-03 View Lead Detail])
-  UC04([UC-LM-04 Edit Lead])
-  UC05([UC-LM-05 Update Pipeline Stage])
-  UC06([UC-LM-06 Archive Lead])
-  UC07([UC-LM-07 Quick Search Lead])
-  UC08([UC-LM-08 Assign / Reassign Leads])
-  Validate([Validate Contact Info])
-  Duplicate([Detect Duplicate])
-  Filter([Filter / Search])
-  History([Record Stage History])
-  Counselor --> UC01
-  Counselor --> UC02
-  Counselor --> UC03
-  Counselor --> UC04
-  Counselor --> UC05
-  Counselor --> UC07
-  Manager --> UC01
-  Manager --> UC02
-  Manager --> UC03
-  Manager --> UC04
-  Manager --> UC05
-  Manager --> UC06
-  Manager --> UC07
-  Manager --> UC08
-  Admin --> UC08
-  UC01 -. include .-> Validate
-  UC01 -. include .-> Duplicate
-  UC02 -. include .-> Filter
-  UC05 -. include .-> History
-  UC04 -. extend when phone/email changes .-> Duplicate
+flowchart LR
+    Guest[Guest]
+    Manager[Manager]
+    Counselor[Counselor]
+    Register([F01/UC-001 Register Account])
+    Login([F01/UC-002 Log In])
+    Logout([F01/UC-003 Log Out])
+    Profile([F01/UC-004 Update Personal Profile])
+    EditStaff([F01/UC-005 Edit Staff Account])
+    Guest --- Register
+    Manager --- Login
+    Counselor --- Login
+    Manager --- Logout
+    Counselor --- Logout
+    Manager --- Profile
+    Counselor --- Profile
+    Manager --- EditStaff
+```
+
+### 4.2 F02 — Team and Assignment Management
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+```mermaid
+flowchart LR
+    Manager[Manager]
+    Counselor[Counselor]
+    Teams([F02/UC-001 Manage Counseling Teams])
+    Workload([F02/UC-004 View Workload])
+    Manager --- Teams
+    Manager --- Workload
+    Counselor --- Workload
+```
+
+### 4.3 F03 — Lead Management
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+```mermaid
+flowchart LR
+    Manager[Manager]
+    Counselor[Counselor]
+    Create([F03/UC-001 Create Lead])
+    List([F03/UC-002 View Lead List])
+    Detail([F03/UC-003 View Lead Detail])
+    Edit([F03/UC-004 Edit Lead])
+    Archive([F03/UC-006 Archive Lead])
+    QuickSearch([F03/UC-007 Quick Search Lead])
+    Assign([F03/UC-008 Assign and Reassign Leads])
+    Manager --- Create
+    Counselor --- Create
+    Manager --- List
+    Counselor --- List
+    Manager --- Detail
+    Counselor --- Detail
+    Manager --- Edit
+    Counselor --- Edit
+    Manager --- Archive
+    Manager --- QuickSearch
+    Counselor --- QuickSearch
+    Manager --- Assign
+```
+
+### 4.4 F04 and F05 — Pipeline, Courses, and Intakes
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+```mermaid
+flowchart LR
+    Manager[Manager]
+    Counselor[Counselor]
+    Stage([F04/UC-001 Pipeline Stage Transitions])
+    TrialResult([F04/UC-002 Record Placement / Trial Results])
+    PipelineHistory([F04/UC-003 View Pipeline History])
+    Course([F05/UC-001 Course Catalog Management])
+    Intake([F05/UC-002 Intake Management])
+    Search([F05/UC-003 Search Courses and Check Seat Capacity])
+    Suggestions([F05/UC-004 Generate Rule-Based Course Suggestions])
+    Manager --- Stage
+    Counselor --- Stage
+    Manager --- TrialResult
+    Counselor --- TrialResult
+    Manager --- PipelineHistory
+    Counselor --- PipelineHistory
+    Manager --- Course
+    Manager --- Intake
+    Manager --- Search
+    Counselor --- Search
+    Manager --- Suggestions
+    Counselor --- Suggestions
+```
+
+### 4.5 F06 — Activity and Task Management
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+```mermaid
+flowchart LR
+    Manager[Manager]
+    Counselor[Counselor]
+    Interaction([F06/UC-001 Record Lead Interaction])
+    Tasks([F06/UC-002 Manage Follow-up Tasks])
+    Appointment([F06/UC-003 Schedule or Update Placement / Trial Appointment])
+    Manager --- Interaction
+    Counselor --- Interaction
+    Manager --- Tasks
+    Counselor --- Tasks
+    Manager --- Appointment
+    Counselor --- Appointment
+```
+
+### 4.6 F07 — Student and Enrollment Management
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+```mermaid
+flowchart LR
+    Manager[Manager]
+    Counselor[Counselor]
+    Convert([F07/UC-001 Convert Lead to Student and Link Guardian])
+    Enroll([F07/UC-002 Enroll in Class Intake and Check Capacity])
+    Cancel([F07/UC-003 Cancel Class Registration])
+    Manager --- Convert
+    Counselor --- Convert
+    Manager --- Enroll
+    Counselor --- Enroll
+    Manager --- Cancel
+```
+
+### 4.7 F08 and F09 — Reporting and AI Email Drafts
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+```mermaid
+flowchart LR
+    Manager[Manager]
+    Counselor[Counselor]
+    AI[External AI email service]
+    Reports([F08/UC-001 View Admissions Dashboard and Reports])
+    Draft([F09/UC-002 Generate AI Email Draft])
+    Manager --- Reports
+    Counselor --- Reports
+    Counselor --- Draft
+    Manager --- Draft
+    Draft --- AI
 ```
 
 ## 5. Functional-requirement coverage
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
+The table mirrors the PA3 Vision traceability table and maps every numbered requirement documented there (FR-001–FR-038) to the corresponding active use case(s).
 
-| Functional requirement ID | Use-case ID(s) | Diagram / specification location | Coverage status / gap |
-|---|---|---|---|
-| FR-001–004, FR-016–017 | UC-LM-01 | Diagram; [UC-LM-01](../D_Use_Case_Specifications/UC-LM-01_Create_Lead.md) | Covered; privacy-safe duplicate warning requires explicit confirmation. |
-| FR-004–006, FR-017 | UC-LM-02 | Diagram; [UC-LM-02](../D_Use_Case_Specifications/UC-LM-02_View_Lead_List.md) | Covered; stage, counselor, date, and source filters combine within access scope. |
-| FR-004, FR-008, FR-017 | UC-LM-03 | Diagram; [UC-LM-03](../D_Use_Case_Specifications/UC-LM-03_View_Lead_Detail.md) | Covered; authorization is checked before lead details are returned. |
-| FR-002–004, FR-009, FR-016–017 | UC-LM-04 | Diagram; [UC-LM-04](../D_Use_Case_Specifications/UC-LM-04_Edit_Lead.md) | Covered; changed contacts are duplicate-checked, with privacy-safe confirmation. |
-| FR-004, FR-010–011, FR-016–017 | UC-LM-05 | Diagram; [UC-LM-05](../D_Use_Case_Specifications/UC-LM-05_Update_Pipeline_Stage.md) | Covered; transition actor/time and required reason are retained in immutable history. |
-| FR-004, FR-012, FR-016–017 | UC-LM-06 | Diagram; [UC-LM-06](../D_Use_Case_Specifications/UC-LM-06_Archive_Lead.md) | Covered; archive is soft-delete and Manager-authorized. |
-| FR-004, FR-007, FR-017 | UC-LM-07 | Diagram; [UC-LM-07](../D_Use_Case_Specifications/UC-LM-07_Quick_Search_Lead.md) | Covered; results are limited to accessible active leads. |
-| FR-004, FR-013–017 | UC-LM-08 | Diagram; [UC-LM-08](../D_Use_Case_Specifications/UC-LM-08_Assign_Reassign_Leads.md) | Included; Admin is organization-wide, Managers are same-team, and bulk handover is limited to 50 leads. |
+| Vision requirement | Use-case ID(s) | Coverage note |
+|---|---|---|
+| FR-001 | F03/UC-001 | Form-based creation with valid contact and source; Counselor becomes owner, Manager leaves owner unset for UC-008. |
+| FR-002 | F03/UC-001, F03/UC-004 | Duplicate prevention using normalized contacts, including archived candidates. |
+| FR-003 | F03/UC-001, F03/UC-004 | Privacy-safe duplicate warnings. |
+| FR-004 | F03/UC-001–F03/UC-004, F03/UC-006–F03/UC-008, F04/UC-001 | Shared server-side role and scope enforcement. |
+| FR-005 | F03/UC-002 | Active, paginated lead list with masked contacts. |
+| FR-006 | F03/UC-002 | Combined, scope-preserving list filters. |
+| FR-007 | F03/UC-007 | Quick search across accessible active leads. |
+| FR-008 | F03/UC-003 | Authorized lead detail access. |
+| FR-009 | F03/UC-004 | Lead edits with protected fields. |
+| FR-010 | F04/UC-001 | Pipeline transition rules and Lost reasons. |
+| FR-011 | F03/UC-001, F04/UC-001 | Initial stage and immutable stage history. |
+| FR-012 | F03/UC-006 | Soft-archive eligible leads and retain them for duplicate checks. |
+| FR-013 | F03/UC-008 | Single and bulk assignment/reassignment with scope and concurrency checks. |
+| FR-014 | F03/UC-008 | Ownership handover history. |
+| FR-015 | F03/UC-008 | Workload, open-work transfer, and post-commit notification. |
+| FR-016 | F03/UC-001, F03/UC-004, F03/UC-006, F03/UC-008, F04/UC-001 | Transactional mutation audit. |
+| FR-017 | F03/UC-001–F03/UC-004, F03/UC-006–F03/UC-008, F04/UC-001 | Safe validation, authorization, not-found, conflict, and operational errors. |
+| FR-018 | F01/UC-001 | Public registration with registrant-selected role and immediate activation. |
+| FR-019 | F09/UC-002 | Transient AI email draft; no saved history or later retrieval. |
+| FR-020 | F01/UC-002 | Login, account status, scoped session, and lockout. |
+| FR-021 | F01/UC-003 | End current session and redirect to Login. |
+| FR-022 | F01/UC-004 | Self-managed profile updates; role is protected. |
+| FR-023 | F01/UC-005 | Manager edits Counselor role/access, team membership, and status within scope. |
+| FR-024 | F02/UC-001 | Team create/edit/disband; atomic disband with pre-processing snapshot and preserved history. |
+| FR-025 | F02/UC-004 | Manager team workload and Counselor personal workload/snapshot. |
+| FR-026 | F04/UC-002 | Record placement/trial results linked to lead and appointment. |
+| FR-027 | F04/UC-003 | Read-only chronological pipeline history. |
+| FR-028 | F05/UC-001 | Manager-maintained course catalog; Counselor read-only. |
+| FR-029 | F05/UC-002 | Intake schedule and capacity management. |
+| FR-030 | F05/UC-003 | Search courses and check live intake capacity. |
+| FR-031 | F05/UC-004 | Explainable rule-based course suggestions. |
+| FR-032 | F06/UC-001 | Record interaction and view lead timeline. |
+| FR-033 | F06/UC-002 | Follow-up task creation, update, completion, and overdue handling. |
+| FR-034 | F06/UC-003 | Schedule placement/trial appointments with conflict checks. |
+| FR-035 | F07/UC-001 | Convert eligible lead to student and link guardian. |
+| FR-036 | F07/UC-002 | Atomic intake registration, capacity allocation, and Enrolled transition. |
+| FR-037 | F07/UC-003 | Manager cancels active registration with reason and releases seat. |
+| FR-038 | F08/UC-001 | Role-scoped read-only admissions and class reports. |
 
 ## 6. Relationship notes and business rules
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
+- **Authorization:** Authenticated use cases are subject to Manager/Counselor permissions and data scope in the approved Vision. F01/UC-001 is the public Guest registration flow. The model does not assume cross-team or organization-wide Admin access.
+- **Lead intake:** Lead creation includes validation and duplicate checks as system steps. It must not reveal another Lead's protected details when warning about a possible duplicate. A Counselor-created Lead is owned by its creator. A Manager-created Lead is initially unassigned; Managers assign it separately through F03/UC-008. No owner selector is provided during creation, and CSV/XLSX import is excluded from the product scope.
+- **Assignment:** Assignment and reassignment are owned by F03/UC-008. Managers act only within their approved scope. Team state remains in F02; reassignment transfers open tasks and future appointments, preserves completed work/history, and limits the former Counselor to read-only Lead access.
+- **Pipeline:** F04/UC-001 is the single use case for stage transitions; F04/UC-002 records placement/trial results; F04/UC-003 displays transition history. The Vision baseline defines six fixed stages: New, Contacted, Consulting, Trial, Enrolled, and Lost. A Lost transition requires a reason. Updating a stage records the actor, time, and relevant reason/history.
+- **Appointments and tasks:** F06/UC-002 defines overdue-task handling and rescheduling; F06/UC-003 defines placement/trial appointment scheduling and conflict handling. F07/UC-003 defines class-registration cancellation. Completing an appointment alone does not enroll a lead.
+- **Enrollment:** Lead conversion and intake registration must respect approved eligibility, duplicate-prevention, and capacity rules. The active Part D also defines Manager cancellation of a class registration; the model does not add a separate student/guardian maintenance or enrollment-history use case. Enrollment is not a payment transaction.
+- **AI drafts:** F09/UC-002 is available to authorized Counselors and Managers. The user reviews, edits, and copies the draft for manual sending; it is kept only for the current interaction. Provider failure must not block core CRM work. Backend/schema alignment with FR-019 remains a separate implementation task.
+- **No unsupported UML relations:** A use-case relation is shown only when it represents a genuine behavioral dependency. Authentication is normally a precondition; logging, validation, duplicate checks, and capacity checks are normally internal steps unless the approved requirements establish independent use cases.
 
-- Creating a lead includes contact validation and duplicate detection. A matching phone or email warns the user and requires explicit confirmation to continue.
-- Editing a phone or email can extend duplicate detection.
-- Viewing the lead list includes filtering and search. Counselors are restricted to their own leads; Managers can view team leads.
-- Every successful stage transition records stage history.
-- Archiving is a soft-delete lifecycle action, not physical removal.
+## 7. Open decisions and consistency checks
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-## 7. References
+| ID | Decision / check | Current treatment in this draft | Required action |
+|---|---|---|---|
+| OI-01 | Public self-registration | Resolved for PA3 and mapped to Vision FR-018 and F01/UC-001. | No further Part C change; retain alignment with FR-018. |
+| OI-02 | System Admin role and cross-team authority | Resolved: only Manager and Counselor roles apply; Manager actions are scope-limited. | Keep the same role and scope rules across Vision and specifications. |
+| OI-03 | Lead archive / soft-delete | Included in F03/UC-006 and mapped to Vision FR-012. | No further Part C change. |
+| OI-04 | Cancel enrollment / release seat | Mapped to Vision FR-037 and F07/UC-003. | Resolved. |
+| OI-05 | Vision coverage outside FR-001–FR-019 | Additional FR-020–FR-038 cover active Part D use cases in F01, F02, and F04–F08; F09 is covered by FR-019. | Resolved; every active Part D use case is mapped. |
+| OI-06 | Part D specifications and IDs | The inventory and diagrams match the active Part D IDs; F03/UC-008 has one canonical English specification. | No further Part C change. |
 
-Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex
+Before submission, check subsequent corrections against the confirmed review record, confirm every inventory item appears in exactly one diagram and has a Part D specification, verify each relationship, and check that file links and PNG evidence resolve.
 
-- [Lead Management use-case specifications](../D_Use_Case_Specifications/README.md)
-- [PA3 Vision Document](../B_Vision/Vision_Document.md): FR-001–FR-017 are mapped one-to-one to the feature FR IDs in `src/specs/006-pa3-lead-management/spec.md`.
+## 8. References
+Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-
+- [PA3 Vision Document](../B_Vision/Vision_Document.md) — source of functional requirements and traceability; review by Tran Ngoc Truc Ly was confirmed for 2026-11-06 and 2026-11-07; see Review_Record.md.
+- [PA2 Vision Document](../../PA2/02-Vision-Document.md) — baseline for F01–F09, actors, product scope, and business workflows.
+- PA3-2026 assignment handout — Mermaid diagrams, use-case coverage, and submission requirements (course-provided PDF; not assumed to be part of the project repository).
+- Part D use-case specifications under `../D_Use_Case_Specifications/` — each model use case must have a matching specification and prototype evidence.

@@ -27,7 +27,7 @@ export function Leads() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
-  const canAssign = ['admin', 'manager'].includes(user.role);
+  const canAssign = user.role === 'manager';
 
   const load = useCallback(() => {
     setLoading(true);
@@ -90,8 +90,8 @@ export function Leads() {
         </select></label>
         <label className="field">Created from<input type="date" value={filters.createdFrom} onChange={(e) => updateFilter('createdFrom', e.target.value)} /></label>
         <label className="field">Created through<input type="date" value={filters.createdTo} onChange={(e) => updateFilter('createdTo', e.target.value)} /></label>
-        {user.role === 'manager' && <label className="field">Counselor<select value={filters.ownerId} onChange={(e) => updateFilter('ownerId', e.target.value)}>
-          <option value="">All Counselors</option>{owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.full_name}</option>)}
+        {user.role === 'manager' && <label className="field">Assigned Counselor<select value={filters.ownerId} onChange={(e) => updateFilter('ownerId', e.target.value)}>
+          <option value="">All leads</option><option value="unassigned">Unassigned</option>{owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.full_name}</option>)}
         </select></label>}
         <div className="filter-actions"><button type="submit">Apply filters</button><button type="button" className="button-secondary" onClick={clearFilters}>Clear</button></div>
       </form>
@@ -117,7 +117,7 @@ export function Leads() {
           </div>}
           {selectionError && <p className="error" role="alert">{selectionError}</p>}
           <div className="table-scroll"><table>
-            <thead><tr>{canAssign && <th>Select</th>}<th>Name</th><th>Phone</th><th>Email</th><th>Stage</th><th>Source</th><th>Created</th><th /></tr></thead>
+            <thead><tr>{canAssign && <th>Select</th>}<th>Name</th><th>Phone</th><th>Email</th><th>Assigned Counselor</th><th>Stage</th><th>Source</th><th>Created</th><th /></tr></thead>
             <tbody>{visibleRows.map((lead) => (
               <tr key={lead.id}>
                 {canAssign && <td><input aria-label={`Select ${lead.full_name}`} type="checkbox" checked={!!selectedLeads[lead.id]}
@@ -135,9 +135,9 @@ export function Leads() {
                     });
                   }} /></td>}
                 <td><Link to={`/leads/${lead.id}`}>{lead.full_name}</Link></td><td>{lead.phone || '—'}</td><td>{lead.email || '—'}</td>
-                <td>{lead.status}</td><td>{lead.source || '—'}</td>
+                <td>{lead.owner_name || 'Unassigned'}</td><td>{lead.status}</td><td>{lead.source || '—'}</td>
                 <td>{lead.created_at ? new Date(lead.created_at).toLocaleDateString() : ''}</td>
-                <td><Link to={`/leads/${lead.id}/edit`}>Edit</Link></td>
+                <td>{lead.owner_id && <Link to={`/leads/${lead.id}/edit`}>Edit</Link>}</td>
               </tr>
             ))}</tbody>
           </table></div>
@@ -239,6 +239,123 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
   );
 }
 
+function LeadRegistrationDialog({ lead, onClose, onComplete }) {
+  const [step, setStep] = useState(lead.converted_student_id ? 'classes' : 'student');
+  const [studentId, setStudentId] = useState(lead.converted_student_id || '');
+  const [student, setStudent] = useState({
+    full_name: lead.full_name || '', dob: lead.dob ? String(lead.dob).slice(0, 10) : '',
+    phone: lead.phone || '', email: lead.email || '',
+  });
+  const [guardian, setGuardian] = useState({
+    full_name: lead.guardian_name || '', relationship: '', phone: lead.guardian_phone || '', email: lead.guardian_email || '',
+  });
+  const [intakes, setIntakes] = useState([]);
+  const [classId, setClassId] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const courseIds = lead.course_ids || lead.courses?.map((course) => course.id) || [];
+
+  useEffect(() => {
+    if (step !== 'classes') return undefined;
+    let active = true;
+    setLoading(true); setError('');
+    api.get('/class-intakes').then((response) => {
+      if (!active) return;
+      const all = response.data.data || [];
+      setIntakes(courseIds.length ? all.filter((intake) => courseIds.includes(intake.course_id)) : all);
+    }).catch((reason) => {
+      if (active) setError(reason.response?.data?.message || 'Unable to load available classes');
+    }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [step, lead.id]);
+
+  const updateStudent = (event) => setStudent((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const updateGuardian = (event) => setGuardian((current) => ({ ...current, [event.target.name]: event.target.value }));
+
+  const convertAndContinue = async (event) => {
+    event.preventDefault(); setSaving(true); setError('');
+    try {
+      const payload = {
+        student: { ...student, dob: student.dob || null, phone: student.phone || null, email: student.email || null },
+        guardian: Object.values(guardian).some((value) => value.trim())
+          ? { ...guardian, full_name: guardian.full_name || null, relationship: guardian.relationship || null,
+            phone: guardian.phone || null, email: guardian.email || null }
+          : undefined,
+      };
+      const response = await api.post(`/leads/${lead.id}/convert`, payload);
+      setStudentId(response.data.student.id);
+      setStep('classes');
+    } catch (reason) {
+      setError(reason.response?.data?.message || 'Unable to convert this Lead to a Student');
+    } finally { setSaving(false); }
+  };
+
+  const register = async (event) => {
+    event.preventDefault(); if (!classId) return;
+    setSaving(true); setError('');
+    try {
+      await api.post(`/leads/${lead.id}/registrations`, { class_intake_id: classId });
+      setSuccess('Class registration is complete. The Lead stage is now Enrolled.');
+      setStep('success');
+    } catch (reason) {
+      setError(reason.response?.data?.message || 'Unable to register this Student in the selected class');
+    } finally { setSaving(false); }
+  };
+
+  const finish = () => { onComplete(); onClose(); };
+  return (
+    <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="card registration-dialog" role="dialog" aria-modal="true" aria-labelledby="registration-title">
+        <div className="page-heading"><div>
+          <h2 id="registration-title">{step === 'student' ? 'Convert Lead to Student' : step === 'success' ? 'Registration complete' : 'Choose a class'}</h2>
+          <p className="form-hint">{step === 'student' ? 'Enter the Student and Guardian profile.' : step === 'classes' ? `Student: ${student.full_name || lead.full_name}` : 'The class registration has been saved.'}</p>
+        </div><button type="button" className="button-secondary" onClick={onClose}>Close</button></div>
+
+        {step === 'student' && <form onSubmit={convertAndContinue}>
+          <h3>Student</h3>
+          <label className="field">Full name<input name="full_name" required maxLength="200" value={student.full_name} onChange={updateStudent} /></label>
+          <div className="registration-fields">
+            <label className="field">Date of birth<input type="date" name="dob" value={student.dob} onChange={updateStudent} /></label>
+            <label className="field">Phone<input type="tel" name="phone" value={student.phone} onChange={updateStudent} placeholder="+84…" /></label>
+          </div>
+          <label className="field">Email<input type="email" name="email" value={student.email} onChange={updateStudent} /></label>
+          <h3>Guardian (optional)</h3>
+          <label className="field">Full name<input name="full_name" value={guardian.full_name} onChange={updateGuardian} maxLength="200" /></label>
+          <div className="registration-fields">
+            <label className="field">Relationship<input name="relationship" value={guardian.relationship} onChange={updateGuardian} placeholder="Parent, sibling…" maxLength="80" /></label>
+            <label className="field">Phone<input type="tel" name="phone" value={guardian.phone} onChange={updateGuardian} placeholder="+84…" /></label>
+          </div>
+          <label className="field">Email<input type="email" name="email" value={guardian.email} onChange={updateGuardian} /></label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="form-actions"><button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Continue: choose class'}</button>
+            <button type="button" className="button-secondary" onClick={onClose}>Cancel</button></div>
+        </form>}
+
+        {step === 'classes' && <form onSubmit={register}>
+          {loading ? <p>Loading available classes…</p> : intakes.length === 0 ? <p>No class intakes are available for this Lead’s courses.</p> :
+            <div className="intake-list">{intakes.map((intake) => <label key={intake.id} className={`intake-option${intake.is_available ? '' : ' intake-option-disabled'}`}>
+              <input type="radio" name="class_intake_id" value={intake.id} disabled={!intake.is_available}
+                checked={classId === intake.id} onChange={() => setClassId(intake.id)} />
+              <span><strong>{intake.course_name} · {intake.intake_code}</strong>
+                <span>{String(intake.start_date).slice(0, 10)} – {String(intake.end_date).slice(0, 10)}</span>
+                <span>{intake.schedule}{intake.instructor_name ? ` · ${intake.instructor_name}` : ''}</span>
+                <span>{intake.remaining_seats} of {intake.capacity} seats remaining{!intake.is_available ? ' · Full' : ''}</span>
+              </span>
+            </label>)}</div>}
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="form-actions"><button type="submit" disabled={saving || loading || !classId}>{saving ? 'Registering…' : 'Confirm class registration'}</button>
+            {!studentId && <button type="button" className="button-secondary" disabled={saving} onClick={() => { setError(''); setStep('student'); }}>Back</button>}
+            <button type="button" className="button-secondary" onClick={onClose}>Cancel</button></div>
+        </form>}
+
+        {step === 'success' && <div><p className="assignment-success" role="status">{success}</p><button type="button" onClick={finish}>Done</button></div>}
+      </section>
+    </div>
+  );
+}
+
 export function LeadDetail() {
   const { id } = useParams();
   const [lead, setLead] = useState(null);
@@ -248,6 +365,7 @@ export function LeadDetail() {
   const [stageReason, setStageReason] = useState('');
   const [savingAction, setSavingAction] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const loadLead = useCallback(() => {
@@ -299,6 +417,9 @@ export function LeadDetail() {
       <div className="action-metadata" aria-label="Available actions">
         {lead.archived_at && <span>Archived · {date(lead.archived_at)}</span>}
         {actions.assign && <button type="button" className="button-secondary" onClick={() => setAssignmentOpen(true)}>Reassign lead</button>}
+        {(actions.convert || actions.register_class) && <button type="button" onClick={() => setRegistrationOpen(true)}>
+          {actions.convert ? 'Convert and register in a class' : 'Continue class registration'}
+        </button>}
       </div>
       {actionError && <p className="error" role="alert">{actionError}</p>}
       {actions.update_stage && <form className="lead-filters" onSubmit={changeStage}>
@@ -346,6 +467,8 @@ export function LeadDetail() {
         </li>)}
       </ol> : <p>No handovers recorded.</p>}</section>
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
+        onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
+      {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
     </section>
   );

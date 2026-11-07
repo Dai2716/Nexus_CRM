@@ -1,7 +1,7 @@
 import { query } from '../../db/pool.js';
 import { HttpError } from '../../utils/errors.js';
-import { scopeClause } from '../../utils/scope.js';
 import { maskLeadEmail, maskLeadPhone } from './lead-list.service.js';
+import { leadReadScopeClause } from './lead-policy.js';
 
 const escapeLike = (value) => value.replace(/[\\%_]/g, '\\$&');
 
@@ -12,7 +12,7 @@ export async function quickSearchLeads(user, rawQuery = {}) {
   if (q.length < 2 || q.length > 100) throw new HttpError(400, 'Search query must contain 2–100 characters');
 
   const params = [user.orgId];
-  const scope = scopeClause(user, 'l.owner_id', params.length + 1);
+  const scope = leadReadScopeClause(user, 'l.owner_id', params.length + 1);
   const clauses = ['l.org_id=$1','l.archived_at IS NULL'];
   if (scope.clause) {
     clauses.push(scope.clause);
@@ -34,8 +34,9 @@ export async function quickSearchLeads(user, rawQuery = {}) {
   clauses.push(match);
 
   const { rows } = await query(`SELECT l.id,l.full_name,l.phone,l.email,l.source,l.status,
-      l.owner_id,l.created_at,l.updated_at,l.version
-    FROM leads l WHERE ${clauses.join(' AND ')}
+      l.owner_id,owner.full_name AS owner_name,l.created_at,l.updated_at,l.version
+    FROM leads l LEFT JOIN users owner ON owner.id=l.owner_id AND owner.org_id=l.org_id
+    WHERE ${clauses.join(' AND ')}
     ORDER BY l.created_at DESC,l.id DESC LIMIT 20`, params);
   return { data: rows.map((lead) => ({ ...lead, phone: maskLeadPhone(lead.phone), email: maskLeadEmail(lead.email) })) };
 }

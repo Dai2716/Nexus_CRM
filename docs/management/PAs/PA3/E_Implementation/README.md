@@ -5,7 +5,7 @@ Prepared with Codex assistance for the Nexus CRM project. Team author, reviewer,
 ## Selected functional group
 
 - **Functional group:** Lead Management and Handover.
-- **Use cases:** UC-LM-01 Create Lead; UC-LM-02 View Lead List; UC-LM-03 View Lead Detail; UC-LM-04 Edit Lead; UC-LM-05 Update Pipeline Stage; UC-LM-06 Archive Lead; UC-LM-07 Quick Search; UC-LM-08 Assign/Reassign Leads. Bulk lead import is out of scope.
+- **Use cases:** UC-LM-01 Create Lead; UC-LM-02 View Lead List; UC-LM-03 View Lead Detail; UC-LM-04 Edit Lead; UC-LM-06 Archive Lead; UC-LM-07 Quick Search; UC-LM-08 Assign/Reassign Leads. The implementation’s internal `UC-LM-05` stage-update path maps to the single active PA3 use case F04/UC-001; it is not a separate F03 use case. Lead intake is manual through F03/UC-001; bulk CSV/XLSX import is outside the approved PA3 scope.
 - **Source location:** Backend CRM routes and services: `src/backend/src/modules/crm/`; database migrations: `src/backend/src/db/migrations/`; frontend page implementation: `src/frontend/src/pages/pages.jsx`; integration tests: `src/backend/tests/integration/`.
 - **Technology stack:** React 18 and Vite 5 frontend; Node.js 22 and Express 4 backend; PostgreSQL 16 persistence (`pg` client). The recorded verification ran in disposable Docker containers on Linux, with Docker accessed through WSL2 from Windows.
 
@@ -13,7 +13,7 @@ Prepared with Codex assistance for the Nexus CRM project. Team author, reviewer,
 
 The recorded outcomes below are from the feature's [verification record](../../../../../src/specs/006-pa3-lead-management/verification.md):
 
-- **UC-LM-01–08 API acceptance:** [Focused CRM integration test](../../../../../src/backend/tests/integration/lead-management.test.js) passed (1/1). It exercises the core API journeys, role and scope boundaries, and persistence behaviors described in the verification record. This is API integration coverage; browser-driven UI behavior was not verified.
+- **Recorded UC-LM-01–08 API acceptance:** [Focused CRM integration test](../../../../../src/backend/tests/integration/lead-management.test.js) passed (1/1). It exercises the core API journeys, role and scope boundaries, and persistence behaviors described in the verification record. This is API integration coverage; browser-driven UI behavior was not verified.
 - **Backend integration suite:** Passed 31/31 after the CRM acceptance case was added. The earlier 30-test suite also passed twice.
 - **Backend unit suite:** Incomplete, 12/13. The server shutdown test timed out waiting for its child process startup line, including on an extended diagnostic run.
 - **Frontend production build:** `vite build` passed in an isolated Node.js 22 container using a temporary source copy.
@@ -23,11 +23,11 @@ The recorded outcomes below are from the feature's [verification record](../../.
 
 ## Spec Kit workflow artifacts
 
-The 006 artifacts remain at their canonical repository paths. Their paths and evidence status are listed in [Spec Kit Artifacts](Spec_Kit_Artifacts/README.md); no duplicate copies are maintained here.
+The 006 artifacts remain at their canonical repository paths. The table below lists the canonical paths and evidence status; no duplicate copies are maintained here.
 
 | Artifact | Repository path | Status |
 |---|---|---|
-| Specification | `src/specs/006-pa3-lead-management/spec.md` | Defines UC-LM-01–08 and acceptance criteria. |
+| Specification | `src/specs/006-pa3-lead-management/spec.md` | Defines UC-LM-01–08 and acceptance criteria for the approved manual-intake scope. |
 | Plan | `src/specs/006-pa3-lead-management/plan.md` | Implementation plan for the current application. |
 | Tasks | `src/specs/006-pa3-lead-management/tasks.md` | T001–T046 complete; T047 deferred until submission preparation. |
 | Research | `src/specs/006-pa3-lead-management/research.md` | Recorded technology and implementation research. |

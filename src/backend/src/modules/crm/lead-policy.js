@@ -1,4 +1,20 @@
 import { HttpError } from '../../utils/errors.js';
+import { scopeClause } from '../../utils/scope.js';
+
+export function leadReadScopeClause(actor, column, startIdx) {
+  if (!['manager','counselor'].includes(actor.role)) throw new HttpError(403, 'Lead Management is not permitted');
+  const scope = scopeClause(actor, column, startIdx);
+  if (actor.role !== 'manager') return scope;
+  return {
+    clause: `(${scope.clause} OR ${column} IS NULL)`,
+    params: scope.params,
+  };
+}
+
+export function leadAssignmentScopeClause(actor, column, startIdx) {
+  if (actor.role !== 'manager') throw new HttpError(403, 'Lead assignment is not permitted');
+  return leadReadScopeClause(actor, column, startIdx);
+}
 
 export const LEAD_STAGES = Object.freeze(['new','contacted','consulting','trial','enrolled','lost']);
 const TRANSITIONS = Object.freeze({
@@ -50,7 +66,7 @@ export function assertExpectedVersion(expectedVersion, currentVersion) {
 }
 
 export async function requireEligibleCounselor(client, actor, counselorId, { sameTeam = actor.role === 'manager' } = {}) {
-  if (!['admin','manager'].includes(actor.role)) throw new HttpError(403, 'Lead assignment is not permitted');
+  if (actor.role !== 'manager') throw new HttpError(403, 'Lead assignment is not permitted');
   const { rows: [counselor] } = await client.query(`SELECT id,org_id,team_id,role,is_active
     FROM users WHERE id=$1 AND org_id=$2 FOR SHARE`, [counselorId, actor.orgId]);
   if (!counselor || !counselor.is_active || counselor.role !== 'counselor') {
@@ -68,7 +84,7 @@ export async function resolveCreateOwner(client, actor, requestedOwnerId) {
     return actor.id;
   }
   if (actor.role !== 'manager') throw new HttpError(403, 'Lead creation is not permitted');
-  if (!requestedOwnerId) throw new HttpError(400, 'An owner is required', { fieldErrors: { owner_id: ['Required'] } });
+  if (!requestedOwnerId) return null;
   const assignee = await requireEligibleCounselor(client, actor, requestedOwnerId, { sameTeam: true });
   return assignee.id;
 }

@@ -4,7 +4,7 @@
 
 ## Summary
 
-Implement the eight PA3 Lead Management use cases (UC-LM-01–08) inside the existing Nexus CRM Express, PostgreSQL, and React application. Deliver the workflows and their persistence as the Part E functional group, then capture end-to-end evidence and a demo. Bulk lead import is explicitly out of scope.
+Implement the eight PA3 Lead Management use cases (UC-LM-01–08) inside the existing Nexus CRM Express, PostgreSQL, and React application. Deliver the workflows and their persistence as the Part E functional group, then capture end-to-end evidence and a demo.
 
 This plan is a proposal, not authorization to modify production behavior. It assumes the user-approved policies in [attention.md](attention.md). Remaining design gates are listed below; settle them before the dependent schema/API work.
 
@@ -21,26 +21,26 @@ This plan is a proposal, not authorization to modify production behavior. It ass
 
 ## User-approved decisions carried into implementation
 
-- Canonical lead stages: New, Contacted, Consulting, Trial, Enrolled, Lost. Legacy mapping: `new`→New, `contacted`→Contacted, `qualified`→Consulting, `trial_scheduled`→Trial, `converted`→Enrolled, `lost`→Lost. Preserve conversion student links; conversion writes Enrolled stage/history in the student-creation transaction; Enrolled is terminal. Review actual legacy row counts and exceptional values before migration.
+- Canonical lead stages: New, Contacted, Consulting, Trial, Enrolled, Lost. Legacy mapping: `new`→New, `contacted`→Contacted, `qualified`→Consulting, `trial_scheduled`→Trial, `converted`→Enrolled, `lost`→Lost. Preserve conversion student links; class registration writes the Enrolled stage/history atomically with seat allocation; Enrolled is terminal. Review actual legacy row counts and exceptional values before migration.
 - Transition policy follows UC-LM-05: New→Contacted/Lost; Contacted→Consulting/Lost; Consulting→Trial/Enrolled/Lost; Trial→Enrolled/Lost; Lost→New for Managers only. Require reasons entering Lost and reopening Lost.
 - Required audit events share the business transaction. Audit persistence failure rolls back the mutation and required history.
 - Duplicate continuation uses a single-use, five-minute token bound to actor, organization, operation, and normalized contacts. Normalize phone to Vietnamese E.164 and email to lowercase/trimmed form; include archived leads and shared-guardian contacts in checks while excluding the edited lead itself.
-- Counselors create leads assigned to themselves. Managers must select an active Counselor in their team. No lead may be unassigned.
-- Admins may assign across teams within their organization; Managers may assign only within their team; Counselors cannot assign/reassign.
+- Counselors create leads assigned to themselves. Managers may leave a lead unassigned or choose an active Counselor on their team. All Managers in the organization can view and assign unassigned leads; assignment targets remain limited to the acting Manager’s team.
+- Only Managers may assign or reassign. All Managers in the organization can view and assign unassigned leads, but each may select Counselors only from their own team; Counselors cannot assign/reassign. Admin has no access to Lead Management.
 - UC-LM-08 includes bulk assignment up to 50, workload display, handover history/note, open-task and appointment transfer, and in-app notifications.
 - Workload counts active leads in New, Contacted, Consulting, and Trial. Retry post-commit notification intents through an outbox. Enrolled/Lost reassignment requires a note of at least 10 characters.
 - Source review found task storage but no appointment table or in-app notification service; add the minimum required persistence/service support for appointment ownership and notification retries.
-- The user approved the editable SVG prototypes as Part D evidence; retain them without waiting for reviewer input or converting them to screenshots. Capture runtime evidence separately for Part E.
-- Multiple courses of interest are supported. Archived leads are excluded from active lists/search but remain duplicate candidates. Enrolled leads cannot be archived. Restore and specialized Admin history views are out of scope.
+- Part D prototype evidence is provided as PNG files. Capture runtime evidence separately for Part E.
+- Multiple courses of interest are supported. Archived leads are excluded from active lists/search but remain duplicate candidates. Enrolled leads cannot be archived. Restore and specialized history views are out of scope.
 
 ## Design gates before dependent implementation
 
-1. **Stage migration data review**: option 1A selects backfilling existing `leads.status` into canonical lowercase stage slugs, without a parallel stage column. Review live status counts and exceptional rows before migration; confirm whether conversion sets Enrolled and writes stage history in the student-creation transaction; do not run the backfill until this is documented.
+1. **Stage migration data review**: option 1A selects backfilling existing `leads.status` into canonical lowercase stage slugs, without a parallel stage column. Review live status counts and exceptional rows before migration; apply the approved rule that a successful class registration sets Enrolled and writes stage history in the registration transaction; preserve the legacy mapping for existing `converted` rows.
 2. **Transition policy**: approved and recorded above; implement the specified matrix and reason rules.
 3. **Atomic history/audit**: approved and recorded above; use transaction-aware writes for create, edit, stage, archive, assignment, and related-work transfer.
 4. **Duplicate continuation**: approved and recorded above.
 5. **Assignment dependencies**: workload and retry policy approved. Source inspection found appointment and notification dependencies absent; add the minimum support required and retain completed-interaction history.
-6. **PA3 traceability/evidence**: the 006-to-Vision FR crosswalk is drafted in the Vision and Part C documents. The user accepted the editable SVG prototypes; UC-LM-08 has an English translation and its prototype links resolve. Team-owned submission evidence is deferred to T047.
+6. **PA3 traceability/evidence**: the 006-to-Vision FR crosswalk is mapped in the Vision and Part C documents. Part D prototype evidence is PNG; UC-LM-08 has an English translation. Team-owned submission evidence is deferred to T047.
 
 ## Implementation sequence
 
@@ -64,7 +64,7 @@ This plan is a proposal, not authorization to modify production behavior. It ass
 ### Phase 2 — Lead API and authorization
 
 - Replace generic lead mutations where necessary while keeping the existing `/api/leads` mount and shared auth/session middleware. Generic profile edits must not change owner, stage, archive state, creator, or history.
-- Implement create/edit with validation, normalized contacts, multiple course IDs, owner-at-create policy, privacy-safe duplicate confirmation, and retry-safe failures. Duplicate checks include archived leads and shared guardian contacts.
+- Implement create/edit with validation, normalized contacts, multiple course IDs, optional owner-at-create policy, privacy-safe duplicate confirmation, and retry-safe failures. Duplicate checks include archived leads and shared guardian contacts.
 - Implement scoped active list/detail/quick search with conjunctive filters, pagination/count consistency, and masked contact values in list responses.
 - Implement explicit stage, archive, single assignment, and bulk assignment routes. Recheck current actor/team/assignee state at commit time; enforce all-or-nothing bulk behavior, maximum 50, and stale-version conflicts.
 - Transfer open task/appointment assignments and persist handover/activity/audit data in the approved transaction. Trigger in-app notification delivery after commit.
@@ -94,8 +94,8 @@ This plan is a proposal, not authorization to modify production behavior. It ass
 ### Phase 4 — Acceptance evidence and PA3 handoff
 
 - Verify each UC-LM-01–08 end to end against its basic and alternate flows, including role boundaries, organization isolation, duplicate privacy, concurrency, retention, and persistence. Use agreed performance conditions for the ≤2s create/list and ≤1s bulk-50 targets; do not claim targets without measured evidence.
-- Capture genuine application and persistence evidence for the selected functional group and record what was actually verified. Do not substitute SVG mockups for runtime screenshots.
-- Update `docs/management/PAs/PA3/E_Implementation/README.md` with selected group, UC IDs, source location, stack, and evidence; record exact Spec Kit paths in `E_Implementation/Spec_Kit_Artifacts/README.md` or the report.
+- Capture genuine application and persistence evidence for the selected functional group and record what was actually verified. Do not substitute prototype PNGs for runtime screenshots.
+- Keep the selected group, UC IDs, source location, stack, and verified outcomes documented in this plan and [verification record](verification.md); maintain the canonical feature artifacts under `src/specs/006-pa3-lead-management/`.
 - Complete the narrated demo link and source-packaging checklist only from verified team work. Keep AI usage and weekly/Jira evidence truthful; do not fabricate screenshots, logs, or test results.
 
 ## Target project areas

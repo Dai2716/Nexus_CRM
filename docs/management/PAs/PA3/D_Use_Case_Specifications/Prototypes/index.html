@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Nexus CRM — UI Prototype Gallery</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --primary: #6366f1;
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-raised: #1c2940;
+      --border: #2b3a53;
+      --text: #f1f5f9;
+      --muted: #a7b4c8;
+      --f01: #3730a3;
+      --f02: #075985;
+      --lead: #312e81;
+      --f06: #164e63;
+      --f07: #14532d;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header, main { width: min(1440px, 100%); margin-inline: auto; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); }
+    .description { margin: 0; color: var(--muted); line-height: 1.6; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+    .filter-button {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 15px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .filter-button:hover, .filter-button:focus-visible { border-color: #818cf8; }
+    .filter-button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr));
+      gap: 18px;
+    }
+    .card {
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+    }
+    .card[hidden] { display: none; }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 14px; font-weight: 700; line-height: 1.45; }
+    .badge {
+      flex: 0 0 auto;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-f01 { background: var(--f01); color: #e0e7ff; }
+    .badge-f02 { background: var(--f02); color: #cffafe; }
+    .badge-lead { background: var(--lead); color: #ddd6fe; }
+    .badge-f06 { background: var(--f06); color: #a5f3fc; }
+    .badge-f07 { background: var(--f07); color: #bbf7d0; }
+    .preview {
+      min-height: 260px;
+      padding: 12px;
+      display: grid;
+      place-items: center;
+      background: #101a2b;
+    }
+    .preview img {
+      display: block;
+      max-width: 100%;
+      max-height: 620px;
+      border: 1px solid #3a4b66;
+      border-radius: 7px;
+    }
+    .missing-image {
+      width: 100%;
+      min-height: 236px;
+      display: grid;
+      place-content: center;
+      gap: 8px;
+      padding: 24px;
+      border: 1px dashed #52627b;
+      border-radius: 7px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .missing-image strong { color: var(--text); }
+    .card-footer { padding: 12px 16px 15px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .path {
+      display: block;
+      margin-top: 6px;
+      color: #8291a8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      overflow-wrap: anywhere;
+    }
+    .count { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 560px) {
+      body { padding: 18px 14px; }
+      .gallery { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nexus CRM — UI Prototype Gallery</h1>
+    <p class="description">Thư viện các màn hình prototype PNG được chọn từ F01, F02, F03, F06 và F07. Mỗi use case active có prototype được liên kết trong đặc tả Part D. Xem thêm gallery <a href="F08/UC-001/index.html">F08</a> và <a href="F09/UC-002/index.html">F09</a>.</p>
+  </header>
+
+  <main>
+<p><a href="review-states.html" style="color:#93c5fd">Open the reviewed basic and alternative state gallery</a></p>
+    <nav class="filters" aria-label="Lọc prototype theo nhóm chức năng">
+      <button class="filter-button" type="button" data-filter="all" aria-pressed="true">Tất cả <span data-count="all"></span></button>
+      <button class="filter-button" type="button" data-filter="f01" aria-pressed="false">F01: Tài khoản <span data-count="f01"></span></button>
+      <button class="filter-button" type="button" data-filter="f02" aria-pressed="false">F02: Đội nhóm <span data-count="f02"></span></button>
+      <button class="filter-button" type="button" data-filter="lead" aria-pressed="false">F03: Lead Management <span data-count="lead"></span></button>
+      <button class="filter-button" type="button" data-filter="f06" aria-pressed="false">F06: Activity &amp; Task <span data-count="f06"></span></button>
+      <button class="filter-button" type="button" data-filter="f07" aria-pressed="false">F07: Student &amp; Enrollment <span data-count="f07"></span></button>
+    </nav>
+    <p class="count" id="visible-count" aria-live="polite"></p>
+    <section class="gallery" id="gallery" aria-label="Prototype screens"></section>
+  </main>
+
+  <script>
+    const screens = [
+      // F01 error and exception states
+      { group: "f01", uc: "F01 / UC-001", title: "Registration Field Validation", flow: "Alternative flows 6.1–6.2: missing fields and invalid email format.", file: "F01/UC-001/UI-06_Registration-Field-Validation.png" },
+      { group: "f01", uc: "F01 / UC-002", title: "Incorrect Credentials", flow: "Alternative flow 6.1: reject an incorrect password.", file: "F01/UC-002/UI-06_Incorrect-Credentials.png" },
+      { group: "f01", uc: "F01 / UC-002", title: "Authentication Service Unavailable", flow: "Alternative flow 6.4: report that authentication cannot be completed.", file: "F01/UC-002/UI-07_Authentication-Service-Unavailable.png" },
+      { group: "f01", uc: "F01 / UC-005", title: "Staff Account Validation", flow: "Alternative flows 6.3–6.4: restricted fields and invalid values.", file: "F01/UC-005/UI-04_Staff-Account-Validation.png" },
+      { group: "f01", uc: "F01 / UC-005", title: "Staff Account Not Found", flow: "Alternative flow 6.1: selected staff account is unavailable.", file: "F01/UC-005/UI-05_Staff-Account-Not-Found.png" },
+      { group: "f01", uc: "F01 / UC-005", title: "Staff Account Access Denied", flow: "Alternative flow 6.2: Manager lacks permission for the requested change.", file: "F01/UC-005/UI-06_Staff-Account-Access-Denied.png" },
+      { group: "f01", uc: "F01 / UC-005", title: "Concurrent Staff Account Change", flow: "Alternative flow 6.6: reload and review a concurrently changed account.", file: "F01/UC-005/UI-07_Staff-Account-Conflict.png" },
+      { group: "f01", uc: "F01 / UC-005", title: "Staff Account Save Failure", flow: "Alternative flow 6.7: account update could not be persisted.", file: "F01/UC-005/UI-08_Staff-Account-Save-Failure.png" },
+
+      // F02 error and exception states
+      { group: "f02", uc: "F02 / UC-001", title: "Team Required-Field Validation", flow: "Alternative flow 6.2: required team information is missing.", file: "F02/UC-001/UI-06_Team-Required-Fields.png" },
+      { group: "f02", uc: "F02 / UC-001", title: "Duplicate Team Code or Name", flow: "Alternative flow 6.3: a team code or name is already in use.", file: "F02/UC-001/UI-07_Duplicate-Team-Code-Or-Name.png" },
+      { group: "f02", uc: "F02 / UC-001", title: "Team Access Denied or Not Found", flow: "Alternative flows 6.1 and 6.5: team is out of scope or unavailable.", file: "F02/UC-001/UI-08_Team-Access-Or-Not-Found.png" },
+      { group: "f02", uc: "F02 / UC-001", title: "Team Save or Disband Failure", flow: "Alternative flow 6.7: team operation could not be completed.", file: "F02/UC-001/UI-09_Team-Save-Or-Disband-Failure.png" },
+      { group: "f02", uc: "F02 / UC-004", title: "Workload Access Denied", flow: "Alternative flows 6.2 and 6.5: requested workload is outside the actor's scope.", file: "F02/UC-004/UI-04_Workload-Access-Denied.png" },
+      { group: "f02", uc: "F02 / UC-004", title: "Workload Empty State", flow: "Alternative flow 6.4: no workload records match the authorized scope.", file: "F02/UC-004/UI-05_Workload-Empty-State.png" },
+      { group: "f02", uc: "F02 / UC-004", title: "Historical Snapshot Unavailable", flow: "Alternative flow 6.3: a Disbanded team's snapshot cannot be retrieved.", file: "F02/UC-004/UI-06_Historical-Snapshot-Unavailable.png" },
+      { group: "f02", uc: "F02 / UC-004", title: "Workload Retrieval Failure", flow: "Alternative flow 6.6: workload data could not be retrieved or calculated.", file: "F02/UC-004/UI-07_Workload-Retrieval-Failure.png" },
+      { group: "f02", uc: "F02 / UC-004", title: "Session Expired", flow: "Alternative flow 6.1: stop without disclosing protected workload data.", file: "F02/UC-004/UI-08_Session-Expired.png" },
+
+      // Lead Management use cases
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Intake Form", flow: "Basic flow: enter prospective-student contact details and learning needs.", file: "F03/UC-001/UI-01_Lead-Creation-Form.png" },
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Validation", flow: "Alternative flow: invalid or missing contact information.", file: "F03/UC-001/UI-02_Lead-Validation-Errors.png" },
+      { group: "lead", uc: "UC-LM-01", title: "Create Lead — Duplicate Warning", flow: "Alternative flow: matching phone or email; confirm before continuing.", file: "F03/UC-001/UI-03_Potential-Duplicate-Lead.png" },
+      { group: "lead", uc: "UC-LM-02", title: "View Lead List", flow: "List, filters, and Counselor-scoped results.", file: "F03/UC-002/UI-01_Lead-List.png" },
+      { group: "lead", uc: "UC-LM-03", title: "View Lead Detail", flow: "Review contact information, activity, and stage history.", file: "F03/UC-003/UI-01_Lead-Detail.png" },
+      { group: "lead", uc: "UC-LM-04", title: "Edit Lead", flow: "Update Lead information with duplicate detection for changed contact data.", file: "F03/UC-004/UI-01_Edit-Lead-Form.png" },
+      { group: "lead", uc: "UC-LM-06", title: "Archive Lead", flow: "Manager archives a Lead with a confirmation step.", file: "F03/UC-006/UI-01_Archive-Lead-Confirmation.png" },
+      { group: "lead", uc: "UC-LM-07", title: "Quick Search Lead", flow: "Search Leads from the global quick-search bar.", file: "F03/UC-007/UI-01_Quick-Search-Lead.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Selection", flow: "Basic flow: select Leads for authorized assignment or reassignment.", file: "F03/UC-008/UI-01_Lead-Assignment-List.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Workload", flow: "Basic flow: choose an eligible Counselor and enter a handover note.", file: "F03/UC-008/UI-02_Lead-Assignment-Dialog.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Assign Leads — Conflict", flow: "Alternative flow: resolve an inactive assignee or stale assignment.", file: "F03/UC-008/UI-03_Lead-Assignment-Conflict.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Unassigned-Lead-Queue", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-04_Unassigned-Lead-Queue.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Select-Counselor-For-Assignment", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-05_Select-Counselor-For-Assignment.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Initial-Assignment-Confirmation", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-06_Initial-Assignment-Confirmation.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Initial-Assignment-Failure", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-07_Initial-Assignment-Failure.png" },
+      { group: "lead", uc: "UC-LM-08", title: "No-Eligible-Counselor", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-08_No-Eligible-Counselor.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Lead-Already-Assigned", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-09_Lead-Already-Assigned.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Assignment-Access-Denied", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-10_Assignment-Access-Denied.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Initial-Assignment-Concurrency-Failure", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-11_Initial-Assignment-Concurrency-Failure.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Lead-Current-Owner", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-12_Lead-Current-Owner.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Select-Replacement-Counselor", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-13_Select-Replacement-Counselor.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Reassignment-Success", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-14_Reassignment-Success.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Reassignment-Failure", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-15_Reassignment-Failure.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Former-Counselor-Read-Only-Lead", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-16_Former-Counselor-Read-Only-Lead.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Invalid-Reassignment-Target", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-17_Invalid-Reassignment-Target.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Task-Appointment-Transfer-Rollback", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-18_Task-Appointment-Transfer-Rollback.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Reassignment-Access-Or-Conflict", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-19_Reassignment-Access-Or-Conflict.png" },
+      { group: "lead", uc: "UC-LM-08", title: "Reassignment-Notification-Retry", flow: "Assignment or reassignment exception prototype.", file: "F03/UC-008/UI-20_Reassignment-Notification-Retry.png" },
+
+      // F06: Activity and Task Management
+      { group: "f06", uc: "F06 / UC-001", title: "Interaction Timeline", flow: "Record a call or consultation and review the Lead's interaction history.", file: "F06/UC-001/UI-01_Lead-Interaction-Timeline.png" },
+      { group: "f06", uc: "F06 / UC-002", title: "Create Follow-up Task", flow: "Set an owner, deadline, and priority for a follow-up task.", file: "F06/UC-002/UI-01_Create-Follow-Up-Task.png" },
+      { group: "f06", uc: "F06 / UC-002", title: "Overdue Task Warning", flow: "Handle an overdue task by rescheduling it or marking it complete.", file: "F06/UC-002/UI-02_Overdue-Task-Alert-And-Extension.png" },
+      { group: "f06", uc: "F06 / UC-003", title: "Schedule Placement or Trial", flow: "Schedule a placement test or trial class.", file: "F06/UC-003/UI-01_Schedule-Placement-Test-Or-Trial-Class.png" },
+      { group: "f06", uc: "F06 / UC-003", title: "Appointment Conflict", flow: "Alternative flow: prevent overlapping appointments.", file: "F06/UC-003/UI-02_Appointment-Time-Conflict.png" },
+
+      // F07: Student and Enrollment Management
+      { group: "f07", uc: "F07 / UC-001", title: "Convert Lead to Student", flow: "Convert an eligible Lead and enter student and guardian details.", file: "F07/UC-001/UI-01_Convert-Lead-To-Student-And-Guardian-Profile.png" },
+      { group: "f07", uc: "F07 / UC-002", title: "Enroll in Course Intake", flow: "Select a course intake and check seat availability.", file: "F07/UC-002/UI-01_Class-Intake-Selection-And-Capacity.png" },
+      { group: "f07", uc: "F07 / UC-002", title: "Enrollment Confirmation", flow: "Show the created student profile, guardian link, and enrollment result.", file: "F07/UC-002/UI-02_Student-Profile-And-Enrollment-Success.png" },
+      { group: "f07", uc: "F07 / UC-002", title: "Intake at Capacity", flow: "Alternative flow: reject enrollment when the intake is full.", file: "F07/UC-002/UI-03_Class-Full-Enrollment-Rejection.png" },
+      { group: "f07", uc: "F07 / UC-002", title: "Duplicate Enrollment Warning", flow: "Alternative flow: prevent a duplicate active registration.", file: "F07/UC-002/UI-04_Duplicate-Class-Enrollment-Conflict.png" },
+      { group: "f07", uc: "F07 / UC-003", title: "Cancel Class Registration", flow: "Cancel an enrollment with a reason and release the reserved seat.", file: "F07/UC-003/UI-01_Cancel-Class-Enrollment-With-Reason.png" },
+
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const countText = document.getElementById("visible-count");
+    const groupNames = {
+      f01: "F01",
+      f02: "F02",
+      lead: "Lead Management",
+      f06: "F06",
+      f07: "F07"
+    };
+
+    function makeCard(screen) {
+      const card = document.createElement("article");
+      card.className = `card ${screen.group}`;
+      const groupName = groupNames[screen.group] || screen.group.toUpperCase();
+      card.innerHTML = `
+        <div class="card-header">
+          <span class="card-title"></span>
+          <span class="badge badge-${screen.group}"></span>
+        </div>
+        <div class="preview">
+          <img loading="lazy">
+        </div>
+        <div class="card-footer"><span class="flow"></span><code class="path"></code></div>`;
+
+      card.querySelector(".card-title").textContent = `${screen.uc} — ${screen.title}`;
+      card.querySelector(".badge").textContent = groupName;
+      card.querySelector(".flow").textContent = screen.flow;
+      card.querySelector(".path").textContent = screen.file;
+
+      const image = card.querySelector("img");
+      image.src = screen.file;
+      image.alt = `${screen.uc}: ${screen.title}`;
+      image.addEventListener("error", () => {
+        const placeholder = document.createElement("div");
+        placeholder.className = "missing-image";
+        const title = document.createElement("strong");
+        title.textContent = "Prototype image not found";
+        const detail = document.createElement("span");
+        detail.textContent = `Add the PNG at: ${screen.file}`;
+        placeholder.append(title, detail);
+        image.replaceWith(placeholder);
+      }, { once: true });
+      return card;
+    }
+
+    screens.forEach((screen) => gallery.appendChild(makeCard(screen)));
+
+    function updateFilter(filter) {
+      const visible = screens.filter((screen) => filter === "all" || screen.group === filter).length;
+      [...gallery.children].forEach((card) => {
+        card.hidden = filter !== "all" && !card.classList.contains(filter);
+      });
+      document.querySelectorAll(".filter-button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      });
+      countText.textContent = `Đang hiển thị ${visible} / ${screens.length} màn hình.`;
+    }
+
+    document.querySelectorAll(".filter-button").forEach((button) => {
+      button.addEventListener("click", () => updateFilter(button.dataset.filter));
+    });
+
+    document.querySelector('[data-count="all"]').textContent = `(${screens.length})`;
+    for (const group of ["f01", "f02", "lead", "f06", "f07", "legacy"]) {
+      const count = screens.filter((screen) => screen.group === group).length;
+      document.querySelector(`[data-count="${group}"]`).textContent = `(${count})`;
+    }
+    updateFilter("all");
+  </script>
+</body>
+</html>
