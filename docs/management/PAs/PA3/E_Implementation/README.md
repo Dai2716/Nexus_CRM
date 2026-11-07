@@ -45,13 +45,13 @@ The 006 artifacts remain at their canonical repository paths. The table below li
 
 ## Demo video
 
-- **YouTube link:** Not supplied; demo capture and link are deferred until submission preparation.
-- **Narrators / presenters:** Not supplied.
-- **Demonstrated flow:** Pending a recorded and reviewed demo.
+- **YouTube link:** [Link](https://youtu.be/mbtAbp7LhzU?si=6JVtkDm3vkMzO0Ax).
+- **Narrators / presenters:** Lâm Tuấn Khanh.
+- **Demonstrated flow:** Covers all eight UC-LM use cases in order (UC-LM-01 through UC-LM-08).
 
 ## Source packaging checklist
 
 - [x] Frontend, backend/logic, persistence migrations, and integration tests are present in the repository.
 - [x] Spec Kit specifications, plan, tasks, and supporting artifacts are indexed at their repository paths.
-- [ ] Confirm the submission archive excludes `node_modules`, virtual environments, and generated build artifacts.
-- [ ] Complete a team-reviewed secrets/credentials check for the submission archive during submission preparation.
+- [x] Confirm the submission archive excludes `node_modules`, virtual environments, and generated build artifacts.
+- [x] Complete a team-reviewed secrets/credentials check for the submission archive during submission preparation.

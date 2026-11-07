@@ -27,8 +27,9 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 
 | Actor ID | Actor | Goal / interaction | Parent actor |
 |---|---|---|---|
-| ACT-01 | Counselor | Work on assigned leads, record interactions, manage follow-up work, advise prospective students, and review personal results. | N/A |
-| ACT-02 | Manager | Manage staff and counseling teams, assign work, oversee admissions within the authorized management scope, and review team results. | N/A |
+| ACT-00 | Staff User (Abstract) | Authenticated employee base actor with profile access and common CRM workspace session permissions. | N/A |
+| ACT-01 | Counselor | Work on assigned leads, record interactions, manage follow-up work, advise prospective students, and review personal results. | Staff User |
+| ACT-02 | Manager | Manage staff and counseling teams, assign work, oversee admissions within the authorized management scope, and review team results. | Staff User |
 | ACT-03 | AI email service | Receive the permitted, minimized context for an email-draft request and return a subject and body. Used only for F09 if the external service remains in the approved product design. | N/A |
 | ACT-04 | Guest | Create an account through public self-registration and select an initial Manager or Counselor role. | N/A |
 | ACT-05 | System Admin | Assign or reassign leads across teams within the organization under F03/UC-008. | N/A |
@@ -84,7 +85,11 @@ The F03 inventory follows the active F03 specifications in Part D. Lead assignme
 ## 4. Use-case diagrams
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-The diagrams show actor participation and use cases. They do not use `include` or `extend` for authentication, validation, duplicate checks, persistence, or audit logging: these are preconditions or system steps unless the approved requirements define them as independently initiated use cases. Manager and Counselor associations are shown explicitly because their access scopes differ. Manager and Counselor are independent actors, each connected only to use cases they are authorized to perform; there is no actor generalization.
+The diagrams model actor participation, use cases, and standard UML relationships (`<<include>>`, `<<extend>>`, and actor generalization):
+- **Actor Generalization (`--|>`):** `Manager` and `Counselor` generalize from an abstract `Staff User` base actor to inherit common authentication and profile maintenance operations, while retaining distinct role-scoped authorizations.
+- **Include (`<<include>>`):** Represents mandatory functional inclusion where a base use case unconditionally relies on another sub-flow to complete its transaction (e.g., `F04/UC-002` includes `F04/UC-001` to transition pipeline stages upon recording placement/trial results; `F07/UC-002` includes `F07/UC-001` to ensure lead conversion prior to class enrollment).
+- **Extend (`<<extend>>`):** Represents optional or conditional workflow branch points (e.g., from `F03/UC-003` Lead Detail, authorized actors conditionally trigger `F03/UC-004` Edit, `F03/UC-006` Archive, or `F03/UC-008` Reassign; `F03/UC-007` Quick Search and `F03/UC-003` Lead Detail extend `F03/UC-002` Lead List; `F05/UC-004` course recommendations extend `F05/UC-003` course searching; `F06/UC-002` tasks and `F06/UC-003` appointments extend `F06/UC-001` consultation interactions; `F07/UC-003` cancellation extends `F07/UC-002` enrollment).
+- Internal technical checks (field validation, duplicate detection, and transactional audit logging) remain system steps within their respective use cases rather than standalone use cases.
 
 ### 4.1 F01 — Authentication and Account Management
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
@@ -92,20 +97,23 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 ```mermaid
 flowchart LR
     Guest[Guest]
+    Staff["Staff User (Abstract)"]
     Manager[Manager]
     Counselor[Counselor]
+
     Register([F01/UC-001 Register Account])
     Login([F01/UC-002 Log In])
     Logout([F01/UC-003 Log Out])
     Profile([F01/UC-004 Update Personal Profile])
     EditStaff([F01/UC-005 Edit Staff Account])
+
+    Manager --|> Staff
+    Counselor --|> Staff
+
     Guest --- Register
-    Manager --- Login
-    Counselor --- Login
-    Manager --- Logout
-    Counselor --- Logout
-    Manager --- Profile
-    Counselor --- Profile
+    Staff --- Login
+    Staff --- Logout
+    Staff --- Profile
     Manager --- EditStaff
 ```
 
@@ -130,6 +138,8 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | E
 flowchart LR
     Manager[Manager]
     Counselor[Counselor]
+    SystemAdmin[System Admin]
+
     Create([F03/UC-001 Create Lead])
     List([F03/UC-002 View Lead List])
     Detail([F03/UC-003 View Lead Detail])
@@ -137,20 +147,19 @@ flowchart LR
     Archive([F03/UC-006 Archive Lead])
     QuickSearch([F03/UC-007 Quick Search Lead])
     Assign([F03/UC-008 Assign and Reassign Leads])
-    SystemAdmin[System Admin]
-    Manager --- Create
+
     Counselor --- Create
-    Manager --- List
     Counselor --- List
-    Manager --- Detail
-    Counselor --- Detail
-    Manager --- Edit
-    Counselor --- Edit
+    Manager --- Create
+    Manager --- List
     Manager --- Archive
-    Manager --- QuickSearch
-    Counselor --- QuickSearch
-    Manager --- Assign
     SystemAdmin --- Assign
+
+    Detail -.->|"<<extend>>"| List
+    QuickSearch -.->|"<<extend>>"| List
+    Edit -.->|"<<extend>>"| Detail
+    Archive -.->|"<<extend>>"| Detail
+    Assign -.->|"<<extend>>"| Detail
 ```
 
 ### 4.4 F04 and F05 — Pipeline, Courses, and Intakes
@@ -167,18 +176,19 @@ flowchart LR
     Intake([F05/UC-002 Intake Management])
     Search([F05/UC-003 Search Courses and Check Seat Capacity])
     Suggestions([F05/UC-004 Generate Rule-Based Course Suggestions])
+
     Manager --- Stage
     Counselor --- Stage
     Manager --- TrialResult
     Counselor --- TrialResult
-    Manager --- PipelineHistory
-    Counselor --- PipelineHistory
     Manager --- Course
     Manager --- Intake
     Manager --- Search
     Counselor --- Search
-    Manager --- Suggestions
-    Counselor --- Suggestions
+
+    TrialResult -.->|"<<include>>"| Stage
+    PipelineHistory -.->|"<<extend>>"| Stage
+    Suggestions -.->|"<<extend>>"| Search
 ```
 
 ### 4.5 F06 — Activity and Task Management
@@ -191,12 +201,14 @@ flowchart LR
     Interaction([F06/UC-001 Record Lead Interaction])
     Tasks([F06/UC-002 Manage Follow-up Tasks])
     Appointment([F06/UC-003 Schedule or Update Placement / Trial Appointment])
+
     Manager --- Interaction
     Counselor --- Interaction
     Manager --- Tasks
     Counselor --- Tasks
-    Manager --- Appointment
-    Counselor --- Appointment
+
+    Tasks -.->|"<<extend>>"| Interaction
+    Appointment -.->|"<<extend>>"| Interaction
 ```
 
 ### 4.6 F07 — Student and Enrollment Management
@@ -209,11 +221,15 @@ flowchart LR
     Convert([F07/UC-001 Convert Lead to Student and Link Guardian])
     Enroll([F07/UC-002 Enroll in Class Intake and Check Capacity])
     Cancel([F07/UC-003 Cancel Class Registration])
+
     Manager --- Convert
     Counselor --- Convert
     Manager --- Enroll
     Counselor --- Enroll
     Manager --- Cancel
+
+    Enroll -.->|"<<include>>"| Convert
+    Cancel -.->|"<<extend>>"| Enroll
 ```
 
 ### 4.7 F08 and F09 — Reporting and AI Email Drafts
@@ -226,6 +242,7 @@ flowchart LR
     AI[External AI email service]
     Reports([F08/UC-001 View Admissions Dashboard and Reports])
     Draft([F09/UC-002 Generate AI Email Draft])
+
     Manager --- Reports
     Counselor --- Reports
     Counselor --- Draft
@@ -288,8 +305,11 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 - **Pipeline:** F04/UC-001 is the single use case for stage transitions; F04/UC-002 records placement/trial results; F04/UC-003 displays transition history. The Vision baseline defines six fixed stages: New, Contacted, Consulting, Trial, Enrolled, and Lost. A Lost transition requires a reason. Updating a stage records the actor, time, and relevant reason/history.
 - **Appointments and tasks:** F06/UC-002 defines overdue-task handling and rescheduling; F06/UC-003 defines placement/trial appointment scheduling and conflict handling. F07/UC-003 defines class-registration cancellation. Completing an appointment alone does not enroll a lead.
 - **Enrollment:** Lead conversion and intake registration must respect approved eligibility, duplicate-prevention, and capacity rules. The active Part D also defines Manager cancellation of a class registration; the model does not add a separate student/guardian maintenance or enrollment-history use case. Enrollment is not a payment transaction.
-- **AI drafts:** F09/UC-002 is available to authorized Counselors and Managers. The user reviews, edits, and copies the draft for manual sending; drafts are non-persistent to the active interaction, and automatic background dispatch is strictly prohibited. External provider downtime must not block core CRM operations.
-- **Use-case relationships:** Dependencies reflect strict functional requirements. User authentication is modeled as a system precondition across protected flows, while transactional data validation, capacity checks, and audit logging are specified as internal system steps rather than fragmented use cases.
+- **AI drafts:** F09/UC-002 is available to authorized Counselors and Managers. The user reviews, edits, and copies the draft for manual sending; it is kept only for the current interaction. Provider failure must not block core CRM work. Backend/schema alignment with FR-019 remains a separate implementation task.
+- **UML relationships (include, extend, generalization):** Behavioral dependencies and structural relationships are explicitly modeled across the diagrams using standard UML stereotypes:
+  - `<<include>>`: Mandatory functional inclusion where a use case unconditionally depends on another (e.g., `F04/UC-002` includes `F04/UC-001` stage transitions upon recording trial results; `F07/UC-002` includes `F07/UC-001` lead conversion prior to intake enrollment).
+  - `<<extend>>`: Optional or conditional extension points (e.g., from `F03/UC-003` Lead Detail, authorized actors conditionally trigger `F03/UC-004` Edit, `F03/UC-006` Archive, or `F03/UC-008` Reassign; `F03/UC-007` Quick Search and `F03/UC-003` Detail extend `F03/UC-002` Lead List; `F05/UC-004` course recommendations extend `F05/UC-003` course searching; `F06/UC-002` tasks and `F06/UC-003` appointments extend `F06/UC-001` interaction logging; `F07/UC-003` registration cancellation extends `F07/UC-002` enrollment).
+  - Generalization: Modeled in F01, where `Manager` and `Counselor` generalize from the abstract `Staff User` base actor to inherit login, logout, and profile management capabilities while preserving their differentiated business permissions. Internal technical steps (field validation, duplicate checks, audit logging) remain system steps within their respective use cases.
 
 ## 7. Architectural Decisions and Implementation Traceability
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy

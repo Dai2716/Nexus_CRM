@@ -4,7 +4,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai | Edited by: Codex with s
 
 **Module:** Lead Management
 **Actors:** Counselor, Manager
-**Source:** [Feature specification](../../../../../src/specs/006-pa3-lead-management/spec.md)
+**Source:** [Feature specification](../../../../../../src/specs/006-pa3-lead-management/spec.md)
 **Date:** 2026-11-05
 
 ---
