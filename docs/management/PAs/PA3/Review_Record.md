@@ -11,7 +11,7 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex und
 | C Use-Case Model | Le Duy Tai and Tran Ngoc Truc Ly | 2026-11-06 to 2026-11-07 |
 | D Use-Case Specifications and Changes.md | Le Duy Tai and Tran Ngoc Truc Ly | 2026-11-06 to 2026-11-07 |
 
-The dates and reviewers above were confirmed by Le Duy Tai in this conversation. Exact per-file review times were not supplied. A final consistency check of the subsequent corrections and prototype screens against the approved decisions is complete. The review record is closed.
+The dates and reviewers above were confirmed by Le Duy Tai in this conversation. Exact per-file review times were not supplied. The subsequent AI-assisted consistency corrections and new prototype screens require a final check against the approved decisions; this record does not assert that the reviewers already approved those newly generated assets.
 
 ## Submission information still open
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex under user direction
