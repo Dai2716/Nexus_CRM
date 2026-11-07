@@ -31,7 +31,7 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex und
 - Maintain the two application roles: Manager and Counselor, with actions limited to each user's authorized scope.
 - Support the PA3 account-registration decision: public registration with a registrant-selected initial Manager or Counselor role and immediate account activation.
 - Document the nine product groups F01–F09 in the PA3 Vision, use-case model, active Part D specifications, and linked PNG prototype evidence.
-- When a Counselor creates a Lead, the system sets that Counselor as its owner. When a Manager creates a Lead, the system leaves it unassigned; the Manager assigns it separately through F03/UC-008. The Create Lead form has no owner selector.
+- Lead creation and assignment follow the active Part D F03 specifications: a Counselor-created Lead is owned by its creator; a Manager-created Lead is assigned to an active Counselor on the Manager's team during creation. F03/UC-008 governs later assignment and reassignment.
 - Implement **Lead Management and Handover** as the PA3 end-to-end functional group. Its active F03 use cases cover lead creation, list/detail, editing, archive, quick search, and Manager assignment/reassignment; the shared pipeline transition maps to F04/UC-001.
 - Maintain the corresponding Spec Kit specification, plan, tasks, research, data model, API contract, requirements checklist, quickstart, design decisions, and verification record.
 - Record AI usage, sprint meetings, Jira progress, implementation evidence, and final submission evidence using actual project records.

@@ -1,270 +1,123 @@
-# Use-Case Specification: F03/UC-008 — Assign and Reassign Leads
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+# Use-Case Specification: UC-LM-08 — Assign and Reassign Leads
 
-Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
+Performed by: Nguyen Quang Huy | Reviewed by: Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
+
+**Translation note:** English version of the Group 07 specification. The flow uses the approved required-owner policy: leads already have an owner, and assignment changes that owner.
 
 | Field | Value |
 |---|---|
 | Project / group | Nexus_CRM / Group 07 |
-| Version / date | 1.1 / 2026-11-06 |
-| Primary actor | Admissions Manager (Manager) |
-| Related functional requirements | FR-004 — Server-side access scope; FR-013 — Manual assignment/reassignment; FR-014 — Ownership handover history; FR-015 — Workload transfer and notifications; FR-016 — Transactional audit; FR-017 — Safe error handling |
+| Version / date | 1.0 / 2026-11-04 (English translation) |
+| Primary actors | Admissions Manager; System Admin |
+| Related functional requirements | F02 (Team & Assignment), F03 (Lead Management), DEC-02, DEC-08, G3 (BE-23) |
 
 ## 1. Brief description
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-A Manager can assign a Lead that has no Counselor owner or transfer an owned Lead to another Counselor. Every Manager in the organization can view and assign unassigned Leads; an unassigned Lead may be assigned only to an active Counselor on the acting Manager's team. Owned Leads remain within the Manager's team scope, and their destination must be an active Counselor on that team. On transfer, open tasks and future appointments move to the new Counselor; completed work and history remain unchanged. The former Counselor may view the Lead record only and cannot view related tasks or appointments.
+An Admissions Manager or System Admin assigns or reassigns one or more leads to a Counselor. The system shows each eligible Counselor's current workload to support balanced assignment, updates access according to lead ownership, transfers open tasks and appointments, and records the handover in assignment history and the audit log.
 
 ## 2. Actors
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-- **Primary actor:** Manager — assigns Leads within the authorized team scope.
-- **Affected actors:** New Counselor (receives the Lead); former Counselor (for transfers). Counselors cannot assign or reassign Leads.
-- **Supporting systems:** In-app notifications, Activity Timeline, and Audit Log.
+- **Admissions Manager:** Assigns leads in the Manager's team to an active Counselor on that same team (Team scope, T, under DEC-02).
+- **System Admin:** Assigns leads to active Counselors across teams within the current organization (organization-wide scope, A).
+- **Supporting systems:** In-app notification delivery; activity, assignment-history, and audit logging.
+
+Counselors cannot assign or reassign leads.
 
 ## 3. Preconditions
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. The Manager is authenticated and authorized to manage the relevant Lead.
-2. The Lead exists within the Manager's authorized scope. An unassigned Lead (`owner_id = NULL`) is visible to every Manager in the organization; an owned Lead must be assigned within the acting Manager's team scope.
-3. The destination is an active Counselor on the acting Manager's team. This team restriction applies even when the unassigned Lead is visible organization-wide. For a transfer, the destination must differ from the current owner.
+1. The user is authenticated as a Manager or Admin.
+2. Every selected lead is within the actor's authorized team or organization scope.
+3. At least one eligible active Counselor exists in the applicable team or organization.
 
 ## 4. Trigger
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-The Manager selects one or more Leads and chooses **Assign** for unassigned Leads or **Reassign** for owned Leads. The operation may be single-record or bulk, within system-supported limits.
+The actor selects one or more leads in the Lead List and chooses **Assign** or **Bulk Assign**.
 
 ## 5. Basic flow — main success scenario
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. The actor opens the Lead List and filters for unassigned Leads or selects owned Leads to transfer.
-2. The actor selects one or more Leads and chooses **Assign/Reassign**.
-3. The system displays selected Leads, current owners when present, active Counselors on the Manager's team, workload, and a handover-note field.
-4. The actor selects a destination Counselor, enters a handover note when required, and confirms.
-5. The system checks Manager authorization for each Lead (organization scope for unassigned Leads; team scope for owned Leads), destination eligibility and active status, whether the destination is on the acting Manager's team, whether the destination differs from the current owner for transfers, and each Lead's current version.
-6. In one atomic transaction for the selection, the system updates `owner_id`; for transferred Leads it moves open tasks and future appointments to the new Counselor. Completed tasks/appointments, prior activity, and history remain unchanged. It records assignment or handover history for each Lead in the Activity Timeline and Audit Log.
-7. The system commits, sends post-commit notifications to the new Counselor (and former Counselor on transfer), reports the result, and refreshes the list.
+1. The actor opens the Lead List and applies any needed filters.
+2. The actor selects three leads and chooses **Assign (3 leads)**.
+3. The system opens an assignment dialog showing the selected leads, interested courses, eligible Counselors, current workload, and a handover-note field.
+4. The actor chooses Counselor **Le Thi C**, enters a handover note, and confirms.
+5. The system verifies that the selected Counselor is active and within the actor's authority, and that every lead is still available at its expected version.
+6. The system starts one database transaction and:
+   - Updates all selected leads' `owner_id`, timestamp, and version.
+   - Transfers open tasks and scheduled appointments associated with those leads.
+   - Appends one assignment-history event per lead, including prior/new owners, actor, note, and shared bulk-operation ID.
+   - Writes the required audit events and notification-outbox intents.
+   - Commits all changes atomically.
+7. After commit, the system delivers in-app notifications to the new owner, reports delivery state, closes the dialog, and refreshes the list.
 
 ## 6. Alternative flows and exceptions
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-### 6.1 No eligible Counselor
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-At step 3, if the acting Manager's team has no active eligible Counselor, the system explains that the action cannot proceed and disables confirmation. The Manager may close the dialog or try again after team membership changes.
+### 6.1 The selected Counselor is inactive or has moved teams
 
-### 6.2 Invalid or out-of-team Counselor
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-At step 5, if the Counselor is inactive, has left the acting Manager's team, is otherwise outside the permitted assignment scope, or is the current owner for a transfer, the system rejects the request without changing data.
+- **Branch:** Step 5 of the basic flow.
+- The system detects that the selected Counselor is no longer active or eligible.
+- It rejects the operation without changing leads or related work and explains that the assignee is unavailable.
+- The actor selects another eligible Counselor or cancels.
 
-### 6.3 Concurrent Lead change
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-At step 5, if another user has assigned, transferred, or edited a Lead since the dialog was opened, the system detects the stale version and rejects the whole bulk transaction. It identifies conflicting Leads so the actor can reload and confirm again.
+### 6.2 A Manager attempts to assign outside the Manager's team
 
-### 6.4 Transaction failure
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-At step 6, if any Lead, task, appointment, or audit update fails, the system rolls back the entire transaction. No partial changes are saved, and the actor can retry.
+- **Branch:** Step 5 of the basic flow.
+- The request names a Counselor on another team.
+- The system returns `403 Forbidden`; no lead or related-work data changes.
+- The actor selects an eligible same-team Counselor. Admins may assign across teams in the organization.
 
-### 6.5 Enrolled or Lost Lead
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-At step 3, the system requires a handover reason for a Lead in Enrolled or Lost status. With a valid reason, the flow continues; canceling leaves data unchanged.
+### 6.3 Concurrent reassignment or stale version
 
-### 6.6 Former Counselor views a transferred Lead
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-After a successful transfer, the former Counselor can open the Lead in read-only mode under the approved access policy. Related tasks and appointments are not visible to the former Counselor. The new Counselor receives access under the current ownership policy.
+- **Branch:** Step 5 of the basic flow.
+- A selected lead has changed since the list was loaded.
+- The system returns a conflict and leaves every lead in the bulk request unchanged.
+- The actor reloads the current list and retries with current versions if appropriate.
 
-### 6.7 Notification delivery failure
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-Notifications are sent after commit. A delivery failure does not undo a successful assignment or transfer; the system records the delivery state for retry.
+### 6.4 Reassigning an Enrolled or Lost lead
 
-### 6.8 Invalid selection or missing handover reason
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-Before confirmation, require 1 to 50 eligible Leads and the required handover reason for Enrolled or Lost Leads. Reject an empty, oversized, mixed unauthorized, or otherwise invalid selection without changing any owner.
-
-### 6.9 Lead unavailable or authorization changed
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-Recheck the active Manager session, each Lead and destination Counselor before commit. If a Lead is missing, archived, or outside scope, show a safe error without protected details and reject the entire selection. Reload authorized data before retrying.
-
-### 6.10 Manager cancels assignment
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-Before confirmation the Manager closes the dialog. Discard unsent changes; preserve all owners, tasks, appointments and history.
+- **Branch:** Step 3 of the basic flow.
+- The system requires a handover note of at least 10 characters for any Enrolled or Lost lead in the selection.
+- The actor supplies the reason and confirms; otherwise the request is rejected without partial changes.
 
 ## 7. Postconditions
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### Success guarantee
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-- Each Lead has the selected eligible Counselor as owner, and assignment/transfer history is recorded.
-- For transfers, open tasks and future appointments move to the new Counselor; completed work and history remain unchanged.
-- The former Counselor can view only the Lead record; the new Counselor can access the Lead and related work under current permissions.
+
+- All selected leads are owned by the chosen Counselor and are accessible within the new owner's authorized scope.
+- Open tasks and scheduled appointments transfer with the leads; completed history remains unchanged.
+- Each assignment has an immutable handover-history entry and required audit record.
+- Notification intents are committed atomically with the assignment and delivery occurs after commit.
 
 ### Minimal guarantee / failure outcome
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-On failure or cancellation, no Lead in the transaction is partially updated. Owners, tasks, appointments, access, and history remain as before.
+
+- If the operation fails or is cancelled, previous owners remain unchanged.
+- No partial updates occur to leads, tasks, appointments, assignment history, or audit records.
+- A post-commit notification failure does not roll back the completed assignment; its outbox entry remains retryable.
 
 ## 8. Special requirements
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-- **Scope:** Only a Manager can assign or transfer. Every Manager in the organization can view and assign unassigned Leads, but may select only a Counselor on their own team. Owned Leads are limited to the Manager's team. This use case has no Admin actor.
-- **Handover:** Transfer open tasks and future appointments atomically with the Lead owner; preserve completed work and history.
-- **Post-transfer access:** The former Counselor can view the Lead only, not its tasks or appointments.
-- **Atomicity:** Any failure to save a Lead or related work item rolls back the entire bulk operation. Notifications run after commit.
+- **History retention (DEC-08):** Reassignment must not delete or alter completed activities, calls, tasks, or appointments belonging to the prior owner.
+- **Authorization (DEC-02):** Only Managers and Admins may assign. Managers are limited to their team; Admins are limited to their organization.
+- **Atomicity:** A bulk request contains 1–50 leads. A stale or invalid record rejects the entire request.
+- **Response time:** Bulk assignment of up to 50 leads should complete in under one second under the agreed load conditions (SC-005).
 
-## 9. Related use cases and in-flow system behavior
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+## 9. Extension points and related use cases
 
-Authentication and Manager authorization are checked as preconditions at step 5, using the active session from F01/UC-002 — Log In. Assignment history, timeline entries, and audit records are written as system behavior in step 6. No formal `include` or `extend` relationship is defined.
+| Relationship | Location | Related use case | Behavior |
+|---|---|---|---|
+| Include | Step 5 | `UC-001: Login & Authentication` | Validate session and Manager/Admin authority. |
+| Extend | Step 6 | `UC-011: Record Activity & Timeline` | Record the handover event in lead history. |
+| Extend | Step 6 | `UC-004: View Audit Log` | Record assignment changes in the audit log. |
 
 ## 10. UI prototype evidence
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-| Screen ID | Meaning | Flow / branch | Prototype asset |
+| Screen | Name | Flow / branch | Prototype asset |
 |---|---|---|---|
-| UI-01 | Lead list and action selection | Steps 1–2 | [UI-01_Lead-Assignment-List.png](../Prototypes/F03/UC-008/UI-01_Lead-Assignment-List.png) |
-| UI-02 | Counselor and workload dialog | Steps 3–4 | [UI-02_Lead-Assignment-Dialog.png](../Prototypes/F03/UC-008/UI-02_Lead-Assignment-Dialog.png) |
-| UI-03 | Lead conflict or invalid Counselor | 6.2–6.3 | [UI-03_Lead-Assignment-Conflict.png](../Prototypes/F03/UC-008/UI-03_Lead-Assignment-Conflict.png) |
-| UI-04 | Unassigned-Lead-Queue | Related exception flow | [UI-04_Unassigned-Lead-Queue.png](../Prototypes/F03/UC-008/UI-04_Unassigned-Lead-Queue.png) |
-| UI-05 | Select-Counselor-For-Assignment | Related exception flow | [UI-05_Select-Counselor-For-Assignment.png](../Prototypes/F03/UC-008/UI-05_Select-Counselor-For-Assignment.png) |
-| UI-06 | Initial-Assignment-Confirmation | Related exception flow | [UI-06_Initial-Assignment-Confirmation.png](../Prototypes/F03/UC-008/UI-06_Initial-Assignment-Confirmation.png) |
-| UI-07 | Initial-Assignment-Failure | Related exception flow | [UI-07_Initial-Assignment-Failure.png](../Prototypes/F03/UC-008/UI-07_Initial-Assignment-Failure.png) |
-| UI-08 | No-Eligible-Counselor | Related exception flow | [UI-08_No-Eligible-Counselor.png](../Prototypes/F03/UC-008/UI-08_No-Eligible-Counselor.png) |
-| UI-09 | Lead-Already-Assigned | Related exception flow | [UI-09_Lead-Already-Assigned.png](../Prototypes/F03/UC-008/UI-09_Lead-Already-Assigned.png) |
-| UI-10 | Assignment-Access-Denied | Related exception flow | [UI-10_Assignment-Access-Denied.png](../Prototypes/F03/UC-008/UI-10_Assignment-Access-Denied.png) |
-| UI-11 | Initial-Assignment-Concurrency-Failure | Related exception flow | [UI-11_Initial-Assignment-Concurrency-Failure.png](../Prototypes/F03/UC-008/UI-11_Initial-Assignment-Concurrency-Failure.png) |
-| UI-12 | Lead-Current-Owner | Related exception flow | [UI-12_Lead-Current-Owner.png](../Prototypes/F03/UC-008/UI-12_Lead-Current-Owner.png) |
-| UI-13 | Select-Replacement-Counselor | Related exception flow | [UI-13_Select-Replacement-Counselor.png](../Prototypes/F03/UC-008/UI-13_Select-Replacement-Counselor.png) |
-| UI-14 | Reassignment-Success | Related exception flow | [UI-14_Reassignment-Success.png](../Prototypes/F03/UC-008/UI-14_Reassignment-Success.png) |
-| UI-15 | Reassignment-Failure | Related exception flow | [UI-15_Reassignment-Failure.png](../Prototypes/F03/UC-008/UI-15_Reassignment-Failure.png) |
-| UI-16 | Former-Counselor-Read-Only-Lead | Related exception flow | [UI-16_Former-Counselor-Read-Only-Lead.png](../Prototypes/F03/UC-008/UI-16_Former-Counselor-Read-Only-Lead.png) |
-| UI-17 | Invalid-Reassignment-Target | Related exception flow | [UI-17_Invalid-Reassignment-Target.png](../Prototypes/F03/UC-008/UI-17_Invalid-Reassignment-Target.png) |
-| UI-18 | Task-Appointment-Transfer-Rollback | Related exception flow | [UI-18_Task-Appointment-Transfer-Rollback.png](../Prototypes/F03/UC-008/UI-18_Task-Appointment-Transfer-Rollback.png) |
-| UI-19 | Reassignment-Access-Or-Conflict | Related exception flow | [UI-19_Reassignment-Access-Or-Conflict.png](../Prototypes/F03/UC-008/UI-19_Reassignment-Access-Or-Conflict.png) |
-| UI-20 | Reassignment-Notification-Retry | Related exception flow | [UI-20_Reassignment-Notification-Retry.png](../Prototypes/F03/UC-008/UI-20_Reassignment-Notification-Retry.png) |
+| UI-01 | Lead Assignment & Counselor Workload Dialog | Basic flow, steps 1–4 | [Open PNG](../Prototypes/F03/UC-008/UI-01_Lead-Assignment-Dialog.png) |
 
+### Screen 1 — Lead Assignment & Counselor Workload Dialog
 
-### Prototype previews
-Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+![Screen 1 — Lead Assignment & Counselor Workload Dialog](../Prototypes/F03/UC-008/UI-01_Lead-Assignment-Dialog.png)
 
-![UI-01 — Lead list and assignment selection](../Prototypes/F03/UC-008/UI-01_Lead-Assignment-List.png)
+## 11. Glossary
 
-![UI-02 — Counselor and workload selection](../Prototypes/F03/UC-008/UI-02_Lead-Assignment-Dialog.png)
-
-## Linked prototype screen previews
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-The existing linked states below are embedded for PDF export.
-
-![UI-03 Lead-Assignment-Conflict](../Prototypes/F03/UC-008/UI-03_Lead-Assignment-Conflict.png)
-
-![UI-04 Unassigned-Lead-Queue](../Prototypes/F03/UC-008/UI-04_Unassigned-Lead-Queue.png)
-
-![UI-05 Select-Counselor-For-Assignment](../Prototypes/F03/UC-008/UI-05_Select-Counselor-For-Assignment.png)
-
-![UI-06 Initial-Assignment-Confirmation](../Prototypes/F03/UC-008/UI-06_Initial-Assignment-Confirmation.png)
-
-![UI-07 Initial-Assignment-Failure](../Prototypes/F03/UC-008/UI-07_Initial-Assignment-Failure.png)
-
-![UI-08 No-Eligible-Counselor](../Prototypes/F03/UC-008/UI-08_No-Eligible-Counselor.png)
-
-![UI-09 Lead-Already-Assigned](../Prototypes/F03/UC-008/UI-09_Lead-Already-Assigned.png)
-
-![UI-10 Assignment-Access-Denied](../Prototypes/F03/UC-008/UI-10_Assignment-Access-Denied.png)
-
-![UI-11 Initial-Assignment-Concurrency-Failure](../Prototypes/F03/UC-008/UI-11_Initial-Assignment-Concurrency-Failure.png)
-
-![UI-12 Lead-Current-Owner](../Prototypes/F03/UC-008/UI-12_Lead-Current-Owner.png)
-
-![UI-13 Select-Replacement-Counselor](../Prototypes/F03/UC-008/UI-13_Select-Replacement-Counselor.png)
-
-![UI-14 Reassignment-Success](../Prototypes/F03/UC-008/UI-14_Reassignment-Success.png)
-
-![UI-15 Reassignment-Failure](../Prototypes/F03/UC-008/UI-15_Reassignment-Failure.png)
-
-![UI-16 Former-Counselor-Read-Only-Lead](../Prototypes/F03/UC-008/UI-16_Former-Counselor-Read-Only-Lead.png)
-
-![UI-17 Invalid-Reassignment-Target](../Prototypes/F03/UC-008/UI-17_Invalid-Reassignment-Target.png)
-
-![UI-18 Task-Appointment-Transfer-Rollback](../Prototypes/F03/UC-008/UI-18_Task-Appointment-Transfer-Rollback.png)
-
-![UI-19 Reassignment-Access-Or-Conflict](../Prototypes/F03/UC-008/UI-19_Reassignment-Access-Or-Conflict.png)
-
-![UI-20 Reassignment-Notification-Retry](../Prototypes/F03/UC-008/UI-20_Reassignment-Notification-Retry.png)
-
-
-## Additional basic and alternative prototype states
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-These screens refine the specification; they are design prototypes, not execution or test evidence. Each PNG has an editable SVG source. The fictional sample data illustrates the specified state.
-
-### 6.1 No eligible Counselor
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-01.svg)
-
-![6.1 No eligible Counselor](../Prototypes/F03/UC-008/UI-ALT-01.png)
-
-### 6.2 Invalid or out-of-team Counselor
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-02.svg)
-
-![6.2 Invalid or out-of-team Counselor](../Prototypes/F03/UC-008/UI-ALT-02.png)
-
-### 6.3 Concurrent Lead change
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-03.svg)
-
-![6.3 Concurrent Lead change](../Prototypes/F03/UC-008/UI-ALT-03.png)
-
-### 6.4 Transaction failure
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-04.svg)
-
-![6.4 Transaction failure](../Prototypes/F03/UC-008/UI-ALT-04.png)
-
-### 6.5 Enrolled or Lost Lead
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-05.svg)
-
-![6.5 Enrolled or Lost Lead](../Prototypes/F03/UC-008/UI-ALT-05.png)
-
-### 6.6 Former Counselor views a transferred Lead
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-06.svg)
-
-![6.6 Former Counselor views a transferred Lead](../Prototypes/F03/UC-008/UI-ALT-06.png)
-
-### 6.7 Notification delivery failure
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-07.svg)
-
-![6.7 Notification delivery failure](../Prototypes/F03/UC-008/UI-ALT-07.png)
-
-### 6.8 Invalid selection or missing handover reason
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-08.svg)
-
-![6.8 Invalid selection or missing handover reason](../Prototypes/F03/UC-008/UI-ALT-08.png)
-
-### 6.9 Lead unavailable or authorization changed
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-09.svg)
-
-![6.9 Lead unavailable or authorization changed](../Prototypes/F03/UC-008/UI-ALT-09.png)
-
-### 6.10 Manager cancels assignment
-Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
-
-[Editable SVG](../Prototypes/F03/UC-008/UI-ALT-10.svg)
-
-![6.10 Manager cancels assignment](../Prototypes/F03/UC-008/UI-ALT-10.png)
-
+- **Counselor workload:** The Counselor's current number of active leads in New, Contacted, Consulting, or Trial.
+- **Explicit handover (DEC-08):** An ownership change with an attributable history record; after reassignment, the prior owner no longer has access through lead ownership scope.
