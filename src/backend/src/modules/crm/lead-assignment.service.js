@@ -3,9 +3,8 @@ import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
-import { scopeClause } from '../../utils/scope.js';
 import { appendLeadAssignmentHistory } from './lead-history.js';
-import { assertAssignmentNote, assertExpectedVersion, requireEligibleCounselor } from './lead-policy.js';
+import { assertAssignmentNote, assertExpectedVersion, requireEligibleCounselor, leadAssignmentScopeClause } from './lead-policy.js';
 import { enqueueAssignmentNotification, processNotificationOutbox } from './notification-outbox.service.js';
 
 const uuid = z.string().uuid();
@@ -23,7 +22,7 @@ const bulkSchema = z.object({
   { message: 'Lead identifiers must be unique', path: ['leads'] });
 
 function assertAssignmentActor(actor) {
-  if (!['admin', 'manager'].includes(actor.role)) throw new HttpError(403, 'Lead assignment is not permitted');
+  if (actor.role !== 'manager') throw new HttpError(403, 'Lead assignment is not permitted');
 }
 
 async function transferRelatedWork(client, actor, lead, newOwnerId) {
@@ -55,9 +54,9 @@ export async function getAssignmentWorkload(actor) {
     LEFT JOIN leads l ON l.org_id=u.org_id AND l.owner_id=u.id AND l.archived_at IS NULL
       AND l.status IN ('new','contacted','consulting','trial')
     WHERE u.org_id=$1 AND u.role='counselor' AND u.is_active
-      AND ($2='admin' OR u.team_id=$3)
+      AND u.team_id=$2
     GROUP BY u.id,u.full_name,u.team_id
-    ORDER BY u.full_name,u.id`, [actor.orgId, actor.role, actor.teamId]), { readOnly: true });
+    ORDER BY u.full_name,u.id`, [actor.orgId, actor.teamId]), { readOnly: true });
   return { data: rows };
 }
 
@@ -66,7 +65,7 @@ export async function assignLead(actor, leadId, rawInput, { requestId, ip } = {}
   const validLeadId = uuid.parse(leadId);
   const input = singleSchema.parse(rawInput);
   const committed = await tx(async (client) => {
-    const scope = scopeClause(actor, 'l.owner_id', 3);
+    const scope = leadAssignmentScopeClause(actor, 'l.owner_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.* FROM leads l
       WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
     [validLeadId, actor.orgId, ...scope.params]);
@@ -105,7 +104,7 @@ export async function bulkAssignLeads(actor, rawInput, { requestId, ip } = {}) {
   const expectedVersions = new Map(input.leads.map(({ id, expected_version }) => [id, expected_version]));
   const ids = [...expectedVersions.keys()].sort();
   const committed = await tx(async (client) => {
-    const scope = scopeClause(actor, 'l.owner_id', 3);
+    const scope = leadAssignmentScopeClause(actor, 'l.owner_id', 3);
     const { rows: leads } = await client.query(`SELECT l.* FROM leads l
       WHERE l.org_id=$1 AND l.id=ANY($2::uuid[]) AND l.archived_at IS NULL
         ${scope.clause ? `AND ${scope.clause}` : ''}

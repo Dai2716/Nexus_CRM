@@ -1,5 +1,7 @@
 # Use-Case Specification: UC-005 — Edit Staff Account
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
 
 | Field | Value |
 |---|---|
@@ -9,17 +11,17 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 | Related functional requirements | FR-023 — Manager updates to Counselor role/access, team, and status |
 
 ## 1. Brief description
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 This use case describes how an authorized Manager updates the manager-controlled fields of an existing Counselor account within their management scope. The Manager may change only the Counselor's role and access permissions, team membership, and account status. Personal profile information is managed by the account holder through F01/UC-004 — Update Personal Profile. A user may choose an initial role during public registration, but only a Manager may change an existing Counselor account to Manager. Manager accounts cannot be deactivated; Managers may deactivate or reactivate Counselor accounts.
 
 ## 2. Actors
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Primary actor:** Manager — wants to update an existing staff account within the authorized scope.
 - **Supporting actors / external systems:** None.
 ## 3. Preconditions
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - The Manager is authenticated in Nexus CRM.
 - The Manager has permission to manage the target staff account within the authorized scope.
@@ -27,12 +29,12 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - The application is accessible.
 
 ## 4. Trigger
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 The Manager chooses to edit an existing staff account.
 
 ## 5. Basic flow — main success scenario
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. **Actor:** Opens the staff-account management function.
 2. **System:** Displays staff accounts accessible within the Manager's authorized scope.
@@ -46,12 +48,12 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 **Specification status:** The team limits Manager edits to Counselor role/access permissions, team membership, and account status. Personal profile details remain user-managed. Public registration may select an initial role; subsequent Counselor-to-Manager promotion is Manager-controlled. Only Counselor accounts can be deactivated or reactivated.
 
 ## 6. Alternative flows and exceptions
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-The following flows are proposed for requirements review; the Vision does not define their exact interface messages or all validation rules.
+The following flows define the final staff-account behavior. Field validation follows the account schema; the system reports the affected field without saving invalid values.
 
 ### 6.1 Target account is not found
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 4.
 1. **System:** Cannot find the selected staff account.
@@ -59,7 +61,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** End without changes; the Manager may return to the staff-account list at step 2.
 
 ### 6.2 Manager lacks permission for the account or requested change
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 4 or step 6.
 1. **System:** Determines that the account or requested change is outside the Manager's authorized scope.
@@ -67,7 +69,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** End without changes. This also applies if a Counselor attempts this Manager-only operation.
 
 ### 6.3 Attempt to modify a field outside the Manager's scope
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects a request to change personal profile information, or to deactivate a Manager account.
@@ -76,7 +78,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** The Manager may remove the rejected change and submit permitted role/permission, team-membership, or Counselor-status changes.
 
 ### 6.4 Invalid or missing field values
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects a value that violates an agreed field validation rule.
@@ -85,7 +87,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** Rejoin basic flow at step 5; if the Manager abandons the operation, end without changes.
 
 ### 6.5 Manager cancels editing
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 5, before submission.
 1. **Actor:** Cancels editing or leaves the form without submitting changes.
@@ -93,35 +95,35 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** End without changes.
 
 ### 6.6 Account changes concurrently or becomes unavailable
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6 or step 7.
 1. **System:** Detects that the selected account has changed or is no longer available for the requested update.
 2. **System:** Rejects the conflicting operation and displays an appropriate message.
 3. **Actor:** May reload the account and review the latest data.
-- **Resolution:** Return to step 3 or end without applying the conflicting update. **Proposed:** the precise conflict policy is not specified in Vision.
+- **Resolution:** Return to step 3 or end without applying the conflicting update. The update uses an expected account version. A stale request is rejected without overwriting newer values; the Manager reloads and reviews the current account before retrying.
 
 ### 6.7 Save or service failure
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 7.
 1. **System:** Cannot complete the account update because of a persistence or service error.
 2. **System:** Does not report success and presents an appropriate error message without exposing sensitive information.
 3. **Actor:** May retry after verifying the current account state.
-- **Resolution:** Return to step 3 or end without a confirmed update. Any partially applied state must be investigated; the exact transaction behavior for account editing is not specified in Vision.
+- **Resolution:** Return to step 3 or end without a confirmed update. The transaction rolls back all requested field changes and audit updates; no partial account state is saved. The Manager may retry after confirming the current account values.
 
 ## 7. Postconditions
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### Success guarantee
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - The authorized changes to the selected staff account are saved and can be retrieved.
 - The updated account remains subject to the agreed role, team, and record-level access restrictions.
-- Applicable staff and permission changes have the required audit record under NFR07.
+- Applicable staff and permission changes have the required audit record under NFR-007.
 
 ### Minimal guarantee / failure outcome
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - An unauthorized or invalid update is not accepted.
 - If the operation is cancelled before submission, no submitted account change is made.
@@ -129,17 +131,17 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - Sensitive account and credential information is not exposed in errors or logs.
 
 ## 8. Special requirements
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-- **NFR01 — Accessibility:** Core staff workflows must conform to WCAG 2.1 Level AA; applicable forms, messages, and dialogs must support keyboard navigation and accessible labels.
-- **NFR02 — Performance:** Standard CRM write operations have a p95 server response target of no more than 2 seconds under the specified test conditions; applicability to this specific staff-account edit operation should be confirmed during test planning.
-- **NFR03 — Security and access control:** Only authorized Managers may change a Counselor's role/access permissions, team membership, or account status within their management scope. Counselors manage their own personal profile information. Unauthorized role or ownership escalation is denied; authorized Manager role assignment is permitted. Passwords, secrets, and session tokens must not appear in logs or client-visible errors.
-- **NFR04 — Platform compatibility:** The application shall support the current stable release and the immediately preceding major release of Google Chrome and Microsoft Edge on Windows 10 and Windows 11. Core workflows shall complete without a browser-specific blocking error at viewport sizes of 1280×720 and 1920×1080.
-- **NFR07 — Auditability:** Staff and permission changes are audited with actor, action, affected record ID, and offset-aware Asia/Ho_Chi_Minh timestamp; audit access is restricted.
-- **Editable fields and validation rules:** Not specified in Vision; must be confirmed before final acceptance criteria and UI design.
+- **NFR-001 — Accessibility:** Core staff workflows must conform to WCAG 2.1 Level AA; applicable forms, messages, and dialogs must support keyboard navigation and accessible labels.
+- **NFR-002 — Performance:** Standard CRM write operations have a p95 server response target of no more than 2 seconds under the specified test conditions; staff-account updates are included among standard CRM writes.
+- **NFR-003 — Security and access control:** Only authorized Managers may change a Counselor's role/access permissions, team membership, or account status within their management scope. Counselors manage their own personal profile information. Unauthorized role or ownership escalation is denied; authorized Manager role assignment is permitted. Passwords, secrets, and session tokens must not appear in logs or client-visible errors.
+- **NFR-004 — Platform compatibility:** The application shall support the current stable release and the immediately preceding major release of Google Chrome and Microsoft Edge on Windows 10 and Windows 11. Core workflows shall complete without a browser-specific blocking error at viewport sizes of 1280×720 and 1920×1080.
+- **NFR-007 — Auditability:** Staff and permission changes are audited with actor, action, affected record ID, and offset-aware Asia/Ho_Chi_Minh timestamp; audit access is restricted.
+- **Editable fields and validation rules:** Only role/access permissions, active team membership, and Counselor account status are editable here. Validate against FR-023, Manager scope and the latest account version. Reject personal-profile fields and Manager deactivation; do not invent additional permission types.
 
 ## 9. Extension points and related use cases
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | Extension point / relationship | Location | Related use case | Condition / behavior |
 |---|---|---|---|
@@ -150,7 +152,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 No formal `include`, `extend`, or generalization relationship is defined by Vision for this use case.
 
 ## 10. UI prototype evidence
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 The UI evidence below includes a dedicated PNG for each listed validation, authorization, conflict, and persistence outcome so the result is visible in the prototype.
 
@@ -165,6 +167,7 @@ The UI evidence below includes a dedicated PNG for each listed validation, autho
 | UI-07 | Concurrent Account Change | Alternative flow 6.6 | [Open PNG](../Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.png) | [PNG preview](../Prototypes/F01/UC-005/UI-07_Staff-Account-Conflict.png) |
 | UI-08 | Staff Account Save Failure | Alternative flow 6.7 | [Open PNG](../Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.png) | [PNG preview](../Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.png) |
 ### PNG screen previews
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ![UI-01 — Staff Account List](../Prototypes/F01/UC-005/UI-01_Staff-Account-List.png)
 ![UI-02 — Edit Counselor Account](../Prototypes/F01/UC-005/UI-02_Edit-Counselor-Account.png)
@@ -177,7 +180,7 @@ The UI evidence below includes a dedicated PNG for each listed validation, autho
 ![UI-08 — Staff Account Save Failure](../Prototypes/F01/UC-005/UI-08_Staff-Account-Save-Failure.png)
 
 ## 11. Key clarification questions and confirmed answers
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | Question | Confirmed answer / source |
 |---|---|

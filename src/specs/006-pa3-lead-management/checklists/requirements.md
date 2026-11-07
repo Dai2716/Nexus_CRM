@@ -6,15 +6,15 @@
 
 ## Scope and traceability
 
-- [x] CHK001 Names the eight included UC-LM use cases and excludes bulk import.
+- [x] CHK001 Names the eight included UC-LM use cases; Lead intake is manual.
 - [x] CHK002 Maps each use case to a story and functional requirements.
 - [x] CHK003 Updates Part C model inventory, diagram, and coverage table to include all eight specifications.
-- [x] CHK004 Maps PA3 Vision FR-001–017 to the feature FR-001–017 and the eight use cases; team review remains pending.
+- [x] CHK004 Maps PA3 Vision FR-001–017 to feature FR-001–017 and the eight use cases; final team review remains pending.
 
 ## Behavior and authorization
 
 - [x] CHK005 Defines server-enforced role and organization scope.
-- [x] CHK006 Reconciles Admin participation/scope between PA3 and current source.
+- [x] CHK006 Reconciles role participation and scope; Admin access to Lead Management is denied.
 - [x] CHK007 Approves stage vocabulary, conversion mapping, and archive eligibility.
 - [x] CHK008 Defines privacy-safe duplicate warning and explicit confirmation.
 - [x] CHK009 Approves open-work transfer and notification behavior.

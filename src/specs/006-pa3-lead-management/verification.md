@@ -1,6 +1,6 @@
 # Verification Record: PA3 Lead Management
 
-**Status**: T042–T045 complete for the verified API journeys and local performance/evidence run. One unrelated unit-test shutdown check remains failing; browser-driven UI behavior is not claimed.
+**Status**: T042–T045 complete for the verified UC-LM-01–08 API journeys and local performance/evidence run. One unrelated unit-test shutdown check remains failing; browser-driven UI behavior is not claimed.
 
 ## Environment
 
@@ -49,4 +49,4 @@ The Docker harness's shell script has CRLF line endings in this checkout, which 
 
 ## Scope and remaining work
 
-T042 verifies the supported backend use-case journeys and frontend compilation; it does not claim browser-driven UI verification. The standalone backend unit-test shutdown case remains failing and should be diagnosed separately. T009 was closed by user decision accepting the editable SVG prototypes. T046 report/index work is complete. T047 is deferred until submission preparation and does not gate current implementation completion.
+T042 verifies the supported UC-LM-01–08 backend use-case journeys and frontend compilation; it does not claim browser-driven UI verification. The standalone backend unit-test shutdown case remains failing and should be diagnosed separately. T009 now uses the user-approved PNG-only prototype set; SVG files are not used as Part D screenshots. T046 report/index work is complete. T047 is deferred until submission preparation.

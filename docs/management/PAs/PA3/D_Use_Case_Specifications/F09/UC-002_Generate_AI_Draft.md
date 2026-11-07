@@ -1,5 +1,7 @@
 # Use-Case Specification: UC-002 — Generate AI Email Draft
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
 
 | Field | Value |
 |---|---|
@@ -11,12 +13,12 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 | Related functional requirements | FR-019 — Transient AI email drafts |
 
 ## 1. Brief description
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 This use case allows an Admissions Counselor or Admissions Manager to generate an email draft for a lead they are authorized to access. From the lead detail screen, the user opens the AI email form, selects an email purpose, one suitable course from the options presented for that lead, a language, and a writing tone, and explicitly requests generation. The AI service returns an email subject and body for the user to review, edit, regenerate, or copy to an external email application for manual sending. The draft is used only during the current interaction and is not saved for later retrieval. The CRM does not send the email.
 
 ## 2. Actors
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Primary actors:**
   - **Admissions Counselor:** Generates and reviews email drafts for assigned leads within their authorized scope.
@@ -25,7 +27,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
   - **AI Service Provider:** Receives permitted, sanitized context and generation options and returns a subject and body. It does not send email.
 
 ## 3. Preconditions
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. The user is authenticated with an active account and a valid session.
 2. The user is an Admissions Counselor with access to the assigned lead, or an Admissions Manager with access to the lead within the Manager’s authorized management scope.
@@ -34,12 +36,12 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 The availability of the AI provider and the completeness of form context are checked during execution; they are not assumed prerequisites that exclude failure flows.
 
 ## 4. Trigger
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 The user selects **Draft Email with AI** on the lead detail screen.
 
 ## 5. Basic flow — main success scenario
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. **Actor:** Selects **Draft Email with AI** on the lead detail screen. [UI-01]
 2. **System:** Opens an email drafting form for the current lead. The lead identity is displayed without requiring the user to select the lead again.
@@ -56,10 +58,10 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 13. **System:** Ends the drafting interaction without saving the draft for later retrieval. Lead, task, course, appointment, and enrollment records remain unchanged.
 
 ## 6. Alternative flows and exceptions
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### 6.1 Regenerate a draft
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow steps 8–9.
 1. **Actor:** Changes generation options if needed and selects **Regenerate**.
@@ -68,7 +70,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Rejoins at step 8 after successful regeneration; otherwise follows the applicable error flow below. The user must be warned before a successful replacement discards manual edits.
 
 ### 6.2 Missing or invalid form values
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects a missing purpose, language, tone, or course; an unsupported option; more than one selected course; or an appointment selection required by the email purpose.
@@ -77,7 +79,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to step 6.
 
 ### 6.3 Required context is unavailable or has changed
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow steps 3 or 6.
 1. **System:** Finds no selectable suitable course, no applicable appointment for an appointment-based purpose, or a selected association that is no longer valid.
@@ -86,7 +88,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to step 3 when valid context is available, or ends the use case. A context-update workflow is not implemented again within F09.
 
 ### 6.4 Expired session or deactivated account
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Any protected request.
 1. **System:** Rejects the request and does not initiate a provider call.
@@ -94,7 +96,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Ends the use case. Account and session management belong to F01–F02. No saved draft is available to restore later.
 
 ### 6.5 Lead or contextual data is outside the authorized scope
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow steps 3 or 6, including regeneration.
 1. **System:** Detects unauthorized lead access or a course/appointment association inconsistent with the selected lead and permitted context.
@@ -102,7 +104,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** The user returns to an authorized lead or ends the use case. Hiding unavailable controls does not replace server-side access checks.
 
 ### 6.6 Generation quota exceeded
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6 or regeneration validation.
 1. **System:** Detects that the generation quota has been exhausted.
@@ -111,7 +113,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** The user may edit/copy the existing draft, retry after reset, or end the use case.
 
 ### 6.7 Provider unavailable, timeout, connection failure, or invalid response
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow steps 7–8 or regeneration.
 1. **System:** Detects a failure and displays an appropriate message:
@@ -124,7 +126,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Returns to step 6 on retry, or step 9 if an existing draft is used. Other CRM features remain usable.
 
 ### 6.8 Clipboard copy fails
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 11.
 1. **System:** Displays **Unable to copy automatically. Please select the text and copy it manually**.
@@ -133,7 +135,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Continues at step 12 after copying, or ends without sending.
 
 ### 6.9 Cancel or close the drafting interaction
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Any step after the form opens.
 1. **Actor:** Closes/cancels the form or leaves the lead detail screen.
@@ -141,24 +143,24 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 - **Resolution:** Ends the use case without saving the draft or modifying CRM business records. Closing the browser or reloading may discard the draft without a recoverable copy.
 
 ## 7. Postconditions
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### Success guarantee
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - An authorized user has received an editable email subject and body and can copy the reviewed content during the current interaction.
 - The application has not sent an email or recorded an email delivery status.
 - The draft is not saved for later retrieval. Lead, task, course, appointment, and enrollment records remain unchanged.
 
 ### Minimal guarantee / failure outcome
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - No unauthorized context is disclosed or submitted to the provider.
 - Existing business records remain unchanged; failure of AI generation does not prevent other CRM workflows.
 - Generation or copy failure does not erase an existing valid draft while the interaction remains open. Closing the interaction discards the unsaved draft.
 
 ## 8. Special requirements
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | ID | Requirement |
 |---|---|
@@ -174,7 +176,7 @@ Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
 | F09-SR-10 | AI failure must not block core CRM operations. Show actionable errors without exposing provider secrets, raw SQL, stack traces, or restricted context. Disable duplicate submissions while a generation request is pending. |
 
 ## 9. Extension points and related use cases
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 No additional formal include/extend relationship is asserted by this draft. Authentication is a precondition; related features provide authorized context rather than repeating their complete workflows in F09.
 
@@ -187,7 +189,7 @@ No additional formal include/extend relationship is asserted by this draft. Auth
 | Data dependency | Steps 3–6 | F06 / UC-003 — Schedule Placement and Trial | Supplies relevant existing appointments for appointment-based email purposes; F09 does not create appointments. |
 
 ## 10. UI prototype evidence
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 PNG preview UI prototypes rendered directly to PNG in Huy’s established visual style. Values are illustrative; no live AI or SQL execution is claimed. Related alternate states share an evidence page to avoid duplicate images. Open each PNG at full size to inspect its panels.
 
@@ -221,7 +223,7 @@ PNG preview UI prototypes rendered directly to PNG in Huy’s established visual
 ![UI-08 — Clipboard failure and manual copy fallback](../Prototypes/F09/UC-002/UI-08_Clipboard-Failure-And-Manual-Copy.png)
 
 ## 11. Glossary
-Performed by: Tran Ngoc Truc Ly  | Edited by: Tran Ngoc Truc Ly
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | Term | Definition |
 |---|---|

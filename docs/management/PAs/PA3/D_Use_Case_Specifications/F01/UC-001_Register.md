@@ -1,5 +1,7 @@
 # Use-Case Specification: UC-001 — Register
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
+
+Review history: Le Duy Tai and Tran Ngoc Truc Ly reviewed the baseline during 2026-11-06 to 2026-11-07. See the PA3 Review_Record.md for the status of subsequent corrections.
 
 | Field | Value |
 |---|---|
@@ -7,33 +9,33 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 | Version / date | 1.2 / 2026-11-06 |
 | Primary actor | Guest (Unauthenticated User) |
 | Related functional requirements | FR-018 — Public self-registration and initial role selection |
-| Scope status | Public registration and initial role selection are agreed PA3 scope changes; update the PA3 Vision Document accordingly. |
+| Scope status | Public registration and initial role selection are agreed PA3 scope changes; recorded in PA3 Vision FR-018. |
 
 ## 1. Brief description
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 This use case describes how any person may publicly create a Nexus CRM account using an email address and password and select an initial role: Manager or Counselor. The system validates required information, prevents reuse of an existing email address, creates the account as active immediately, and automatically redirects the user to Login.
 
 ## 2. Actors
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Primary actor:** Guest — an unauthenticated person who wants to create a Nexus CRM account.
 - **Supporting actors / external systems:** None identified.
 
 ## 3. Preconditions
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - The user is not signed in to Nexus CRM.
 - The registration function is available.
 - The user can provide an email address and password and select an initial role. Public registration is available to everyone; no organization or email-domain restriction applies.
 
 ## 4. Trigger
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 The user selects **Register** from the Login page.
 
 ## 5. Basic flow — main success scenario
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. **Actor:** Opens the Nexus CRM Login page.
 2. **System:** Displays a Register option.
@@ -49,10 +51,10 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 **Confirmed rules:** Registration is open to everyone; the registrant chooses the initial Manager or Counselor role; Email and Password are required; the account is active immediately; a duplicate email is rejected with a message that the email already exists; successful registration redirects to Login. Manager-created account creation is out of scope.
 
 ## 6. Alternative flows and exceptions
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### 6.1 Required information is missing
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects that Email, Password, or initial Role has not been provided.
@@ -61,7 +63,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** Rejoin the basic flow at step 6.
 
 ### 6.2 Email format is invalid
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 6.
 1. **System:** Detects that the submitted email address has an unacceptable format.
@@ -70,7 +72,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** Rejoin the basic flow at step 6.
 
 ### 6.3 Email already exists
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 7.
 1. **System:** Finds an existing account associated with the submitted email address.
@@ -79,7 +81,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** Rejoin the basic flow at step 5 if the user retries; otherwise, end without creating an account.
 
 ### 6.4 Registration processing fails
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 8.
 1. **System:** Encounters an error while creating the account.
@@ -88,7 +90,7 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** End without a confirmed account. The user may retry registration.
 
 ### 6.5 User cancels registration
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - **Branch point:** Basic flow step 5, before submission.
 1. **Actor:** Leaves the registration form without submitting it.
@@ -96,43 +98,43 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 - **Resolution:** End the use case; the user may return to Login.
 
 ## 7. Postconditions
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ### Success guarantee
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - One active account exists for the submitted email address and has the initial role selected by the registrant.
 - The system confirms registration and redirects to Login.
-- The registration event is recorded in accordance with the applicable audit requirement (NFR07).
+- The registration event is recorded in accordance with the applicable audit requirement (NFR-007).
 
 ### Minimal guarantee / failure outcome
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 - Missing or invalid input and duplicate email submissions do not create an account.
 - A failed registration leaves no partially created account and no signed-in session.
 - Passwords and other secrets are not exposed in client-visible errors or application logs.
 
 ## 8. Special requirements
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-- **NFR01 — Accessibility:** The registration workflow must meet the Vision's accessibility requirements, including accessible labels, keyboard navigation, and understandable validation messages.
-- **NFR03 — Security and access control:** The selected initial role is the role assigned at registration. Registration must not assign a role different from the registrant's selection, and passwords or secrets must not appear in logs or client-visible errors.
-- **NFR04 — Platform compatibility:** The application shall support the current stable release and the immediately preceding major release of Google Chrome and Microsoft Edge on Windows 10 and Windows 11. Core workflows shall complete without a browser-specific blocking error at viewport sizes of 1280×720 and 1920×1080.
-- **NFR07 — Auditability:** Record the account-creation event with the actor, action, affected account identifier, and an offset-aware Asia/Ho_Chi_Minh timestamp; restrict audit access as specified by the Vision.
+- **NFR-001 — Accessibility:** The registration workflow must meet the Vision's accessibility requirements, including accessible labels, keyboard navigation, and understandable validation messages.
+- **NFR-003 — Security and access control:** The selected initial role is the role assigned at registration. Registration must not assign a role different from the registrant's selection, and passwords or secrets must not appear in logs or client-visible errors.
+- **NFR-004 — Platform compatibility:** The application shall support the current stable release and the immediately preceding major release of Google Chrome and Microsoft Edge on Windows 10 and Windows 11. Core workflows shall complete without a browser-specific blocking error at viewport sizes of 1280×720 and 1920×1080.
+- **NFR-007 — Auditability:** Record the account-creation event with the actor, action, affected account identifier, and an offset-aware Asia/Ho_Chi_Minh timestamp; restrict audit access as specified by the Vision.
 - No password length or complexity requirement is specified for this PA3 registration flow. Passwords remain secret information and are not exposed in logs or client-visible errors.
 
 ## 9. Extension points and related use cases
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | Extension point / relationship | Location | Related use case | Condition / behavior |
 |---|---|---|---|
 | N/A — Related independent use case | After successful registration | F01/UC-002 — Login | The user may sign in after registration if the account is active under the account activation rules. |
-| N/A — Related account management | After account creation | F01/UC-005 — Edit Staff Account | An authorized Manager may later change a Counselor's role/access, team membership, or account status within the permitted scope. Manager-created account creation is not part of UC-005. |
+| Related account management | After account creation | F01/UC-005 — Edit Staff Account | A self-registered Counselor has no team until an authorized Manager assigns one through UC-005; the Manager may later change role/access or account status within scope. |
 
 No formal `include`, `extend`, or generalization relationship is defined.
 
 ## 10. UI prototype evidence
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 The PNG previews below show the UI prototypes. They are linked to the flow steps they illustrate. The field-level validation, cancellation, and processing-error branches use these screens as the relevant states; the duplicate-email and processing-failure states have dedicated prototypes.
 
@@ -145,6 +147,7 @@ The PNG previews below show the UI prototypes. They are linked to the flow steps
 | UI-05 | Registration Failure | Alternative flow 6.4 | [Open PNG](../Prototypes/F01/UC-001/UI-05_Registration-Failure.png) | [PNG preview](../Prototypes/F01/UC-001/UI-05_Registration-Failure.png) |
 | UI-06 | Registration Field Validation | Alternative flows 6.1–6.2 | [Open PNG](../Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.png) | [PNG preview](../Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.png) |
 ### PNG screen previews
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ![UI-01 — Login Page with Register Option](../Prototypes/F01/UC-001/UI-01_Login-Page-With-Register-Option.png)
 ![UI-02 — Registration Form](../Prototypes/F01/UC-001/UI-02_Registration-Form.png)
@@ -155,7 +158,7 @@ The PNG previews below show the UI prototypes. They are linked to the flow steps
 ![UI-06 — Registration Field Validation](../Prototypes/F01/UC-001/UI-06_Registration-Field-Validation.png)
 
 ## 11. Open questions / glossary (optional)
-Performed by: Le Duy Tai  | Edited by: Le Duy Tai
+Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | Term / question | Definition / owner / status |
 |---|---|
@@ -163,6 +166,6 @@ Performed by: Le Duy Tai  | Edited by: Le Duy Tai
 | Account activation and email verification | Confirmed: every successfully registered account is active immediately; there is no email verification or Manager approval. |
 | Additional registration fields | Email, Password, and initial Role are required. No additional registration fields are included in this use case. |
 | Post-registration navigation | Confirmed: the system automatically redirects the user to Login after successful registration. |
-| Team assignment | How a newly registered Counselor is assigned to a team is not specified. |
+| Team assignment | A newly registered Counselor has no team; an authorized Manager assigns membership through F01/UC-005. |
 | Registration restrictions | Confirmed: registration is open to everyone without an organization or email-domain restriction. |
-| Functional requirement ID | Assign an FR-ID when the PA3 Vision Document is updated. |
+| Functional requirement ID | FR-018 in the PA3 Vision Document. |
