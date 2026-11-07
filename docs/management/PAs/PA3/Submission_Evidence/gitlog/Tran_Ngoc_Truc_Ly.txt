@@ -1,0 +1,140 @@
+Git commit history — Tran Ngoc Truc Ly
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author identities included: 1
+  - unknown <24120376@student.hcmus.edu.vn>
+Attributed commits: 7
+
+commit a1b0f7f72091d9f50dbdeb46b64b2ae3807f2ddd
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-11-07T15:54:14+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-11-07T15:54:14+07:00
+
+    Khai báo ai của Ly
+
+ docs/management/PAs/PA3/F_Reports/AI_Usage_Report.md | 3 +++
+ 1 file changed, 3 insertions(+)
+
+
+commit 9d4ec97b8bc2e90ffed581457a034889102f68e5
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-11-06T14:50:55+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-11-06T14:50:55+07:00
+
+    hoàn thiện F08 và F09
+
+ .../Assets/F08/UC-001/UI-01.png                    | Bin 0 -> 80766 bytes
+ .../Assets/F08/UC-001/UI-01.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-02.png                    | Bin 0 -> 75709 bytes
+ .../Assets/F08/UC-001/UI-02.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-03.png                    | Bin 0 -> 87002 bytes
+ .../Assets/F08/UC-001/UI-03.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-04.png                    | Bin 0 -> 99366 bytes
+ .../Assets/F08/UC-001/UI-04.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-05.png                    | Bin 0 -> 72097 bytes
+ .../Assets/F08/UC-001/UI-05.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-06.png                    | Bin 0 -> 72867 bytes
+ .../Assets/F08/UC-001/UI-06.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-07.png                    | Bin 0 -> 76213 bytes
+ .../Assets/F08/UC-001/UI-07.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-08.png                    | Bin 0 -> 107561 bytes
+ .../Assets/F08/UC-001/UI-08.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-09.png                    | Bin 0 -> 105435 bytes
+ .../Assets/F08/UC-001/UI-09.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-10.png                    | Bin 0 -> 72243 bytes
+ .../Assets/F08/UC-001/UI-10.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-11.png                    | Bin 0 -> 97173 bytes
+ .../Assets/F08/UC-001/UI-11.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-12.png                    | Bin 0 -> 44652 bytes
+ .../Assets/F08/UC-001/UI-12.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-13.png                    | Bin 0 -> 98542 bytes
+ .../Assets/F08/UC-001/UI-13.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-14.png                    | Bin 0 -> 98590 bytes
+ .../Assets/F08/UC-001/UI-14.svg                    |   1 +
+ .../Assets/F08/UC-001/UI-15.png                    | Bin 0 -> 48575 bytes
+ .../Assets/F08/UC-001/UI-15.svg                    |   1 +
+ .../Assets/F08/UC-001/index.html                   |   1 +
+ .../Assets/F09/UC-002/UI-01.png                    | Bin 0 -> 37587 bytes
+ .../Assets/F09/UC-002/UI-01.svg                    |   1 +
+ .../Assets/F09/UC-002/UI-02.png                    | Bin 0 -> 51281 bytes
+ .../Assets/F09/UC-002/UI-02.svg                    |   1 +
+ .../Assets/F09/UC-002/UI-03.png                    | Bin 0 -> 53925 bytes
+ .../Assets/F09/UC-002/UI-03.svg                    |   1 +
+ .../Assets/F09/UC-002/UI-04.png                    | Bin 0 -> 58972 bytes
+ .../Assets/F09/UC-002/UI-04.svg                    |   1 +
+ .../Assets/F09/UC-002/UI-05.png                    | Bin 0 -> 49877 bytes
+ .../Assets/F09/UC-002/UI-05.svg                    |   1 +
+ .../Assets/F09/UC-002/UI-06.png                    | Bin 0 -> 48436 bytes
+ .../Assets/F09/UC-002/UI-06.svg                    |   1 +
+ .../Assets/F09/UC-002/UI-07.png                    | Bin 0 -> 90071 bytes
+ .../Assets/F09/UC-002/UI-07.svg                    |   1 +
+ .../Assets/F09/UC-002/UI-08.png                    | Bin 0 -> 58611 bytes
+ .../Assets/F09/UC-002/UI-08.svg                    |   1 +
+ .../Assets/F09/UC-002/index.html                   |   1 +
+ .../F08/UC-001_Admissions_Dashboard.md             | 305 +++++++++++++++++++++
+ .../F09/UC-002_Generate_AI_Draft.md                | 238 ++++++++++++++++
+ 50 files changed, 568 insertions(+)
+
+
+commit d7cfd29040ac10f6d3732859fdc8cb99c3fa6933
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-10-24T14:53:26+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-10-24T14:53:26+07:00
+
+    doc: add AI usage documentation to 04-AI-Usage
+
+ docs/management/PAs/PA2/04-AI-Usage-Report.md |  29 +++++++++++++-------------
+ tran_ngoc_truc_ly.txt                         | Bin 0 -> 82434 bytes
+ 2 files changed, 14 insertions(+), 15 deletions(-)
+
+
+commit 3225c35e9d35cd6e7a39192a3508a3ecddb073b3
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-10-23T11:54:02+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-10-23T11:54:02+07:00
+
+    hoàn thành 1.2
+
+ docs/management/PAs/PA2/02-Vision-Document.md | 13 +++++++------
+ 1 file changed, 7 insertions(+), 6 deletions(-)
+
+
+commit d3f1863a9ab3918d2addb95a463103ef9b7e1f72
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-10-23T02:12:22+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-10-23T02:12:22+07:00
+
+    fe1: Hoan thanh phan 1.1, 2, 3.1-3.4 trong file 02-vision (pa2)
+
+ docs/management/PAs/PA2/02-Vision-Document.md | 69 +++++++++++++++++++--------
+ 1 file changed, 48 insertions(+), 21 deletions(-)
+
+
+commit 246a1e12c61439b0881c9b1de38eba137aaec109
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-10-11T09:05:56+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-10-11T09:05:56+07:00
+
+    Update PA1 scope and AI usage evidence
+
+ docs/management/PA1_report.md           |  12 +++++-------
+ docs/management/images/codex_trucly.png | Bin 0 -> 97683 bytes
+ 2 files changed, 5 insertions(+), 7 deletions(-)
+
+
+commit cbdccc15d19851c3f7d8069c235f7826e6038664
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-10-09T09:58:00+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-10-09T09:58:00+07:00
+
+    only test for demo Github
+
+ docs/backend/test.md | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
