@@ -230,70 +230,70 @@ These screens refine the specification; they are design prototypes, not executio
 ### A1 Incomplete or Missing Intake Data
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-01.png)
 
 ![A1 Incomplete or Missing Intake Data](../Prototypes/F05/UC-002/UI-ALT-01.png)
 
 ### A2 Invalid Date Constraints
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-02.png)
 
 ![A2 Invalid Date Constraints](../Prototypes/F05/UC-002/UI-ALT-02.png)
 
 ### A3 Associated Course Inactive or Not Found
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-03.png)
 
 ![A3 Associated Course Inactive or Not Found](../Prototypes/F05/UC-002/UI-ALT-03.png)
 
 ### A4 Unauthorized Modification Attempt
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-04.png)
 
 ![A4 Unauthorized Modification Attempt](../Prototypes/F05/UC-002/UI-ALT-04.png)
 
 ### A5 Redirection of Counselor Search to UC-003
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-05.png)
 
 ![A5 Redirection of Counselor Search to UC-003](../Prototypes/F05/UC-002/UI-ALT-05.png)
 
 ### A6 Capacity Ceiling Violation During Modification (DEC-06)
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-06.png)
 
 ![A6 Capacity Ceiling Violation During Modification (DEC-06)](../Prototypes/F05/UC-002/UI-ALT-06.png)
 
 ### A7 Concurrent Modification Conflict
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-07.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-07.png)
 
 ![A7 Concurrent Modification Conflict](../Prototypes/F05/UC-002/UI-ALT-07.png)
 
 ### A8 Intake or audit save fails
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-08.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-08.png)
 
 ![A8 Intake or audit save fails](../Prototypes/F05/UC-002/UI-ALT-08.png)
 
 ### A9 Manager cancels intake editing
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-ALT-09.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-ALT-09.png)
 
 ![A9 Manager cancels intake editing](../Prototypes/F05/UC-002/UI-ALT-09.png)
 
 ### Basic flow Intake configuration form
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-002/UI-BASIC-01.svg)
+[PNG Prototype](../Prototypes/F05/UC-002/UI-BASIC-01.png)
 
 ![Basic flow Intake configuration form](../Prototypes/F05/UC-002/UI-BASIC-01.png)
 

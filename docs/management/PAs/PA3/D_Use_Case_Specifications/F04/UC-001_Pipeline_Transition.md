@@ -205,56 +205,56 @@ These screens refine the specification; they are design prototypes, not executio
 ### A1 Invalid or Non-Permitted Transition
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-01.png)
 
 ![A1 Invalid or Non-Permitted Transition](../Prototypes/F04/UC-001/UI-ALT-01.png)
 
 ### A2 Moving a Lead to Lost Stage
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-02.png)
 
 ![A2 Moving a Lead to Lost Stage](../Prototypes/F04/UC-001/UI-ALT-02.png)
 
 ### A3 Reopening a Lost Lead (Admissions Manager Only)
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-03.png)
 
 ![A3 Reopening a Lost Lead (Admissions Manager Only)](../Prototypes/F04/UC-001/UI-ALT-03.png)
 
 ### A4 Moving a Lead to Enrolled Stage
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-04.png)
 
 ![A4 Moving a Lead to Enrolled Stage](../Prototypes/F04/UC-001/UI-ALT-04.png)
 
 ### A5 Attempted Transition from Terminal Enrolled Stage
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-05.png)
 
 ![A5 Attempted Transition from Terminal Enrolled Stage](../Prototypes/F04/UC-001/UI-ALT-05.png)
 
 ### A6 Concurrent stage update
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-06.png)
 
 ![A6 Concurrent stage update](../Prototypes/F04/UC-001/UI-ALT-06.png)
 
 ### A7 Stage history audit or save failure
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-07.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-07.png)
 
 ![A7 Stage history audit or save failure](../Prototypes/F04/UC-001/UI-ALT-07.png)
 
 ### A8 Session scope or record no longer valid
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-001/UI-ALT-08.svg)
+[PNG Prototype](../Prototypes/F04/UC-001/UI-ALT-08.png)
 
 ![A8 Session scope or record no longer valid](../Prototypes/F04/UC-001/UI-ALT-08.png)
 

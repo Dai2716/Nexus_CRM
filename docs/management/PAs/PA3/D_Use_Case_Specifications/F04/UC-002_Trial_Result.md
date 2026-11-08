@@ -221,70 +221,70 @@ These screens refine the specification; they are design prototypes, not executio
 ### A1 Required Information Is Missing
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-01.png)
 
 ![A1 Required Information Is Missing](../Prototypes/F04/UC-002/UI-ALT-01.png)
 
 ### A2 Invalid Format or Out-of-Range Score
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-02.png)
 
 ![A2 Invalid Format or Out-of-Range Score](../Prototypes/F04/UC-002/UI-ALT-02.png)
 
 ### A3 Appointment Record Not Found
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-03.png)
 
 ![A3 Appointment Record Not Found](../Prototypes/F04/UC-002/UI-ALT-03.png)
 
 ### A4 Appointment Ineligible for Result Recording (DEC-09)
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-04.png)
 
 ![A4 Appointment Ineligible for Result Recording (DEC-09)](../Prototypes/F04/UC-002/UI-ALT-04.png)
 
 ### A5 Unauthorized Data Access
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-05.png)
 
 ![A5 Unauthorized Data Access](../Prototypes/F04/UC-002/UI-ALT-05.png)
 
 ### A6 Concurrent Modification Conflict
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-06.png)
 
 ![A6 Concurrent Modification Conflict](../Prototypes/F04/UC-002/UI-ALT-06.png)
 
 ### A7 Database Transaction Failure
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-07.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-07.png)
 
 ![A7 Database Transaction Failure](../Prototypes/F04/UC-002/UI-ALT-07.png)
 
 ### A8 Save or audit failure
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-08.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-08.png)
 
 ![A8 Save or audit failure](../Prototypes/F04/UC-002/UI-ALT-08.png)
 
 ### A9 User cancels result entry
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-ALT-09.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-ALT-09.png)
 
 ![A9 User cancels result entry](../Prototypes/F04/UC-002/UI-ALT-09.png)
 
 ### Basic flow Record placement or trial results
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F04/UC-002/UI-BASIC-01.svg)
+[PNG Prototype](../Prototypes/F04/UC-002/UI-BASIC-01.png)
 
 ![Basic flow Record placement or trial results](../Prototypes/F04/UC-002/UI-BASIC-01.png)
 

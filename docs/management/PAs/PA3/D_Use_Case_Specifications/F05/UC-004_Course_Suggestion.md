@@ -197,42 +197,42 @@ These screens refine the specification; they are design prototypes, not executio
 ### A1 Lead Has Insufficient Learning Profile Data
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-004/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F05/UC-004/UI-ALT-01.png)
 
 ![A1 Lead Has Insufficient Learning Profile Data](../Prototypes/F05/UC-004/UI-ALT-01.png)
 
 ### A2 No Courses Match Configured Rules
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-004/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F05/UC-004/UI-ALT-02.png)
 
 ![A2 No Courses Match Configured Rules](../Prototypes/F05/UC-004/UI-ALT-02.png)
 
 ### A3 Suggested Course Has No Available Seats
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-004/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F05/UC-004/UI-ALT-03.png)
 
 ![A3 Suggested Course Has No Available Seats](../Prototypes/F05/UC-004/UI-ALT-03.png)
 
 ### A4 Missing or Incomplete Course Catalog Attributes
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-004/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F05/UC-004/UI-ALT-04.png)
 
 ![A4 Missing or Incomplete Course Catalog Attributes](../Prototypes/F05/UC-004/UI-ALT-04.png)
 
 ### A5 Unauthorized Data Access
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-004/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F05/UC-004/UI-ALT-05.png)
 
 ![A5 Unauthorized Data Access](../Prototypes/F05/UC-004/UI-ALT-05.png)
 
 ### A6 Data Retrieval Error
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-004/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F05/UC-004/UI-ALT-06.png)
 
 ![A6 Data Retrieval Error](../Prototypes/F05/UC-004/UI-ALT-06.png)
 

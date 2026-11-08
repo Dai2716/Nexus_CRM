@@ -127,31 +127,31 @@ The screens below illustrate the system interface corresponding to the alternati
 
 ### 6.1 Overlapping appointment (409 Conflict)
 
-[Editable SVG](../Prototypes/F06/UC-003/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F06/UC-003/UI-ALT-01.png)
 
 ![6.1 Overlapping appointment (409 Conflict)](../Prototypes/F06/UC-003/UI-ALT-01.png)
 
 ### 6.2 Invalid start and end interval
 
-[Editable SVG](../Prototypes/F06/UC-003/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F06/UC-003/UI-ALT-02.png)
 
 ![6.2 Invalid start and end interval](../Prototypes/F06/UC-003/UI-ALT-02.png)
 
 ### 6.3 Session scope or Lead no longer valid
 
-[Editable SVG](../Prototypes/F06/UC-003/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F06/UC-003/UI-ALT-03.png)
 
 ![6.3 Session scope or Lead no longer valid](../Prototypes/F06/UC-003/UI-ALT-03.png)
 
 ### 6.4 Appointment reminder or audit save fails
 
-[Editable SVG](../Prototypes/F06/UC-003/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F06/UC-003/UI-ALT-04.png)
 
 ![6.4 Appointment reminder or audit save fails](../Prototypes/F06/UC-003/UI-ALT-04.png)
 
 ### 6.5 User cancels scheduling
 
-[Editable SVG](../Prototypes/F06/UC-003/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F06/UC-003/UI-ALT-05.png)
 
 ![6.5 User cancels scheduling](../Prototypes/F06/UC-003/UI-ALT-05.png)
 

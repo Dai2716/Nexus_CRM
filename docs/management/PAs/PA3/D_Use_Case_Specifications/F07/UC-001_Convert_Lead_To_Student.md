@@ -139,43 +139,43 @@ The screens below illustrate the system interface corresponding to the alternati
 
 ### 6.1 Invalid student or guardian phone number
 
-[Editable SVG](../Prototypes/F07/UC-001/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F07/UC-001/UI-ALT-01.png)
 
 ![6.1 Invalid student or guardian phone number](../Prototypes/F07/UC-001/UI-ALT-01.png)
 
 ### 6.2 Shared guardian profile warning
 
-[Editable SVG](../Prototypes/F07/UC-001/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F07/UC-001/UI-ALT-02.png)
 
 ![6.2 Shared guardian profile warning](../Prototypes/F07/UC-001/UI-ALT-02.png)
 
 ### 6.3 Missing required student or guardian information
 
-[Editable SVG](../Prototypes/F07/UC-001/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F07/UC-001/UI-ALT-03.png)
 
 ![6.3 Missing required student or guardian information](../Prototypes/F07/UC-001/UI-ALT-03.png)
 
 ### 6.4 Lead already converted or changed concurrently
 
-[Editable SVG](../Prototypes/F07/UC-001/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F07/UC-001/UI-ALT-04.png)
 
 ![6.4 Lead already converted or changed concurrently](../Prototypes/F07/UC-001/UI-ALT-04.png)
 
 ### 6.5 Session expired or Lead outside writable scope
 
-[Editable SVG](../Prototypes/F07/UC-001/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F07/UC-001/UI-ALT-05.png)
 
 ![6.5 Session expired or Lead outside writable scope](../Prototypes/F07/UC-001/UI-ALT-05.png)
 
 ### 6.6 Student guardian link or audit save fails
 
-[Editable SVG](../Prototypes/F07/UC-001/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F07/UC-001/UI-ALT-06.png)
 
 ![6.6 Student guardian link or audit save fails](../Prototypes/F07/UC-001/UI-ALT-06.png)
 
 ### 6.7 User cancels conversion
 
-[Editable SVG](../Prototypes/F07/UC-001/UI-ALT-07.svg)
+[PNG Prototype](../Prototypes/F07/UC-001/UI-ALT-07.png)
 
 ![6.7 User cancels conversion](../Prototypes/F07/UC-001/UI-ALT-07.png)
 

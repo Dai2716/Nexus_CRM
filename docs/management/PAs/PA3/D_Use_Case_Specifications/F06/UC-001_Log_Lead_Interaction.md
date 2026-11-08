@@ -123,31 +123,31 @@ The screens below illustrate the system interface corresponding to the alternati
 
 ### 6.1 Empty or invalid note content
 
-[Editable SVG](../Prototypes/F06/UC-001/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F06/UC-001/UI-ALT-01.png)
 
 ![6.1 Empty or invalid note content](../Prototypes/F06/UC-001/UI-ALT-01.png)
 
 ### 6.2 Action outside the user’s authorized scope (403 Forbidden)
 
-[Editable SVG](../Prototypes/F06/UC-001/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F06/UC-001/UI-ALT-02.png)
 
 ![6.2 Action outside the user’s authorized scope (403 Forbidden)](../Prototypes/F06/UC-001/UI-ALT-02.png)
 
 ### 6.3 Session expired or Lead unavailable
 
-[Editable SVG](../Prototypes/F06/UC-001/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F06/UC-001/UI-ALT-03.png)
 
 ![6.3 Session expired or Lead unavailable](../Prototypes/F06/UC-001/UI-ALT-03.png)
 
 ### 6.4 Interaction or audit save fails
 
-[Editable SVG](../Prototypes/F06/UC-001/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F06/UC-001/UI-ALT-04.png)
 
 ![6.4 Interaction or audit save fails](../Prototypes/F06/UC-001/UI-ALT-04.png)
 
 ### 6.5 User cancels note entry
 
-[Editable SVG](../Prototypes/F06/UC-001/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F06/UC-001/UI-ALT-05.png)
 
 ![6.5 User cancels note entry](../Prototypes/F06/UC-001/UI-ALT-05.png)
 

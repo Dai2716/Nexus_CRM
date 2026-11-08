@@ -133,31 +133,31 @@ The screens below illustrate the system interface corresponding to the alternati
 
 ### 6.1 Class intake has reached capacity
 
-[Editable SVG](../Prototypes/F07/UC-002/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F07/UC-002/UI-ALT-01.png)
 
 ![6.1 Class intake has reached capacity](../Prototypes/F07/UC-002/UI-ALT-01.png)
 
 ### 6.2 Student already has an active registration in this intake (409 Conflict)
 
-[Editable SVG](../Prototypes/F07/UC-002/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F07/UC-002/UI-ALT-02.png)
 
 ![6.2 Student already has an active registration in this intake (409 Conflict)](../Prototypes/F07/UC-002/UI-ALT-02.png)
 
 ### 6.3 Lead student or intake no longer eligible
 
-[Editable SVG](../Prototypes/F07/UC-002/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F07/UC-002/UI-ALT-03.png)
 
 ![6.3 Lead student or intake no longer eligible](../Prototypes/F07/UC-002/UI-ALT-03.png)
 
 ### 6.4 Enrollment history or audit write fails
 
-[Editable SVG](../Prototypes/F07/UC-002/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F07/UC-002/UI-ALT-04.png)
 
 ![6.4 Enrollment history or audit write fails](../Prototypes/F07/UC-002/UI-ALT-04.png)
 
 ### 6.5 User cancels intake selection
 
-[Editable SVG](../Prototypes/F07/UC-002/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F07/UC-002/UI-ALT-05.png)
 
 ![6.5 User cancels intake selection](../Prototypes/F07/UC-002/UI-ALT-05.png)
 

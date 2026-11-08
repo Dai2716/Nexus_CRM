@@ -133,43 +133,43 @@ The screens below illustrate the system interface corresponding to the alternati
 
 ### 6.1 Cancellation reason is empty
 
-[Editable SVG](../Prototypes/F07/UC-003/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F07/UC-003/UI-ALT-01.png)
 
 ![6.1 Cancellation reason is empty](../Prototypes/F07/UC-003/UI-ALT-01.png)
 
 ### 6.2 A regular Counselor attempts to cancel a registration (403 Forbidden)
 
-[Editable SVG](../Prototypes/F07/UC-003/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F07/UC-003/UI-ALT-02.png)
 
 ![6.2 A regular Counselor attempts to cancel a registration (403 Forbidden)](../Prototypes/F07/UC-003/UI-ALT-02.png)
 
 ### 6.3 Registration already cancelled or changed concurrently
 
-[Editable SVG](../Prototypes/F07/UC-003/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F07/UC-003/UI-ALT-03.png)
 
 ![6.3 Registration already cancelled or changed concurrently](../Prototypes/F07/UC-003/UI-ALT-03.png)
 
 ### 6.4 Manager outside scope or session expired
 
-[Editable SVG](../Prototypes/F07/UC-003/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F07/UC-003/UI-ALT-04.png)
 
 ![6.4 Manager outside scope or session expired](../Prototypes/F07/UC-003/UI-ALT-04.png)
 
 ### 6.5 Cancellation or audit save fails
 
-[Editable SVG](../Prototypes/F07/UC-003/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F07/UC-003/UI-ALT-05.png)
 
 ![6.5 Cancellation or audit save fails](../Prototypes/F07/UC-003/UI-ALT-05.png)
 
 ### 6.6 Manager keeps the registration
 
-[Editable SVG](../Prototypes/F07/UC-003/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F07/UC-003/UI-ALT-06.png)
 
 ![6.6 Manager keeps the registration](../Prototypes/F07/UC-003/UI-ALT-06.png)
 
 ### Basic flow Registration cancellation confirmed
 
-[Editable SVG](../Prototypes/F07/UC-003/UI-BASIC-01.svg)
+[PNG Prototype](../Prototypes/F07/UC-003/UI-BASIC-01.png)
 
 ![Basic flow Registration cancellation confirmed](../Prototypes/F07/UC-003/UI-BASIC-01.png)
 

@@ -192,35 +192,35 @@ These screens refine the specification; they are design prototypes, not executio
 ### A1 Empty Filter Query (Default Listing)
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-003/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F05/UC-003/UI-ALT-01.png)
 
 ![A1 Empty Filter Query (Default Listing)](../Prototypes/F05/UC-003/UI-ALT-01.png)
 
 ### A2 No Courses Match Criteria
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-003/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F05/UC-003/UI-ALT-02.png)
 
 ![A2 No Courses Match Criteria](../Prototypes/F05/UC-003/UI-ALT-02.png)
 
 ### A3 Course Has No Upcoming Intakes
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-003/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F05/UC-003/UI-ALT-03.png)
 
 ![A3 Course Has No Upcoming Intakes](../Prototypes/F05/UC-003/UI-ALT-03.png)
 
 ### A4 Selected Intake Is Full (Zero Remaining Seats)
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-003/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F05/UC-003/UI-ALT-04.png)
 
 ![A4 Selected Intake Is Full (Zero Remaining Seats)](../Prototypes/F05/UC-003/UI-ALT-04.png)
 
 ### A5 Server or Network Retrieval Error
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-003/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F05/UC-003/UI-ALT-05.png)
 
 ![A5 Server or Network Retrieval Error](../Prototypes/F05/UC-003/UI-ALT-05.png)
 

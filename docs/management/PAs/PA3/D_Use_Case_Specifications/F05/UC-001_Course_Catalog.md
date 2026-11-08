@@ -186,56 +186,56 @@ These screens refine the specification; they are design prototypes, not executio
 ### A1 Validation Failure (Invalid or Missing Data)
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-ALT-01.png)
 
 ![A1 Validation Failure (Invalid or Missing Data)](../Prototypes/F05/UC-001/UI-ALT-01.png)
 
 ### A2 Unauthorized Catalog Modification Attempt
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-ALT-02.png)
 
 ![A2 Unauthorized Catalog Modification Attempt](../Prototypes/F05/UC-001/UI-ALT-02.png)
 
 ### A3 Redirection of Counselor Search to UC-003
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-ALT-03.png)
 
 ![A3 Redirection of Counselor Search to UC-003](../Prototypes/F05/UC-001/UI-ALT-03.png)
 
 ### A4 Deactivating / Hiding a Course with Active Intakes
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-ALT-04.png)
 
 ![A4 Deactivating / Hiding a Course with Active Intakes](../Prototypes/F05/UC-001/UI-ALT-04.png)
 
 ### A5 Concurrent catalog change
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-ALT-05.png)
 
 ![A5 Concurrent catalog change](../Prototypes/F05/UC-001/UI-ALT-05.png)
 
 ### A6 Catalog or audit save fails
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-ALT-06.png)
 
 ![A6 Catalog or audit save fails](../Prototypes/F05/UC-001/UI-ALT-06.png)
 
 ### A7 Manager cancels course editing
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-ALT-07.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-ALT-07.png)
 
 ![A7 Manager cancels course editing](../Prototypes/F05/UC-001/UI-ALT-07.png)
 
 ### Basic flow Course definition form
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-[Editable SVG](../Prototypes/F05/UC-001/UI-BASIC-01.svg)
+[PNG Prototype](../Prototypes/F05/UC-001/UI-BASIC-01.png)
 
 ![Basic flow Course definition form](../Prototypes/F05/UC-001/UI-BASIC-01.png)
 

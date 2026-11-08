@@ -142,43 +142,43 @@ The screens below illustrate the system interface corresponding to the alternati
 
 ### 6.1 Handle and reschedule an overdue task
 
-[Editable SVG](../Prototypes/F06/UC-002/UI-ALT-01.svg)
+[PNG Prototype](../Prototypes/F06/UC-002/UI-ALT-01.png)
 
 ![6.1 Handle and reschedule an overdue task](../Prototypes/F06/UC-002/UI-ALT-01.png)
 
 ### 6.2 Closed, cancelled, or completed task past its deadline
 
-[Editable SVG](../Prototypes/F06/UC-002/UI-ALT-02.svg)
+[PNG Prototype](../Prototypes/F06/UC-002/UI-ALT-02.png)
 
 ![6.2 Closed, cancelled, or completed task past its deadline](../Prototypes/F06/UC-002/UI-ALT-02.png)
 
 ### 6.3 Invalid deadline in the past
 
-[Editable SVG](../Prototypes/F06/UC-002/UI-ALT-03.svg)
+[PNG Prototype](../Prototypes/F06/UC-002/UI-ALT-03.png)
 
 ![6.3 Invalid deadline in the past](../Prototypes/F06/UC-002/UI-ALT-03.png)
 
 ### 6.4 Missing task title or invalid priority
 
-[Editable SVG](../Prototypes/F06/UC-002/UI-ALT-04.svg)
+[PNG Prototype](../Prototypes/F06/UC-002/UI-ALT-04.png)
 
 ![6.4 Missing task title or invalid priority](../Prototypes/F06/UC-002/UI-ALT-04.png)
 
 ### 6.5 Session scope or task changed
 
-[Editable SVG](../Prototypes/F06/UC-002/UI-ALT-05.svg)
+[PNG Prototype](../Prototypes/F06/UC-002/UI-ALT-05.png)
 
 ![6.5 Session scope or task changed](../Prototypes/F06/UC-002/UI-ALT-05.png)
 
 ### 6.6 Task timeline or audit save fails
 
-[Editable SVG](../Prototypes/F06/UC-002/UI-ALT-06.svg)
+[PNG Prototype](../Prototypes/F06/UC-002/UI-ALT-06.png)
 
 ![6.6 Task timeline or audit save fails](../Prototypes/F06/UC-002/UI-ALT-06.png)
 
 ### 6.7 User cancels task changes
 
-[Editable SVG](../Prototypes/F06/UC-002/UI-ALT-07.svg)
+[PNG Prototype](../Prototypes/F06/UC-002/UI-ALT-07.png)
 
 ![6.7 User cancels task changes](../Prototypes/F06/UC-002/UI-ALT-07.png)
 
