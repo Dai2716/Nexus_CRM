@@ -356,6 +356,171 @@ function LeadRegistrationDialog({ lead, onClose, onComplete }) {
   );
 }
 
+function CreateTaskDialog({ lead, onClose, onComplete }) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState('medium');
+  const [dueAt, setDueAt] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      await api.post('/tasks', {
+        leadId: lead.id,
+        title: title.trim(),
+        description: description.trim() || null,
+        priority,
+        dueAt: new Date(dueAt).toISOString(),
+      });
+      onComplete();
+      onClose();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to create follow-up task');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="dialog-backdrop">
+      <section className="card" role="dialog" aria-modal="true" style={{ maxWidth: '500px', width: '100%' }}>
+        <div className="page-heading">
+          <h2>Create Follow-up Task</h2>
+          <button type="button" className="button-secondary" onClick={onClose}>Close</button>
+        </div>
+        <form onSubmit={submit}>
+          <label className="field">Task Title
+            <input type="text" required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Call student for test schedule" />
+          </label>
+          <label className="field">Priority
+            <select value={priority} onChange={(e) => setPriority(e.target.value)}>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+          <label className="field">Due Date & Time
+            <input type="datetime-local" required value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+          </label>
+          <label className="field">Instructions / Description (optional)
+            <textarea value={description} maxLength={2000} onChange={(e) => setDescription(e.target.value)} placeholder="Specific points to cover..." />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="form-actions">
+            <button type="submit" disabled={saving || !title.trim() || !dueAt}>
+              {saving ? 'Creating…' : 'Save Task'}
+            </button>
+            <button type="button" className="button-secondary" onClick={onClose}>Cancel</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function RescheduleTaskDialog({ task, onClose, onComplete }) {
+  const [dueAt, setDueAt] = useState('');
+  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      await api.patch(`/tasks/${task.id}/reschedule`, {
+        dueAt: new Date(dueAt).toISOString(),
+        reason: reason.trim() || null,
+      });
+      onComplete();
+      onClose();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to reschedule task');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="dialog-backdrop">
+      <section className="card" role="dialog" aria-modal="true" style={{ maxWidth: '500px', width: '100%' }}>
+        <div className="page-heading">
+          <h2>Reschedule Task</h2>
+          <button type="button" className="button-secondary" onClick={onClose}>Close</button>
+        </div>
+        <p><strong>{task.title}</strong></p>
+        <form onSubmit={submit}>
+          <label className="field">New Due Date & Time
+            <input type="datetime-local" required value={dueAt} onChange={(e) => setDueAt(e.target.value)} />
+          </label>
+          <label className="field">Reason for Rescheduling
+            <textarea value={reason} maxLength={1000} onChange={(e) => setReason(e.target.value)} placeholder="Reason for extending deadline..." />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="form-actions">
+            <button type="submit" disabled={saving || !dueAt}>
+              {saving ? 'Saving…' : 'Confirm Reschedule'}
+            </button>
+            <button type="button" className="button-secondary" onClick={onClose}>Cancel</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function CompleteTaskDialog({ task, onClose, onComplete }) {
+  const [outcome, setOutcome] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    try {
+      await api.patch(`/tasks/${task.id}/complete`, {
+        outcome: outcome.trim() || null,
+      });
+      onComplete();
+      onClose();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Unable to complete task');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="dialog-backdrop">
+      <section className="card" role="dialog" aria-modal="true" style={{ maxWidth: '500px', width: '100%' }}>
+        <div className="page-heading">
+          <h2>Complete Task</h2>
+          <button type="button" className="button-secondary" onClick={onClose}>Close</button>
+        </div>
+        <p>Mark <strong>{task.title}</strong> as done?</p>
+        <form onSubmit={submit}>
+          <label className="field">Outcome Notes
+            <textarea value={outcome} maxLength={2000} onChange={(e) => setOutcome(e.target.value)} placeholder="Summary of result or notes..." />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="form-actions">
+            <button type="submit" disabled={saving}>
+              {saving ? 'Completing…' : 'Mark as Done'}
+            </button>
+            <button type="button" className="button-secondary" onClick={onClose}>Cancel</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
 export function LeadDetail() {
   const { id } = useParams();
   const [lead, setLead] = useState(null);
@@ -367,6 +532,14 @@ export function LeadDetail() {
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [tasks, setTasks] = useState([]);
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [rescheduleTask, setRescheduleTask] = useState(null);
+  const [completeTaskItem, setCompleteTaskItem] = useState(null);
+
+  const loadTasks = useCallback(() => {
+    api.get(`/tasks?leadId=${id}`).then((response) => setTasks(response.data?.data || [])).catch(() => {});
+  }, [id]);
 
   const loadLead = useCallback(() => {
     let active = true;
@@ -377,7 +550,11 @@ export function LeadDetail() {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [id]);
-  useEffect(() => loadLead(), [loadLead]);
+
+  useEffect(() => {
+    loadLead();
+    loadTasks();
+  }, [loadLead, loadTasks]);
 
   const changeStage = async (event) => {
     event.preventDefault();
@@ -453,6 +630,80 @@ export function LeadDetail() {
           <dt>Counselor</dt><dd>{lead.owner_name || '—'}</dd><dt>Team</dt><dd>{lead.owner_team_name || '—'}</dd>
         </dl></section>
       </div>
+      <section>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3>Follow-up Tasks</h3>
+          {!lead.archived_at && lead.owner_id && (
+            <button type="button" className="button-secondary" onClick={() => setTaskModalOpen(true)}>
+              + Add Follow-up Task
+            </button>
+          )}
+        </div>
+        {tasks.length ? (
+          <ul className="history-list" style={{ listStyle: 'none', paddingLeft: 0 }}>
+            {tasks.map((t) => (
+              <li
+                key={t.id}
+                style={{
+                  borderLeft: t.is_overdue ? '4px solid #ef4444' : t.status === 'done' ? '4px solid #10b981' : '4px solid #3b82f6',
+                  padding: '8px 12px',
+                  marginBottom: '8px',
+                  backgroundColor: t.is_overdue ? '#fef2f2' : 'var(--bg-card, #fff)',
+                  borderRadius: '4px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                  <strong>{t.title}</strong>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <span className={`badge badge-${t.priority}`} style={{ textTransform: 'capitalize' }}>
+                      {t.priority}
+                    </span>
+                    {t.is_overdue && (
+                      <span style={{ color: '#ef4444', fontWeight: 'bold', fontSize: '0.8rem', background: '#fee2e2', padding: '2px 6px', borderRadius: '4px' }}>
+                        OVERDUE
+                      </span>
+                    )}
+                    <span style={{ fontSize: '0.85rem', color: '#6b7280' }}>
+                      Status: {t.status}
+                    </span>
+                  </div>
+                </div>
+                <div style={{ fontSize: '0.85rem', color: '#6b7280', margin: '4px 0' }}>
+                  <span>Due: {date(t.due_at)}</span>
+                  {t.assignee_name && <span> · Assigned to: {t.assignee_name}</span>}
+                </div>
+                {t.description && <p style={{ margin: '4px 0', fontSize: '0.9rem' }}>{t.description}</p>}
+                {t.outcome && (
+                  <p style={{ margin: '4px 0', fontSize: '0.9rem', fontStyle: 'italic', color: '#059669' }}>
+                    Outcome: {t.outcome} (Completed: {date(t.completed_at)})
+                  </p>
+                )}
+                {t.status !== 'done' && t.status !== 'cancelled' && (
+                  <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="button-secondary"
+                      style={{ fontSize: '0.8rem', padding: '2px 8px' }}
+                      onClick={() => setRescheduleTask(t)}
+                    >
+                      Reschedule
+                    </button>
+                    <button
+                      type="button"
+                      style={{ fontSize: '0.8rem', padding: '2px 8px' }}
+                      onClick={() => setCompleteTaskItem(t)}
+                    >
+                      Mark Complete
+                    </button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No follow-up tasks scheduled.</p>
+        )}
+      </section>
       <section><h3>Stage history</h3>{lead.stage_history?.length ? <ol className="history-list">
         {lead.stage_history.map((event) => <li key={event.id}>
           <strong>{event.from_stage || '—'} → {event.to_stage}</strong><span>{date(event.occurred_at)} · {event.actor_name || 'Staff'}</span>
@@ -470,6 +721,30 @@ export function LeadDetail() {
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
+      {taskModalOpen && (
+        <CreateTaskDialog
+          lead={lead}
+          onClose={() => setTaskModalOpen(false)}
+          onComplete={() => {
+            loadTasks();
+            loadLead();
+          }}
+        />
+      )}
+      {rescheduleTask && (
+        <RescheduleTaskDialog
+          task={rescheduleTask}
+          onClose={() => setRescheduleTask(null)}
+          onComplete={() => loadTasks()}
+        />
+      )}
+      {completeTaskItem && (
+        <CompleteTaskDialog
+          task={completeTaskItem}
+          onClose={() => setCompleteTaskItem(null)}
+          onComplete={() => loadTasks()}
+        />
+      )}
     </section>
   );
 }
