@@ -1,4 +1,6 @@
 import { createApp } from '../../src/app.js';
+import { pool } from '../../src/db/pool.js';
+import { assertTestDatabase } from './guard.js';
 
 export const cookieHeaders = { Origin: 'http://localhost:5173', 'X-CSRF-Protection': '1' };
 
@@ -19,6 +21,9 @@ export async function requestApp() {
 }
 
 export async function loginFixture(http, fixture, role = 'counselorA') {
+  // Fixture logins share the loopback IP across files; clear the per-IP login limiter (guarded to the isolated test DB).
+  await assertTestDatabase(pool);
+  await pool.query('DELETE FROM auth_login_limits');
   const result = await http.request('/api/auth/login', { method: 'POST', headers: cookieHeaders,
     body: { email: fixture.users[role].email, password: fixture.password } });
   if (result.status !== 200 || !result.data.accessToken) throw new Error('Synthetic fixture login failed');

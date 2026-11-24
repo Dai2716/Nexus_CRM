@@ -13,7 +13,7 @@ import { seedDemo } from '../../src/db/seed-service.js';
 import { assertTestDatabase } from '../helpers/guard.js';
 
 const schemas = []; const directories = [];
-const appliedMigrationIds = ['0001','0002','0003','0004','0005','0006','0007','0008'];
+const appliedMigrationIds = ['0001','0002','0003','0004','0005','0006','0007','0008','0009','0010'];
 const baseline = await readFile(new URL('0001_legacy_baseline.sql', migrationsDirectory), 'utf8');
 async function schema() {
   await assertTestDatabase(pool);
@@ -104,7 +104,9 @@ test('seed repeats without password resets; partial accounts fail; production re
     const before = (await seededPool.query('SELECT email,password_hash FROM users ORDER BY email')).rows;
     assert.equal(await seedDemo(seededPool), false);
     assert.deepEqual((await seededPool.query('SELECT email,password_hash FROM users ORDER BY email')).rows, before);
-    await seededPool.query("DELETE FROM users WHERE email='tvv@demo.vn'");
+    // Seeded users are referenced by leads/appointments/history (composite FKs), so simulate a partial/conflicting
+    // account state by deactivating the core account instead of deleting it.
+    await seededPool.query("UPDATE users SET is_active=false WHERE email='tvv@demo.vn'");
     await assert.rejects(seedDemo(seededPool), /Partial\/conflicting/);
     assert.equal((await seededPool.query('SELECT count(*)::int count FROM organizations')).rows[0].count, 1);
     const child = spawnSync(process.execPath, ['src/db/seed.js'], { env: { ...process.env, NODE_ENV: 'production' }, encoding: 'utf8' });

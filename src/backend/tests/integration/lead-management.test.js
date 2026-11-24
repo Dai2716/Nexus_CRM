@@ -187,7 +187,8 @@ test('UC-LM-01–08 lead flows enforce scope, lifecycle, archive and assignment 
   assert.equal(counselorAssign.status, 403);
   const adminCrossTeam = await http.request(`/api/leads/${bulkOne.id}/assignment`, { method: 'PATCH', token: tokens.admin,
     body: { owner_id: ownerB, expected_version: bulk.data.data[0].version } });
-  assert.equal(adminCrossTeam.status, 200, JSON.stringify(adminCrossTeam.data));
+  // F03/UC-008 is Manager-only; the System Admin role is retired, so Admin cannot assign across teams.
+  assert.equal(adminCrossTeam.status, 403, JSON.stringify(adminCrossTeam.data));
 
   // UC-LM-06: archive retains the record as a duplicate candidate but removes active visibility.
   const counselorArchive = await http.request(`/api/leads/${lead.id}/archive`, { method: 'POST', token: counselor });
@@ -211,7 +212,10 @@ test('UC-LM-01–08 lead flows enforce scope, lifecycle, archive and assignment 
   const toConsulting = await http.request(`/api/leads/${enrolledLead.id}/stage`, { method: 'PATCH', token: counselor,
     body: { stage: 'consulting', expected_version: toContacted.data.version } });
   assert.equal(toConsulting.status, 200);
-  assert.equal((await http.request(`/api/leads/${enrolledLead.id}/convert`, { method: 'POST', token: counselor })).status, 201);
+  assert.equal((await http.request(`/api/leads/${enrolledLead.id}/convert`, { method: 'POST', token: counselor,
+    body: { student: { full_name: 'Synthetic Enrolled Student' } } })).status, 201);
+  // Conversion no longer enrolls the Lead (class registration does), so force the Enrolled state to test the archive guard.
+  await pool.query("UPDATE leads SET status='enrolled' WHERE id=$1", [enrolledLead.id]);
   const enrolledArchive = await http.request(`/api/leads/${enrolledLead.id}/archive`, { method: 'POST', token: manager });
   assert.equal(enrolledArchive.status, 409);
 });

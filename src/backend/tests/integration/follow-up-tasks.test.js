@@ -12,6 +12,17 @@ let secondFixture;
 let http;
 let tokens;
 
+// Thin adapter over the shared helper (`http.request` -> { status, data }) exposing { status, body }.
+const call = async (method, path, token, body) => {
+  const r = await http.request(path, { method, token, ...(body ? { body } : {}) });
+  return { status: r.status, body: r.data };
+};
+const api = {
+  get: (path, token) => call('GET', path, token),
+  post: (path, token, body) => call('POST', path, token, body),
+  patch: (path, token, body) => call('PATCH', path, token, body),
+};
+
 test.before(async () => {
   await assertTestDatabase(pool);
   await runMigrations(pool);
@@ -41,7 +52,7 @@ function phone() {
 }
 
 async function createLead(token, ownerId) {
-  const res = await http.post('/api/leads', token, {
+  const res = await api.post('/api/leads', token, {
     full_name: `Lead ${randomUUID().slice(0, 8)}`,
     phone: phone(),
     email: `${randomUUID()}@example.test`,
@@ -57,7 +68,7 @@ test('F06/UC-002: Create follow-up task with future deadline', async () => {
   const lead = await createLead(tokens.counselorA);
   const futureDate = new Date(Date.now() + 3 * 86400000).toISOString();
 
-  const res = await http.post('/api/tasks', tokens.counselorA, {
+  const res = await api.post('/api/tasks', tokens.counselorA, {
     leadId: lead.id,
     title: 'Call lead to confirm placement test',
     description: 'Check if student needs evening slot',
@@ -77,7 +88,7 @@ test('F06/UC-002: Reject task creation with past deadline', async () => {
   const lead = await createLead(tokens.counselorA);
   const pastDate = new Date(Date.now() - 3600000).toISOString();
 
-  const res = await http.post('/api/tasks', tokens.counselorA, {
+  const res = await api.post('/api/tasks', tokens.counselorA, {
     leadId: lead.id,
     title: 'Invalid past task',
     dueAt: pastDate,
@@ -90,7 +101,7 @@ test('F06/UC-002: Reject task creation with empty title', async () => {
   const lead = await createLead(tokens.counselorA);
   const futureDate = new Date(Date.now() + 86400000).toISOString();
 
-  const res = await http.post('/api/tasks', tokens.counselorA, {
+  const res = await api.post('/api/tasks', tokens.counselorA, {
     leadId: lead.id,
     title: '   ',
     dueAt: futureDate,
@@ -104,7 +115,7 @@ test('F06/UC-002: Dynamic overdue detection and reschedule flow', async () => {
   const futureDate = new Date(Date.now() + 86400000).toISOString();
 
   // Create valid task
-  const createRes = await http.post('/api/tasks', tokens.counselorA, {
+  const createRes = await api.post('/api/tasks', tokens.counselorA, {
     leadId: lead.id,
     title: 'Follow-up for intake discount',
     priority: 'medium',
@@ -120,7 +131,7 @@ test('F06/UC-002: Dynamic overdue detection and reschedule flow', async () => {
   );
 
   // List tasks: verify is_overdue = true
-  const listRes = await http.get(`/api/tasks?leadId=${lead.id}`, tokens.counselorA);
+  const listRes = await api.get(`/api/tasks?leadId=${lead.id}`, tokens.counselorA);
   assert.equal(listRes.status, 200);
   const targetTask = listRes.body.data.find((t) => t.id === taskId);
   assert.ok(targetTask);
@@ -128,7 +139,7 @@ test('F06/UC-002: Dynamic overdue detection and reschedule flow', async () => {
 
   // Reschedule with a new future deadline
   const newFutureDate = new Date(Date.now() + 5 * 86400000).toISOString();
-  const rescheduleRes = await http.patch(`/api/tasks/${taskId}/reschedule`, tokens.counselorA, {
+  const rescheduleRes = await api.patch(`/api/tasks/${taskId}/reschedule`, tokens.counselorA, {
     dueAt: newFutureDate,
     reason: 'Customer requested reschedule',
   });
@@ -140,7 +151,7 @@ test('F06/UC-002: Complete task with outcome note', async () => {
   const lead = await createLead(tokens.counselorA);
   const futureDate = new Date(Date.now() + 86400000).toISOString();
 
-  const createRes = await http.post('/api/tasks', tokens.counselorA, {
+  const createRes = await api.post('/api/tasks', tokens.counselorA, {
     leadId: lead.id,
     title: 'Consultation follow-up',
     priority: 'low',
@@ -149,7 +160,7 @@ test('F06/UC-002: Complete task with outcome note', async () => {
   assert.equal(createRes.status, 201);
   const taskId = createRes.body.id;
 
-  const completeRes = await http.patch(`/api/tasks/${taskId}/complete`, tokens.counselorA, {
+  const completeRes = await api.patch(`/api/tasks/${taskId}/complete`, tokens.counselorA, {
     outcome: 'Student agreed to attend placement test on Saturday.',
   });
   assert.equal(completeRes.status, 200);
@@ -163,7 +174,7 @@ test('F06/UC-002: Scope isolation between counselors', async () => {
   const leadA = await createLead(tokens.counselorA);
   const futureDate = new Date(Date.now() + 86400000).toISOString();
 
-  const taskA = await http.post('/api/tasks', tokens.counselorA, {
+  const taskA = await api.post('/api/tasks', tokens.counselorA, {
     leadId: leadA.id,
     title: 'Private task for Counselor A',
     dueAt: futureDate,
@@ -171,10 +182,10 @@ test('F06/UC-002: Scope isolation between counselors', async () => {
   assert.equal(taskA.status, 201);
 
   // Counselor B attempts to view or update task A
-  const getRes = await http.get(`/api/tasks/${taskA.body.id}`, tokens.counselorB);
+  const getRes = await api.get(`/api/tasks/${taskA.body.id}`, tokens.counselorB);
   assert.equal(getRes.status, 404);
 
-  const completeRes = await http.patch(`/api/tasks/${taskA.body.id}/complete`, tokens.counselorB, {
+  const completeRes = await api.patch(`/api/tasks/${taskA.body.id}/complete`, tokens.counselorB, {
     outcome: 'Unauthorized complete attempt',
   });
   assert.equal(completeRes.status, 404);

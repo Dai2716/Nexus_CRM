@@ -79,7 +79,7 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
     await client.query(
       `INSERT INTO activities (
         org_id, lead_id, user_id, type, subject, content, occurred_at
-      ) VALUES ($1, $2, $3, 'Task', $4, $5, NOW())`,
+      ) VALUES ($1, $2, $3, 'note', $4, $5, NOW())`,
       [
         actor.orgId,
         lead.id,
@@ -90,13 +90,21 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
     );
 
     // 5. Append audit log
-    await appendAudit(client, actor, 'task.create', 'task', task.id, {
-      lead_id: lead.id,
-      assignee_id: assigneeId,
-      due_at: dueAtDate.toISOString(),
-      priority: input.priority,
-      title: input.title,
-    }, { requestId, ip });
+    await appendAudit(client, {
+      orgId: actor.orgId,
+      actorId: actor.id,
+      action: 'task.create',
+      entityType: 'task',
+      entityId: task.id,
+      ip,
+      changes: {
+        lead_id: lead.id,
+        assignee_id: assigneeId,
+        due_at: dueAtDate.toISOString(),
+        priority: input.priority,
+        title: input.title,
+      },
+    });
 
     return {
       ...task,
@@ -186,7 +194,7 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
        FROM tasks t
        LEFT JOIN leads l ON l.id = t.lead_id
        WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
-       FOR UPDATE`,
+       FOR UPDATE OF t`,
       [taskId, actor.orgId, ...scope.params]
     );
 
@@ -210,7 +218,7 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
       await client.query(
         `INSERT INTO activities (
           org_id, lead_id, user_id, type, subject, content, occurred_at
-        ) VALUES ($1, $2, $3, 'Task', $4, $5, NOW())`,
+        ) VALUES ($1, $2, $3, 'note', $4, $5, NOW())`,
         [
           actor.orgId,
           task.lead_id,
@@ -222,11 +230,19 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
     }
 
     // Append audit log
-    await appendAudit(client, actor, 'task.reschedule', 'task', taskId, {
-      old_due_at: oldDueAt,
-      new_due_at: newDueAt.toISOString(),
-      reason: input.reason ?? null,
-    }, { requestId, ip });
+    await appendAudit(client, {
+      orgId: actor.orgId,
+      actorId: actor.id,
+      action: 'task.reschedule',
+      entityType: 'task',
+      entityId: taskId,
+      ip,
+      changes: {
+        old_due_at: oldDueAt,
+        new_due_at: newDueAt.toISOString(),
+        reason: input.reason ?? null,
+      },
+    });
 
     return {
       ...updatedTask,
@@ -246,7 +262,7 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
        FROM tasks t
        LEFT JOIN leads l ON l.id = t.lead_id
        WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
-       FOR UPDATE`,
+       FOR UPDATE OF t`,
       [taskId, actor.orgId, ...scope.params]
     );
 
@@ -269,7 +285,7 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
       await client.query(
         `INSERT INTO activities (
           org_id, lead_id, user_id, type, subject, content, occurred_at
-        ) VALUES ($1, $2, $3, 'Task', $4, $5, NOW())`,
+        ) VALUES ($1, $2, $3, 'note', $4, $5, NOW())`,
         [
           actor.orgId,
           task.lead_id,
@@ -281,10 +297,18 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
     }
 
     // Append audit log
-    await appendAudit(client, actor, 'task.complete', 'task', taskId, {
-      outcome: input.outcome ?? null,
-      completed_at: completedTask.completed_at,
-    }, { requestId, ip });
+    await appendAudit(client, {
+      orgId: actor.orgId,
+      actorId: actor.id,
+      action: 'task.complete',
+      entityType: 'task',
+      entityId: taskId,
+      ip,
+      changes: {
+        outcome: input.outcome ?? null,
+        completed_at: completedTask.completed_at,
+      },
+    });
 
     return {
       ...completedTask,
