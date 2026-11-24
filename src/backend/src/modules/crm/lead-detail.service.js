@@ -6,7 +6,7 @@ export async function getLeadDetail(actor, leadId) {
   return tx(async (client) => {
     const scope = leadReadScopeClause(actor, 'l.owner_id', 3);
     const formerOwnerClause = actor.role === 'counselor'
-      ? `OR EXISTS (SELECT 1 FROM lead_assignment_history h
+      ? ` OR EXISTS (SELECT 1 FROM lead_assignment_history h
           WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${3 + scope.params.length})`
       : '';
     const accessParams = [leadId, actor.orgId, ...scope.params];

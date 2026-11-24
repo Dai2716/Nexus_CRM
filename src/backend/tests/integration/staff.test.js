@@ -11,7 +11,7 @@ import { seedDemo } from '../../src/db/seed-service.js';
 import { assertTestDatabase } from '../helpers/guard.js';
 
 const schemas = [];
-const appliedMigrationIds = ['0001','0002','0003','0004','0005','0006','0007','0008'];
+const appliedMigrationIds = ['0001','0002','0003','0004','0005','0006','0007','0008','0009','0010'];
 const password = 'synthetic-initial-admin-password';
 const hash = await bcrypt.hash(password, 10);
 const values = { ALLOW_ADMIN_BOOTSTRAP: 'true', BOOTSTRAP_ORG_NAME: 'Synthetic Bootstrap',

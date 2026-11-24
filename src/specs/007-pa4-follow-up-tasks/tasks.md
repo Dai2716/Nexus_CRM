@@ -13,4 +13,4 @@
 - [x] **T004 — API Routes & Middleware Integration**: Mount specialized routes on `tasksRouter` in `crm.routes.js`.
 - [x] **T005 — Integration Test Suite**: Write comprehensive tests in `src/backend/tests/integration/follow-up-tasks.test.js`.
 - [x] **T006 — Frontend UI Implementation**: Update `pages.jsx` to render task cards, overdue badges, create modal, and reschedule modal.
-- [ ] **T007 — Local Verification & Demonstration**: Execute test suite on local Docker/Linux environment.
+- [x] **T007 — Local Verification & Demonstration**: `follow-up-tasks.test.js` passes 6/6 against an isolated `*_test` PostgreSQL (fixed: timeline type `note`, `appendAudit` signature, `FOR UPDATE OF t`, test HTTP adapter).
