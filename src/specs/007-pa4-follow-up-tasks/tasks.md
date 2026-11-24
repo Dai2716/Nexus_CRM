@@ -1,0 +1,16 @@
+# Tasks: PA4 Follow-up Tasks & Overdue Management
+
+**Feature**: `007-pa4-follow-up-tasks`  
+**Author**: Phan Le Thanh Nhan (M1)  
+
+---
+
+## Task Breakdown & Status
+
+- [x] **T001 — Requirements & Spec Kit Setup**: Draft `spec.md`, `plan.md`, `data-model.md`, `contracts/tasks-api.md`.
+- [x] **T002 — Database Migration**: Create `0010_follow_up_tasks.sql` adding `outcome`, `completed_at`, status check, and indexes.
+- [x] **T003 — Domain Service Implementation**: Author `task.service.js` with validation, overdue derivation, and atomic timeline/audit logging.
+- [x] **T004 — API Routes & Middleware Integration**: Mount specialized routes on `tasksRouter` in `crm.routes.js`.
+- [x] **T005 — Integration Test Suite**: Write comprehensive tests in `src/backend/tests/integration/follow-up-tasks.test.js`.
+- [x] **T006 — Frontend UI Implementation**: Update `pages.jsx` to render task cards, overdue badges, create modal, and reschedule modal.
+- [ ] **T007 — Local Verification & Demonstration**: Execute test suite on local Docker/Linux environment.

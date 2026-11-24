@@ -15,6 +15,7 @@ import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
+import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask } from './task.service.js';
 
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
@@ -276,9 +277,35 @@ export const activitiesRouter = crudRouter(
     fields: ['type', 'subject', 'content', 'lead_id', 'student_id', 'enrollment_id', 'occurred_at'],
   }), { entity: 'activity' });
 
-export const tasksRouter = crudRouter(
-  makeCrud({
-    table: 'tasks', ownerCol: 'assignee_id', orderBy: 'due_at ASC NULLS LAST',
-    defaults: (u, b) => ({ created_by: u.id, assignee_id: b?.assignee_id ?? u.id }), searchCols: ['title'],
-    fields: ['title', 'description', 'due_at', 'status', 'priority', 'assignee_id', 'lead_id', 'student_id', 'enrollment_id'],
-  }), { entity: 'task' });
+export const tasksRouter = Router();
+tasksRouter.use(authorize('counselor', 'manager'));
+
+tasksRouter.get('/', ah(async (req, res) => {
+  res.json(await listFollowUpTasks(req.user, req.query));
+}));
+
+tasksRouter.post('/', ah(async (req, res) => {
+  const result = await createFollowUpTask(req.user, req.body, { requestId: req.requestId, ip: req.ip });
+  res.status(201).json(result);
+}));
+
+tasksRouter.get('/:id', ah(async (req, res) => {
+  res.json(await getFollowUpTaskDetail(req.user, req.params.id));
+}));
+
+tasksRouter.patch('/:id/reschedule', ah(async (req, res) => {
+  res.json(await rescheduleFollowUpTask(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip }));
+}));
+
+tasksRouter.patch('/:id/complete', ah(async (req, res) => {
+  res.json(await completeFollowUpTask(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip }));
+}));
+
+tasksRouter.delete('/:id', ah(async (req, res) => {
+  const { rowCount } = await query(
+    `UPDATE tasks SET status = 'cancelled', updated_at = NOW() WHERE id = $1 AND org_id = $2`,
+    [req.params.id, req.user.orgId]
+  );
+  if (!rowCount) throw new HttpError(404, 'Task not found');
+  res.json({ ok: true });
+}));
