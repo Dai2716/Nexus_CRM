@@ -138,7 +138,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | Related use case | Data provider | F05 / UC-001 – Course Catalog Management | Supplies master course descriptions, learning levels, and tuition. |
 | Related use case | Data provider | F05 / UC-002 – Intake Management | Supplies live cohort schedules and seat availability metrics. |
 | Related use case | Manual alternative | F05 / UC-003 – Search Courses & Check Seat Capacity | Used when counselors want to explore courses with custom manual filters. |
-| Related use case | Subsequent action | F07 / UC-002 – Enroll Class Intake | Proceeds to book an intake once the student agrees on a suggested course. |
+| Related use case | Subsequent action | F07 / UC-002 – Enroll in a Class Intake and Check Seat Capacity | Proceeds to book an intake once the student agrees on a suggested course. |
 
 ## 10. UI Prototype Evidence
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction

@@ -144,7 +144,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | Related use case | Lead reaches Trial stage | F06 / UC-003 – Schedule Placement and Trial | Staff schedules placement tests or trial classes for prospective students. |
 | Related use case | After trial appointment | F04 / UC-002 – Record Placement / Trial Results | Evaluates assessment outcomes before determining readiness for enrollment. |
 | Related use case | After stage transition | F04 / UC-003 – View Pipeline History | Provides an audit feed of all past transitions, performers, and reasons. |
-| Related use case | Reaching Enrolled stage | F07 / UC-001 – Convert Lead to Student; F07 / UC-002 – Enroll Class Intake | Student creation precedes class registration; successful seat allocation changes the Lead to Enrolled atomically (`DEC-05`). |
+| Related use case | Reaching Enrolled stage | F07 / UC-001 – Convert Lead to Student and Link Guardian Profile; F07 / UC-002 – Enroll in a Class Intake and Check Seat Capacity | Student creation precedes class registration; successful seat allocation changes the Lead to Enrolled atomically (`DEC-05`). |
 
 ## 10. UI Prototype Evidence
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction

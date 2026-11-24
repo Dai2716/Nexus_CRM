@@ -38,9 +38,9 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 1. **Actor:** On Lead Details, selects **Enroll Student** [UI-01].
 2. **System:** Checks authorization and lead status, then displays the **Convert Lead to Student & Guardian Profile** dialog [UI-01]. It pre-fills available counseling information (student name, date of birth, normalized E.164 `+84` phone number, and personal email).
 3. **Actor:** Reviews the student details and enters the guardian’s full name, relationship (Father/Mother/Legal Guardian), and phone number [UI-01].
-4. **Actor:** Selects **Continue: Choose a Class** [UI-01].
+4. **Actor:** Selects **Continue: Choose a Class** [UI-01] to submit the conversion details and continue to the enrollment workflow.
 5. **System:** Validates the data: student and guardian names are required; phone numbers must use the normalized Vietnam `+84` format; and guardian linkage must satisfy `DEC-03`.
-6. **System:** Saves the student in `students` with an ID in the format `STU-YYYY-XXXX`, saves the guardian in `guardians`, and links them through `student_guardians`. The system proceeds to class intake selection. The use case ends successfully.
+6. **System:** Atomically saves the student in `students` with an ID in the format `STU-YYYY-XXXX`, saves or reuses the guardian in `guardians`, links them through `student_guardians`, updates the Lead, and writes the audit log. The conversion use case ends successfully. The user may then continue in the separate F07/UC-002 class-intake enrollment workflow.
 
 ## 6. Alternative flows and exceptions
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
@@ -98,7 +98,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 
 ### Success guarantee
 - A new student record is created and inherits the relevant counseling information from the Lead.
-- A guardian profile is created or correctly linked and is ready for class enrollment.
+- A guardian profile is created or correctly linked. The student is ready for class enrollment through F07/UC-002.
 
 ### Minimal guarantee / failure outcome
 - The original Lead data remains unchanged. If the operation is canceled, no partial student record is saved.
@@ -114,7 +114,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 | Relationship | Location | Related use case / behavior | Condition / behavior |
 |---|---|---|---|
 | Authentication precondition | Before the main flow | F01/UC-002 — Log In | Validates active user authentication and session validity prior to executing use case actions. |
-| Related workflow | After conversion | F07/UC-002 — Enroll in Class Intake | The user may continue to enrollment as a separate actor goal. |
+| Related workflow | After conversion | F07/UC-002 — Enroll in a Class Intake and Check Seat Capacity | The user may start class enrollment as a separate actor goal after conversion succeeds. |
 
 ## 10. UI prototype evidence
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy

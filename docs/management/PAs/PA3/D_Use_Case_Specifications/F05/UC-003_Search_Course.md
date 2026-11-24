@@ -133,7 +133,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | Related use case | Data provider | F05 / UC-001 – Course Catalog Management | Supplies master course descriptions, levels, and base tuition. |
 | Related use case | Data provider | F05 / UC-002 – Intake Management | Supplies intake schedules, cohort dates, and seat capacities. |
 | Related use case | Automated alternative | F05 / UC-004 – Generate Rule-Based Course Suggestions | Generates automated, rule-based course recommendations matched against student profile data. |
-| Related use case | Subsequent action | F07 / UC-002 – Enroll Class Intake | Proceeds to book a verified available seat during formal student registration. |
+| Related use case | Subsequent action | F07 / UC-002 – Enroll in a Class Intake and Check Seat Capacity | Proceeds to book a verified available seat during formal student registration. |
 
 ## 10. UI Prototype Evidence
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction

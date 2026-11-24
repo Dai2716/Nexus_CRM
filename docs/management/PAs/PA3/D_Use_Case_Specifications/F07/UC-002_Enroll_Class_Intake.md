@@ -31,7 +31,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly |
 ## 4. Trigger
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy
 
-The Counselor completes student and guardian details and proceeds to class selection and enrollment.
+After a student record has been created through F07/UC-001, the Counselor opens that student's enrollment workflow and proceeds to class-intake selection. This use case starts at class selection; student and guardian details are handled by UC-001.
 
 ## 5. Basic flow — main success scenario
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Nguyen Quang Huy

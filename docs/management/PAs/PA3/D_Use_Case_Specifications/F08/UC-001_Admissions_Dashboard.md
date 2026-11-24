@@ -221,7 +221,7 @@ No additional formal `include` or `extend` relationship is introduced here. Auth
 | Data dependency | Steps 6–7 | F04 — Pipeline transitions | Provides current stage, Enrolled/Lost event times and historical ownership needed for calculations. |
 | Data dependency | Steps 6–7 | F05 — Course catalog and intake management | Provides shared course/class information and capacity. |
 | Data dependency | Steps 6–7 | F06 / UC-002 — Manage Follow-up Tasks | Provides assignee, due time and completion status. F08 does not edit tasks. |
-| Data dependency | Steps 6–7 | F07 / UC-002 — Enroll Class Intake; F07 / UC-003 — Cancel Class Registration | Provides active registration and cancellation data for registration and capacity counts. |
+| Data dependency | Steps 6–7 | F07 / UC-002 — Enroll in a Class Intake and Check Seat Capacity; F07 / UC-003 — Cancel Class Registration | Provides active registration and cancellation data for registration and capacity counts. |
 
 ## 10. UI prototype evidence
 Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
