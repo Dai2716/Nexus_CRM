@@ -160,7 +160,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | Related use case | Preceding appointment | F06 / UC-003 – Schedule Placement and Trial | Provides the scheduled session that is evaluated in this use case. |
 | Related use case | Subsequent pipeline move | F04 / UC-001 – Pipeline Stage Transitions | Recorded level outcomes inform whether to advance the lead in the pipeline. |
 | Related use case | Course recommendation | F05 / UC-004 – Generate Rule-Based Course Suggestions | Assessed proficiency level is consumed as matching input for course fit. |
-| Related use case | Registration & Enrollment | F07 / UC-002 – Enroll Class Intake | Placement level validates course prerequisite compliance before class booking. |
+| Related use case | Registration & Enrollment | F07 / UC-002 – Enroll in a Class Intake and Check Seat Capacity | Placement level validates course prerequisite compliance before class booking. |
 
 ## 10. UI Prototype Evidence
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction

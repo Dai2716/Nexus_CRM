@@ -56,3 +56,12 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex und
 - PA3 enumerates 38 functional requirements and 7 quality requirements, with actor, acceptance and verification information and FR-to-UC traceability.
 - The product contains only Manager and Counselor roles; public registrants choose their initial role and become active immediately. Manager-only cancellation of class registration remains in force.
 - CSV/XLSX import is removed from the product rather than deferred. Manual Lead creation has explicit role-dependent initial ownership, as recorded above.
+
+## F06/F07 prototype and specification consistency follow-up (2026-11-24)
+Performed by: Lam Tuan Khanh | Review status: Pending team review
+
+- Clarified that F07/UC-001 ends after the Student/Guardian conversion is saved; class-intake selection and registration are handled by the separate F07/UC-002 actor goal.
+- Updated the F07/UC-002 trigger to start after student creation and clarified that student and guardian details belong to UC-001.
+- Aligned F07/UC-002 references across F04, F05, F08, and the prototype gallery with its canonical title, “Enroll in a Class Intake and Check Seat Capacity.”
+- Updated the intake-management cross-reference to describe seat allocation consistently.
+- Review entry: verify the UC-001-to-UC-002 handoff and the updated cross-references against the prototype flow before treating these revisions as approved.

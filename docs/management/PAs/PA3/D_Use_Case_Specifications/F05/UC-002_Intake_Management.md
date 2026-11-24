@@ -170,7 +170,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | Authentication precondition | Before access | F01/UC-002 — Log In | Staff member must hold an active authenticated session.; authentication is a precondition, not a formal `include`. |
 | Related use case | Parent course definition | F05 / UC-001 – Course Catalog Management | Intakes are scheduled under courses defined in the master catalog. |
 | Related use case | Counselor seat search | F05 / UC-003 – Search Courses & Check Seat Capacity | Exposes live seat counts to counselors advising prospective students. |
-| Related use case | Seat reservation & enrollment | F07 / UC-002 – Enroll Class Intake | Validates $\text{Occupancy} < \text{Capacity}$ before decrementing remaining seats. |
+| Related use case | Seat reservation & enrollment | F07 / UC-002 – Enroll in a Class Intake and Check Seat Capacity | Validates $\text{Occupancy} < \text{Capacity}$ before allocating a seat. |
 
 ## 10. UI Prototype Evidence
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
