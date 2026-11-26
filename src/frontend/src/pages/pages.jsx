@@ -359,6 +359,121 @@ function LeadRegistrationDialog({ lead, onClose, onComplete }) {
   );
 }
 
+function CancelRegistrationDialog({ registration, onClose, onComplete }) {
+  const [reason, setReason] = useState('');
+  const [note, setNote] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!reason.trim()) return;
+    setSaving(true);
+    setError('');
+    try {
+      await api.patch(`/registrations/${registration.id}/cancel`, {
+        reason: reason.trim(),
+        ...(note.trim() ? { note: note.trim() } : {}),
+      });
+      onComplete();
+      onClose();
+    } catch (reasonErr) {
+      setError(reasonErr.response?.data?.message || 'Unable to cancel this class registration');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="card assignment-dialog" role="dialog" aria-modal="true" aria-labelledby="cancel-reg-title">
+        <div className="page-heading">
+          <div>
+            <h2 id="cancel-reg-title">Cancel class registration</h2>
+            <p className="form-hint">{registration.course_name} · {registration.intake_code}</p>
+          </div>
+          <button type="button" className="button-secondary" onClick={onClose}>Close</button>
+        </div>
+        <form onSubmit={submit}>
+          <label className="field">Cancellation reason (required)
+            <textarea required maxLength={2000} rows={3} value={reason}
+              onChange={(event) => setReason(event.target.value)} placeholder="Enter the reason for cancelling this registration" />
+          </label>
+          <label className="field">Internal note (optional)
+            <textarea maxLength={2000} rows={2} value={note}
+              onChange={(event) => setNote(event.target.value)} placeholder="Optional handover or follow-up note" />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="form-actions">
+            <button type="submit" className="button-danger" disabled={saving || !reason.trim()}>
+              {saving ? 'Cancelling…' : 'Confirm cancellation'}
+            </button>
+            <button type="button" className="button-secondary" disabled={saving} onClick={onClose}>Keep registration</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}
+
+function StudentRegistrationsSection({ studentId, onChanged }) {
+  const { user } = useAuth();
+  const [registrations, setRegistrations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [cancelling, setCancelling] = useState(null);
+
+  const loadRegistrations = useCallback(() => {
+    if (!studentId) return;
+    setLoading(true);
+    setError('');
+    api.get('/registrations', { params: { studentId } })
+      .then((response) => setRegistrations(response.data.data || []))
+      .catch((reason) => setError(reason.response?.data?.message || 'Unable to load class registrations'))
+      .finally(() => setLoading(false));
+  }, [studentId]);
+
+  useEffect(loadRegistrations, [loadRegistrations]);
+
+  const handleCancelled = () => {
+    loadRegistrations();
+    if (onChanged) onChanged();
+  };
+
+  return (
+    <section>
+      <h3>Class registrations</h3>
+      {loading ? <p>Loading registrations…</p> : error ? <p className="error" role="alert">{error}</p> :
+        registrations.length === 0 ? <p>No class registrations recorded.</p> :
+          <ol className="history-list">
+            {registrations.map((reg) => (
+              <li key={reg.id} className="registration-item">
+                <div>
+                  <strong>{reg.course_name} · {reg.intake_code}</strong>{' '}
+                  <span className={`status-pill status-${reg.status}`}>{reg.status}</span>
+                  <span>{String(reg.start_date).slice(0, 10)} – {String(reg.end_date).slice(0, 10)} · {reg.schedule}</span>
+                  <span>Seats: {reg.occupancy}/{reg.capacity}{reg.instructor_name ? ` · ${reg.instructor_name}` : ''}</span>
+                  <span>Registered: {new Date(reg.registered_at).toLocaleString()}</span>
+                  {reg.status === 'cancelled' && (
+                    <p className="form-hint">
+                      Cancelled {reg.cancelled_at ? new Date(reg.cancelled_at).toLocaleString() : ''}
+                      {reg.cancellation_reason ? ` — ${reg.cancellation_reason}` : ''}
+                    </p>
+                  )}
+                </div>
+                {reg.status === 'active' && user.role === 'manager' && (
+                  <button type="button" className="button-secondary" onClick={() => setCancelling(reg)}>
+                    Cancel registration
+                  </button>
+                )}
+              </li>
+            ))}
+          </ol>}
+      {cancelling && <CancelRegistrationDialog registration={cancelling} onClose={() => setCancelling(null)} onComplete={handleCancelled} />}
+    </section>
+  );
+}
+
 function CreateTaskDialog({ lead, onClose, onComplete }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -650,6 +765,7 @@ export function LeadDetail() {
         {(actions.convert || actions.register_class) && <button type="button" onClick={() => setRegistrationOpen(true)}>
           {actions.convert ? 'Convert and register in a class' : 'Continue class registration'}
         </button>}
+        {lead.converted_student_id && <Link className="button-secondary" to={`/students/${lead.converted_student_id}`}>View student profile</Link>}
       </div>
       {actionError && <p className="error" role="alert">{actionError}</p>}
       {actions.update_stage && <form className="lead-filters" onSubmit={changeStage}>
@@ -840,6 +956,7 @@ export function LeadDetail() {
           {event.note && <p>{event.note}</p>}
         </li>)}
       </ol> : <p>No handovers recorded.</p>}</section>
+      {lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
@@ -1000,7 +1117,71 @@ export function LeadForm() {
 }
 
 const GenericPage = ({ title, endpoint, columns }) => <DataTable title={title} endpoint={endpoint} columns={columns} />;
-export const Students = () => <GenericPage title="Students" endpoint="/students" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'status', label: 'Status' }]} />;
+export const Students = () => (
+  <DataTable
+    title="Students"
+    endpoint="/students"
+    columns={[
+      { key: 'full_name', label: 'Name', render: (row) => <Link to={`/students/${row.id}`}>{row.full_name}</Link> },
+      { key: 'phone', label: 'Phone' },
+      { key: 'email', label: 'Email' },
+      { key: 'status', label: 'Status' },
+    ]}
+    actions={(row) => <Link className="button-secondary" to={`/students/${row.id}`}>View</Link>}
+  />
+);
+
+export function StudentDetail() {
+  const { id } = useParams();
+  const [student, setStudent] = useState(null);
+  const [guardians, setGuardians] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
+    Promise.all([api.get(`/students/${id}`), api.get(`/students/${id}/guardians`)])
+      .then(([stuRes, guaRes]) => {
+        if (!active) return;
+        setStudent(stuRes.data);
+        setGuardians(guaRes.data.data || []);
+      })
+      .catch((reason) => { if (active) setError(reason.response?.data?.message || 'Student not found or unavailable'); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [id]);
+
+  if (loading) return <p>Loading student profile…</p>;
+  if (error) return <section className="card"><p className="error" role="alert">{error}</p><Link to="/students">Back to students</Link></section>;
+  if (!student) return <section className="card"><p>Student not found.</p><Link to="/students">Back to students</Link></section>;
+
+  return (
+    <section className="card lead-detail">
+      <div className="page-heading">
+        <div><Link to="/students">← Back to students</Link><h2>{student.full_name}</h2></div>
+      </div>
+      <div className="detail-grid">
+        <section><h3>Student profile</h3><dl>
+          <dt>Status</dt><dd>{student.status}</dd>
+          <dt>Date of birth</dt><dd>{student.dob ? String(student.dob).slice(0, 10) : '—'}</dd>
+          <dt>Phone</dt><dd>{student.phone || '—'}</dd>
+          <dt>Email</dt><dd>{student.email || '—'}</dd>
+        </dl></section>
+        <section><h3>Guardians</h3>{guardians.length === 0 ? <p>No guardians linked.</p> :
+          <ol className="history-list">{guardians.map((g) => (
+            <li key={g.id}>
+              <strong>{g.full_name}</strong>{g.relationship ? ` (${g.relationship})` : ''}{g.is_primary ? ' · Primary' : ''}
+              <span>{g.phone || '—'} · {g.email || '—'}</span>
+            </li>
+          ))}</ol>}
+        </section>
+      </div>
+      <StudentRegistrationsSection studentId={id} />
+    </section>
+  );
+}
 export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
 export const Courses = () => <GenericPage title="Courses" endpoint="/courses" columns={[{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'status', label: 'Status' }]} />;
 export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[{ key: 'title', label: 'Task' }, { key: 'status', label: 'Status' }, { key: 'due_at', label: 'Due' }]} />;
