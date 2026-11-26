@@ -4,6 +4,7 @@ body { margin: 0; font-family: system-ui, sans-serif; background: #f5f6f8; color
 .sidebar { flex: 0 0 240px; width: 240px; min-width: 240px; background: #1e293b; color: #fff; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
 .sidebar a { color: #cbd5e1; text-decoration: none; padding: 8px 10px; border-radius: 6px; }
 .sidebar a.active, .sidebar a:hover { background: #334155; color: #fff; }
+.language-toggle { margin: 4px 0 12px; background: #475569; border: 1px solid #64748b; text-align: left; }
 .main { flex: 1 1 0; min-width: 0; max-width: calc(100vw - 240px); padding: 24px; }
 .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06); margin-bottom: 16px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }

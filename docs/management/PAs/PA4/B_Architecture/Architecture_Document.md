@@ -5,43 +5,57 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 
 ## 1. Executive Summary & Technology Stack
 
-The Nexus CRM system is an enterprise educational relationship management platform designed for Vietnamese educational institutions and vocational training centers. The system enforces strict two-role role-based access control (RBAC): **Admissions Manager** (`ACT-02`) and **Admissions Counselor** (`ACT-01`), adhering strictly to decision `DEC-01` (complete abolition of the legacy System Administrator role).
+Nexus CRM is a web-based customer relationship management system for educational admissions teams. It supports lead management, interaction logging, follow-up tasks, student and enrollment workflows, staff administration, audit logging, and AI-assisted email drafts.
+
+The current implementation includes three application roles: **Administrator** (`admin`), **Manager** (`manager`), and **Counselor** (`counselor`). The API enforces role and resource-scope checks for protected operations.
 
 ### 1.1 Technology Stack Summary
 
-| Layer / Component | Technology / Library | Version / Runtime | Responsibility & Technical Rationale |
+Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly (pending)
+
+| Layer / Component | Technology | Declared Version / Runtime | Responsibility |
 |---|---|---|---|
-| **Client Layer (SPA)** | React, React Router, Vite, Axios | React 18.3, Vite 5.3, React Router 6.24 | Single-Page Application (SPA) delivering responsive UI, client-side routing, localized Vietnamese interface, and reactive task/lead state management. |
-| **Styling & Assets** | Tailwind CSS, Lucide Icons | CSS3, SVG | Clean institutional styling with consistent semantic badge colors (status, overdue warnings). |
-| **API Application** | Node.js, Express.js | Node.js 22+, Express 4.19 | RESTful HTTP API backend, modular route controllers, domain validation (Zod 3.23), password hashing (bcryptjs 2.4), and token-based authentication (jsonwebtoken 9.0). |
-| **Security & Middleware** | Helmet, Cookie-Parser, CORS | Helmet 7.1, CORS 2.8 | Security headers, scoped HTTP-only refresh cookie handling, strict CORS policy tied to frontend origins. |
-| **Relational Database** | PostgreSQL, `pg` driver | PostgreSQL 16 Alpine, node-postgres 8.12 | Relational persistence, transactional migrations, ACID compliance, foreign-key cascade integrity, relational constraints (`due_at > now()`, `status` enums). |
-| **Asynchronous Worker** | In-process Node.js Worker | Native ES Modules | Scheduled background polling for notification outbox dispatching and overdue task notifications. |
-| **Containerization** | Docker, Docker Compose | Docker Compose v2, Engine 26+ | Standardized multi-container runtime isolating PostgreSQL 16 with persistent volume storage (`pgdata`). |
+| **Web client** | React, React Router, Vite, Axios, HTML, CSS | React 18.3, React Router 6.24, Vite 5.3, Axios 1.7 | Renders the CRM interface, handles client-side routing, and sends API requests. The current UI supports Vietnamese by default and an English language switch. |
+| **API application** | Node.js, Express | Node.js 22 or later, Express 4.19 | Provides REST endpoints and application workflows for CRM, authentication, reporting, notifications, and AI-assisted drafts. |
+| **Validation and data access** | Zod, node-postgres (`pg`) | Zod 3.23, `pg` 8.12 | Validates request data and connects the API to PostgreSQL using parameterized queries and transactions. |
+| **Authentication and middleware** | JSON Web Token, bcryptjs, Helmet, CORS, cookie-parser | `jsonwebtoken` 9, bcryptjs 2.4, Helmet 7.1, CORS 2.8 | Handles authentication, password hashing, security headers, cross-origin policy, and refresh cookies. |
+| **Relational database** | PostgreSQL | PostgreSQL 16 | Stores CRM, user, audit, interaction, task, enrollment, and notification data. Versioned migrations manage schema changes. Application services validate future task due dates; database constraints enforce selected status values and relationships. |
+| **Notification worker** | In-process Node.js worker | Runs with the API process | Processes notification-outbox records and writes recipient notifications to the internal notifications table. It does not send email. |
+| **AI draft integration** | Anthropic SDK and Claude API | SDK 0.40; model configured by `AI_MODEL` | Generates AI-assisted email drafts when `ANTHROPIC_API_KEY` is configured. Without a key, the application uses a local sample-draft fallback. Draft approval does not send email. |
+| **Local development runtime** | Docker Compose, Vite, Node.js | PostgreSQL container; Vite on port 5173; API default port 4000 | Docker Compose starts PostgreSQL. The frontend and API run as Node.js development processes. |
 
 ---
 
 ## 2. C4 Level 1: System Context Diagram
 
-The System Context diagram illustrates how the Admissions Counselor and Admissions Manager interact with the Nexus CRM boundary, and how Nexus CRM communicates with external services.
+Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly (pending)
+
+The System Context diagram shows the people who use Nexus CRM and the optional external AI service. PostgreSQL is an internal data-store container and is shown in the Container Diagram rather than as an external system.
 
 ```mermaid
 C4Context
     title System Context Diagram for Nexus CRM (PA4)
 
-    Person(counselor, "Admissions Counselor", "Manages assigned leads, logs interactions, tracks follow-up tasks, and conducts trial admissions.")
-    Person(manager, "Admissions Manager", "Supervises pipeline health, assigns leads, monitors counselor workloads, and authorizes student conversions.")
+    Person(counselor, "Admissions Counselor", "Manages assigned leads, records interactions, manages follow-up tasks, and prepares email drafts.")
+    Person(manager, "Admissions Manager", "Oversees admissions workflows, assigns leads, monitors team activity, and manages enrollment operations.")
+    Person(admin, "Administrator", "Manages staff and teams and reviews organization audit records.")
 
-    System(nexus_crm, "Nexus CRM System", "Enables educational lead capture, pipeline lifecycle transitions, follow-up task tracking, and student course enrollments.")
+    System(nexus_crm, "Nexus CRM", "Supports educational admissions workflows, including leads, interactions, follow-up tasks, students, and enrollments.")
 
-    System_Ext(email_service, "External Email / Notification Gateway", "Dispatches transactional email notifications to leads and admissions staff.")
-    System_Ext(anthropic_api, "Anthropic Claude API", "Optional AI assistant providing draft email generation and counseling recommendations.")
+    System_Ext(anthropic_api, "Anthropic Claude API", "Optional external service used to generate AI-assisted email drafts when configured.")
 
-    Rel(counselor, nexus_crm, "Views leads, manages follow-up tasks, logs activities", "HTTPS / Browser")
-    Rel(manager, nexus_crm, "Assigns leads, oversees pipelines, reviews team tasks", "HTTPS / Browser")
-    Rel(nexus_crm, email_service, "Pushes queued notifications", "SMTP / REST HTTPS")
-    Rel(nexus_crm, anthropic_api, "Generates AI draft responses", "REST HTTPS (TLS 1.3)")
+    Rel(counselor, nexus_crm, "Manages assigned leads, records interactions, and prepares follow-up drafts", "Browser / HTTP(S)")
+    Rel(manager, nexus_crm, "Assigns leads and oversees team workflows", "Browser / HTTP(S)")
+    Rel(admin, nexus_crm, "Manages staff and teams and reviews audit records", "Browser / HTTP(S)")
+    Rel(nexus_crm, anthropic_api, "Requests an AI-generated email draft when configured", "REST / HTTPS")
 ```
+
+**System Context notes**
+
+- The Anthropic integration is optional. Without an API key, the application returns a local sample draft.
+- Email delivery through SMTP or another gateway is not implemented. Approving a draft changes its status; it does not send the email.
+- The notification worker records internal notifications; it does not dispatch email.
+- PostgreSQL is inside the Nexus CRM solution boundary and is detailed in the Container Diagram.
 
 ---
 
@@ -55,25 +69,27 @@ C4Container
 
     Person(counselor, "Admissions Counselor", "Interacts with assigned leads and follow-up tasks")
     Person(manager, "Admissions Manager", "Supervises admissions teams and oversees workflows")
+    Person(admin, "Administrator", "Manages staff and teams and reviews audit records")
 
     Container_Boundary(nexus_boundary, "Nexus CRM System Boundary") {
-        Container(spa, "Single Page Application (SPA)", "React 18, Vite, React Router, Axios", "Delivers reactive UI in user web browsers; manages token state, client-side filtering, and Vietnamese localization.", $port="5173 / 3000")
+        Container(spa, "Single Page Application (SPA)", "React 18, Vite, React Router, Axios, CSS", "Delivers the CRM UI in web browsers, handles client-side routing, and calls the API. The current UI supports Vietnamese by default and an English language switch.", $port="5173 (development)")
         
-        Container(backend_api, "API Application Server", "Node.js 22, Express.js", "Handles business logic, RBAC policy enforcement (DEC-01), validation, RESTful API endpoints, and database connection pooling.", $port="4000")
+        Container(backend_api, "API Application Server", "Node.js 22, Express.js", "Handles business logic, Administrator/Manager/Counselor authorization and resource scope, validation, REST endpoints, and database connections.", $port="4000")
         
-        Container(outbox_worker, "Notification Outbox Worker", "Node.js Background Process", "Polls queued transactional events from outbox table and delivers asynchronous notifications.", $port="In-process")
+        Container(outbox_worker, "Notification Outbox Worker", "In-process Node.js worker", "Polls the notification outbox and records recipient-facing notifications in the internal notifications table; it does not send email.", $port="In-process")
 
         ContainerDb(database, "Relational Database", "PostgreSQL 16", "Stores leads, interactions, follow-up tasks, student enrollments, users, audit logs, and outbox queues.", $port="5432")
     }
 
     System_Ext(anthropic_api, "Anthropic Claude API", "External LLM service for AI draft messages")
 
-    Rel(counselor, spa, "Navigates dashboards and task lists", "HTTPS")
-    Rel(manager, spa, "Configures assignments and monitors reports", "HTTPS")
+    Rel(counselor, spa, "Navigates assigned leads and task workflows", "Browser / HTTP(S)")
+    Rel(manager, spa, "Assigns leads and monitors team workflows", "Browser / HTTP(S)")
+    Rel(admin, spa, "Manages staff and teams and reviews audit records", "Browser / HTTP(S)")
 
     Rel(spa, backend_api, "Makes API calls (/api/crm/*, /api/auth/*)", "JSON / REST via HTTP/HTTPS")
     Rel(backend_api, database, "Executes parameterized SQL queries & transactions", "TCP / PostgreSQL Wire Protocol (Port 5432)")
-    Rel(outbox_worker, database, "Polls pending notification records & marks sent", "TCP / PostgreSQL Wire Protocol (Port 5432)")
+    Rel(outbox_worker, database, "Polls outbox records, persists notifications, and updates delivery state", "TCP / PostgreSQL Wire Protocol (Port 5432)")
     Rel(backend_api, anthropic_api, "Calls Claude API for email draft assistance", "HTTPS / TLS 1.3")
 ```
 
@@ -81,9 +97,9 @@ C4Container
 
 | Container Name | Technology & Libraries | Internal Port | Protocol & Format | Data Storage | Responsibilities & Boundaries |
 |---|---|---|---|---|---|
-| **Single Page Application (SPA)** | React 18.3, Vite 5.3, Tailwind CSS, Axios | 5173 (Dev) / 3000 (Prod) | HTTP/HTTPS (HTML, JS, CSS, JSON) | Browser Memory (`localStorage` / HTTP-only Cookies) | Renders UI for admissions pipeline, lead details, follow-up tasks modal, overdue badges, student enrollment screens, and internationalized Vietnamese interface (`i18n.jsx`). |
-| **API Application Server** | Node.js 22+, Express 4.19, Zod, Bcrypt, JWT | 4000 (Default `PORT`) | RESTful JSON over HTTP/1.1 | Stateless (Session via JWT) | Provides REST endpoints (`/api/crm/tasks`, `/api/crm/leads`, `/api/auth`), validates input schemas, enforces RBAC scoping (`counselor` vs `manager`), and records audit trails. |
-| **Notification Outbox Worker** | Node.js Worker loop (`notification-outbox.service.js`) | In-process daemon | Internal JavaScript event loop | Relies on `notification_outbox` table in PostgreSQL | Periodically scans pending outbox rows, transmits external webhook/email payloads, and handles exponential retry backoff. |
+| **Single Page Application (SPA)** | React 18.3, Vite 5.3, React Router 6.24, Axios 1.7, CSS | 5173 (development) | HTTP/HTTPS (HTML, JS, CSS, JSON) | Browser memory and HTTP-only cookies | Renders the admissions UI, including lead details, interactions, tasks, and enrollments; supports Vietnamese by default with an English language switch. |
+| **API Application Server** | Node.js 22+, Express 4.19, Zod, Bcrypt, JWT | 4000 (Default `PORT`) | RESTful JSON over HTTP/1.1 | Stateless (Session via JWT) | Provides REST endpoints (`/api/tasks`, `/api/leads`, `/api/auth`), validates input schemas, enforces role and resource scope for Administrator, Manager, and Counselor, and records audit trails. |
+| **Notification Outbox Worker** | In-process Node.js loop (`notification-outbox.service.js`) | In-process | Internal JavaScript event loop | `notification_outbox` and `notifications` tables in PostgreSQL | Polls pending outbox rows, records internal notifications, and retries failures. It does not transmit email or external webhook payloads. |
 | **Relational Database** | PostgreSQL 16 Alpine | 5432 | TCP / PostgreSQL Wire Protocol | Persistent Disk Volume (`pgdata:/var/lib/postgresql/data`) | Stores all transactional schemas (`leads`, `follow_up_tasks`, `students`, `class_intakes`, `users`, `audit_logs`). Enforces declarative constraints and indexes (`idx_tasks_lead_id`, `idx_tasks_due_status`). |
 
 ---
@@ -186,7 +202,7 @@ To guarantee zero drift between architectural design and implementation, the fol
 
 | Architectural Component | File / Directory Path in Repository | Implementation Responsibility | Verified Invariant |
 |---|---|---|---|
-| **SPA Client** | `src/frontend/src/` | UI Components, routing, pages | Responsive layout, Vietnamese localization, zero Admin routes. |
+| **SPA Client** | `src/frontend/src/` | UI components, routing, pages | Bilingual UI (Vietnamese default with English switch); role-based navigation includes Administrator-only staff and audit routes. |
 | **Follow-up Tasks UI** | `src/frontend/src/pages/pages.jsx` | `CreateTaskDialog`, `RescheduleTaskDialog`, `CompleteTaskDialog` | Dynamic overdue badge (`bg-rose-100 text-rose-700`), deadline validation. |
 | **API Server Entry** | `src/backend/src/server.js` | Server lifecycle, socket binding | Port 4000 listener, graceful connection draining. |
 | **API Application App** | `src/backend/src/app.js` | Express app configuration, middleware | CORS origin check, Helmet security headers, rate limiting. |
@@ -199,6 +215,6 @@ To guarantee zero drift between architectural design and implementation, the fol
 
 ## 7. Review & Verification Confirmation
 
-- **Architecture Consistency:** Verified that no references exist to deprecated `Admin` role or legacy `F03/UC-005`.
+- **Role consistency:** The current implementation includes Administrator (`admin`), Manager (`manager`), and Counselor (`counselor`). The PA4 role update is pending reviewer confirmation. Legacy `F03/UC-005` references should be checked separately against the active use-case inventory.
 - **Port Mapping:** Verified exact alignment between `vite.config.js` (5173 with proxy to 4000), `src/config/settings.js` (default port 4000), and `docker-compose.yml` (port 5432).
 - **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly.

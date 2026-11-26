@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { useLanguage } from '../i18n';
 
 export const NAV = [
   { to: '/', label: 'Dashboard' },
@@ -17,10 +18,15 @@ export const NAV = [
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { language, setLanguage } = useLanguage();
   return (
     <div className="layout">
       <aside className="sidebar">
         <strong style={{ marginBottom: 12 }}>Edu CRM</strong>
+        <button type="button" className="language-toggle" onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}
+          aria-label={language === 'vi' ? 'Change language to English' : 'Đổi ngôn ngữ sang tiếng Việt'}>
+          {language === 'vi' ? 'English' : 'Tiếng Việt'}
+        </button>
         {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.label}</NavLink>
         ))}
