@@ -86,4 +86,9 @@ input { padding: 8px; border: 1px solid #d1d5db; border-radius: 6px; width: 100%
 .intake-option > span, .intake-option > span > span { display: block; }
 .intake-option > span > span { margin-top: 4px; color: #475569; font-size: 14px; }
 .intake-option-disabled { background: #f8fafc; color: #64748b; cursor: not-allowed; }
+.button-danger { background: #dc2626; color: #fff; }
+.registration-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.status-pill { display: inline-block !important; padding: 2px 8px; border-radius: 999px; font-size: 12px !important; font-weight: 600; text-transform: uppercase; }
+.status-active { background: #dcfce7; color: #166534 !important; }
+.status-cancelled { background: #fee2e2; color: #991b1b !important; }
 @media (max-width: 600px) { .registration-fields { grid-template-columns: 1fr; gap: 0; } }
