@@ -12,7 +12,7 @@ api.interceptors.request.use((cfg) => {
   return cfg;
 });
 
-// Tự động refresh access token khi gặp 401 (refresh token nằm trong httpOnly cookie)
+// Automatically refresh the access token after a 401; the refresh token stays in an httpOnly cookie.
 let refreshing = null;
 api.interceptors.response.use((r) => r, async (err) => {
   const orig = err.config;

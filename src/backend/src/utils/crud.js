@@ -39,7 +39,7 @@ export function makeCrud({ table, fields, ownerCol, searchCols = [], orderBy = '
     async get(user, id) {
       const w = where(user, {}, [{ sql: 'id = ?', value: id }]);
       const { rows } = await query(`SELECT * FROM ${table} WHERE ${w.sql}`, w.params);
-      if (!rows[0]) throw new HttpError(404, 'Không tìm thấy');
+      if (!rows[0]) throw new HttpError(404, 'Record not found');
       return rows[0];
     },
     async create(user, body) {
@@ -54,7 +54,7 @@ export function makeCrud({ table, fields, ownerCol, searchCols = [], orderBy = '
       await this.get(user, id); // kiểm tra tồn tại + quyền xem
       const data = pick(body);
       const cols = Object.keys(data);
-      if (!cols.length) throw new HttpError(400, 'Không có trường hợp lệ để cập nhật');
+      if (!cols.length) throw new HttpError(400, 'No valid fields to update');
       const hasUpdated = ['leads', 'students', 'guardians', 'enrollments', 'tasks'].includes(table);
       const set = cols.map((c, i) => `${c} = $${i + 1}`).join(', ') + (hasUpdated ? ', updated_at = now()' : '');
       const { rows } = await query(

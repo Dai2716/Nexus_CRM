@@ -13,15 +13,15 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault();
     try { await login(email, password); nav('/'); }
-    catch (err) { setError(err.response?.data?.message || 'Đăng nhập thất bại'); }
+    catch (err) { setError(err.response?.data?.message || 'Sign-in failed'); }
   };
   return (
     <form className="card login" onSubmit={submit}>
-      <h2>Đăng nhập</h2>
+      <h2>Sign in</h2>
       <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mật khẩu" />
+      <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
       {error && <p className="error">{error}</p>}
-      <button type="submit">Đăng nhập</button>
+      <button type="submit">Sign in</button>
     </form>
   );
 }

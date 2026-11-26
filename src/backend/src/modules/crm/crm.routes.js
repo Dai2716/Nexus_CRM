@@ -16,6 +16,8 @@ import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assig
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
 import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask } from './task.service.js';
+import { createLeadInteraction, listLeadInteractions } from './lead-interaction.service.js';
+import { leadReadScopeClause } from './lead-policy.js';
 
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
@@ -48,7 +50,7 @@ studentsRouter.post('/:id/guardians', auditable('student_guardian', 'link'), ah(
   const b = z.object({ guardianId: z.string().uuid(), relationship: z.string().optional(), isPrimary: z.boolean().optional() }).parse(req.body);
   await studentCrud.get(req.user, req.params.id);
   const { rowCount } = await query(`SELECT 1 FROM guardians WHERE id = $1 AND org_id = $2`, [b.guardianId, req.user.orgId]);
-  if (!rowCount) throw new HttpError(404, 'Không tìm thấy phụ huynh');
+  if (!rowCount) throw new HttpError(404, 'Guardian not found');
   await query(
     `INSERT INTO student_guardians(student_id,guardian_id,relationship,is_primary) VALUES ($1,$2,$3,$4)
      ON CONFLICT (student_id,guardian_id) DO UPDATE SET relationship = EXCLUDED.relationship, is_primary = EXCLUDED.is_primary`,
@@ -119,6 +121,15 @@ leadsRouter.post('/assignments', authorize('manager'), ah(async (req, res) => {
 
 leadsRouter.get('/:id', ah(async (req, res) => {
   res.json(await getLeadDetail(req.user, req.params.id));
+}));
+
+leadsRouter.get('/:id/interactions', ah(async (req, res) => {
+  res.json(await listLeadInteractions(req.user, req.params.id));
+}));
+
+leadsRouter.post('/:id/interactions', ah(async (req, res) => {
+  const interaction = await createLeadInteraction(req.user, req.params.id, req.body, { ip: req.ip });
+  res.status(201).json(interaction);
 }));
 
 leadsRouter.patch('/:id', authorize('counselor','manager'), ah(async (req, res) => {
@@ -261,7 +272,7 @@ enrollmentsRouter.patch('/:id/stage', auditable('enrollment', 'move_stage'), ah(
   const { stageId } = z.object({ stageId: z.string().uuid() }).parse(req.body);
   await enrollCrud.get(req.user, req.params.id);
   const { rows: [st] } = await query(`SELECT * FROM pipeline_stages WHERE id = $1 AND org_id = $2`, [stageId, req.user.orgId]);
-  if (!st) throw new HttpError(404, 'Không tìm thấy stage');
+  if (!st) throw new HttpError(404, 'Pipeline stage not found');
   const status = st.is_won ? 'enrolled' : st.is_lost ? 'lost' : 'open';
   const { rows: [e] } = await query(
     `UPDATE enrollments SET stage_id=$1, status=$2, updated_at=now() WHERE id=$3 AND org_id=$4 RETURNING *`,
@@ -271,11 +282,75 @@ enrollmentsRouter.patch('/:id/stage', auditable('enrollment', 'move_stage'), ah(
 }));
 
 /* ---------- Activities & Tasks ---------- */
-export const activitiesRouter = crudRouter(
-  makeCrud({
-    table: 'activities', orderBy: 'occurred_at DESC', defaults: (u) => ({ user_id: u.id }), searchCols: ['subject'],
-    fields: ['type', 'subject', 'content', 'lead_id', 'student_id', 'enrollment_id', 'occurred_at'],
-  }), { entity: 'activity' });
+const activityFields = ['type', 'subject', 'content', 'lead_id', 'student_id', 'enrollment_id', 'occurred_at'];
+const activitiesCrud = makeCrud({
+  table: 'activities', orderBy: 'occurred_at DESC', defaults: (u) => ({ user_id: u.id }), searchCols: ['subject'],
+  fields: activityFields,
+});
+export const activitiesRouter = Router();
+
+function activityLeadVisibility(actor, startIdx) {
+  if (!['manager', 'counselor'].includes(actor.role)) return { clause: 'FALSE', params: [] };
+  const scope = leadReadScopeClause(actor, 'l.owner_id', startIdx);
+  if (actor.role !== 'counselor') return scope;
+  return {
+    clause: `(${scope.clause} OR EXISTS (SELECT 1 FROM lead_assignment_history h
+      WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${startIdx + scope.params.length}))`,
+    params: [...scope.params, actor.id],
+  };
+}
+
+activitiesRouter.get('/', ah(async (req, res) => {
+  const page = Math.max(+req.query.page || 1, 1);
+  const limit = Math.min(+req.query.limit || 20, 100);
+  const params = [req.user.orgId];
+  const conditions = ['a.org_id=$1'];
+  const visibility = activityLeadVisibility(req.user, 2);
+  params.push(...visibility.params);
+  conditions.push(`(a.lead_id IS NULL OR EXISTS (SELECT 1 FROM leads l
+    WHERE l.id=a.lead_id AND l.org_id=a.org_id AND ${visibility.clause}))`);
+  for (const [key, value] of Object.entries(req.query)) {
+    if (activityFields.includes(key) && value !== undefined && value !== '') {
+      params.push(value);
+      conditions.push(`a.${key}=$${params.length}`);
+    }
+  }
+  if (req.query.q) {
+    params.push(`%${req.query.q}%`);
+    conditions.push(`a.subject ILIKE $${params.length}`);
+  }
+  const where = conditions.join(' AND ');
+  const { rows } = await query(`SELECT a.* FROM activities a WHERE ${where}
+    ORDER BY a.occurred_at DESC LIMIT ${limit} OFFSET ${(page - 1) * limit}`, params);
+  const { rows: [{ count }] } = await query(`SELECT count(*)::int FROM activities a WHERE ${where}`, params);
+  res.json({ data: rows, total: count, page, limit });
+}));
+
+activitiesRouter.get('/:id', ah(async (req, res) => {
+  const visibility = activityLeadVisibility(req.user, 3);
+  const { rows: [activity] } = await query(`SELECT a.* FROM activities a
+    WHERE a.id=$1 AND a.org_id=$2
+      AND (a.lead_id IS NULL OR EXISTS (SELECT 1 FROM leads l
+        WHERE l.id=a.lead_id AND l.org_id=a.org_id AND ${visibility.clause}))`,
+  [req.params.id, req.user.orgId, ...visibility.params]);
+  if (!activity) throw new HttpError(404, 'Activity not found');
+  res.json(activity);
+}));
+
+activitiesRouter.post('/', authorize('admin', 'manager', 'counselor'), auditable('activity', 'create'), ah(async (req, res) => {
+  if (req.body?.lead_id) {
+    throw new HttpError(400, 'Create Lead activities through /api/leads/:id/interactions');
+  }
+  const row = await activitiesCrud.create(req.user, req.body);
+  res.locals.entityId = row.id;
+  res.status(201).json(row);
+}));
+activitiesRouter.patch('/:id', (_req, res) => res.status(405).json({
+  code: 'METHOD_NOT_ALLOWED', message: 'Activities are append-only and cannot be edited',
+}));
+activitiesRouter.delete('/:id', (_req, res) => res.status(405).json({
+  code: 'METHOD_NOT_ALLOWED', message: 'Activities are retained and cannot be deleted',
+}));
 
 export const tasksRouter = Router();
 tasksRouter.use(authorize('counselor', 'manager'));

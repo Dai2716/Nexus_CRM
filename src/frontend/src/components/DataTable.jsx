@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
 
-// Bảng danh sách dùng chung. columns: [{ key, label, render?(row) }]. actions?(row, reload) => JSX
+// Shared list table. Columns contain key, label, and optional render; actions are supplied per row.
 export default function DataTable({ title, endpoint, columns, actions }) {
   const [rows, setRows] = useState([]);
   const [q, setQ] = useState('');
@@ -9,14 +9,14 @@ export default function DataTable({ title, endpoint, columns, actions }) {
 
   const load = useCallback(() => {
     api.get(endpoint, { params: { q: q || undefined } })
-      .then((r) => setRows(r.data.data)).catch((e) => setError(e.response?.data?.message || 'Lỗi tải dữ liệu'));
+      .then((r) => setRows(r.data.data)).catch((e) => setError(e.response?.data?.message || 'Unable to load data'));
   }, [endpoint, q]);
   useEffect(load, [load]);
 
   return (
     <div className="card">
       <h2>{title}</h2>
-      <input placeholder="Tìm kiếm..." value={q} onChange={(e) => setQ(e.target.value)} />
+      <input placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
       {error && <p className="error">{error}</p>}
       <table>
         <thead><tr>{columns.map((c) => <th key={c.key}>{c.label}</th>)}{actions && <th />}</tr></thead>
@@ -29,7 +29,7 @@ export default function DataTable({ title, endpoint, columns, actions }) {
           ))}
         </tbody>
       </table>
-      {/* TODO: form tạo/sửa, phân trang */}
+      {/* TODO: add create/edit forms and pagination. */}
     </div>
   );
 }

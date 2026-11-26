@@ -9,6 +9,9 @@ const EMPTY_LEAD = {
   full_name: '', dob: '', phone: '', email: '', guardian_name: '', guardian_phone: '', guardian_email: '',
   source: 'Walk-in', course_ids: [], learning_needs: '', notes: '', owner_id: '',
 };
+const INTERACTION_LABELS = Object.freeze({
+  call: 'Call', email: 'Email', meeting: 'Meeting', note: 'Note', trial_class: 'Trial class',
+});
 
 export function Leads() {
   const [rows, setRows] = useState([]);
@@ -533,9 +536,18 @@ export function LeadDetail() {
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
+  const [interactions, setInteractions] = useState([]);
+  const [interactionType, setInteractionType] = useState('call');
+  const [interactionSummary, setInteractionSummary] = useState('');
+  const [interactionError, setInteractionError] = useState('');
+  const [interactionLoadError, setInteractionLoadError] = useState('');
+  const [interactionsLoading, setInteractionsLoading] = useState(true);
+  const [savingInteraction, setSavingInteraction] = useState(false);
+  const [interactionModalOpen, setInteractionModalOpen] = useState(false);
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [rescheduleTask, setRescheduleTask] = useState(null);
   const [completeTaskItem, setCompleteTaskItem] = useState(null);
+  const actionsCanLogInteraction = Boolean(lead?.authorized_actions?.edit && !lead?.archived_at);
 
   const loadTasks = useCallback(() => {
     api.get(`/tasks?leadId=${id}`).then((response) => setTasks(response.data?.data || [])).catch(() => {});
@@ -551,10 +563,47 @@ export function LeadDetail() {
     return () => { active = false; };
   }, [id]);
 
+  const loadInteractions = useCallback(() => {
+    let active = true;
+    setInteractionsLoading(true);
+    setInteractionLoadError('');
+    api.get(`/leads/${id}/interactions`)
+      .then((response) => { if (active) setInteractions(response.data?.data || []); })
+      .catch((reason) => { if (active) setInteractionLoadError(reason.response?.data?.message || 'Unable to load interactions'); })
+      .finally(() => { if (active) setInteractionsLoading(false); });
+    return () => { active = false; };
+  }, [id]);
+
   useEffect(() => {
-    loadLead();
+    setInteractions([]);
+    setInteractionType('call');
+    setInteractionSummary('');
+    setInteractionError('');
+    setInteractionModalOpen(false);
+    const cancelLeadLoad = loadLead();
+    const cancelInteractionLoad = loadInteractions();
     loadTasks();
-  }, [loadLead, loadTasks]);
+    return () => { cancelLeadLoad?.(); cancelInteractionLoad?.(); };
+  }, [loadLead, loadTasks, loadInteractions]);
+
+  const saveInteraction = async (event) => {
+    event.preventDefault();
+    const summary = interactionSummary.trim();
+    if (!lead || !actionsCanLogInteraction || summary.length < 1 || summary.length > 2000) return;
+    setSavingInteraction(true);
+    setInteractionError('');
+    try {
+      const response = await api.post(`/leads/${lead.id}/interactions`, { type: interactionType, summary });
+      setInteractions((current) => [response.data, ...current]);
+      setInteractionSummary('');
+      setInteractionType('call');
+      setInteractionModalOpen(false);
+    } catch (reason) {
+      setInteractionError(reason.response?.data?.message || 'Unable to save interaction. Please retry.');
+    } finally {
+      setSavingInteraction(false);
+    }
+  };
 
   const changeStage = async (event) => {
     event.preventDefault();
@@ -585,6 +634,10 @@ export function LeadDetail() {
   if (!lead) return <section className="card"><p>Lead not found.</p><Link to="/leads">Back to leads</Link></section>;
   const actions = lead.authorized_actions || {};
   const date = (value) => value ? new Date(value).toLocaleString() : '—';
+  const trimmedSummaryLength = interactionSummary.trim().length;
+  const interactionDate = (value) => value
+    ? new Date(value).toLocaleString(undefined, { timeZone: 'Asia/Ho_Chi_Minh' })
+    : '—';
 
   return (
     <section className="card lead-detail">
@@ -702,6 +755,76 @@ export function LeadDetail() {
           </ul>
         ) : (
           <p>No follow-up tasks scheduled.</p>
+        )}
+      </section>
+      <section>
+        <h3>Activity Timeline</h3>
+        {interactionLoadError && <p className="error" role="alert">{interactionLoadError}</p>}
+        {interactionLoadError && <button type="button" className="button-secondary" onClick={loadInteractions}>Retry</button>}
+        {interactionsLoading ? <p>Loading interactions…</p> : interactions.length ? (
+          <ol className="history-list interaction-history">
+            {interactions.map((interaction) => (
+              <li key={interaction.id}>
+                <strong>{INTERACTION_LABELS[interaction.type] || interaction.type}</strong>
+                <span><time dateTime={interaction.occurred_at}>{interactionDate(interaction.occurred_at)}</time>
+                  {' · '}{interaction.author_name || 'Staff'}</span>
+                {interaction.summary && <p>{interaction.summary}</p>}
+              </li>
+            ))}
+          </ol>
+        ) : <p>No interactions recorded.</p>}
+        {actionsCanLogInteraction ? (
+          <div className="timeline-actions">
+            <button type="button" disabled={interactionsLoading}
+              onClick={() => { setInteractionError(''); setInteractionModalOpen(true); }}>
+              + Add Interaction
+            </button>
+          </div>
+        ) : (
+          <p className="form-hint">{lead.archived_at ? 'Archived leads are read-only.' : 'You can view the timeline but cannot add interactions.'}</p>
+        )}
+        {interactionModalOpen && actionsCanLogInteraction && (
+          <div className="dialog-backdrop" onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !savingInteraction) setInteractionModalOpen(false);
+          }}>
+            <section className="card interaction-dialog" role="dialog" aria-modal="true"
+              aria-labelledby="interaction-dialog-title"
+              onKeyDown={(event) => {
+                if (event.key === 'Escape' && !savingInteraction) setInteractionModalOpen(false);
+              }}>
+              <div className="page-heading">
+                <h3 id="interaction-dialog-title">Add Interaction</h3>
+                <button type="button" className="button-secondary" disabled={savingInteraction}
+                  onClick={() => setInteractionModalOpen(false)}>Close</button>
+              </div>
+              <form className="interaction-form" onSubmit={saveInteraction}>
+                <label className="field">Interaction type
+                  <select value={interactionType} disabled={savingInteraction || interactionsLoading}
+                    onChange={(event) => setInteractionType(event.target.value)}>
+                    <option value="call">Call</option>
+                    <option value="meeting">Meeting</option>
+                    <option value="note">Note</option>
+                  </select>
+                </label>
+                <label className="field">Summary
+                  <textarea value={interactionSummary} rows={4} disabled={savingInteraction || interactionsLoading}
+                    aria-describedby="interaction-summary-count"
+                    onChange={(event) => setInteractionSummary(event.target.value)} />
+                </label>
+                <div className="interaction-form-actions">
+                  <span id="interaction-summary-count" className="form-hint">
+                    {trimmedSummaryLength} / 2,000 characters
+                  </span>
+                  <button type="submit" disabled={savingInteraction || interactionsLoading || trimmedSummaryLength < 1 || trimmedSummaryLength > 2000}>
+                    {savingInteraction ? 'Saving…' : 'Save Interaction'}
+                  </button>
+                </div>
+                {interactionError && <p className="error" role="alert">{interactionError}</p>}
+                <button type="button" className="button-secondary" disabled={savingInteraction}
+                  onClick={() => setInteractionModalOpen(false)}>Cancel</button>
+              </form>
+            </section>
+          </div>
         )}
       </section>
       <section><h3>Stage history</h3>{lead.stage_history?.length ? <ol className="history-list">

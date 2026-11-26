@@ -41,7 +41,7 @@ usersRouter.patch('/:id', authorize('admin'), auditable('user', 'update'), ah(as
        is_active = COALESCE($5, is_active), password_hash = COALESCE($6, password_hash), updated_at = now()
      WHERE id = $7 AND org_id = $8 RETURNING ${COLS}`,
     [b.fullName, b.role, 'teamId' in b, b.teamId ?? null, b.isActive, b.password ? await bcrypt.hash(b.password, 10) : null, req.params.id, req.user.orgId]);
-  if (!u) throw new HttpError(404, 'Không tìm thấy người dùng');
+  if (!u) throw new HttpError(404, 'User not found');
   res.json(u);
 }));
 

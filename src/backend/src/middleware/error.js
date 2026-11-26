@@ -3,7 +3,7 @@ import { HttpError } from '../utils/errors.js';
 import { log } from '../utils/logger.js';
 import { env } from '../config/env.js';
 
-export const notFound = (_req, _res, next) => next(new HttpError(404, 'Route không tồn tại'));
+export const notFound = (_req, _res, next) => next(new HttpError(404, 'Route not found'));
 
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
@@ -15,7 +15,7 @@ export function errorHandler(err, req, res, next) {
     status = 400;
     // Zod messages can include submitted enum values; expose field names with a fixed message instead.
     details = { fieldErrors: Object.fromEntries(err.issues.map((issue) => [
-      issue.path.map((part) => typeof part === 'number' ? 'item' : part).join('.'), ['Dữ liệu không hợp lệ'],
+      issue.path.map((part) => typeof part === 'number' ? 'item' : part).join('.'), ['Invalid value'],
     ])) };
   } else if (err.type === 'entity.too.large') status = 413;
   else if (err.type === 'entity.parse.failed') status = 400;
@@ -25,14 +25,14 @@ export function errorHandler(err, req, res, next) {
     404: 'NOT_FOUND', 409: 'CONFLICT', 413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED',
     500: 'INTERNAL_ERROR', 503: 'UNAVAILABLE', 504: 'PROVIDER_TIMEOUT' };
   if (!codes[status]) status = 500;
-  const messages = { 400: 'Dữ liệu không hợp lệ', 401: 'Chưa đăng nhập hoặc phiên không hợp lệ',
-    403: 'Không đủ quyền truy cập', 404: 'Không tìm thấy', 409: 'Dữ liệu hoặc trạng thái xung đột',
-    413: 'Dữ liệu vượt giới hạn', 429: 'Quá nhiều yêu cầu', 500: 'Lỗi hệ thống',
-    503: 'Dịch vụ chưa khả dụng', 504: 'Dịch vụ xử lý quá thời hạn' };
+  const messages = { 400: 'Invalid request data', 401: 'Sign-in required or session is invalid',
+    403: 'You do not have permission to perform this action', 404: 'Not found', 409: 'Data or state conflict',
+    413: 'Request payload is too large', 429: 'Too many requests', 500: 'An unexpected error occurred',
+    503: 'Service unavailable', 504: 'The request timed out' };
   const message = databaseConnectionError
-    ? 'Không kết nối được PostgreSQL. Hãy chạy quick-launch.bat và kiểm tra Docker Desktop/WSL2 cùng cổng 5432.'
+    ? 'Unable to connect to PostgreSQL. Start the database service and check that port 5432 is available.'
     : err.code === 'AUTH_ORIGIN_MISMATCH'
-      ? `Địa chỉ truy cập không khớp cấu hình. Hãy mở ứng dụng tại ${env.clientOrigin}.`
+      ? `The request origin does not match the configured client origin. Open the app at ${env.clientOrigin}.`
     : messages[status];
   if (status >= 500) log('request_failed', {
     requestId: req.requestId, route: req.path, status,

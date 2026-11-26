@@ -84,8 +84,8 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
         actor.orgId,
         lead.id,
         actor.id,
-        `Tạo nhiệm vụ theo dõi: ${input.title}`,
-        input.description ?? `Hạn chót: ${dueAtDate.toISOString()}`,
+        `Follow-up task created: ${input.title}`,
+        input.description ?? `Due: ${dueAtDate.toISOString()}`,
       ]
     );
 
@@ -223,8 +223,8 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
           actor.orgId,
           task.lead_id,
           actor.id,
-          `Đổi lịch nhiệm vụ: ${task.title}`,
-          `Hạn chót mới: ${newDueAt.toISOString()}${input.reason ? `. Lý do: ${input.reason}` : ''}`,
+          `Task rescheduled: ${task.title}`,
+          `New due date: ${newDueAt.toISOString()}${input.reason ? `. Reason: ${input.reason}` : ''}`,
         ]
       );
     }
@@ -290,8 +290,8 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
           actor.orgId,
           task.lead_id,
           actor.id,
-          `Hoàn thành nhiệm vụ: ${task.title}`,
-          input.outcome ?? 'Nhiệm vụ đã được đánh dấu hoàn thành',
+          `Task completed: ${task.title}`,
+          input.outcome ?? 'Task marked as completed',
         ]
       );
     }

@@ -1,24 +1,23 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
-import { useLanguage } from '../i18n';
 
 const STAGE_LABELS = {
-  'Tiếp nhận': { vi: 'Tiếp nhận', en: 'Intake' },
-  'Đang tư vấn': { vi: 'Đang tư vấn', en: 'Consulting' },
-  'Học thử': { vi: 'Học thử', en: 'Trial' },
-  'Chờ đóng phí': { vi: 'Chờ đóng phí', en: 'Awaiting payment' },
-  'Đã đăng ký': { vi: 'Đã đăng ký', en: 'Enrolled' },
-  'Từ chối': { vi: 'Từ chối', en: 'Declined' },
+  // These are the persisted database labels; always render their English equivalents.
+  'Tiếp nhận': 'Intake',
+  'Đang tư vấn': 'Consulting',
+  'Học thử': 'Trial',
+  'Chờ đóng phí': 'Awaiting payment',
+  'Đã đăng ký': 'Enrolled',
+  'Từ chối': 'Declined',
 };
 
 export default function Pipeline() {
-  const { language } = useLanguage();
   const [stages, setStages] = useState([]);
   const load = useCallback(() => api.get('/enrollments/board/all').then((r) => setStages(r.data.stages)), []);
   useEffect(() => { load(); }, [load]);
 
   const move = async (id, stageId) => { await api.patch(`/enrollments/${id}/stage`, { stageId }); load(); };
-  const stageLabel = (name) => STAGE_LABELS[name]?.[language] || name;
+  const stageLabel = (name) => STAGE_LABELS[name] || name;
 
   return (
     <>
@@ -38,7 +37,7 @@ export default function Pipeline() {
           </div>
         ))}
       </div>
-      {/* TODO: kéo thả (dnd-kit), form tạo enrollment */}
+      {/* TODO: add drag-and-drop and enrollment creation form. */}
     </>
   );
 }
