@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/client';
 import DataTable from '../components/DataTable';
 import { useAuth } from '../auth/AuthContext';
+import { useLanguage } from '../i18n';
 
 const SOURCES = ['Walk-in','Referral','Facebook','Website','Phone Call','Other'];
 const EMPTY_LEAD = {
@@ -12,7 +13,8 @@ const EMPTY_LEAD = {
 const INTERACTION_LABELS = Object.freeze({
   call: 'Call', email: 'Email', meeting: 'Meeting', note: 'Note', trial_class: 'Trial class',
 });
-const formatHoChiMinh = (value) => value ? new Intl.DateTimeFormat(undefined, {
+const formatHoChiMinh = (value, language = 'en') => value ? new Intl.DateTimeFormat(
+  language === 'vi' ? 'vi-VN' : 'en-US', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh',
 }).format(new Date(value)) : '—';
 
@@ -640,6 +642,8 @@ function CompleteTaskDialog({ task, onClose, onComplete }) {
       </section>
     </div>
   );
+}
+
 function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
   const [type, setType] = useState('placement_test');
   const [start, setStart] = useState('');
@@ -651,6 +655,7 @@ function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const { user } = useAuth();
+  const { language } = useLanguage();
 
   useEffect(() => {
     setLoading(true);
@@ -673,8 +678,13 @@ function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
       onComplete(); onClose();
     } catch (reason) {
       const conflict = reason.response?.data?.details?.conflictingAppointment;
-      const conflictText = conflict ? ` Conflicts with ${formatHoChiMinh(conflict.start_at)}–${formatHoChiMinh(conflict.end_at)} (${conflict.staff_name}).` : '';
-      setError((reason.response?.data?.message || 'An error occurred while saving the appointment. Please check connection and retry.') + conflictText);
+      const message = reason.response?.data?.message || 'An error occurred while saving the appointment. Please check connection and retry.';
+      if (conflict) {
+        const conflictMessage = language === 'vi'
+          ? `Lịch hẹn bị trùng với một lịch đã lên lịch khác. Trùng lịch ${formatHoChiMinh(conflict.start_at, language)}–${formatHoChiMinh(conflict.end_at, language)} (${conflict.staff_name}).`
+          : `${message} Conflicts with ${formatHoChiMinh(conflict.start_at, language)}–${formatHoChiMinh(conflict.end_at, language)} (${conflict.staff_name}).`;
+        setError(conflictMessage);
+      } else setError(message);
     } finally { setSaving(false); }
   };
 
@@ -702,6 +712,7 @@ function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
 
 export function LeadDetail() {
   const { id } = useParams();
+  const { language } = useLanguage();
   const [lead, setLead] = useState(null);
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -810,9 +821,9 @@ export function LeadDetail() {
   if (error) return <section className="card"><p className="error" role="alert">{error}</p><Link to="/leads">Back to leads</Link></section>;
   if (!lead) return <section className="card"><p>Lead not found.</p><Link to="/leads">Back to leads</Link></section>;
   const actions = lead.authorized_actions || {};
-  const date = formatHoChiMinh;
+  const date = (value) => formatHoChiMinh(value, language);
   const trimmedSummaryLength = interactionSummary.trim().length;
-  const interactionDate = formatHoChiMinh;
+  const interactionDate = date;
 
   return (
     <section className="card lead-detail">
@@ -1257,6 +1268,7 @@ export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardia
 export const Courses = () => <GenericPage title="Courses" endpoint="/courses" columns={[{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'status', label: 'Status' }]} />;
 export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[{ key: 'title', label: 'Task' }, { key: 'status', label: 'Status' }, { key: 'due_at', label: 'Due' }]} />;
 export function Appointments() {
+  const { language } = useLanguage();
   const [appointments, setAppointments] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -1270,7 +1282,7 @@ export function Appointments() {
     {loading ? <p>Loading appointments…</p> : appointments.length ? <div className="table-scroll"><table>
       <thead><tr><th>Date and time</th><th>Appointment</th><th>Student</th><th>Course</th><th>Room</th><th>Counselor</th></tr></thead>
     <tbody>{appointments.map((appointment) => <tr key={appointment.id}>
-        <td>{formatHoChiMinh(appointment.start_at)} – {formatHoChiMinh(appointment.end_at)}</td>
+        <td>{formatHoChiMinh(appointment.start_at, language)} – {formatHoChiMinh(appointment.end_at, language)}</td>
         <td>{appointment.title}</td><td><Link to={`/leads/${appointment.lead_id}`}>{appointment.student_name}</Link></td>
         <td>{appointment.course_name || '—'}</td><td>{appointment.room}</td><td>{appointment.owner_name}</td>
       </tr>)}</tbody>

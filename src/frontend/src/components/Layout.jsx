@@ -24,8 +24,9 @@ export default function Layout() {
     <div className="layout">
       <aside className="sidebar">
         <strong style={{ marginBottom: 12 }}>Edu CRM</strong>
-        <button type="button" className="language-toggle" onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}
-          aria-label={language === 'vi' ? 'Change language to English' : 'Đổi ngôn ngữ sang tiếng Việt'}>
+        <button type="button" className="language-toggle" data-i18n-skip="true"
+          onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}
+          aria-label={language === 'vi' ? 'Chuyển sang tiếng Anh' : 'Change language to Vietnamese'}>
           {language === 'vi' ? 'English' : 'Tiếng Việt'}
         </button>
         {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map((n) => (

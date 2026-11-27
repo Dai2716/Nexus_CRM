@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'node:crypto';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -13,7 +13,8 @@ import { seedDemo } from '../../src/db/seed-service.js';
 import { assertTestDatabase } from '../helpers/guard.js';
 
 const schemas = []; const directories = [];
-const appliedMigrationIds = ['0001','0002','0003','0004','0005','0006','0007','0008','0009','0010'];
+const appliedMigrationIds = (await readdir(migrationsDirectory))
+  .filter((file) => /^\d{4}_.+\.sql$/.test(file)).sort().map((file) => file.slice(0, 4));
 const baseline = await readFile(new URL('0001_legacy_baseline.sql', migrationsDirectory), 'utf8');
 async function schema() {
   await assertTestDatabase(pool);

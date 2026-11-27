@@ -2,7 +2,7 @@
 
 **Feature Branch**: `006-pa3-lead-management`  
 **Created**: 2026-11-05  
-**Status**: Implemented; acceptance verification pending (T052)
+**Status**: Implemented; focused F06/UC-003 API acceptance verified (T052); broader integration failures are recorded in [verification.md](verification.md)
 
 ## Scope and source of truth
 

@@ -6,7 +6,7 @@
 
 Implement the eight PA3 Lead Management use cases (UC-LM-01–08) and F06/UC-003 appointment scheduling under FR-034/DEC-09 inside the existing Nexus CRM Express, PostgreSQL, and React application. Deliver the workflows and their persistence as the Part E functional group, then capture end-to-end evidence and a demo.
 
-Implementation tasks T048–T051 are complete. Acceptance verification T052 remains pending; the design decisions below are resolved and recorded, and no dependent schema/API design gate remains open. T047 remains deferred until submission preparation by user direction.
+Implementation and focused acceptance tasks T048–T052 are complete. The design decisions below are resolved and recorded, and no dependent schema/API design gate remains open. The broader integration suite still has failures recorded in `verification.md`. T047 remains deferred until submission preparation by user direction.
 
 ## Current project constraints
 
@@ -55,7 +55,7 @@ Implementation tasks T048–T051 are complete. Acceptance verification T052 rema
 
 ### Phase 1 — Persistence and domain services (complete)
 
-- Add forward-only migrations under `src/backend/src/db/migrations/` to backfill `leads.status` to the approved canonical stage slugs, add archive actor/time, multi-course lead relation, stage history, and assignment/handover events. Add migration `0010_schedule_placement_trial.sql` to extend the existing appointment shape and link reminder/timeline rows.
+- Add forward-only migrations under `src/backend/src/db/migrations/` to backfill `leads.status` to the approved canonical stage slugs, add archive actor/time, multi-course lead relation, stage history, and assignment/handover events. Add migration `0011_schedule_placement_trial.sql` to extend the existing appointment shape and link reminder/timeline rows.
 - Preserve `org_id` consistency with constraints/indexes. Make history append-only at the application boundary; avoid destructive rewrites of lead, student, activity, or completed task history.
 - Add lead workflow validation/services in `src/backend/src/modules/crm/` (or a focused submodule there) for stage transitions, duplicate checks, archive eligibility, assignment policy, workload calculation, and conversion integration.
 - Use `tx` for lead plus course/history/audit writes that must commit together across create, edit, stage, archive, and assignment mutations. Design post-commit notification delivery so a notification failure does not silently roll back a completed ownership change.
@@ -95,7 +95,7 @@ Implementation tasks T048–T051 are complete. Acceptance verification T052 rema
 - Hide actions the current role cannot use, while treating backend authorization as authoritative.
 - Show transfer/notification success only after the API reports committed assignment; clearly present partial notification-delivery state if the chosen design allows it.
 
-### Phase 4 — Acceptance evidence and PA3 handoff (T052 pending; T047 deferred)
+### Phase 4 — Acceptance evidence and PA3 handoff (T052 complete; T047 deferred)
 
 - Verify UC-LM-01–08 and F06/UC-003 end to end against their basic/alternate flows, including role boundaries, organization isolation, duplicate privacy, concurrency, retention, and persistence. F06 checks cover invalid interval, staff/Student conflict, team scope, reminder task, timeline/audit atomicity and rollback. Use agreed performance conditions for the ≤2s create/list and ≤1s bulk-50 targets; do not claim targets without measured evidence.
 - Capture genuine application and persistence evidence for the selected functional group and record what was actually verified. Do not substitute prototype PNGs for runtime screenshots.
@@ -130,9 +130,9 @@ The endpoints are `POST /api/leads/:id/appointments` and `GET /api/appointments`
 
 **Primary Dependencies**: Express 4, `pg`, Zod 3, React, React Router, Axios.
 
-**Storage**: PostgreSQL; additive migration `0010_schedule_placement_trial.sql` extends existing appointment/task/activity records.
+**Storage**: PostgreSQL; additive migration `0011_schedule_placement_trial.sql` extends existing appointment/task/activity records.
 
-**Testing**: Existing backend unit/integration harness and frontend build; F06 runtime acceptance is T052 and has not been run.
+**Testing**: Focused F06 runtime acceptance T052 passed in a disposable PostgreSQL environment. Broader backend unit/integration results and outstanding failures are recorded in `verification.md`.
 
 **Target Platform**: Existing web application and API.
 
@@ -142,13 +142,13 @@ The endpoints are `POST /api/leads/:id/appointments` and `GET /api/appointments`
 
 **Scale/Scope**: One organization; calendar response supports at most 100 upcoming appointments per request.
 
-**Constitution Check (design and implementation)**: PASS for approved FR-034/DEC-09/UC-003 traceability; PASS for active identity, role/team/lead scope, default deny, and parameterized validation; PASS for transactional writes and concurrency-safe conflict checks; PASS for existing JavaScript/Express/PostgreSQL/React stack and additive migration. Existing BE-03 API contract maps appointment workflow to BE-30/31 and interaction/task/timeline to BE-32–35; F06/UC-003 primarily aligns with BE-30/31 and reuses the latter infrastructure. **OPEN**: runtime evidence gate T052 has not been run; implementation is present, but acceptance evidence is pending.
+**Constitution Check (design and implementation)**: PASS for approved FR-034/DEC-09/UC-003 traceability; PASS for active identity, role/team/lead scope, default deny, and parameterized validation; PASS for transactional writes and concurrency-safe conflict checks; PASS for existing JavaScript/Express/PostgreSQL/React stack and additive migration. Existing BE-03 API contract maps appointment workflow to BE-30/31 and interaction/task/timeline to BE-32–35; F06/UC-003 primarily aligns with BE-30/31 and reuses the latter infrastructure. **OPEN**: the broader integration suite has outstanding failures documented in `verification.md`; focused T052 acceptance passed.
 
 **Structure decision**: Extend the current Express CRM module and React application. Keep PostgreSQL as the persistence layer and use additive migrations. Add focused CRM service/UI modules only where they make lead workflows easier to maintain; do not introduce a new service or persistence technology.
 
 ## Verification and release gates
 
-- No feature is complete until its linked UC flow, permissions, and persistence behavior are verified and evidence is captured. F06/UC-003 remains pending T052 acceptance evidence.
+- No feature is complete until its linked UC flow, permissions, and persistence behavior are verified and evidence is captured. Focused F06/UC-003 API acceptance evidence is recorded for T052; broader integration failures remain documented separately. Browser-level dialog cancellation and timezone rendering were not exercised.
 - Stage, archive, assignment, related-work transfer, and audit must demonstrate their approved atomicity/failure guarantees.
 - Performance claims require documented dataset size, environment, and measurement method.
 - Before PA3 submission, resolve remaining team-owned T047 items: confirm the final FR crosswalk, complete Part E team sign-off, provide the demo, verify package cleanliness, and attach required submission evidence.

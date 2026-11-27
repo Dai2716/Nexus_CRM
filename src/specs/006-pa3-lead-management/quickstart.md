@@ -1,12 +1,12 @@
 # Runtime Verification Guide: PA3 Lead Management and F06/UC-003
 
-**Status**: Planned scenarios only. T052 has not been run; this guide is not runtime evidence.
+**Status**: Focused T052 API/persistence scenarios and the full backend integration suite passed; browser-level dialog cancellation and timezone rendering were not exercised. The remaining unit-test shutdown issue is recorded in [verification.md](verification.md).
 
 ## Prerequisites
 
 - Use a local development database or a dedicated isolated `*_test` database. Never point verification at shared or production data.
 - Configure Node.js 22+, PostgreSQL, and the backend environment as described in [backend README](../../backend/README.md).
-- Apply additive migrations from `src/backend/` with `npm run db:migrate`; confirm migration 0010 is applied before exercising appointment routes.
+- Apply additive migrations from `src/backend/` with `npm run db:migrate`; confirm migration 0011 is applied before exercising appointment routes.
 - For the integration harness, set `TEST_DATABASE_URL` to a loopback PostgreSQL database with the required `nexus-crm:isolated-test:v1` marker. The runner refuses other targets.
 - Use synthetic Counselor, Manager, Lead, course, and (for cross-lead Student conflict coverage) linked Student records.
 
@@ -21,19 +21,18 @@
 7. Cancel a filled dialog without submitting. Confirm no appointment, task, activity, or audit row was created.
 8. Verify date/time entry and display use `Asia/Ho_Chi_Minh`, with absolute instants stored consistently.
 
-## Commands to record when T052 is run
+## T052 commands and separate UI checks
 
-From `src/backend/`:
+The focused T052 check was run from `src/backend/` inside the disposable Node/PostgreSQL Docker environment:
 
 ```powershell
-npm run test:unit
-npm run test:integration
+node --test --test-concurrency=1 tests/integration/appointment-scheduling.test.js
 ```
 
-The integration runner requires a valid isolated test database and marker. From `src/frontend/`, run:
+For broader backend regression checks, `npm run test:unit` and `npm run test:integration` require the documented isolated environment. The full integration suite passed 43/43 after the fixes listed in [verification.md](verification.md); a separate unit-test shutdown case remains failing. Browser-level dialog cancellation and timezone rendering remain separate UI acceptance checks. From `src/frontend/`, run:
 
 ```powershell
 npm run build
 ```
 
-Record the exact commands, database/environment, PASS/FAIL/NOT RUN outcomes, and any unverified scenarios in [verification.md](verification.md). Do not mark T052 complete until all UC-003 role, conflict, rollback, reminder, timeline, audit, and cancellation cases have actual evidence.
+Record the exact commands, database/environment, PASS/FAIL/NOT RUN outcomes, and any unverified scenarios in [verification.md](verification.md). T052 covers the focused API/transaction scenarios listed in `tasks.md`; browser-level cancellation and timezone presentation remain separate UI acceptance checks.

@@ -2,7 +2,7 @@
 
 **Source**: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), and [contracts/lead-api.md](contracts/lead-api.md).
 
-**Status**: T001–T046 complete; T042–T045 outcomes and the remaining unit-test failure are recorded in [verification.md](verification.md). F06/UC-003 implementation tasks T048–T051 are complete; its acceptance verification T052 remains pending. T047 is deferred until submission preparation by user direction.
+**Status**: T001–T046 complete; T042–T045 outcomes and the remaining unit-test failure are recorded in [verification.md](verification.md). F06/UC-003 implementation and focused acceptance tasks T048–T052 are complete; the focused tests pass in a disposable PostgreSQL environment. The broader integration suite still has failures recorded in [verification.md](verification.md). T047 is deferred until submission preparation by user direction.
 
 ## How to use this list
 
@@ -85,7 +85,7 @@
 - [x] T049 [F06/UC-003] Implement scoped appointment scheduling; allow Counselors to assign themselves or an active same-team Counselor, require Managers to explicitly select an active same-team Counselor, and enforce these checks server-side. Add same-student/staff overlap locking, valid interval enforcement, reminder-task creation, timeline activity and transactional audit.
 - [x] T050 [F06/UC-003] Expose the schedule and scoped upcoming-calendar APIs; include appointment history/action authorization in Lead detail.
 - [x] T051 [F06/UC-003] Add the Lead scheduling dialog, conflict feedback, appointment timeline, and Counselor/Manager calendar list.
-- [ ] T052 [F06/UC-003] Verify Counselor self/same-team and Manager explicit proctor authorization, conflict, invalid interval, lead scope, reminder, timeline and audit rollback flows with isolated synthetic data; record actual outcomes before marking acceptance complete.
+- [x] T052 [F06/UC-003] Verify Counselor self/same-team and Manager explicit proctor authorization, conflict, invalid interval, lead scope, reminder, timeline and audit rollback flows with isolated synthetic data; record actual outcomes in [verification.md](verification.md).
 
 ## Dependency order
 

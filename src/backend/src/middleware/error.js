@@ -8,7 +8,22 @@ export const notFound = (_req, _res, next) => next(new HttpError(404, 'Route not
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
   let status = err instanceof HttpError ? err.status : 500;
-  let details = err instanceof HttpError ? err.details : undefined;
+  let details;
+  const isAppointmentTimeConflict = err instanceof HttpError && err.details?.code === 'APPOINTMENT_TIME_CONFLICT';
+  const domainCode = err instanceof HttpError && typeof err.details?.code === 'string'
+    && /^[A-Z][A-Z0-9_]{1,63}$/.test(err.details.code) ? err.details.code : undefined;
+  if (isAppointmentTimeConflict) {
+    const conflict = err.details.conflictingAppointment;
+    if (conflict && typeof conflict.staff_name === 'string') {
+      details = {
+        conflictingAppointment: {
+          start_at: conflict.start_at,
+          end_at: conflict.end_at,
+          staff_name: conflict.staff_name,
+        },
+      };
+    }
+  }
   const databaseConnectionError = ['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENOTFOUND'].includes(err.code);
   if (databaseConnectionError) status = 503;
   if (err instanceof ZodError) {
@@ -38,6 +53,8 @@ export function errorHandler(err, req, res, next) {
     requestId: req.requestId, route: req.path, status,
     errorCode: typeof err.code === 'string' && /^[A-Z0-9_]{1,32}$/.test(err.code) ? err.code : undefined,
   });
-  res.status(status).json({ code: codes[status], message,
+  res.status(status).json({
+    code: domainCode ?? codes[status],
+    message: isAppointmentTimeConflict ? err.message : message,
     ...(details ? { details } : {}), requestId: req.requestId });
 }
