@@ -242,7 +242,7 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
   );
 }
 
-function LeadRegistrationDialog({ lead, onClose, onComplete }) {
+function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
   const [step, setStep] = useState(lead.converted_student_id ? 'classes' : 'student');
   const [studentId, setStudentId] = useState(lead.converted_student_id || '');
   const [student, setStudent] = useState({
@@ -289,6 +289,7 @@ function LeadRegistrationDialog({ lead, onClose, onComplete }) {
       };
       const response = await api.post(`/leads/${lead.id}/convert`, payload);
       setStudentId(response.data.student.id);
+      onConverted(response.data.student.id);
       setStep('classes');
     } catch (reason) {
       setError(reason.response?.data?.message || 'Unable to convert this Lead to a Student');
@@ -960,6 +961,12 @@ export function LeadDetail() {
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
+        onConverted={(studentId) => {
+          setLead((current) => ({ ...current, converted_student_id: studentId,
+            authorized_actions: { ...current.authorized_actions, convert: false, register_class: true } }));
+          api.get(`/leads/${id}`).then((response) => setLead(response.data))
+            .catch(() => setActionError('Student created. Unable to refresh Lead details; reload before changing the Lead stage.'));
+        }}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {taskModalOpen && (
         <CreateTaskDialog
