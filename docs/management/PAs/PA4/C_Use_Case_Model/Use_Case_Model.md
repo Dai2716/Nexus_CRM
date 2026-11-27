@@ -20,7 +20,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 
 This model establishes the official and complete Use-Case Model for Nexus CRM across the nine feature groups in the project baseline: F01 Authentication & Account Management, F02 Team & Assignment Management, F03 Lead Management, F04 Admission Pipeline Management, F05 Course Management, F06 Activity & Task Management, F07 Student & Enrollment Management, F08 Admissions Dashboard & Reporting, and F09 AI Email Draft Assistant.
 
-The use cases below consolidate the baseline architecture, the approved scope refinements, and all architectural decisions recorded for PA3. Public self-registration remains in the PA3 baseline but the endpoint is absent in the PA4 implementation; this discrepancy is recorded for Vision-owner review. Traceability is synchronized to the current PA3 Vision Document and the complete Part D specification set. Every active use case corresponds directly to a numbered functional requirement in the Vision (FR-001 through FR-038) and is verified in the crosswalk matrix below.
+This model carries forward the PA3 use cases and records their PA4 delivery status. The PA3 Vision remains unchanged. FR-018 is not delivered in PA4. PA4 assigns staff and team administration (FR-023/FR-024) to Administrator, matching the current authorization. The crosswalk links FR-001–FR-038 to use cases and Part D specifications.
 
 The model uses feature-prefixed identifiers (`F01/UC-001`, etc.) so IDs remain unique across feature folders. Each active model use case has one corresponding specification in Part D. Substeps such as validating a form, detecting a duplicate, writing an audit event, and showing a confirmation remain steps or system behavior inside a use case unless the team establishes them as separate actor goals.
 
@@ -33,15 +33,15 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | ACT-01 | Counselor | Work on assigned leads, record interactions, manage follow-up work, advise prospective students, and review personal results. | Staff User |
 | ACT-02 | Manager | Assign work, oversee admissions within the authorized team scope, cancel class registrations, and review team results. | Staff User |
 | ACT-03 | AI email service | Receive the permitted, minimized context for an email-draft request and return a subject and body. Used only for F09 if the external service remains in the approved product design. | N/A |
-| ACT-04 | Guest | Create an account through public self-registration and select an initial Manager or Counselor role. Not implemented in PA4: the registration endpoint was removed and accounts are created by the Administrator (see Section 8). | N/A |
-| ACT-05 | Administrator | Create and edit staff accounts, manage counseling teams, and review organization audit records. Retained in PA4 by team decision (`Changes.md`, 2026-11-27); does not work on leads, tasks, or enrollments. | Staff User |
+| ACT-04 | Guest | Guest can register and select an initial Manager or Counselor role under the PA3 Vision. PA4 does not implement public registration. | N/A |
+| ACT-05 | Administrator | Administrator manages staff accounts, counseling teams, and audit records. Administrator does not manage leads, tasks, or enrollments. | Staff User |
 
 Audit logging is an internal system responsibility. It records events within the relevant use-case flow and is not modeled as an actor.
 
 ### Actors intentionally not modeled
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-- Guest participates only in F01/UC-001 Public Self-Register. PA3 Vision FR-018 records public registration with the registrant selecting an initial Manager or Counselor role; this supersedes the PA2 baseline.
+- In the PA3 Vision baseline, Guest participates only in F01/UC-001 Public Self-Register. FR-018 remains part of that baseline; the flow is not implemented or delivered in PA4.
 - File parsers and databases are internal implementation components, not actors. The AI service is external only when the application calls an external provider.
 
 ## 3. Use-case inventory
@@ -49,12 +49,12 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 
 | Use-case ID | Use case | Actor(s) | Related feature | Workflow / priority | PA4 status |
 |---|---|---|---|---|---|
-| F01/UC-001 | Register Account | Guest | F01 | Account registration / High | Not implemented (endpoint removed) |
+| F01/UC-001 | Register Account | Guest | F01 | Account registration / High | PA3 Vision baseline; not implemented or delivered in PA4 |
 | F01/UC-002 | Log In | Manager, Counselor | F01 | Authentication / High | Baseline (PA2/PA3) |
 | F01/UC-003 | Log Out | Manager, Counselor | F01 | Authentication / High | Baseline (PA2/PA3) |
 | F01/UC-004 | Update Personal Profile | Manager, Counselor | F01 | Account maintenance / Medium | Baseline (PA2/PA3) |
-| F01/UC-005 | Edit Staff Account | Administrator | F01 | Staff administration / High | Baseline (PA2/PA3); actor changed in PA4 |
-| F02/UC-001 | Manage Counseling Teams | Administrator | F02 | Team administration / High | Baseline (PA2/PA3); actor changed in PA4 |
+| F01/UC-005 | Edit Staff Account | Administrator | F01 | Staff administration / High | PA3 Vision names Manager; PA4 actor delta confirmed 2026-11-28 |
+| F02/UC-001 | Manage Counseling Teams | Administrator | F02 | Team administration / High | PA3 Vision names Manager; PA4 actor delta confirmed 2026-11-28 |
 | F02/UC-004 | View Workload | Manager, Counselor | F02, F03, F06 | Workload review / Medium | Baseline (PA2/PA3) |
 | F03/UC-001 | Create Lead | Manager, Counselor | F03 | Lead intake / High | Delivered (PA3) |
 | F03/UC-002 | View Lead List | Manager, Counselor | F03 | Lead review / High | Delivered (PA3) |
@@ -350,13 +350,13 @@ The table mirrors the PA3 Vision traceability table and maps every numbered requ
 | FR-015 | F03/UC-008 | Workload, open-work transfer, and post-commit notification. | Delivered (PA3) |
 | FR-016 | F03/UC-001, F03/UC-004, F03/UC-006, F03/UC-008, F04/UC-001 | Transactional mutation audit. | Delivered (PA3) |
 | FR-017 | F03/UC-001–F03/UC-004, F03/UC-006–F03/UC-008, F04/UC-001 | Safe validation, authorization, not-found, conflict, and operational errors. | Delivered (PA3) |
-| FR-018 | F01/UC-001 | Public registration with registrant-selected role and immediate activation. | Not implemented (endpoint removed) |
+| FR-018 | F01/UC-001 | Public registration with registrant-selected role and immediate activation. | PA3 Vision baseline; not implemented or delivered in PA4 (PA4 delta confirmed 2026-11-28) |
 | FR-019 | F09/UC-002 | Transient AI email draft; no saved history or later retrieval. | Planned (PA5) |
 | FR-020 | F01/UC-002 | Login, account status, scoped session, and lockout. | Baseline (PA2/PA3) |
 | FR-021 | F01/UC-003 | End current session and redirect to Login. | Baseline (PA2/PA3) |
 | FR-022 | F01/UC-004 | Self-managed profile updates; role is protected. | Baseline (PA2/PA3) |
-| FR-023 | F01/UC-005 | Manager edits Counselor role/access, team membership, and status within scope. | Implemented for Administrator, not Manager (see Section 8) |
-| FR-024 | F02/UC-001 | Team create/edit/disband; atomic disband with pre-processing snapshot and preserved history. | Implemented for Administrator (see Section 8) |
+| FR-023 | F01/UC-005 | PA3 Vision: Manager edits Counselor role/access, team membership, and status within scope. | PA4 implementation uses Administrator; actor delta confirmed 2026-11-28 (see Sections 6 and 8) |
+| FR-024 | F02/UC-001 | PA3 Vision assigns team create/edit/disband to Manager; includes atomic disband with pre-processing snapshot and preserved history. | PA4 implementation uses Administrator; actor delta confirmed 2026-11-28 (see Sections 6 and 8) |
 | FR-025 | F02/UC-004 | Manager team workload and Counselor personal workload/snapshot. | Baseline (PA2/PA3) |
 | FR-026 | F04/UC-002 | Record placement/trial results linked to lead and appointment. | Planned (PA5) |
 | FR-027 | F04/UC-003 | Read-only chronological pipeline history. | Delivered (PA3) |
@@ -375,7 +375,7 @@ The table mirrors the PA3 Vision traceability table and maps every numbered requ
 ## 6. Business Rules and Architecture Invariants
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-- **Authorization:** Authenticated use cases are subject to the permissions and data scope in their specifications. F03/UC-008 allows all Managers to view unassigned leads organization-wide; assignment targets and reassignment remain within the Manager's team. Other authenticated flows follow their Manager/Counselor rules. F01/UC-001 is the public Guest registration flow.
+- **Authorization:** Authenticated use cases are subject to the permissions and data scope in their specifications. F03/UC-008 allows all Managers to view unassigned leads organization-wide; assignment targets and reassignment remain within the Manager's team. Other authenticated flows follow their Manager/Counselor rules. F01/UC-001 is the public Guest registration flow in the PA3 Vision baseline and is not implemented or delivered in PA4.
 - **Lead intake:** Lead creation includes validation and duplicate checks as system steps. It must not reveal another Lead's protected details when warning about a possible duplicate. A Counselor-created Lead is owned by its creator. A Manager-created Lead is assigned to an active Counselor on the Manager's team during creation under F03/UC-001. CSV/XLSX import is excluded from the product scope.
 - **Assignment:** Assignment and reassignment are owned by F03/UC-008. All Managers may view unassigned leads organization-wide and assign them to an active Counselor on their own team; reassignment is limited to leads and Counselors within the Manager's team. Team state remains in F02; reassignment transfers open tasks and future appointments, preserves completed work/history, and limits the former Counselor to read-only Lead access.
 - **Pipeline:** F04/UC-001 is the single use case for stage transitions; F04/UC-002 records placement/trial results; F04/UC-003 displays transition history. The Vision baseline defines six fixed stages: New, Contacted, Consulting, Trial, Enrolled, and Lost. A Lost transition requires a reason. Updating a stage records the actor, time, and relevant reason/history.
@@ -397,7 +397,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 
 | ID | Architectural Decision | Scope & Resolution | Implementation Traceability |
 |---|---|---|---|
-| OI-01 | Public self-registration | Resolved for PA3 and mapped to Vision FR-018 and F01/UC-001. | No further Part C change; retain alignment with FR-018. |
+| OI-01 | Public self-registration | Remains in the PA3 Vision baseline as FR-018 / F01/UC-001; Group 07 confirmed on 2026-11-28 that it is not delivered in PA4. | Preserve the PA3 baseline; record the PA4 delivery gap in `Changes.md` and this model. |
 | OI-03 | Lead archive / soft-delete | Included in F03/UC-006 and mapped to Vision FR-012. | No further Part C change. |
 | OI-04 | Cancel enrollment / release seat | Mapped to Vision FR-037 and F07/UC-003. | Resolved. |
 | OI-05 | Vision coverage outside FR-001–FR-019 | Additional FR-020–FR-038 cover active Part D use cases in F01, F02, and F04–F08; F09 is covered by FR-019. | Resolved; every active Part D use case is mapped. |
@@ -412,8 +412,8 @@ This Use-Case Model is finalized and verified against project architecture basel
 | 2 | Added PA4 workflow diagrams for F06 and F07 (sections 4.8, 4.9). | Detail the Sprint 4 focus areas. |
 | 3 | Fixed the F03 diagram: removed the System Admin actor and added the Detail/Edit actor links and `<<extend>>` relations described in section 4. | The Administrator does not take part in lead management, and the PA3 diagram contradicted its own legend. |
 | 4 | Added PA4 implementation invariants (overdue definition, atomic capacity reservation). | Capture rules introduced by the F06/UC-002 and F07 work. |
-| 5 | Added actor ACT-05 Administrator; changed the primary actor of F01/UC-005 and F02/UC-001 from Manager to Administrator (v1.2). | Team decision of 2026-11-27 (`Changes.md`) to retain the Administrator role; in the code, `POST/PATCH /api/users` and team writes require `admin`. This differs from Vision FR-023/FR-024, which name the Manager; the Vision owner must confirm or update the requirement. |
-| 6 | Marked F01/UC-001 Public Self-Register (FR-018) as not implemented (v1.2). | The registration endpoint was removed; the auth integration test checks that `/api/auth/register` is not available. |
+| 5 | Added actor ACT-05 Administrator; changed the primary actor of F01/UC-005 and F02/UC-001 from Manager to Administrator (v1.2). | Group 07 confirmed this PA4 actor assignment on 2026-11-28 to match the `admin` authorization in code. PA3 Vision FR-023/FR-024 remain unchanged and name Manager; see `Changes.md`. |
+| 6 | Recorded F01/UC-001 Public Self-Register (FR-018) as not implemented or delivered in PA4 (v1.2). | Group 07 confirmed this PA4 status on 2026-11-28. FR-018 remains in the PA3 Vision baseline. |
 | 7 | Updated PA4 status using the integrated working tree as of 2026-11-27 (v1.2). | F06/UC-001/002/003 and F07/UC-002/003 are implemented; F07/UC-001 files are included in the current merge and require integration verification. |
 | 8 | No functional requirement or use case ID was added, removed, or renumbered. | PA4 scope does not change the Vision requirement list. |
 

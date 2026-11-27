@@ -12,23 +12,27 @@ The current implementation includes three application roles: **Administrator** (
 ### 1.1 Technology Stack Summary
 
 Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly (pending)
+Owner review completed by Le Duy Tai on 2026-11-28. Peer review by Tran Ngoc Truc Ly is pending.
 
 | Layer / Component | Technology | Declared Version / Runtime | Responsibility |
 |---|---|---|---|
-| **Web client** | React, React Router, Vite, Axios, HTML, CSS | React 18.3, React Router 6.24, Vite 5.3, Axios 1.7 | Renders the CRM interface, handles client-side routing, and sends API requests. The current UI supports Vietnamese by default and an English language switch. |
-| **API application** | Node.js, Express | Node.js 22 or later, Express 4.19 | Provides REST endpoints and application workflows for CRM, authentication, reporting, notifications, and AI-assisted drafts. |
-| **Validation and data access** | Zod, node-postgres (`pg`) | Zod 3.23, `pg` 8.12 | Validates request data and connects the API to PostgreSQL using parameterized queries and transactions. |
-| **Authentication and middleware** | JSON Web Token, bcryptjs, Helmet, CORS, cookie-parser | `jsonwebtoken` 9, bcryptjs 2.4, Helmet 7.1, CORS 2.8 | Handles authentication, password hashing, security headers, cross-origin policy, and refresh cookies. |
+| **Web client** | React, React Router, Vite, Axios, HTML, CSS | React / React DOM 18.3.1, React Router 6.24.0, Vite 5.3.3, Axios 1.7.2 | Renders the CRM interface, handles client-side routing, and sends API requests. The current UI supports Vietnamese by default and an English language switch. |
+| **API application** | Node.js, Express | Node.js >=22 (`engines`), Express 4.19.2 (manifest range `^4.19.2`) | Provides REST endpoints and application workflows for CRM, authentication, reporting, notifications, and AI-assisted drafts. |
+| **Validation and data access** | Zod, node-postgres (`pg`) | Zod 3.23.8, `pg` 8.12.0 | Validates request data and connects the API to PostgreSQL using parameterized queries and transactions. |
+| **Authentication and middleware** | JSON Web Token, bcryptjs, Helmet, CORS, cookie-parser | `jsonwebtoken` 9.0.2, bcryptjs 2.4.3, Helmet 7.1.0, CORS 2.8.5, cookie-parser 1.4.6 | Handles authentication, password hashing, security headers, cross-origin policy, and refresh cookies. |
 | **Relational database** | PostgreSQL | PostgreSQL 16 | Stores CRM, user, audit, interaction, task, enrollment, and notification data. Versioned migrations manage schema changes. Application services validate future task due dates; database constraints enforce selected status values and relationships. |
 | **Notification worker** | In-process Node.js worker | Runs with the API process | Processes notification-outbox records and writes recipient notifications to the internal notifications table. It does not send email. |
-| **AI draft integration** | Anthropic SDK and Claude API | SDK 0.40; model configured by `AI_MODEL` | Generates AI-assisted email drafts when `ANTHROPIC_API_KEY` is configured. Without a key, the application uses a local sample-draft fallback. Draft approval does not send email. |
+| **AI draft integration** | Anthropic SDK and Claude API | `@anthropic-ai/sdk` `^0.40.0`; model defaults to `claude-sonnet-4-6` and can be set with `AI_MODEL` | Generates AI-assisted email drafts when `ANTHROPIC_API_KEY` is configured. Without a key, the application uses a local sample-draft fallback. Draft approval does not send email. |
 | **Local development runtime** | Docker Compose, Vite, Node.js | PostgreSQL container; Vite on port 5173; API default port 4000 | Docker Compose starts PostgreSQL. The frontend and API run as Node.js development processes. |
+
+Package version values are declared in the package manifests; `^` allows compatible updates before the next major version. The Node.js requirement comes from `engines`, and PostgreSQL 16 is the image declared in `docker-compose.yml`.
 
 ---
 
 ## 2. C4 Level 1: System Context Diagram
 
 Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly (pending)
+Owner review completed by Le Duy Tai on 2026-11-28. Peer review by Tran Ngoc Truc Ly is pending.
 
 The System Context diagram shows the people who use Nexus CRM and the optional external AI service. PostgreSQL is an internal data-store container and is shown in the Container Diagram rather than as an external system.
 
@@ -286,8 +290,9 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly 
 
 ## 7. Review & Verification Confirmation
 
-- **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). The PA4 decision to retain the Administrator role is recorded in `Changes.md`; reviewer confirmation is pending.
+- **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). Le Duy Tai confirmed that Administrator remains in PA4 on 2026-11-28; the independent review by Tran Ngoc Truc Ly is pending.
 - **Code check (2026-11-27, Phan Le Thanh Nhan):** Sections 3–6 were checked against `origin/main` after PRs #40–#45: ports (`vite.config.js` 5173 → 4000, `settings.js` default 4000, `docker-compose.yml` 5432), route prefixes in `app.js`, worker start-up in `server.js`, and migration `0010`. Backend tests on an isolated test database: unit 13/13; integration 44/45 (the failing test is `student-enrollment.test.js`, see the Weekly Report).
+- **System Context / Tech Stack owner check (2026-11-28):** Checked against the package manifests, Node engine, Docker Compose configuration, and AI route. Claude is optional; without an API key, the app generates a sample draft. The app does not send email. Peer review is pending.
 - **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly (pending).
 
 - **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. Browser dialog cancellation and timezone checks remain pending. Current integration has not been rerun.
