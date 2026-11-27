@@ -6,7 +6,7 @@
 
 Implement the eight PA3 Lead Management use cases (UC-LM-01–08) and F06/UC-003 appointment scheduling under FR-034/DEC-09 inside the existing Nexus CRM Express, PostgreSQL, and React application. Deliver the workflows and their persistence as the Part E functional group, then capture end-to-end evidence and a demo.
 
-Implementation and focused acceptance tasks T048–T052 are complete. The design decisions below are resolved and recorded, and no dependent schema/API design gate remains open. The broader integration suite still has failures recorded in `verification.md`. T047 remains deferred until submission preparation by user direction.
+Implementation and focused acceptance tasks T048–T052 are complete. The design decisions below are resolved and recorded, and no dependent schema/API design gate remains open. The backend integration suite passed 43/43; the separate unit shutdown failure and outstanding browser UI checks are recorded in `verification.md`. T047 remains deferred until submission preparation by user direction.
 
 ## Current project constraints
 
@@ -142,13 +142,13 @@ The endpoints are `POST /api/leads/:id/appointments` and `GET /api/appointments`
 
 **Scale/Scope**: One organization; calendar response supports at most 100 upcoming appointments per request.
 
-**Constitution Check (design and implementation)**: PASS for approved FR-034/DEC-09/UC-003 traceability; PASS for active identity, role/team/lead scope, default deny, and parameterized validation; PASS for transactional writes and concurrency-safe conflict checks; PASS for existing JavaScript/Express/PostgreSQL/React stack and additive migration. Existing BE-03 API contract maps appointment workflow to BE-30/31 and interaction/task/timeline to BE-32–35; F06/UC-003 primarily aligns with BE-30/31 and reuses the latter infrastructure. **OPEN**: the broader integration suite has outstanding failures documented in `verification.md`; focused T052 acceptance passed.
+**Constitution Check (design and implementation)**: PASS for approved FR-034/DEC-09/UC-003 traceability; PASS for active identity, role/team/lead scope, default deny, and parameterized validation; PASS for transactional writes and concurrency-safe conflict checks; PASS for existing JavaScript/Express/PostgreSQL/React stack and additive migration. Existing BE-03 API contract maps appointment workflow to BE-30/31 and interaction/task/timeline to BE-32–35; F06/UC-003 primarily aligns with BE-30/31 and reuses the latter infrastructure. **OPEN**: browser-driven UI cancellation and timezone-rendering checks remain; the unit shutdown test failure is recorded in `verification.md`. Focused T052 acceptance and the full integration suite passed.
 
 **Structure decision**: Extend the current Express CRM module and React application. Keep PostgreSQL as the persistence layer and use additive migrations. Add focused CRM service/UI modules only where they make lead workflows easier to maintain; do not introduce a new service or persistence technology.
 
 ## Verification and release gates
 
-- No feature is complete until its linked UC flow, permissions, and persistence behavior are verified and evidence is captured. Focused F06/UC-003 API acceptance evidence is recorded for T052; broader integration failures remain documented separately. Browser-level dialog cancellation and timezone rendering were not exercised.
+- No feature is complete until its linked UC flow, permissions, and persistence behavior are verified and evidence is captured. Focused F06/UC-003 API acceptance evidence is recorded for T052, and the full backend integration suite passed 43/43. Browser-level dialog cancellation, timezone rendering, and bilingual language switching were not exercised; the unit shutdown failure remains separately recorded.
 - Stage, archive, assignment, related-work transfer, and audit must demonstrate their approved atomicity/failure guarantees.
 - Performance claims require documented dataset size, environment, and measurement method.
 - Before PA3 submission, resolve remaining team-owned T047 items: confirm the final FR crosswalk, complete Part E team sign-off, provide the demo, verify package cleanliness, and attach required submission evidence.

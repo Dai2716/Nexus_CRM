@@ -1,6 +1,6 @@
 # Runtime Verification Guide: PA3 Lead Management and F06/UC-003
 
-**Status**: Focused T052 API/persistence scenarios and the full backend integration suite passed; browser-level dialog cancellation and timezone rendering were not exercised. The remaining unit-test shutdown issue is recorded in [verification.md](verification.md).
+**Status**: Focused T052 API/persistence scenarios and the full backend integration suite passed; browser-level dialog cancellation, timezone rendering, and bilingual switching were not exercised. The remaining unit-test shutdown issue is recorded in [verification.md](verification.md).
 
 ## Prerequisites
 
@@ -35,4 +35,4 @@ For broader backend regression checks, `npm run test:unit` and `npm run test:int
 npm run build
 ```
 
-Record the exact commands, database/environment, PASS/FAIL/NOT RUN outcomes, and any unverified scenarios in [verification.md](verification.md). T052 covers the focused API/transaction scenarios listed in `tasks.md`; browser-level cancellation and timezone presentation remain separate UI acceptance checks.
+Record the exact commands, database/environment, PASS/FAIL/NOT RUN outcomes, and any unverified scenarios in [verification.md](verification.md). T052 covers the focused API/transaction scenarios listed in `tasks.md`; browser-level cancellation, timezone presentation, and language switching remain separate UI acceptance checks.

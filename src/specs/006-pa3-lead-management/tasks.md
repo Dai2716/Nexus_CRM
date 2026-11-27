@@ -2,7 +2,7 @@
 
 **Source**: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), and [contracts/lead-api.md](contracts/lead-api.md).
 
-**Status**: T001–T046 complete; T042–T045 outcomes and the remaining unit-test failure are recorded in [verification.md](verification.md). F06/UC-003 implementation and focused acceptance tasks T048–T052 are complete; the focused tests pass in a disposable PostgreSQL environment. The broader integration suite still has failures recorded in [verification.md](verification.md). T047 is deferred until submission preparation by user direction.
+**Status**: T001–T046 and F06/UC-003 implementation/acceptance tasks T048–T052 complete; T042–T045 and T052 outcomes are recorded in [verification.md](verification.md). The backend integration suite passed 43/43. One unit shutdown test failure and browser UI checks remain documented. T047 is deferred until submission preparation by user direction.
 
 ## How to use this list
 

@@ -1,11 +1,13 @@
 # PA4 Architecture Document — Group 07
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
+**F06/UC-003 amendment (2026-11-27):** Lam Tuan Khanh added appointment-scheduling components, migration/service traceability, and current verification status with Codex assistance. This amendment does not replace the original architecture ownership or pending reviewer confirmation.
+
 ---
 
 ## 1. Executive Summary & Technology Stack
 
-Nexus CRM is a web-based customer relationship management system for educational admissions teams. It supports lead management, interaction logging, follow-up tasks, student and enrollment workflows, staff administration, audit logging, and AI-assisted email drafts.
+Nexus CRM is a web-based customer relationship management system for educational admissions teams. It supports lead management, interaction logging, placement/trial appointment scheduling, follow-up tasks, student and enrollment workflows, staff administration, audit logging, and AI-assisted email drafts.
 
 The current implementation includes three application roles: **Administrator** (`admin`), **Manager** (`manager`), and **Counselor** (`counselor`). The API enforces role and resource-scope checks for protected operations.
 
@@ -19,7 +21,7 @@ Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly (pending)
 | **API application** | Node.js, Express | Node.js 22 or later, Express 4.19 | Provides REST endpoints and application workflows for CRM, authentication, reporting, notifications, and AI-assisted drafts. |
 | **Validation and data access** | Zod, node-postgres (`pg`) | Zod 3.23, `pg` 8.12 | Validates request data and connects the API to PostgreSQL using parameterized queries and transactions. |
 | **Authentication and middleware** | JSON Web Token, bcryptjs, Helmet, CORS, cookie-parser | `jsonwebtoken` 9, bcryptjs 2.4, Helmet 7.1, CORS 2.8 | Handles authentication, password hashing, security headers, cross-origin policy, and refresh cookies. |
-| **Relational database** | PostgreSQL | PostgreSQL 16 | Stores CRM, user, audit, interaction, task, enrollment, and notification data. Versioned migrations manage schema changes. Application services validate future task due dates; database constraints enforce selected status values and relationships. |
+| **Relational database** | PostgreSQL | PostgreSQL 16 | Stores CRM, user, audit, appointment, interaction, task, enrollment, and notification data. Versioned migrations manage schema changes. Application services validate future task due dates and appointment intervals; database constraints enforce selected status values and relationships. |
 | **Notification worker** | In-process Node.js worker | Runs with the API process | Processes notification-outbox records and writes recipient notifications to the internal notifications table. It does not send email. |
 | **AI draft integration** | Anthropic SDK and Claude API | SDK 0.40; model configured by `AI_MODEL` | Generates AI-assisted email drafts when `ANTHROPIC_API_KEY` is configured. Without a key, the application uses a local sample-draft fallback. Draft approval does not send email. |
 | **Local development runtime** | Docker Compose, Vite, Node.js | PostgreSQL container; Vite on port 5173; API default port 4000 | Docker Compose starts PostgreSQL. The frontend and API run as Node.js development processes. |
@@ -67,7 +69,7 @@ The Container diagram decomposes the Nexus CRM system into its core executable s
 C4Container
     title Container Diagram for Nexus CRM (PA4)
 
-    Person(counselor, "Admissions Counselor", "Interacts with assigned leads and follow-up tasks")
+    Person(counselor, "Admissions Counselor", "Interacts with assigned leads, appointments, and follow-up tasks")
     Person(manager, "Admissions Manager", "Supervises admissions teams and oversees workflows")
     Person(admin, "Administrator", "Manages staff and teams and reviews audit records")
 
@@ -78,7 +80,7 @@ C4Container
         
         Container(outbox_worker, "Notification Outbox Worker", "In-process Node.js worker", "Polls the notification outbox and records recipient-facing notifications in the internal notifications table; it does not send email.", $port="In-process")
 
-        ContainerDb(database, "Relational Database", "PostgreSQL 16", "Stores leads, interactions, follow-up tasks, student enrollments, users, audit logs, and outbox queues.", $port="5432")
+        ContainerDb(database, "Relational Database", "PostgreSQL 16", "Stores leads, appointments, interactions, follow-up tasks, student enrollments, users, audit logs, and outbox queues.", $port="5432")
     }
 
     System_Ext(anthropic_api, "Anthropic Claude API", "External LLM service for AI draft messages")
@@ -100,7 +102,7 @@ C4Container
 | **Single Page Application (SPA)** | React 18.3, Vite 5.3, React Router 6.24, Axios 1.7, CSS | 5173 (development) | HTTP/HTTPS (HTML, JS, CSS, JSON) | Browser memory and HTTP-only cookies | Renders the admissions UI, including lead details, interactions, tasks, and enrollments; supports Vietnamese by default with an English language switch. |
 | **API Application Server** | Node.js 22+, Express 4.19, Zod, Bcrypt, JWT | 4000 (Default `PORT`) | RESTful JSON over HTTP/1.1 | Stateless (Session via JWT) | Provides REST endpoints (`/api/tasks`, `/api/leads`, `/api/auth`), validates input schemas, enforces role and resource scope for Administrator, Manager, and Counselor, and records audit trails. |
 | **Notification Outbox Worker** | In-process Node.js loop (`notification-outbox.service.js`) | In-process | Internal JavaScript event loop | `notification_outbox` and `notifications` tables in PostgreSQL | Polls pending outbox rows, records internal notifications, and retries failures. It does not transmit email or external webhook payloads. |
-| **Relational Database** | PostgreSQL 16 Alpine | 5432 | TCP / PostgreSQL Wire Protocol | Persistent Disk Volume (`pgdata:/var/lib/postgresql/data`) | Stores all transactional schemas (`leads`, `follow_up_tasks`, `students`, `class_intakes`, `users`, `audit_logs`). Enforces declarative constraints and indexes (`idx_tasks_lead_id`, `idx_tasks_due_status`). |
+| **Relational Database** | PostgreSQL 16 Alpine | 5432 | TCP / PostgreSQL Wire Protocol | Persistent Disk Volume (`pgdata:/var/lib/postgresql/data`) | Stores transactional schemas for leads, appointments, tasks, activities, students, class intakes, users and audit logs; enforces declarative constraints and indexes. |
 
 ---
 
@@ -118,6 +120,7 @@ graph TD
         
         LeadService["Lead Domain Service<br/>(lead.service.js)"]
         TaskService["Follow-up Task Service<br/>(task.service.js)"]
+        AppointmentService["Appointment Scheduling Service<br/>(appointment.service.js)"]
         EnrollmentService["Enrollment Service<br/>(enrollment.service.js)"]
         StaffService["Staff Domain Service<br/>(staff.service.js)"]
         
@@ -128,15 +131,18 @@ graph TD
     CRMRouter --> AuthMiddleware
     AuthMiddleware --> LeadService
     AuthMiddleware --> TaskService
+    AuthMiddleware --> AppointmentService
     AuthMiddleware --> EnrollmentService
     AuthMiddleware --> StaffService
 
     LeadService --> DBPool
     TaskService --> DBPool
+    AppointmentService --> DBPool
     EnrollmentService --> DBPool
     StaffService --> DBPool
     LeadService -.-> AuditService
     TaskService -.-> AuditService
+    AppointmentService -.-> AuditService
     EnrollmentService -.-> AuditService
     AuditService --> DBPool
 ```
@@ -148,6 +154,14 @@ graph TD
   - `listFollowUpTasks()`: Computes dynamic overdue state (`is_overdue = (status = 'todo' AND due_at < NOW())`) at query time per `DEC-09`, applies lead-level filtering, and paginates results.
   - `rescheduleFollowUpTask()`: Updates `due_at` to a new future timestamp, validates that the task is not in terminal status (`done`, `cancelled`), and records an audit log.
   - `completeFollowUpTask()`: Sets `status = 'done'`, stamps `completed_at = NOW()`, captures mandatory/optional `outcome` notes, and triggers timeline activity recording.
+
+### 4.2 F06/UC-003 Placement / Trial Appointment Component Architecture
+
+- **`appointment.service.js`** implements `POST /api/leads/:id/appointments` and `GET /api/appointments`, mounted through `crm.routes.js` and `app.js`.
+- Scheduling is limited to an active, in-scope Lead in `consulting` or `trial`. Counselors may select themselves or an active same-team Counselor and default to self. Managers must explicitly select an active same-team Counselor. Administrator is not an appointment actor.
+- Transaction-scoped advisory locks serialize conflict checks for the selected staff member and learner. Intervals use half-open `[start,end)` semantics: overlapping scheduled appointments are rejected with `409 APPOINTMENT_TIME_CONFLICT`; adjacent appointments are allowed.
+- A successful database transaction writes the appointment, linked call-before task (due at appointment start), Lead timeline activity, and audit row together. Failure of any write rolls back all four records.
+- The React Lead detail dialog creates appointments; the calendar lists appointments within Counselor/Manager scope. Input and display use the `Asia/Ho_Chi_Minh` timezone, and visible date formatting follows the selected UI language.
 
 ---
 
@@ -202,19 +216,22 @@ To guarantee zero drift between architectural design and implementation, the fol
 
 | Architectural Component | File / Directory Path in Repository | Implementation Responsibility | Verified Invariant |
 |---|---|---|---|
-| **SPA Client** | `src/frontend/src/` | UI components, routing, pages | Bilingual UI (Vietnamese default with English switch); role-based navigation includes Administrator-only staff and audit routes. |
+| **SPA Client** | `src/frontend/src/` | UI components, routing, pages | Bilingual UI (Vietnamese default with English switch); role-based navigation for staff administration and Administrator audit screens. F06/UC-003 includes a Lead dialog, appointment timeline, and scoped calendar. |
 | **Follow-up Tasks UI** | `src/frontend/src/pages/pages.jsx` | `CreateTaskDialog`, `RescheduleTaskDialog`, `CompleteTaskDialog` | Dynamic overdue badge (`bg-rose-100 text-rose-700`), deadline validation. |
 | **API Server Entry** | `src/backend/src/server.js` | Server lifecycle, socket binding | Port 4000 listener, graceful connection draining. |
 | **API Application App** | `src/backend/src/app.js` | Express app configuration, middleware | CORS origin check, Helmet security headers, rate limiting. |
 | **Task Domain Service** | `src/backend/src/modules/crm/task.service.js` | Business logic for F06/UC-002 | `due_at > NOW()`, overdue computed at query time per `DEC-09`. |
-| **CRM Routing** | `src/backend/src/modules/crm/crm.routes.js` | Endpoint mapping for `/tasks` | Scoped access controls (`requireRole(['manager', 'counselor'])`). |
+| **Appointment Domain Service** | `src/backend/src/modules/crm/appointment.service.js` | Business logic for F06/UC-003 | Lead/stage/role/team checks, half-open overlap validation, transactional appointment/reminder/timeline/audit. |
+| **CRM Routing** | `src/backend/src/modules/crm/crm.routes.js`, `src/backend/src/app.js` | Endpoint mapping for `/tasks`, `/appointments`, and Lead appointment creation | Authenticated Counselor/Manager authorization; Administrator is excluded from appointment routes. |
 | **Database Migration** | `src/backend/src/db/migrations/0010_follow_up_tasks.sql` | Relational schema definition | Indexing on `(lead_id, due_at)`, non-destructive schema update. |
+| **Appointment Migration** | `src/backend/src/db/migrations/0011_schedule_placement_trial.sql` | Additive appointment/task/activity extension for FR-034 | Version 0011 follows PA4 migration 0010; adds interval/type/context and linked reminder/timeline references. |
 | **Docker Infrastructure** | `docker-compose.yml` | Container orchestration | PostgreSQL 16 container, port 5432 binding, named volume `pgdata`. |
 
 ---
 
 ## 7. Review & Verification Confirmation
 
-- **Role consistency:** The current implementation includes Administrator (`admin`), Manager (`manager`), and Counselor (`counselor`). The PA4 role update is pending reviewer confirmation. Legacy `F03/UC-005` references should be checked separately against the active use-case inventory.
+- **Role consistency:** PA4 retains Administrator (`admin`), Manager (`manager`), and Counselor (`counselor`). F06/UC-003 is authorized only for Counselor and Manager; Administrator remains limited to administrative functions. Reviewer confirmation of the PA4 role documentation is pending.
+- **F06/UC-003 verification:** Focused API acceptance passed 2/2 and the backend integration suite passed 43/43 on isolated PostgreSQL 16; frontend production build passed. One unrelated unit shutdown test remains failing (12/13). Browser-driven dialog cancellation, timezone presentation, and language switching remain pending. See the [implementation record](../E_Implementation/F06_UC003_Implementation_Record.md) and [verification record](../../../../../src/specs/006-pa3-lead-management/verification.md).
 - **Port Mapping:** Verified exact alignment between `vite.config.js` (5173 with proxy to 4000), `src/config/settings.js` (default port 4000), and `docker-compose.yml` (port 5432).
 - **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly.

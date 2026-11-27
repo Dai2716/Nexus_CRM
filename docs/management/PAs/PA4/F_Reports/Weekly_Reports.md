@@ -1,6 +1,8 @@
 # PA4 Sprint Meeting & Weekly Progress Report — Group 07
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
+**Progress snapshot amendment (2026-11-27):** Lam Tuan Khanh added the current F06/UC-003 implementation and verification status with Codex assistance. The prior meeting notes and sprint assignments remain attributed to their original authors.
+
 ---
 
 ## Sprint Information
@@ -54,19 +56,25 @@ The team convened to review feedback from PA3, baseline Vision v1.5, and formali
 - Confirmed that a follow-up task is considered **overdue** if and only if `status = 'todo' AND due_at < NOW()`. Tasks with status `doing`, `done`, `closed`, or `cancelled` are never overdue. Overdue state is strictly derived at query time.
 - Agreed on non-destructive migration naming: `0010_follow_up_tasks.sql` safely extends existing schemas.
 
+### 2.3 Progress snapshot — 2026-11-27
+
+- **F06/UC-003:** Appointment scheduling implementation and focused API acceptance are complete. Commit `2c33f38` records the implementation; commit `8a5b894` records T052 verification and follow-up fixes. Migration `0011_schedule_placement_trial.sql` follows `0010_follow_up_tasks.sql` to preserve unique migration numbering.
+- **Verification:** Focused appointment integration tests passed 2/2; the full backend integration suite passed 43/43 on a disposable PostgreSQL 16 database; frontend production build passed. The unit suite remains 12/13 because the child-server shutdown test exits with a null code.
+- **Still pending:** Browser verification of dialog cancellation, timezone rendering, and language switching. These are not claimed as runtime evidence. See the [F06/UC-003 implementation record](../E_Implementation/F06_UC003_Implementation_Record.md) and [006 verification record](../../../../../src/specs/006-pa3-lead-management/verification.md).
+
 ---
 
-## 3. Scrum Meeting 3 — Final Sprint Review & Retrospective
+## 3. Scrum Meeting 3 — Planned Final Sprint Review & Retrospective
 
-- **Date and Time:** 2026-11-28, 20:30 (Asia/Ho_Chi_Minh)
-- **Location / Tool:** Google Meet
-- **Facilitator:** Le Duy Tai
-- **Attendees:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh
+- **Scheduled Date and Time:** 2026-11-28, 20:30 (Asia/Ho_Chi_Minh)
+- **Location / Tool:** Planned Google Meet
+- **Facilitator:** Le Duy Tai (planned)
+- **Status as of 2026-11-27:** This meeting has not yet occurred; the agenda below is a plan, not a record of completed review, attendance, integration walkthrough, or packaging inspection.
 
-### 3.1 Sprint Review Focus
-- **Integrated Walkthrough:** Successfully ran full end-to-end workflow: Capturing lead -> Logging interaction (F06/UC-001) -> Creating and rescheduling follow-up tasks (F06/UC-002) -> Scheduling trial admission (F06/UC-003) -> Converting lead to student profile (F07/UC-001) -> Enrolling in course intake (F07/UC-002).
-- **Architecture Validation:** Verified that C4 Container and Deployment diagrams accurately represent the running Dockerized PostgreSQL 16 container, Express backend (port 4000), and React SPA (port 5173).
-- **Packaging Inspection:** Checked that no stray build artifacts (`dist/`, `node_modules/`, `.env` secrets) contaminate the submission archive.
+### 3.1 Planned Sprint Review Agenda
+- Walk through the integrated F06/F07 journeys and record which browser flows were actually demonstrated.
+- Review C4 diagrams against the running PostgreSQL, Express API, and React SPA environment.
+- Inspect the submission archive for build artifacts and secrets, then record the actual review outcome and attendance after the meeting.
 
 ---
 
@@ -78,7 +86,7 @@ The team convened to review feedback from PA3, baseline Vision v1.5, and formali
 | **Le Duy Tai** | • Vision Baseline Review<br/>• F06/UC-001 Lead Interaction<br/>• Changes.md & Jira Management<br/>• C4 System Context Diagram<br/>• Final Packaging | • Reviewed and baselined Vision v1.5.<br/>• Delivered F06/UC-001 interaction logging module and timeline UI.<br/>• Coordinated Jira sprint backlog and maintained `Changes.md`.<br/>• Authored Level 1 System Context Diagram.<br/>• Assembled and validated `PA4-Group07.zip`. | **100% Completed** |
 | **Tran Ngoc Truc Ly** | • F07 Use Case Specifications<br/>• F07/UC-001 Lead to Student Conversion<br/>• C4 Backend Component Diagram<br/>• AI Usage Report Consolidation<br/>• Quality Review | • Authored F07 use case specifications.<br/>• Implemented lead-to-student conversion backend logic and guardian data mapping.<br/>• Authored C4 Level 3 Backend Component Diagram.<br/>• Compiled and standardized team-wide `AI_Usage_Report.md`. | **100% Completed** |
 | **Nguyen Quang Huy (M2)** | • F06 Use Case Specifications<br/>• F07/UC-002/003 Course Intake Enrollment & Cancellation<br/>• Architecture Review | • Authored F06 use case specifications.<br/>• Implemented intake capacity check, student registration, and cancellation authorization.<br/>• Conducted peer review of architecture documents. | **100% Completed** |
-| **Lam Tuan Khanh (M3)** | • Prototype Consistency Verification<br/>• F06/UC-003 Trial & Placement Scheduling<br/>• C4 Frontend Component Diagram<br/>• Video Narration & YouTube Upload | • Validated UI mockups against specification paths.<br/>• Implemented appointment conflict prevention and trial class scheduler.<br/>• Authored C4 Level 3 Frontend Component Diagram.<br/>• Recorded video demo, voiced narration covering F06 & F07, and published YouTube link. | **100% Completed** |
+| **Lam Tuan Khanh (M3)** | • Prototype Consistency Verification<br/>• F06/UC-003 Trial & Placement Scheduling<br/>• C4 Frontend Component Diagram<br/>• Video Narration & YouTube Upload | • F06/UC-003 implementation is recorded in commit `2c33f38`; focused T052 API acceptance passed 2/2 in commit `8a5b894`.<br/>• Backend integration passed 43/43 and frontend production build passed; browser cancellation, timezone display, and language-switch checks remain pending.<br/>• Prototype review, component-diagram, and video deliverables remain as assigned; attach their review/video evidence before final submission. | **F06 implementation/API verified; UI evidence pending** |
 
 ---
 
