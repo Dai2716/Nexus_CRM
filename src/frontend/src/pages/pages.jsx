@@ -247,7 +247,7 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
   );
 }
 
-function LeadRegistrationDialog({ lead, onClose, onComplete }) {
+function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
   const [step, setStep] = useState(lead.converted_student_id ? 'classes' : 'student');
   const [studentId, setStudentId] = useState(lead.converted_student_id || '');
   const [student, setStudent] = useState({
@@ -294,6 +294,7 @@ function LeadRegistrationDialog({ lead, onClose, onComplete }) {
       };
       const response = await api.post(`/leads/${lead.id}/convert`, payload);
       setStudentId(response.data.student.id);
+      onConverted(response.data.student.id);
       setStep('classes');
     } catch (reason) {
       setError(reason.response?.data?.message || 'Unable to convert this Lead to a Student');
@@ -479,6 +480,9 @@ function StudentRegistrationsSection({ studentId, onChanged }) {
   );
 }
 
+// F06/UC-002 alternative flow 6.3 message; the API enforces the same rule.
+const DEADLINE_IN_FUTURE = 'The task deadline must be in the future.';
+
 function CreateTaskDialog({ lead, onClose, onComplete }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -489,6 +493,10 @@ function CreateTaskDialog({ lead, onClose, onComplete }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!(new Date(dueAt).getTime() > Date.now())) {
+      setError(DEADLINE_IN_FUTURE);
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -553,6 +561,10 @@ function RescheduleTaskDialog({ task, onClose, onComplete }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!(new Date(dueAt).getTime() > Date.now())) {
+      setError(DEADLINE_IN_FUTURE);
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -1040,6 +1052,12 @@ export function LeadDetail() {
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
+        onConverted={(studentId) => {
+          setLead((current) => ({ ...current, converted_student_id: studentId,
+            authorized_actions: { ...current.authorized_actions, convert: false, register_class: true } }));
+          api.get(`/leads/${id}`).then((response) => setLead(response.data))
+            .catch(() => setActionError('Student created. Unable to refresh Lead details; reload before changing the Lead stage.'));
+        }}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {taskModalOpen && (
         <CreateTaskDialog
@@ -1266,7 +1284,17 @@ export function StudentDetail() {
 }
 export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
 export const Courses = () => <GenericPage title="Courses" endpoint="/courses" columns={[{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'status', label: 'Status' }]} />;
-export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[{ key: 'title', label: 'Task' }, { key: 'status', label: 'Status' }, { key: 'due_at', label: 'Due' }]} />;
+// F06/UC-002 task queue: the API derives is_overdue (status 'todo' and due_at < now); it is shown, never stored.
+export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[
+  { key: 'title', label: 'Task' },
+  { key: 'lead_name', label: 'Lead', render: (t) => (t.lead_id ? <Link to={`/leads/${t.lead_id}`}>{t.lead_name}</Link> : '') },
+  { key: 'priority', label: 'Priority' },
+  { key: 'status', label: 'Status', render: (t) => (t.is_overdue
+    ? <span style={{ color: '#ef4444', fontWeight: 'bold' }}>Overdue</span>
+    : t.status) },
+  { key: 'due_at', label: 'Due', render: (t) => (t.due_at ? new Date(t.due_at).toLocaleString() : '') },
+  { key: 'assignee_name', label: 'Assignee' },
+]} />;
 export function Appointments() {
   const { language } = useLanguage();
   const [appointments, setAppointments] = useState([]);

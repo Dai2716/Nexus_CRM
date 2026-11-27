@@ -46,6 +46,8 @@ const translations = {
   'Appointment overlaps another scheduled appointment': 'Lịch hẹn bị trùng với một lịch đã lên lịch khác',
   'Placement tests and trial classes can only be scheduled for Consulting or Trial leads': 'Chỉ có thể lên lịch kiểm tra đầu vào hoặc học thử cho khách hàng ở giai đoạn Đang tư vấn hoặc Học thử',
   'Appointment scheduling is not permitted': 'Bạn không có quyền lên lịch hẹn',
+  'Assignee': 'Người phụ trách', 'Overdue': 'Quá hạn', 'OVERDUE': 'QUÁ HẠN',
+  'The task deadline must be in the future.': 'Hạn chót của công việc phải ở thời điểm trong tương lai.',
   'Activities': 'Hoạt động', 'Subject': 'Chủ đề', 'Occurred': 'Thời điểm', 'Email drafts': 'Bản nháp email',
   'Purpose': 'Mục đích', 'Users': 'Người dùng', 'Role': 'Vai trò', 'Audit log': 'Nhật ký kiểm tra',
   'Entity': 'Đối tượng', 'Action': 'Thao tác', 'Time': 'Thời gian', 'Tìm kiếm...': 'Tìm kiếm...',

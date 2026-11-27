@@ -21,6 +21,7 @@ const api = {
   get: (path, token) => call('GET', path, token),
   post: (path, token, body) => call('POST', path, token, body),
   patch: (path, token, body) => call('PATCH', path, token, body),
+  delete: (path, token) => call('DELETE', path, token),
 };
 
 test.before(async () => {
@@ -189,4 +190,86 @@ test('F06/UC-002: Scope isolation between counselors', async () => {
     outcome: 'Unauthorized complete attempt',
   });
   assert.equal(completeRes.status, 404);
+});
+
+test('F06/UC-002: Manager creates a task assigned to the active owning counselor', async () => {
+  const lead = await createLead(tokens.manager, fixture.users.counselorA.id);
+  const res = await api.post('/api/tasks', tokens.manager, {
+    leadId: lead.id,
+    title: 'Manager follow-up for counselor',
+    dueAt: new Date(Date.now() + 86400000).toISOString(),
+  });
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  assert.equal(res.body.assignee_id, fixture.users.counselorA.id);
+  assert.equal(res.body.created_by, fixture.users.manager.id);
+});
+
+test('F06/UC-002: Reject task when the lead owner is no longer an active counselor', async () => {
+  const lead = await createLead(tokens.manager, fixture.users.counselorA.id);
+  await pool.query('UPDATE leads SET owner_id = $1 WHERE id = $2', [fixture.users.inactiveCounselor.id, lead.id]);
+  const res = await api.post('/api/tasks', tokens.manager, {
+    leadId: lead.id,
+    title: 'Task for inactive owner',
+    dueAt: new Date(Date.now() + 86400000).toISOString(),
+  });
+  assert.equal(res.status, 409);
+  const { rows: [{ count }] } = await pool.query('SELECT count(*)::int AS count FROM tasks WHERE lead_id = $1', [lead.id]);
+  assert.equal(count, 0);
+});
+
+test('F06/UC-002: Cancel is scoped, audited, and blocked for terminal tasks', async () => {
+  const lead = await createLead(tokens.counselorA);
+  const created = await api.post('/api/tasks', tokens.counselorA, {
+    leadId: lead.id,
+    title: 'Task to cancel',
+    dueAt: new Date(Date.now() + 86400000).toISOString(),
+  });
+  assert.equal(created.status, 201);
+  const taskId = created.body.id;
+
+  const foreign = await api.delete(`/api/tasks/${taskId}`, tokens.counselorB);
+  assert.equal(foreign.status, 404);
+  const { rows: [still] } = await pool.query('SELECT status FROM tasks WHERE id = $1', [taskId]);
+  assert.equal(still.status, 'todo');
+
+  const cancelled = await api.delete(`/api/tasks/${taskId}`, tokens.counselorA);
+  assert.equal(cancelled.status, 200);
+  assert.equal(cancelled.body.status, 'cancelled');
+
+  const again = await api.delete(`/api/tasks/${taskId}`, tokens.counselorA);
+  assert.equal(again.status, 409);
+  const reschedule = await api.patch(`/api/tasks/${taskId}/reschedule`, tokens.counselorA, {
+    dueAt: new Date(Date.now() + 2 * 86400000).toISOString(),
+  });
+  assert.equal(reschedule.status, 409);
+
+  // A cancelled task past its deadline is never overdue (DEC-09).
+  await pool.query(`UPDATE tasks SET due_at = NOW() - INTERVAL '1 hour' WHERE id = $1`, [taskId]);
+  const detail = await api.get(`/api/tasks/${taskId}`, tokens.counselorA);
+  assert.equal(detail.body.is_overdue, false);
+
+  const { rows: [{ count }] } = await pool.query(
+    `SELECT count(*)::int AS count FROM audit_logs WHERE entity_type = 'task' AND entity_id = $1 AND action = 'task.cancel'`, [taskId]);
+  assert.equal(count, 1);
+});
+
+
+test('F06/UC-002: Task queue search matches task title or lead name within scope', async () => {
+  const lead = await createLead(tokens.counselorA);
+  const marker = `Zq${randomUUID().slice(0, 6)}`;
+  const created = await api.post('/api/tasks', tokens.counselorA, {
+    leadId: lead.id,
+    title: `Confirm ${marker} schedule`,
+    dueAt: new Date(Date.now() + 86400000).toISOString(),
+  });
+  assert.equal(created.status, 201);
+
+  const byTitle = await api.get(`/api/tasks?q=${marker}`, tokens.counselorA);
+  assert.deepEqual(byTitle.body.data.map((t) => t.id), [created.body.id]);
+  const byLead = await api.get(`/api/tasks?q=${encodeURIComponent(lead.full_name)}`, tokens.counselorA);
+  assert.ok(byLead.body.data.some((t) => t.id === created.body.id));
+  const wildcard = await api.get('/api/tasks?q=%25', tokens.counselorA);
+  assert.equal(wildcard.body.data.length, 0);
+  const otherCounselor = await api.get(`/api/tasks?q=${marker}`, tokens.counselorB);
+  assert.equal(otherCounselor.body.data.length, 0);
 });

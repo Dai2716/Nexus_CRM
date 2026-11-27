@@ -22,7 +22,7 @@ export default function App() {
         <Route path="students/:id" element={<P.StudentDetail />} />
         <Route path="guardians" element={<P.Guardians />} />
         <Route path="courses" element={<P.Courses />} />
-        <Route path="tasks" element={<P.Tasks />} />
+        <Route path="tasks" element={<ProtectedRoute roles={['manager', 'counselor']}><P.Tasks /></ProtectedRoute>} />
         <Route path="activities" element={<P.Activities />} />
         <Route path="email-drafts" element={<P.EmailDrafts />} />
         <Route path="users" element={<ProtectedRoute roles={['admin', 'manager']}><P.Users /></ProtectedRoute>} />
