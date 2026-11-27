@@ -109,7 +109,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | 4 | Administrator role retained (PR #45), but Use Case Model v1.1 described only Manager and Counselor. | Inconsistent deliverables. | **Resolved 2026-11-27** in Use Case Model v1.2 and `Changes.md` Section B. | Nhan |
 | 5 | Commit messages cite the wrong Jira keys (`548c3d2` says SCRUM-60, Use Case Model is SCRUM-61; `f7609a4` says SCRUM-66, F06/UC-002 is SCRUM-67). | Traceability between Git and Jira. | Note the mapping in the evidence section. | Nhan |
 | 6 | `Submission_Evidence/` and `AI_Usage_Report.md` are not yet in the PA4 folder. | Missing submission items. | Add before packaging. | Tai, Ly |
-| 7 | In the code, staff and team management are Administrator-only, while Vision FR-023/FR-024 name the Manager; public registration (FR-018) was removed. | Vision and implementation disagree. | Vision owner to confirm or update FR-018, FR-023, FR-024. | Tai |
+| 7 | PA3 Vision includes public registration and assigns staff/team administration to Manager. PA4 omits registration and uses Administrator for staff/team writes. | PA3 baseline and PA4 implementation differ. | **Resolved 2026-11-28:** Group 07 confirmed that PA3 Vision remains unchanged and documented the PA4 differences in `Changes.md` and Use Case Model v1.2. | Tai |
 | 8 | Historical `student-enrollment.test.js` run expected `STUDENT_CONVERSION_REQUIRED` while `errorHandler` returned generic `CONFLICT`. | The earlier `main` + `PA4/nhan` baseline was 44/45; `error.js` is changed in this merge and the integrated suite has not been rerun. | Re-run the suite and record the result before release. | Huy |
 
 ---
@@ -122,7 +122,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
   1. Decide on Complete F06/UC-003 UI checks and verify the integrated F07/UC-001 flow.
   2. Run the full backend test suite after resolving this merge; the prior branch baseline was 43/43, but current merged code has not been rerun.
   3. Integrated walkthrough on the merged build.
-  4. Confirm the Administrator wording and the Vision FR-018/FR-023/FR-024 decision (risk 7).
+  4. Record the confirmed PA4 scope decision for FR-018/FR-023/FR-024 (risk 7); preserve the PA3 Vision baseline unchanged.
   5. Check the package for build artifacts and secrets (`dist/`, `node_modules/`, `.env`).
   6. Retrospective.
 - **Outcome:** *To be recorded after the meeting.*
