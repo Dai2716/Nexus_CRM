@@ -9,7 +9,7 @@ export const NAV = [
   { to: '/students', label: 'Students' },
   { to: '/guardians', label: 'Guardians' },
   { to: '/courses', label: 'Courses' },
-  { to: '/tasks', label: 'Tasks' },
+  { to: '/tasks', label: 'Tasks', roles: ['manager', 'counselor'] },
   { to: '/activities', label: 'Activities' },
   { to: '/email-drafts', label: 'Email AI' },
   { to: '/users', label: 'Staff & Teams', roles: ['admin', 'manager'] },
