@@ -1,13 +1,23 @@
-# PA4 AI Usage Record — F06/UC-003 Workstream
+# PA4 AI Usage Report — F06/UC-003 Workstream
+Performed by: Lam Tuan Khanh | Reviewed by: Pending | Edited by: Codex under user direction
 
-**Contributor:** Lam Tuan Khanh (M3)  
-**AI tool:** OpenAI Codex desktop, GPT-6  
-**Reporting date:** 2026-11-27  
-**Status:** Draft record for student/team review; add the share link or required transcript evidence before submission.
+| Field | Value |
+|---|---|
+| Assignment | Project Assignment 4 (PA4), Group 07 |
+| Contributor | Lam Tuan Khanh (M3) |
+| AI tool | OpenAI Codex desktop, GPT-6 |
+| Reporting date | 2026-11-27 |
+| Status | Scoped draft for student/team review; attach required transcript evidence before submission |
+
+---
 
 This report records Codex assistance in the F06/UC-003 workstream and its PA4 documentation. It is a scoped contribution record, not a complete AI-use declaration for every PA4 team member or tool. The Git implementation commits are authored as `ltk6`; this report does not attribute the student's implementation commit to the AI. The student supplied the task direction, business decisions, and review feedback, and should validate each disclosure against course policy.
 
-## AI usage entries
+## Sprint declaration
+
+AI assistance was used for the F06/UC-003 workstream. This is a scoped record, not a complete AI-use declaration for every PA4 team member or tool. The implementation commits are authored by `ltk6`; this report does not attribute the student's implementation commit to the AI. The student supplied task direction, business decisions, and review feedback. The contributor should validate this disclosure against course policy and merge it into the team report if required.
+
+## AI Usage Notes
 
 | Log ID | Team member | Tool / version / platform | Date | Task and affected deliverables | AI-assisted contribution | Student direction, edits, and validation | Evidence |
 |---|---|---|---|---|---|---|---|
@@ -20,5 +30,5 @@ This report records Codex assistance in the F06/UC-003 workstream and its PA4 do
 
 - Implementation and follow-up commits are identified by hash in the table. The implementation commit author shown by Git is `ltk6`.
 - The recorded runtime evidence is in the repository test and verification artifacts. The database used for the focused and broad integration runs was disposable PostgreSQL 16 with synthetic data.
-- No shareable Codex chat URL was supplied for this report. If the PA4 submission requires conversation exports or screenshots, attach them before submission rather than inventing a link.
+- No shareable Codex chat URL or transcript export was supplied for this report. If the PA4 submission requires conversation evidence, attach it before submission; no link is claimed here.
 - A team member should review this scoped record, confirm student-vs-AI attribution, and merge it into the final team-wide AI declaration if required.

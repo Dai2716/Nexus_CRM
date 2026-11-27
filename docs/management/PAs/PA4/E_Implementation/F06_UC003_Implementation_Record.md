@@ -1,11 +1,16 @@
 # F06/UC-003 Placement / Trial Scheduling — Implementation Record
+Performed by: Lam Tuan Khanh | Reviewed by: Pending | Edited by: Codex under user direction
 
-**Assignment:** PA4 / Group 07  
-**Use case:** F06/UC-003 — Schedule Placement / Trial Appointment  
-**Functional requirement / decision:** FR-034 / DEC-09  
-**Implementation contributor in Git:** `ltk6` (commit `2c33f38`)  
-**Verification update:** 2026-11-27 (commit `8a5b894`)  
-**Status:** API implementation and focused acceptance complete; browser UI checks remain open.
+| Field | Value |
+|---|---|
+| Assignment | Project Assignment 4 (PA4), Group 07 |
+| Use case | F06/UC-003 — Schedule Placement / Trial Appointment |
+| Traceability | FR-034 / DEC-09 |
+| Implementation commit | `2c33f38` (Git author: `ltk6`) |
+| Verification update | 2026-11-27; commit `8a5b894` |
+| Status | API implementation and focused acceptance complete; browser UI checks pending |
+
+---
 
 ## Identifier and source-of-truth note
 
