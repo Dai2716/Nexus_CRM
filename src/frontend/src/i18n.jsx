@@ -26,6 +26,8 @@ const translations = {
   'Owner': 'Người phụ trách', 'Select a Counselor': 'Chọn tư vấn viên', 'Courses of interest': 'Khóa học quan tâm',
   'Provide at least one learner contact method. Phone numbers are saved in Vietnamese international format.': 'Vui lòng cung cấp ít nhất một phương thức liên hệ học viên. Số điện thoại được lưu theo định dạng quốc tế của Việt Nam.',
   'Students': 'Học viên', 'Guardians': 'Phụ huynh', 'Tasks': 'Công việc', 'Task': 'Công việc', 'Due': 'Hạn hoàn thành',
+  'Assignee': 'Người phụ trách', 'Overdue': 'Quá hạn', 'OVERDUE': 'QUÁ HẠN',
+  'The task deadline must be in the future.': 'Hạn chót của công việc phải ở thời điểm trong tương lai.',
   'Activities': 'Hoạt động', 'Subject': 'Chủ đề', 'Occurred': 'Thời điểm', 'Email drafts': 'Bản nháp email',
   'Purpose': 'Mục đích', 'Users': 'Người dùng', 'Role': 'Vai trò', 'Audit log': 'Nhật ký kiểm tra',
   'Entity': 'Đối tượng', 'Action': 'Thao tác', 'Time': 'Thời gian', 'Tìm kiếm...': 'Tìm kiếm...',

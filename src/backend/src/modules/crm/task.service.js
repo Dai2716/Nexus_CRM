@@ -57,6 +57,14 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
       throw new HttpError(403, 'Counselors can only create tasks for their assigned leads');
     }
 
+    const { rows: [owner] } = await client.query(
+      `SELECT id FROM users WHERE id = $1 AND org_id = $2 AND role = 'counselor' AND is_active`,
+      [assigneeId, actor.orgId]
+    );
+    if (!owner) {
+      throw new HttpError(409, 'The lead owner is not an active counselor; reassign the lead before creating follow-up tasks', { code: 'INACTIVE_LEAD_OWNER' });
+    }
+
     // 3. Insert task
     const { rows: [task] } = await client.query(
       `INSERT INTO tasks (
@@ -133,6 +141,13 @@ export async function listFollowUpTasks(actor, queryParams = {}) {
   if (queryParams.status) {
     params.push(queryParams.status);
     conditions.push(`t.status = $${params.length}`);
+  }
+
+  const search = typeof queryParams.q === 'string' ? queryParams.q.trim().slice(0, 100) : '';
+  if (search) {
+    // Escape LIKE wildcards so the search text is matched literally.
+    params.push(`%${search.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`);
+    conditions.push(`(t.title ILIKE $${params.length} OR l.full_name ILIKE $${params.length})`);
   }
 
   if (queryParams.assigneeId) {
@@ -315,5 +330,48 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
       is_overdue: false,
       lead_name: task.lead_name,
     };
+  });
+}
+
+export async function cancelFollowUpTask(actor, taskId, { ip } = {}) {
+  return tx(async (client) => {
+    const scope = scopeClause(actor, 't.assignee_id', 3);
+    const { rows: [task] } = await client.query(
+      `SELECT t.* FROM tasks t
+       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
+       FOR UPDATE OF t`,
+      [taskId, actor.orgId, ...scope.params]
+    );
+
+    if (!task) throw new HttpError(404, 'Task not found or inaccessible');
+    if (task.status === 'done' || task.status === 'cancelled' || task.status === 'closed') {
+      throw new HttpError(409, `Cannot cancel a ${task.status} task`);
+    }
+
+    const { rows: [cancelledTask] } = await client.query(
+      `UPDATE tasks SET status = 'cancelled', updated_at = NOW() WHERE id = $1 RETURNING *`,
+      [taskId]
+    );
+
+    if (task.lead_id) {
+      await client.query(
+        `INSERT INTO activities (
+          org_id, lead_id, user_id, type, subject, content, occurred_at
+        ) VALUES ($1, $2, $3, 'note', $4, $5, NOW())`,
+        [actor.orgId, task.lead_id, actor.id, `Task cancelled: ${task.title}`, 'Task cancelled']
+      );
+    }
+
+    await appendAudit(client, {
+      orgId: actor.orgId,
+      actorId: actor.id,
+      action: 'task.cancel',
+      entityType: 'task',
+      entityId: taskId,
+      ip,
+      changes: { previous_status: task.status },
+    });
+
+    return { ...cancelledTask, is_overdue: false };
   });
 }

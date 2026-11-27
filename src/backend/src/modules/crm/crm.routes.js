@@ -15,7 +15,7 @@ import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
-import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask } from './task.service.js';
+import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask, cancelFollowUpTask } from './task.service.js';
 import { createLeadInteraction, listLeadInteractions } from './lead-interaction.service.js';
 import { leadReadScopeClause } from './lead-policy.js';
 
@@ -377,10 +377,5 @@ tasksRouter.patch('/:id/complete', ah(async (req, res) => {
 }));
 
 tasksRouter.delete('/:id', ah(async (req, res) => {
-  const { rowCount } = await query(
-    `UPDATE tasks SET status = 'cancelled', updated_at = NOW() WHERE id = $1 AND org_id = $2`,
-    [req.params.id, req.user.orgId]
-  );
-  if (!rowCount) throw new HttpError(404, 'Task not found');
-  res.json({ ok: true });
+  res.json(await cancelFollowUpTask(req.user, req.params.id, { ip: req.ip }));
 }));

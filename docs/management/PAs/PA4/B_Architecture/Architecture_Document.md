@@ -60,161 +60,160 @@ C4Context
 ---
 
 ## 3. C4 Level 2: Container Diagram
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
 
-The Container diagram decomposes the Nexus CRM system into its core executable software containers: the Single-Page Application, the API Application Server, the PostgreSQL Relational Database, and the Notification Outbox Worker.
+Nexus CRM has four containers: a web server that delivers the frontend bundle, the React Single-Page Application running in the user's browser, the Node.js/Express API application, and the PostgreSQL database. The notification outbox worker is **not** a separate container: it is a timer started by `server.js` inside the API process (see 3.2). The only external system called at runtime is the Anthropic Claude API, and only when `ANTHROPIC_API_KEY` is configured.
 
 ```mermaid
 C4Container
     title Container Diagram for Nexus CRM (PA4)
 
-    Person(counselor, "Admissions Counselor", "Interacts with assigned leads and follow-up tasks")
-    Person(manager, "Admissions Manager", "Supervises admissions teams and oversees workflows")
-    Person(admin, "Administrator", "Manages staff and teams and reviews audit records")
+    Person(counselor, "Counselor", "Works assigned leads, records interactions, manages follow-up tasks")
+    Person(manager, "Manager", "Assigns leads, oversees team pipeline, tasks and enrollment")
+    Person(admin, "Administrator", "Manages staff and teams, reviews audit records")
 
-    Container_Boundary(nexus_boundary, "Nexus CRM System Boundary") {
-        Container(spa, "Single Page Application (SPA)", "React 18, Vite, React Router, Axios, CSS", "Delivers the CRM UI in web browsers, handles client-side routing, and calls the API. The current UI supports Vietnamese by default and an English language switch.", $port="5173 (development)")
-        
-        Container(backend_api, "API Application Server", "Node.js 22, Express.js", "Handles business logic, Administrator/Manager/Counselor authorization and resource scope, validation, REST endpoints, and database connections.", $port="4000")
-        
-        Container(outbox_worker, "Notification Outbox Worker", "In-process Node.js worker", "Polls the notification outbox and records recipient-facing notifications in the internal notifications table; it does not send email.", $port="In-process")
-
-        ContainerDb(database, "Relational Database", "PostgreSQL 16", "Stores leads, interactions, follow-up tasks, student enrollments, users, audit logs, and outbox queues.", $port="5432")
+    System_Boundary(nexus, "Nexus CRM") {
+        Container(web, "Web Server", "Vite 5 dev server; vite build for static bundle", "Serves the SPA bundle and proxies /api/* to the API application")
+        Container(spa, "Single-Page Application", "React 18, React Router 6, Axios", "CRM UI in Vietnamese with an English switch; keeps the access token in memory")
+        Container(api, "API Application", "Node.js 22, Express 4, Zod, JWT, pg", "REST/JSON API under /api: authentication, role and team scope, validation, transactions, audit log; runs the in-process notification outbox worker")
+        ContainerDb(db, "Database", "PostgreSQL 16", "Users, teams, leads, histories, activities, tasks, appointments, courses, intakes, students, registrations, notifications, audit logs")
     }
 
-    System_Ext(anthropic_api, "Anthropic Claude API", "External LLM service for AI draft messages")
+    System_Ext(claude, "Anthropic Claude API", "Optional LLM for AI email drafts")
 
-    Rel(counselor, spa, "Navigates assigned leads and task workflows", "Browser / HTTP(S)")
-    Rel(manager, spa, "Assigns leads and monitors team workflows", "Browser / HTTP(S)")
-    Rel(admin, spa, "Manages staff and teams and reviews audit records", "Browser / HTTP(S)")
+    Rel(counselor, spa, "Uses", "Browser")
+    Rel(manager, spa, "Uses", "Browser")
+    Rel(admin, spa, "Uses", "Browser")
+    Rel(web, spa, "Delivers HTML/JS/CSS bundle", "HTTP(S)")
+    Rel(spa, api, "Calls /api/* with Bearer access token; refresh via HttpOnly cookie on /api/auth", "JSON over HTTP(S), proxied by the web server in development")
+    Rel(api, db, "Parameterised SQL in transactions; worker polls notification_outbox every 15 s", "PostgreSQL wire protocol, TCP 5432")
+    Rel(api, claude, "Requests an email draft when ANTHROPIC_API_KEY is set", "HTTPS, @anthropic-ai/sdk")
 
-    Rel(spa, backend_api, "Makes API calls (/api/crm/*, /api/auth/*)", "JSON / REST via HTTP/HTTPS")
-    Rel(backend_api, database, "Executes parameterized SQL queries & transactions", "TCP / PostgreSQL Wire Protocol (Port 5432)")
-    Rel(outbox_worker, database, "Polls outbox records, persists notifications, and updates delivery state", "TCP / PostgreSQL Wire Protocol (Port 5432)")
-    Rel(backend_api, anthropic_api, "Calls Claude API for email draft assistance", "HTTPS / TLS 1.3")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
-### 3.1 Container Detailed Specifications
+### 3.1 Container specifications
 
-| Container Name | Technology & Libraries | Internal Port | Protocol & Format | Data Storage | Responsibilities & Boundaries |
+| Container | Technology | Port | Interfaces | Responsibilities | Code |
 |---|---|---|---|---|---|
-| **Single Page Application (SPA)** | React 18.3, Vite 5.3, React Router 6.24, Axios 1.7, CSS | 5173 (development) | HTTP/HTTPS (HTML, JS, CSS, JSON) | Browser memory and HTTP-only cookies | Renders the admissions UI, including lead details, interactions, tasks, and enrollments; supports Vietnamese by default with an English language switch. |
-| **API Application Server** | Node.js 22+, Express 4.19, Zod, Bcrypt, JWT | 4000 (Default `PORT`) | RESTful JSON over HTTP/1.1 | Stateless (Session via JWT) | Provides REST endpoints (`/api/tasks`, `/api/leads`, `/api/auth`), validates input schemas, enforces role and resource scope for Administrator, Manager, and Counselor, and records audit trails. |
-| **Notification Outbox Worker** | In-process Node.js loop (`notification-outbox.service.js`) | In-process | Internal JavaScript event loop | `notification_outbox` and `notifications` tables in PostgreSQL | Polls pending outbox rows, records internal notifications, and retries failures. It does not transmit email or external webhook payloads. |
-| **Relational Database** | PostgreSQL 16 Alpine | 5432 | TCP / PostgreSQL Wire Protocol | Persistent Disk Volume (`pgdata:/var/lib/postgresql/data`) | Stores all transactional schemas (`leads`, `follow_up_tasks`, `students`, `class_intakes`, `users`, `audit_logs`). Enforces declarative constraints and indexes (`idx_tasks_lead_id`, `idx_tasks_due_status`). |
+| **Web Server** | Vite 5.3 (`npm run dev`); `vite build` produces a static bundle in `dist/` | 5173 | HTTP; proxy `/api` → `http://localhost:4000` | Delivers the SPA. The proxy keeps the SPA and API on one origin, so the refresh cookie and the `CLIENT_ORIGIN` check (default `http://localhost:5173`) work. | `src/frontend/vite.config.js` |
+| **Single-Page Application** | React 18.3, React Router 6.24, Axios 1.7 | (browser) | Calls `/api/*`; adds `X-CSRF-Protection: 1` on `/auth/login`, `/auth/refresh`, `/auth/logout`; retries once after `/auth/refresh` on `401` | UI for leads, pipeline, interactions, follow-up tasks (overdue badges; create, reschedule and complete dialogs), students, enrollments, staff, audit log and AI drafts. Menus and routes are filtered by role. The access token is kept in memory; `localStorage` stores only the UI language. | `src/frontend/src/` (`api/client.js`, `App.jsx`, `components/Layout.jsx`, `pages/`) |
+| **API Application** | Node.js ≥ 22, Express 4.19, Helmet 7, CORS 2.8, cookie-parser, Zod 3.23, bcryptjs 2.4, jsonwebtoken 9, pg 8.12, @anthropic-ai/sdk 0.40 | 4000 (`PORT`) | REST/JSON: public `/api/health`, `/api/auth`; authenticated `/api/users`, `/teams`, `/leads`, `/pipeline-stages`, `/activities`, `/tasks`, `/courses`, `/class-intakes`, `/students`, `/guardians`, `/registrations`, `/enrollments`, `/ai`, `/dashboard`, `/audit-logs` | Authentication (15-minute JWT access token, rotating 7-day HttpOnly refresh cookie, per-IP login limiter); role checks for Administrator, Manager and Counselor plus team/owner data scope; validation; transactional writes with audit logging; notification outbox worker. | `src/backend/src/` (`app.js`, `server.js`, `middleware/`, `modules/`) |
+| **Database** | PostgreSQL 16 (`postgres:16` image via Docker Compose) | 5432 | PostgreSQL wire protocol | System of record. Constraints, indexes and versioned migrations `0001`–`0010`. Follow-up tasks are stored in table `tasks`; migration `0010_follow_up_tasks.sql` adds `outcome`, `completed_at`, the `cancelled`/`closed` statuses and three indexes. | `src/backend/src/db/migrations/`, `docker-compose.yml` (volume `pgdata`) |
+
+### 3.2 Notes and boundaries
+
+- **Notification outbox worker:** `startNotificationOutboxWorker()` in `modules/crm/notification-outbox.service.js` runs every 15 s inside the API process. It claims pending `notification_outbox` rows, writes them to the in-app `notifications` table and retries with exponential backoff (5 s up to 1 h). It does not send email or call webhooks.
+- **No email gateway:** Outbound email is not implemented. AI drafts are stored in `email_drafts`; approving a draft changes its status only.
+- **AI is optional:** Without `ANTHROPIC_API_KEY`, the API returns a local sample draft and core CRM flows are unaffected. The model is set by `AI_MODEL`.
+- **Roles:** Administrator (`admin`) manages staff and teams and is the only role allowed on `/api/audit-logs`. Follow-up tasks (`/api/tasks`) are limited to Manager and Counselor.
 
 ---
 
-## 4. C4 Level 3: Component Overview
+## 4. F06/UC-002 Component View (API Application)
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
 
-Within the **API Application Server** container, modules are partitioned into clean, cohesive domain components:
+This view shows the API components involved in follow-up task management. The full backend and frontend Component Diagrams are owned by Tran Ngoc Truc Ly and Lam Tuan Khanh.
 
 ```mermaid
-graph TD
-    subgraph "API Application Server (Express.js)"
-        AuthRouter["Auth Router & Controller<br/>(/api/auth)"]
-        CRMRouter["CRM Main Router<br/>(/api/crm)"]
-        
-        AuthMiddleware["Auth & RBAC Middleware<br/>(requireUser, requireRole)"]
-        
-        LeadService["Lead Domain Service<br/>(lead.service.js)"]
-        TaskService["Follow-up Task Service<br/>(task.service.js)"]
-        EnrollmentService["Enrollment Service<br/>(enrollment.service.js)"]
-        StaffService["Staff Domain Service<br/>(staff.service.js)"]
-        
-        AuditService["Audit Logger Service<br/>(audit.service.js)"]
-        DBPool["PostgreSQL Connection Pool<br/>(pool.js / node-postgres)"]
+flowchart LR
+    SPA["SPA<br/>LeadDetail task panel, Tasks page,<br/>Create / Reschedule / Complete dialogs"]
+    subgraph API["API Application (Express)"]
+        Auth["authenticate<br/>(middleware/auth.js)"]
+        Role["authorize('counselor','manager')<br/>(middleware/auth.js)"]
+        Routes["tasksRouter<br/>(modules/crm/crm.routes.js)"]
+        Service["task.service.js<br/>create / list / get /<br/>reschedule / complete / cancel"]
+        Scope["scopeClause<br/>(utils/scope.js)"]
+        Audit["appendAudit<br/>(middleware/audit.js)"]
+        Tx["tx / query<br/>(db/pool.js)"]
+        Errors["errorHandler<br/>(middleware/error.js)"]
     end
+    DB[("PostgreSQL<br/>tasks, activities,<br/>audit_logs, leads, users")]
 
-    CRMRouter --> AuthMiddleware
-    AuthMiddleware --> LeadService
-    AuthMiddleware --> TaskService
-    AuthMiddleware --> EnrollmentService
-    AuthMiddleware --> StaffService
-
-    LeadService --> DBPool
-    TaskService --> DBPool
-    EnrollmentService --> DBPool
-    StaffService --> DBPool
-    LeadService -.-> AuditService
-    TaskService -.-> AuditService
-    EnrollmentService -.-> AuditService
-    AuditService --> DBPool
+    SPA -->|"JSON /api/tasks"| Auth --> Role --> Routes --> Service
+    Service --> Scope
+    Service --> Audit
+    Service --> Tx --> DB
+    Audit --> Tx
+    Routes -.->|"Zod / HttpError"| Errors
 ```
 
-### 4.1 F06/UC-002 Follow-up Task Component Architecture
-
-- **`task.service.js`**:
-  - `createFollowUpTask()`: Validates that deadline `due_at` is strictly in the future (`> NOW()`), verifies lead existence, assigns default ownership to requesting Counselor or specified team member, and inserts record with initial status `todo`.
-  - `listFollowUpTasks()`: Computes dynamic overdue state (`is_overdue = (status = 'todo' AND due_at < NOW())`) at query time per `DEC-09`, applies lead-level filtering, and paginates results.
-  - `rescheduleFollowUpTask()`: Updates `due_at` to a new future timestamp, validates that the task is not in terminal status (`done`, `cancelled`), and records an audit log.
-  - `completeFollowUpTask()`: Sets `status = 'done'`, stamps `completed_at = NOW()`, captures mandatory/optional `outcome` notes, and triggers timeline activity recording.
+| Component | Responsibility |
+|---|---|
+| `tasksRouter` | `GET /api/tasks` (filters `leadId`, `status`, `assigneeId`, `overdue`, `q`), `POST /api/tasks`, `GET /api/tasks/:id`, `PATCH /api/tasks/:id/reschedule`, `PATCH /api/tasks/:id/complete`, `DELETE /api/tasks/:id` (soft cancel). |
+| `task.service.js` | Validates input with Zod (non-empty title, `low`/`medium`/`high` priority, future deadline). Assigns the task to the current Lead owner, who must be an active Counselor. Rejects archived leads. Locks the task row (`FOR UPDATE OF t`) before changes. Blocks reschedule, complete and cancel on `done`, `cancelled` or `closed` tasks. Writes the task, a lead timeline note (`activities`) and an audit entry in one transaction. |
+| `scopeClause` | Counselor: tasks assigned to them. Manager: tasks assigned to members of their team or to themselves. Out-of-scope tasks return `404`. |
+| Overdue rule (DEC-09) | `is_overdue = (status = 'todo' AND due_at < now())`, computed in every query; never stored. |
 
 ---
 
 ## 5. Deployment Diagram
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
 
-The Deployment diagram illustrates how the software containers are mapped onto the physical/virtual execution environments during local development, grading, and demonstration.
+The project is run locally for development, grading and the demo, using `quick-launch.bat` (Windows + WSL2) or the commands in the README. There is no hosted production environment in PA4.
 
 ```mermaid
-deployment
-    title Deployment Diagram for Nexus CRM (Evaluation & Grading Environment)
+C4Deployment
+    title Deployment Diagram for Nexus CRM (local development and demo)
 
-    deploymentNode(client_node, "Client Device / Evaluator Laptop", "Hardware: Standard PC / Laptop", "OS: Windows 11 / macOS / Ubuntu") {
-        deploymentNode(browser_runtime, "Web Browser Runtime", "Google Chrome 120+ / Mozilla Firefox") {
-            container(spa_instance, "Nexus CRM Web Client", "Single Page Application (React 18 / Vite)", "Runs interactive UI, client caching, and React DOM reconciliation.")
+    Deployment_Node(pc, "Developer / evaluator machine", "Windows 10/11 with WSL2, or Linux") {
+        Deployment_Node(browser, "Web browser", "Chrome, Edge or Firefox") {
+            Container(spa, "Single-Page Application", "React 18", "Loaded from http://localhost:5173")
         }
-    }
-
-    deploymentNode(host_node, "Development & Grading Host Node", "Hardware: x86_64 / ARM64 Host", "OS: Linux (Ubuntu 24.04 LTS / WSL2)") {
-        
-        deploymentNode(nodejs_env, "Node.js Runtime Environment", "Node.js v22.x LTS") {
-            container(api_process, "Nexus API Server Process", "Express Application (PID: node src/server.js)", "Listens on 127.0.0.1:4000; provides REST endpoints and runs in-process notification worker.")
+        Deployment_Node(node_web, "Node.js 22 process", "npm run dev in src/frontend") {
+            Container(web, "Web Server", "Vite 5", "Port 5173; proxies /api to port 4000")
         }
-
-        deploymentNode(docker_daemon, "Docker Engine Service", "Docker CE v26+, Docker Compose v2") {
-            deploymentNode(db_container, "Docker Container: nexus_crm-db-1", "Image: postgres:16-alpine") {
-                containerDb(pg_instance, "PostgreSQL Database Engine", "PostgreSQL 16 Engine", "Manages database catalogs, executes SQL queries, maintains WAL.")
-            }
-            deploymentNode(volume_storage, "Docker Named Volume", "Host Filesystem Mount") {
-                artifact(pg_data, "pgdata Volume Mount", "/var/lib/postgresql/data", "Persists tables, indexes, and transactions across container restarts.")
+        Deployment_Node(node_api, "Node.js 22 process", "npm run dev in src/backend") {
+            Container(api, "API Application", "Express 4", "Port 4000; runs the notification outbox worker")
+        }
+        Deployment_Node(docker, "Docker Engine (in WSL2 on Windows)", "Docker Compose v2") {
+            Deployment_Node(dbc, "Container nexus_crm-db-1", "Image postgres:16, restart unless-stopped") {
+                ContainerDb(db, "Database", "PostgreSQL 16", "Port 5432; data in named volume pgdata")
             }
         }
     }
+    System_Ext(claude, "Anthropic Claude API", "Optional, internet")
 
-    Rel(spa_instance, api_process, "Transmits REST requests via HTTP proxy", "HTTP/1.1 (Port 5173 -> 4000)")
-    Rel(api_process, pg_instance, "Establishes TCP connection pool", "PostgreSQL Wire Protocol (127.0.0.1:5432)")
-    Rel(pg_instance, pg_data, "Reads and writes database files", "Direct POSIX File I/O")
+    Rel(web, spa, "Delivers bundle", "HTTP :5173")
+    Rel(spa, web, "Calls /api/*", "HTTP :5173")
+    Rel(web, api, "Proxies /api/*", "HTTP :4000")
+    Rel(api, db, "Connection pool (max 10)", "TCP :5432")
+    Rel(api, claude, "Email draft requests", "HTTPS :443")
 ```
 
-### 5.1 Deployment Node Specifications
+### 5.1 Deployment node specifications
 
-| Node / Environment | Technology Stack | Host Ports Bound | Environment Variables / Secrets | High Availability & Storage |
+| Node | Runs | Ports | Configuration | Notes |
 |---|---|---|---|---|
-| **Evaluator Web Browser** | Chrome, Edge, Firefox, Safari | N/A (Client) | N/A | Local storage and memory cache; no external dependencies. |
-| **API Server Host (WSL2/Linux)** | Node.js 22.x | `4000` (HTTP) | `PORT=4000`, `NODE_ENV=development`, `DATABASE_URL=postgres://crm:crm@localhost:5432/edu_crm`, `JWT_SECRET=...` | Managed via PM2, systemd, or interactive terminal; graceful SIGINT/SIGTERM shutdown with 5s drain timeout. |
-| **Database Container** | Docker Engine, `postgres:16` | `5432:5432` (TCP) | `POSTGRES_USER=crm`, `POSTGRES_PASSWORD=crm`, `POSTGRES_DB=edu_crm` | Data persisted in Docker named volume `pgdata`; restart policy `unless-stopped`. |
+| **Web browser** | SPA | — | — | Any current Chrome, Edge or Firefox. |
+| **Node.js process (frontend)** | Vite dev server | 5173 | `vite.config.js` proxy `/api` → `http://localhost:4000` | `npm run build` produces static files in `src/frontend/dist/` (not committed). |
+| **Node.js process (API)** | Express API and outbox worker | 4000 | `src/backend/.env`: `DATABASE_URL`, `JWT_SECRET` (generated by `quick-launch.bat`), optional `PORT`, `CLIENT_ORIGIN`, `DB_POOL_MAX` (default 10), `SHUTDOWN_TIMEOUT_MS` (default 5000), `ANTHROPIC_API_KEY`, `AI_MODEL` | Run `npm run db:migrate` before start. On SIGINT/SIGTERM the server stops the worker, drains connections and closes the pool within `SHUTDOWN_TIMEOUT_MS`. |
+| **Docker container `db`** | PostgreSQL 16 | `5432:5432` | `POSTGRES_USER=crm`, `POSTGRES_PASSWORD=crm`, `POSTGRES_DB=edu_crm` (local development values only) | Named volume `pgdata` keeps data across restarts. |
+| **Anthropic Claude API** | External LLM | 443 | `ANTHROPIC_API_KEY` | Optional; not required to run or grade the system. |
 
 ---
 
 ## 6. Architecture to Codebase Traceability Matrix
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
 
-To guarantee zero drift between architectural design and implementation, the following matrix links each container and deployment artifact to its exact location in the codebase:
-
-| Architectural Component | File / Directory Path in Repository | Implementation Responsibility | Verified Invariant |
+| Architectural element | Location in repository | Responsibility | Verified behaviour |
 |---|---|---|---|
-| **SPA Client** | `src/frontend/src/` | UI components, routing, pages | Bilingual UI (Vietnamese default with English switch); role-based navigation includes Administrator-only staff and audit routes. |
-| **Follow-up Tasks UI** | `src/frontend/src/pages/pages.jsx` | `CreateTaskDialog`, `RescheduleTaskDialog`, `CompleteTaskDialog` | Dynamic overdue badge (`bg-rose-100 text-rose-700`), deadline validation. |
-| **API Server Entry** | `src/backend/src/server.js` | Server lifecycle, socket binding | Port 4000 listener, graceful connection draining. |
-| **API Application App** | `src/backend/src/app.js` | Express app configuration, middleware | CORS origin check, Helmet security headers, rate limiting. |
-| **Task Domain Service** | `src/backend/src/modules/crm/task.service.js` | Business logic for F06/UC-002 | `due_at > NOW()`, overdue computed at query time per `DEC-09`. |
-| **CRM Routing** | `src/backend/src/modules/crm/crm.routes.js` | Endpoint mapping for `/tasks` | Scoped access controls (`requireRole(['manager', 'counselor'])`). |
-| **Database Migration** | `src/backend/src/db/migrations/0010_follow_up_tasks.sql` | Relational schema definition | Indexing on `(lead_id, due_at)`, non-destructive schema update. |
-| **Docker Infrastructure** | `docker-compose.yml` | Container orchestration | PostgreSQL 16 container, port 5432 binding, named volume `pgdata`. |
+| Web Server | `src/frontend/vite.config.js` | Dev server and `/api` proxy | Port 5173, proxy to `http://localhost:4000`. |
+| SPA | `src/frontend/src/` | Routing, pages, API client | Role-filtered menu (`components/Layout.jsx`) and routes (`App.jsx`); Administrator-only Audit Log; Tasks only for Manager and Counselor. |
+| Follow-up task UI | `src/frontend/src/pages/pages.jsx` | `CreateTaskDialog`, `RescheduleTaskDialog`, `CompleteTaskDialog`, task panel in `LeadDetail`, `Tasks` page | Overdue tasks shown with a red border and "Overdue" label; Tasks page shows lead, priority, status, due time and assignee. |
+| API entry | `src/backend/src/server.js` | Listener, outbox worker, graceful shutdown | Port 4000; worker every 15 s; shutdown within `SHUTDOWN_TIMEOUT_MS`. |
+| API app | `src/backend/src/app.js` | Middleware and route mounting | Helmet, CORS limited to `CLIENT_ORIGIN`, `authenticate` on all private routes, `authorize('admin')` on `/api/audit-logs`. |
+| Task routes | `src/backend/src/modules/crm/crm.routes.js` | `tasksRouter` | `authorize('counselor', 'manager')`. |
+| Task service | `src/backend/src/modules/crm/task.service.js` | F06/UC-002 business rules | Future deadline, active-Counselor assignee, row locking, timeline + audit in one transaction, overdue derived per DEC-09. |
+| Task migration | `src/backend/src/db/migrations/0010_follow_up_tasks.sql` | Schema change for tasks | Adds `outcome`, `completed_at`, statuses `todo`/`doing`/`done`/`cancelled`/`closed`, indexes `idx_tasks_lead_status`, `idx_tasks_assignee_overdue`, `idx_tasks_due_status`. |
+| Task tests | `src/backend/tests/integration/follow-up-tasks.test.js` | F06/UC-002 integration tests | 10 tests: create, validation, overdue/reschedule, complete, scope, Manager assignment, inactive owner, cancel, search. |
+| Database runtime | `docker-compose.yml` | PostgreSQL container | `postgres:16`, port 5432, volume `pgdata`. |
+| Local launcher | `quick-launch.bat` | Windows + WSL2 start-up | Starts PostgreSQL, runs migrations, starts API and web app. |
 
 ---
 
 ## 7. Review & Verification Confirmation
 
-- **Role consistency:** The current implementation includes Administrator (`admin`), Manager (`manager`), and Counselor (`counselor`). The PA4 role update is pending reviewer confirmation. Legacy `F03/UC-005` references should be checked separately against the active use-case inventory.
-- **Port Mapping:** Verified exact alignment between `vite.config.js` (5173 with proxy to 4000), `src/config/settings.js` (default port 4000), and `docker-compose.yml` (port 5432).
-- **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly.
+- **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). The PA4 decision to retain the Administrator role is recorded in `Changes.md`; reviewer confirmation is pending.
+- **Code check (2026-11-27, Phan Le Thanh Nhan):** Sections 3–6 were checked against `origin/main` after PRs #40–#45: ports (`vite.config.js` 5173 → 4000, `settings.js` default 4000, `docker-compose.yml` 5432), route prefixes in `app.js`, worker start-up in `server.js`, and migration `0010`. Backend tests on an isolated test database: unit 13/13; integration 44/45 (the failing test is `student-enrollment.test.js`, see the Weekly Report).
+- **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly (pending).
