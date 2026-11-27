@@ -1,8 +1,8 @@
 # Implementation Plan: F07 Lead-to-Student Conversion
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 ## Technology and architecture
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | Layer | Implementation | Responsibility |
 |---|---|---|
@@ -13,7 +13,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 | Audit | `src/backend/src/middleware/audit.js` | Persist the conversion audit inside the business transaction. |
 
 ## Conversion processing
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 1. Validate the Student and optional Guardian objects and normalize contacts.
 2. Start a transaction and lock the accessible, unarchived Lead with `FOR UPDATE`.
@@ -26,7 +26,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
    write the `convert` audit, and commit. Preserve the Lead stage.
 
 ## Frontend state and enrollment interface
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 `LeadRegistrationDialog` starts at the Student form when the Lead has no saved
 Student; otherwise it starts at class selection. Successful conversion calls
@@ -41,7 +41,7 @@ obtains the Student from the Lead's saved reference. Conversion and registration
 remain separate operations.
 
 ## Validation strategy
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 - Use the real HTTP application, authentication fixtures, migrations, and a
   marked, isolated local test database.
