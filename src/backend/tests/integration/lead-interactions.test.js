@@ -54,6 +54,13 @@ async function createLead() {
 
 test('F06/UC-001: validates interaction input, scopes access and records session author', async () => {
   const lead = await createLead();
+  const emptyHistory = await api('GET', `/api/leads/${lead.id}/interactions`, tokens.counselorA);
+  assert.equal(emptyHistory.status, 200);
+  assert.deepEqual(emptyHistory.data.data, []);
+  const expiredSession = await api('POST', `/api/leads/${lead.id}/interactions`, 'invalid.token',
+    { type: 'call', summary: 'Expired session must not persist' });
+  assert.equal(expiredSession.status, 401);
+
   const invalidRequests = [
     { type: 'call', summary: '   ' },
     { type: 'call', summary: 'x'.repeat(2001) },
@@ -93,6 +100,11 @@ test('F06/UC-001: validates interaction input, scopes access and records session
   assert.equal(maximumLength.status, 201, JSON.stringify(maximumLength.data));
   assert.equal(maximumLength.data.summary.length, 2000);
 
+  const call = await api('POST', `/api/leads/${lead.id}/interactions`, tokens.counselorA,
+    { type: 'call', summary: 'Called about the placement test' });
+  assert.equal(call.status, 201, JSON.stringify(call.data));
+  assert.equal(call.data.type, 'call');
+
   const managerWrite = await api('POST', `/api/leads/${lead.id}/interactions`, tokens.manager,
     { type: 'note', summary: 'Manager handoff note' });
   assert.equal(managerWrite.status, 201, JSON.stringify(managerWrite.data));
@@ -100,17 +112,31 @@ test('F06/UC-001: validates interaction input, scopes access and records session
 
   const history = await api('GET', `/api/leads/${lead.id}/interactions`, tokens.counselorA);
   assert.equal(history.status, 200);
-  assert.deepEqual(new Set(history.data.data.map((entry) => entry.id)), new Set([created.data.id, maximumLength.data.id, managerWrite.data.id]));
+  assert.deepEqual(history.data.data.map((entry) => entry.id),
+    [managerWrite.data.id, call.data.id, maximumLength.data.id, created.data.id]);
+  assert.deepEqual(new Set(history.data.data.map((entry) => entry.type)), new Set(['call', 'meeting', 'note']));
+  assert.ok(history.data.data.every((entry, index, entries) => index === 0
+    || new Date(entries[index - 1].occurred_at) >= new Date(entry.occurred_at)));
   assert.equal(history.data.data.some((entry) => entry.author_name === 'Synthetic manager'), true);
+
+  const tiedTimestamp = new Date().toISOString();
+  await pool.query('UPDATE activities SET occurred_at=$3 WHERE org_id=$1 AND lead_id=$2',
+    [fixture.orgId, lead.id, tiedTimestamp]);
+  const tiedHistory = await api('GET', `/api/leads/${lead.id}/interactions`, tokens.counselorA);
+  assert.equal(tiedHistory.status, 200);
+  assert.deepEqual(tiedHistory.data.data.map((entry) => entry.id),
+    [created.data.id, maximumLength.data.id, call.data.id, managerWrite.data.id].sort((a, b) => b.localeCompare(a)));
+
   const genericScopedList = await api('GET', `/api/activities?lead_id=${lead.id}`, tokens.counselorB);
   assert.equal(genericScopedList.status, 200);
   assert.equal(genericScopedList.data.data.length, 0);
   assert.equal((await api('GET', `/api/activities/${created.data.id}`, tokens.counselorB)).status, 404);
+  assert.equal((await api('GET', '/api/leads/not-a-uuid/interactions', tokens.counselorA)).status, 400);
 
   const audit = await pool.query(`SELECT action,entity_type,entity_id,changes->>'lead_id' AS lead_id
     FROM audit_logs WHERE org_id=$1 AND entity_id=ANY($2::text[]) ORDER BY created_at`,
-    [fixture.orgId, [created.data.id, maximumLength.data.id, managerWrite.data.id]]);
-  assert.equal(audit.rowCount, 3);
+    [fixture.orgId, [created.data.id, maximumLength.data.id, call.data.id, managerWrite.data.id]]);
+  assert.equal(audit.rowCount, 4);
   assert.ok(audit.rows.every((row) => row.action === 'interaction.create' && row.entity_type === 'activity' && row.lead_id === lead.id));
 });
 
