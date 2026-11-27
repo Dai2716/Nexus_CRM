@@ -18,6 +18,7 @@ import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.j
 import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask } from './task.service.js';
 import { createLeadInteraction, listLeadInteractions } from './lead-interaction.service.js';
 import { leadReadScopeClause } from './lead-policy.js';
+import { listAppointments, scheduleLeadAppointment } from './appointment.service.js';
 
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
@@ -86,6 +87,12 @@ export const registrationsRouter = Router();
 registrationsRouter.use(authorize('counselor','manager'));
 registrationsRouter.get('/', ah(async (req, res) => {
   res.json(await listStudentRegistrations(req.user, req.query));
+}));
+
+export const appointmentsRouter = Router();
+appointmentsRouter.use(authorize('counselor','manager'));
+appointmentsRouter.get('/', ah(async (req, res) => {
+  res.json(await listAppointments(req.user, req.query));
 }));
 registrationsRouter.patch('/:id/cancel', authorize('manager'), ah(async (req, res) => {
   res.json(await cancelClassRegistration(req.user, req.params.id, req.body, { ip: req.ip }));
@@ -233,6 +240,11 @@ leadsRouter.post('/:id/convert', ah(async (req, res) => {
 leadsRouter.post('/:id/registrations', ah(async (req, res) => {
   const result = await enrollLeadInClass(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip });
   res.status(201).json(result);
+}));
+
+leadsRouter.post('/:id/appointments', authorize('counselor','manager'), ah(async (req, res) => {
+  const appointment = await scheduleLeadAppointment(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip });
+  res.status(201).json(appointment);
 }));
 
 // Keep the earlier /assign URL working while the contract uses /assignment.

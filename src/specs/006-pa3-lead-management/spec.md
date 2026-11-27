@@ -2,13 +2,21 @@
 
 **Feature Branch**: `006-pa3-lead-management`  
 **Created**: 2026-11-05  
-**Status**: Draft — requirements review required
+**Status**: Implemented; acceptance verification pending (T052)
 
 ## Scope and source of truth
 
-This feature covers the eight PA3 Lead Management use cases UC-LM-01 through UC-LM-08. Lead intake is performed through the manual Create Lead form. A Manager may leave a manually created Lead unassigned and later assign it through UC-LM-08. PA3 materials define the journeys; current `src/` establishes existing implementation only.
+This feature covers the eight PA3 Lead Management use cases UC-LM-01 through UC-LM-08 and F06/UC-003 appointment scheduling under FR-034/DEC-09. Lead intake is performed through the manual Create Lead form. A Manager may leave a manually created Lead unassigned and later assign it through UC-LM-08. PA3 materials define the journeys; current `src/` establishes existing implementation only.
 
 PA3 defines Manager and Counselor as the only actors for lead management. Admin is not authorized to access Lead Management. Existing authentication, organization boundaries, and Manager team scope remain mandatory.
+
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: Counselor được chọn proctor nào cho placement test/trial class? → A: Counselor hoạt động cùng team hoặc chính mình.
+- Q: Task nhắc gọi nên có hạn hoàn thành vào thời điểm nào? → A: Đến giờ bắt đầu appointment.
+- Q: Manager có cần chọn proctor/Counselor rõ ràng trước khi xác nhận appointment không? → A: Có, Manager phải chọn proctor mỗi lần.
 
 ## User Scenarios & Testing
 
@@ -70,6 +78,20 @@ Managers allocate leads to eligible Counselors within their authority, preservin
 3. **Given** selected leads changed since selection was loaded, **When** assignment is confirmed, **Then** a conflict is returned and current ownership is preserved.
 4. **Given** open tasks or appointments attached to reassigned leads, **When** reassignment commits, **Then** their ownership transfers to the new owner and completed interaction history remains unchanged; in-app notifications are sent after commit.
 
+### User Story 5 — Schedule a placement test or trial class (Priority: P1; F06/UC-003, FR-034)
+
+An authorized Counselor or Manager schedules an appointment for an accessible Consulting or Trial lead, with a staff member, room and valid interval. The system prevents overlaps for the student or assigned staff member and records a reminder, timeline event and audit entry as one successful save.
+
+**Independent Test**: Schedule valid placement and trial appointments, submit invalid intervals and overlapping staff/student appointments, attempt out-of-scope and invalid-stage requests, and force a save failure; inspect that only successful requests create all four records.
+
+**Acceptance Scenarios**:
+1. **Given** an active in-scope lead in Consulting or Trial, **When** an authorized user submits a placement test or trial class with an end after its start, a room and eligible Counselor, with a Manager explicitly choosing that Counselor, **Then** the scheduled appointment is saved with its lead and course context, a call-before task is assigned to that Counselor, a timeline event appears, and an audit record is committed.
+2. **Given** the assigned staff member or student has another scheduled appointment whose interval overlaps, **When** a user submits the appointment, **Then** the request returns 409 with the conflicting time and staff member and creates no appointment, reminder, timeline event or audit record.
+3. **Given** an end time equal to or earlier than the start, **When** a user submits, **Then** the system rejects the interval and creates no records.
+4. **Given** an expired session, inactive/archived/out-of-scope lead, ineligible staff member or unsupported lead stage, **When** scheduling is attempted, **Then** the request is denied without revealing protected lead details or creating partial records.
+5. **Given** any appointment, reminder, timeline or audit write fails, **When** scheduling is saved, **Then** all database writes roll back together and the user can retry the preserved input.
+6. **Given** a valid schedule form, **When** the user cancels, **Then** no appointment, reminder, timeline event or audit record is created.
+
 ### Edge Cases
 
 - Normalize phone and email consistently before duplicate comparison; shared guardian contact is a warning, not proof of duplicate learner identity.
@@ -99,6 +121,7 @@ Managers allocate leads to eligible Counselors within their authority, preservin
 - **FR-015**: Assignment displays Counselor workload, transfers open tasks and appointments, and sends in-app notifications after commit; only Managers may assign, and each Manager may select Counselors only from their own team.
 - **FR-016**: Audit records every committed lead mutation in scope (create, profile edit, stage change, archive, and assignment) in the same transaction; if audit persistence fails, the business mutation and required history are rolled back.
 - **FR-017**: Errors distinguish validation, authorization, not-found, conflict, and operational failure without leaking protected data.
+- **FR-034 (PA3 Vision)**: Authorized Counselors and Managers can schedule placement tests and trial classes for active, accessible Consulting/Trial leads. Counselors may select self or an active same-team Counselor and default to self; Managers explicitly select an active same-team Counselor for every appointment. End must be after start. Scheduled appointments cannot overlap for the assigned Counselor or linked Student. A successful save creates the appointment, Counselor call-before task due at appointment start, Lead timeline event and audit record atomically; conflict returns 409 and failures leave no partial data. Appointment timestamps are recorded as instants and entered/displayed in `Asia/Ho_Chi_Minh` per DEC-09.
 
 ### Key Entities
 
@@ -107,14 +130,16 @@ Managers allocate leads to eligible Counselors within their authority, preservin
 - **Lead Assignment/Handover**: Ownership change event: prior/new owner, actor, timestamp, note/reason, and bulk operation ID.
 - **Staff/Team**: Existing active user, role, organization, team; basis for authorization and scope.
 - **Activity/Audit Event**: Existing event concepts requiring aligned linkage and transactional semantics.
+- **Appointment**: A placement test or trial class with scheduled interval, room, course, Lead, assigned Counselor and lifecycle status; its reminder task and timeline activity are linked to it.
 
 ## Success Criteria
 
-- **SC-001**: All eight journeys map to requirements and define actors, primary flow, alternate outcomes, and prototype references.
+- **SC-001**: All eight UC-LM-01–08 journeys map to requirements and define actors, primary flow, alternate outcomes, and prototype references; F06/UC-003 is specified separately under FR-034/DEC-09.
 - **SC-002**: List loads within 2 seconds for up to 1,000 active leads; create completes within 2 seconds under normal load.
 - **SC-003**: No access-scope case can read or mutate a lead outside organization/role scope.
 - **SC-004**: Every committed stage/assignment change has immutable history/audit; failures leave no partial state.
 - **SC-005**: Bulk assignment of up to 50 leads completes within 1 second under agreed load conditions.
+- **SC-006**: Every accepted appointment has one assigned Counselor, one linked call-before task and one timeline event; no overlapping scheduled appointment for the same Counselor or Student is accepted.
 
 ## Assumptions and PA3 Deliverable Alignment
 
@@ -124,6 +149,7 @@ Managers allocate leads to eligible Counselors within their authority, preservin
 - Part C inventory, diagram, and coverage table map the eight active Lead Management use cases to Vision requirements. Part D has PNG prototype evidence for the documented journeys.
 - Part E source, end-to-end evidence, and demo are deliverables; these artifacts provide planning only. Parts A/B/F and submission evidence remain separate and must use verified team content; no placeholders or evidence are fabricated here.
 - Source implementation covers the documented Lead and class-registration flows; runtime behavior remains unverified in this review.
+- F06/UC-003 staff selection stays within the actor's Counselor team. Counselors default to self and may select an active teammate; Managers must explicitly select an active teammate each time. The call reminder is due by the appointment start, leaving completion timing to the Counselor.
 
 ## Use-case Traceability
 
@@ -137,3 +163,4 @@ Managers allocate leads to eligible Counselors within their authority, preservin
 | UC-LM-06 Archive Lead | US3 | FR-004, FR-012, FR-016–017 |
 | UC-LM-07 Quick Search Lead | US2 | FR-004, FR-007, FR-017 |
 | UC-LM-08 Assign/Reassign Leads | US4 | FR-004, FR-013–017 |
+| F06/UC-003 Schedule Placement Test / Trial Class | US5 | FR-034 (PA3 Vision) |

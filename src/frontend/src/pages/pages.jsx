@@ -12,6 +12,9 @@ const EMPTY_LEAD = {
 const INTERACTION_LABELS = Object.freeze({
   call: 'Call', email: 'Email', meeting: 'Meeting', note: 'Note', trial_class: 'Trial class',
 });
+const formatHoChiMinh = (value) => value ? new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh',
+}).format(new Date(value)) : '—';
 
 export function Leads() {
   const [rows, setRows] = useState([]);
@@ -637,6 +640,64 @@ function CompleteTaskDialog({ task, onClose, onComplete }) {
       </section>
     </div>
   );
+function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
+  const [type, setType] = useState('placement_test');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [room, setRoom] = useState('');
+  const [staff, setStaff] = useState('');
+  const [counselors, setCounselors] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const { user } = useAuth();
+
+  useEffect(() => {
+    setLoading(true);
+    api.get('/users').then((response) => {
+      const eligible = (response.data.data || []).filter((person) =>
+        person.role === 'counselor' && person.is_active && (person.id === user.id || (user.teamId && person.team_id === user.teamId)));
+      setCounselors(eligible);
+      setStaff((current) => current || (user.role === 'counselor' ? user.id : ''));
+    }).catch(() => setError('Unable to load available Counselors')).finally(() => setLoading(false));
+  }, [user.id, user.role, user.teamId, lead.owner_id]);
+
+  const submit = async (event) => {
+    event.preventDefault(); setSaving(true); setError('');
+    const asVietnamTime = (value) => new Date(`${value}:00+07:00`).toISOString();
+    try {
+      await api.post(`/leads/${lead.id}/appointments`, {
+        appointment_type: type, start_at: asVietnamTime(start), end_at: asVietnamTime(end), room,
+        owner_id: staff,
+      });
+      onComplete(); onClose();
+    } catch (reason) {
+      const conflict = reason.response?.data?.details?.conflictingAppointment;
+      const conflictText = conflict ? ` Conflicts with ${formatHoChiMinh(conflict.start_at)}–${formatHoChiMinh(conflict.end_at)} (${conflict.staff_name}).` : '';
+      setError((reason.response?.data?.message || 'An error occurred while saving the appointment. Please check connection and retry.') + conflictText);
+    } finally { setSaving(false); }
+  };
+
+  return <div className="dialog-backdrop"><section className="card assignment-dialog" role="dialog" aria-modal="true" aria-labelledby="appointment-title">
+    <div className="page-heading"><h2 id="appointment-title">Schedule Placement Test / Trial Class</h2>
+      <button type="button" className="button-secondary" onClick={onClose}>Close</button></div>
+    <p className="form-hint">{lead.full_name}{lead.courses?.[0]?.name ? ` · ${lead.courses[0].name}` : ''}</p>
+    {loading ? <p>Loading Counselors…</p> : <form onSubmit={submit}>
+      <label className="field">Appointment type<select value={type} onChange={(event) => setType(event.target.value)}>
+        <option value="placement_test">Placement Test</option><option value="trial_class">Trial Class</option>
+      </select></label>
+      <label className="field">Assigned proctor / Counselor<select required value={staff} onChange={(event) => setStaff(event.target.value)}>
+        <option value="">Choose a Counselor</option>{counselors.map((person) => <option key={person.id} value={person.id}>{person.full_name}</option>)}
+      </select></label>
+      <label className="field">Date and start time<input required type="datetime-local" value={start} onChange={(event) => setStart(event.target.value)} /></label>
+      <label className="field">End time<input required type="datetime-local" value={end} onChange={(event) => setEnd(event.target.value)} /></label>
+      <label className="field">Room<input required maxLength={120} value={room} onChange={(event) => setRoom(event.target.value)} /></label>
+      <p className="form-hint">A call reminder task is assigned to this Counselor and is due before the appointment.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      <div className="form-actions"><button type="submit" disabled={saving || loading || !start || !end || !staff}>{saving ? 'Saving…' : 'Confirm Appointment'}</button>
+        <button type="button" className="button-secondary" onClick={onClose}>Cancel</button></div>
+    </form>}
+  </section></div>;
 }
 
 export function LeadDetail() {
@@ -649,6 +710,7 @@ export function LeadDetail() {
   const [savingAction, setSavingAction] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
   const [interactions, setInteractions] = useState([]);
@@ -748,11 +810,9 @@ export function LeadDetail() {
   if (error) return <section className="card"><p className="error" role="alert">{error}</p><Link to="/leads">Back to leads</Link></section>;
   if (!lead) return <section className="card"><p>Lead not found.</p><Link to="/leads">Back to leads</Link></section>;
   const actions = lead.authorized_actions || {};
-  const date = (value) => value ? new Date(value).toLocaleString() : '—';
+  const date = formatHoChiMinh;
   const trimmedSummaryLength = interactionSummary.trim().length;
-  const interactionDate = (value) => value
-    ? new Date(value).toLocaleString(undefined, { timeZone: 'Asia/Ho_Chi_Minh' })
-    : '—';
+  const interactionDate = formatHoChiMinh;
 
   return (
     <section className="card lead-detail">
@@ -762,6 +822,7 @@ export function LeadDetail() {
       <div className="action-metadata" aria-label="Available actions">
         {lead.archived_at && <span>Archived · {date(lead.archived_at)}</span>}
         {actions.assign && <button type="button" className="button-secondary" onClick={() => setAssignmentOpen(true)}>Reassign lead</button>}
+          {actions.schedule_appointment && <button type="button" onClick={() => setAppointmentOpen(true)}>Schedule Placement Test / Trial Class</button>}
         {(actions.convert || actions.register_class) && <button type="button" onClick={() => setRegistrationOpen(true)}>
           {actions.convert ? 'Convert and register in a class' : 'Continue class registration'}
         </button>}
@@ -957,6 +1018,14 @@ export function LeadDetail() {
         </li>)}
       </ol> : <p>No handovers recorded.</p>}</section>
       {lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
+        <section><h3>Appointment timeline</h3>{lead.appointments?.length ? <ol className="history-list">
+          {lead.appointments.map((appointment) => <li key={appointment.id}>
+            <strong>{appointment.title} · {appointment.status}</strong>
+            <span>{date(appointment.start_at)} – {date(appointment.end_at)} · {appointment.room} · {appointment.owner_name}</span>
+            {appointment.course_name && <p>{appointment.course_name}</p>}
+            {appointment.reminder_task_id && <p>Call reminder due before {date(appointment.reminder_due_at)}.</p>}
+          </li>)}
+        </ol> : <p>No appointments scheduled.</p>}</section>
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
@@ -985,6 +1054,8 @@ export function LeadDetail() {
           onComplete={() => loadTasks()}
         />
       )}
+        {appointmentOpen && <ScheduleAppointmentDialog lead={lead} onClose={() => setAppointmentOpen(false)}
+          onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
     </section>
   );
 }
@@ -1185,6 +1256,27 @@ export function StudentDetail() {
 export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
 export const Courses = () => <GenericPage title="Courses" endpoint="/courses" columns={[{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'status', label: 'Status' }]} />;
 export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[{ key: 'title', label: 'Task' }, { key: 'status', label: 'Status' }, { key: 'due_at', label: 'Due' }]} />;
+export function Appointments() {
+  const [appointments, setAppointments] = useState([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    api.get('/appointments').then((response) => setAppointments(response.data.data || []))
+      .catch((reason) => setError(reason.response?.data?.message || 'Unable to load appointments'))
+      .finally(() => setLoading(false));
+  }, []);
+  return <section className="card"><div className="page-heading"><h2>Appointments calendar</h2></div>
+    {error && <p className="error" role="alert">{error}</p>}
+    {loading ? <p>Loading appointments…</p> : appointments.length ? <div className="table-scroll"><table>
+      <thead><tr><th>Date and time</th><th>Appointment</th><th>Student</th><th>Course</th><th>Room</th><th>Counselor</th></tr></thead>
+    <tbody>{appointments.map((appointment) => <tr key={appointment.id}>
+        <td>{formatHoChiMinh(appointment.start_at)} – {formatHoChiMinh(appointment.end_at)}</td>
+        <td>{appointment.title}</td><td><Link to={`/leads/${appointment.lead_id}`}>{appointment.student_name}</Link></td>
+        <td>{appointment.course_name || '—'}</td><td>{appointment.room}</td><td>{appointment.owner_name}</td>
+      </tr>)}</tbody>
+    </table></div> : <p>No upcoming appointments.</p>}
+  </section>;
+}
 export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
 export const EmailDrafts = () => <GenericPage title="Email drafts" endpoint="/ai/email-drafts" columns={[{ key: 'subject', label: 'Subject' }, { key: 'purpose', label: 'Purpose' }, { key: 'status', label: 'Status' }]} />;
 export const Users = () => <GenericPage title="Users" endpoint="/users" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />;

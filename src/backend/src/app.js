@@ -47,6 +47,7 @@ export function createApp({ readiness = checkReady } = {}) {
   api.use('/courses', crm.coursesRouter);
   api.use('/class-intakes', crm.classIntakesRouter);
   api.use('/registrations', crm.registrationsRouter);
+  api.use('/appointments', crm.appointmentsRouter);
   api.use('/guardians', crm.guardiansRouter);
   api.use('/students', crm.studentsRouter);
   api.use('/leads', crm.leadsRouter);

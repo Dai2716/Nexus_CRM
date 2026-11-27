@@ -1,6 +1,6 @@
 # Research: PA3 Lead Management
 
-**Date**: 2026-11-05 | **Status**: Source review complete; business decisions open
+**Date**: 2026-11-27 | **Status**: Lead-management source review retained; F06/UC-003 decisions clarified
 
 ## Findings
 
@@ -13,6 +13,9 @@
 - `scopeClause` is generic and retains Admin organization-wide behavior for modules that permit that role; Lead routes reject Admin before invoking Lead-specific scope policies. Approved assignment policy: Admin cannot access Lead Management; Managers may view unassigned leads across their organization and assign them only to Counselors on the acting Manager’s team; Managers may assign owned leads within their team; Counselors cannot assign.
 - Current schema has one course-interest FK, while PA3 Create Lead says multi-select; approved design supports multiple interests.
 - PNG prototypes are the Part D evidence format; active use-case links are checked against the prototype tree.
+- F06/UC-003 Part D and FR-034/DEC-09 require the appointment interval, room, assigned proctor/Counselor, overlap rejection, reminder task and Lead timeline event. UI-01 confirms appointment type, Lead/course context, one date, start/end times, room, and assigned staff fields; it prepopulates the Lead and course context.
+- Existing migration 0007 already creates `appointments` for assignment handover and a durable notification outbox. The appointment has `owner_id`, title, start and lifecycle, but no type/end/room/course fields or links to its task and timeline activity. Existing `tasks`, `activities`, and transaction-aware `appendAudit` are the correct persistence collaborators.
+- Existing appointments transfer by `owner_id` during lead reassignment; reminders transfer through the current open-task assignment update. The F06 extension therefore uses `owner_id` for the proctor/Counselor and remains compatible with UC-LM-08.
 
 ## Design decisions
 
@@ -21,5 +24,19 @@
 3. Resolve transaction-aware history/audit guarantees before claiming successful changes.
 4. Apply approved stage mapping, archive/duplicate policy, multi-course interest, and handover scope before final schema/API design; migration and transaction mechanics remain to be designed.
 5. Keep Lead intake manual; Managers may create Leads without an owner and assign them later.
+6. Extend, do not replace, the 0007 appointment table; add type, end, room, course context, and organization-safe reminder/timeline references through a new forward-only migration. Keep legacy appointment types unspecified and give legacy rows a one-hour end-time backfill so conflict queries can compare intervals.
+7. Counselor staff choices are self or active same-team Counselors, defaulting to self; Manager must explicitly select an active same-team Counselor on every appointment. These are recorded in [spec.md](spec.md#clarifications).
+8. Reminder `due_at` equals appointment start, the latest completion deadline for calling before the appointment; no separate fixed lead time is specified in FR-034/Part D.
+9. Use transaction-scoped advisory locks for the selected staff member and linked Student identity before overlap reads. Use half-open intervals (`existing.start < requested.end` and `existing.end > requested.start`) so adjacent appointments do not conflict and any positive overlap does.
+10. Reject overlaps only against `scheduled` appointments. Use `converted_student_id` as the Student conflict identity where present; otherwise the active Lead is the learner identity. Appointment completion does not alter the Lead stage.
+
+## F06/UC-003 verification inputs
+
+- Backend runtime: Node.js 22+, Express, PostgreSQL, current `tx` helper and migration runner.
+- Frontend: existing React/Vite app and shared authenticated Axios client.
+- Authorization: current session identity; Counselor-owned Lead scope; Manager team plus unassigned Lead visibility; active same-team Counselor assignment; Admin denied.
+- Data boundary: conflict details return only conflicting interval and staff name; check Lead scope before querying participant conflicts.
+- Persistence: appointment, reminder task, `activities` timeline row and success audit are one transaction; transaction failure rolls the set back.
+- Existing BE-03 API contract maps appointment workflow to BE-30/31 and interaction/task/timeline to BE-32–35. F06/UC-003 primarily aligns with BE-30/31 and reuses task/timeline infrastructure; the absent global requirements/roadmap means the original dependency order cannot be verified here.
 
 See [attention.md](attention.md) for unresolved decisions and PA3 deliverable conflicts.

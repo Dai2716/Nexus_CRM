@@ -8,7 +8,7 @@ export const notFound = (_req, _res, next) => next(new HttpError(404, 'Route not
 export function errorHandler(err, req, res, next) {
   if (res.headersSent) return next(err);
   let status = err instanceof HttpError ? err.status : 500;
-  let details;
+  let details = err instanceof HttpError ? err.details : undefined;
   const databaseConnectionError = ['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENOTFOUND'].includes(err.code);
   if (databaseConnectionError) status = 503;
   if (err instanceof ZodError) {

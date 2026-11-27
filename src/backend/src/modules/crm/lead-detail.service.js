@@ -44,11 +44,21 @@ export async function getLeadDetail(actor, leadId) {
       LEFT JOIN users actor ON actor.id=h.actor_id AND actor.org_id=h.org_id
       WHERE h.org_id=$1 AND h.lead_id=$2 ORDER BY h.occurred_at,h.id`, [actor.orgId, leadId]);
 
+    const isReadOnlyFormerOwner = actor.role === 'counselor' && accessible.former_owner && accessible.owner_id !== actor.id;
+    const { rows: appointments } = isReadOnlyFormerOwner ? { rows: [] } : await client.query(`SELECT a.id,a.appointment_type,
+        a.title,a.scheduled_at AS start_at,a.ends_at AS end_at,a.room,a.status,a.owner_id,u.full_name AS owner_name,
+        c.name AS course_name,t.id AS reminder_task_id,t.due_at AS reminder_due_at,act.occurred_at AS timeline_at
+      FROM appointments a
+      JOIN users u ON u.id=a.owner_id AND u.org_id=a.org_id
+      LEFT JOIN courses c ON c.id=a.course_id AND c.org_id=a.org_id
+      LEFT JOIN tasks t ON t.org_id=a.org_id AND t.appointment_id=a.id
+      LEFT JOIN activities act ON act.org_id=a.org_id AND act.appointment_id=a.id
+      WHERE a.org_id=$1 AND a.lead_id=$2 ORDER BY a.scheduled_at DESC,a.id`, [actor.orgId, leadId]);
+
     const courseIds = courseRows.length
       ? courseRows.map((course) => course.id)
       : (lead.interested_course_id ? [lead.interested_course_id] : []);
     const managerHasOwnedLead = actor.role !== 'manager' || lead.owner_id !== null;
-    const isReadOnlyFormerOwner = actor.role === 'counselor' && accessible.former_owner && accessible.owner_id !== actor.id;
     const canEdit = !lead.archived_at && ['counselor','manager'].includes(actor.role) && managerHasOwnedLead && !isReadOnlyFormerOwner;
     const roleCanManageStages = ['counselor','manager'].includes(actor.role) && managerHasOwnedLead && !isReadOnlyFormerOwner;
     const allowedTargets = !lead.archived_at && roleCanManageStages
@@ -61,6 +71,7 @@ export async function getLeadDetail(actor, leadId) {
       courses: courseRows,
       stage_history: stageHistory,
       assignment_history: assignmentHistory,
+      appointments,
       authorized_actions: {
         edit: canEdit,
         update_stage: stageTransitions.length > 0,
@@ -70,6 +81,8 @@ export async function getLeadDetail(actor, leadId) {
           && !isReadOnlyFormerOwner && (lead.status === 'enrolled' || allowedTargets.includes('enrolled')),
         archive: actor.role === 'manager' && managerHasOwnedLead && !lead.archived_at && lead.status !== 'enrolled',
         assign: actor.role === 'manager' && !lead.archived_at,
+        schedule_appointment: !lead.archived_at && !isReadOnlyFormerOwner && ['counselor','manager'].includes(actor.role)
+          && ['consulting','trial'].includes(lead.status) && (actor.role === 'manager' || lead.owner_id === actor.id),
       },
     };
   }, { isolation: 'REPEATABLE READ', readOnly: true });
