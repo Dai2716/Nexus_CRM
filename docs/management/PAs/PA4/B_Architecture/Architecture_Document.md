@@ -153,6 +153,67 @@ flowchart LR
 - A successful transaction writes the appointment, linked call-before task (due at appointment start), Lead timeline activity, and audit row together. Failure of any write rolls back all four records.
 - The React Lead detail dialog creates appointments; the calendar lists appointments within Counselor/Manager scope. Input and display use `Asia/Ho_Chi_Minh`; visible date formatting follows the selected UI language.
 
+### 4.3 C4 Level 3: Frontend Component Diagram
+Section owner: Lam Tuan Khanh | Reviewer: Pending
+
+This diagram follows the current `src/frontend/src/` implementation. `main.jsx` mounts the route tree inside language and authentication providers. The authenticated layout hosts the feature routes, while pages use one shared Axios client for backend requests.
+
+```mermaid
+C4Component
+    title Frontend Component Diagram — Nexus CRM (PA4)
+
+    Person(staffUser, "Staff User", "Counselor, Manager, or Administrator using the CRM in a browser")
+
+    Container_Boundary(frontendSpa, "Nexus CRM Frontend SPA") {
+        Component(bootstrap, "Application Bootstrap", "React DOM / main.jsx", "Mounts the application root and global CSS; wraps the app in BrowserRouter, LanguageProvider, and AuthProvider.")
+        Component(browserRouter, "Browser Router", "React Router / BrowserRouter", "Provides URL, navigation, and nested-route context.")
+        Component(languageProvider, "Language Provider", "i18n.jsx / React Context", "Stores Vietnamese or English preference in localStorage, exposes language state, and localizes visible DOM text.")
+        Component(authProvider, "Authentication Provider", "AuthContext.jsx / React Context", "Restores the session on startup and exposes user/loading state plus login and logout actions.")
+        Component(appRoutes, "Route Composition", "React Router / App.jsx", "Maps paths to the Login, Dashboard, Pipeline, and feature-page components; nests signed-in routes under ProtectedRoute and Layout.")
+        Component(routeGuard, "Protected Route", "ProtectedRoute.jsx", "Waits for auth initialization, redirects signed-out users to Login, and applies route-level role filters.")
+        Component(appLayout, "Authenticated Layout", "Layout.jsx", "Renders role-filtered navigation, language switch, user identity, sign-out control, and nested route Outlet.")
+        Component(loginPage, "Login Page", "Login.jsx", "Collects credentials and delegates authentication to AuthProvider.")
+        Component(dashboardPage, "Dashboard Page", "Dashboard.jsx", "Loads and renders dashboard summary metrics.")
+        Component(pipelinePage, "Admissions Pipeline Page", "Pipeline.jsx", "Loads enrollment stages and submits stage changes.")
+        Component(featurePages, "CRM Feature Pages", "pages/pages.jsx", "Exports Leads, LeadForm, LeadDetail, Appointments, Students, StudentDetail, Guardians, Courses, Tasks, Activities, EmailDrafts, Users, and AuditLog. Lead and enrollment workflows compose dialogs within this module.")
+        Component(dataTable, "Shared Data Table", "DataTable.jsx", "Loads and searches rows for list views, including Students, Guardians, Courses, Tasks, Activities, EmailDrafts, Users, and AuditLog.")
+        Component(apiClient, "API Client", "Axios / api/client.js", "Calls /api with credentials and access-token/CSRF headers; retries eligible 401 responses through a shared refresh request.")
+    }
+
+    Container_Ext(backendApi, "Nexus CRM Backend API", "Node.js / Express", "REST endpoints under /api; authoritative authentication, role, and resource-scope checks.")
+
+    Rel(staffUser, bootstrap, "Uses in browser", "HTTPS")
+    Rel(bootstrap, browserRouter, "Creates routing context")
+    Rel(bootstrap, languageProvider, "Wraps the application")
+    Rel(bootstrap, authProvider, "Wraps the application")
+    Rel(browserRouter, appRoutes, "Provides Routes and Route")
+    Rel(appRoutes, loginPage, "Routes /login to")
+    Rel(appRoutes, routeGuard, "Wraps signed-in route tree with")
+    Rel(routeGuard, authProvider, "Reads user and loading state from")
+    Rel(routeGuard, appLayout, "Renders after access check")
+    Rel(appLayout, authProvider, "Reads user and invokes logout from")
+    Rel(appLayout, languageProvider, "Reads and changes language through")
+    Rel(appLayout, browserRouter, "Uses NavLink and Outlet from")
+    Rel(appRoutes, dashboardPage, "Routes / to")
+    Rel(appRoutes, pipelinePage, "Routes /pipeline to")
+    Rel(appRoutes, featurePages, "Routes CRM paths to")
+    Rel(authProvider, apiClient, "Uses for session refresh, login, and logout")
+    Rel(apiClient, authProvider, "Dispatches auth:logout when refresh fails")
+    Rel(loginPage, authProvider, "Submits credentials through")
+    Rel(loginPage, browserRouter, "Uses Navigate and useNavigate from")
+    Rel(dashboardPage, apiClient, "Loads dashboard data through")
+    Rel(pipelinePage, apiClient, "Loads and updates enrollment stages through")
+    Rel(featurePages, apiClient, "Loads and updates feature data through")
+    Rel(featurePages, dataTable, "Composes generic list views from")
+    Rel(featurePages, browserRouter, "Uses Link, useNavigate, and useParams from")
+    Rel(dataTable, apiClient, "Loads list data through")
+    Rel(featurePages, authProvider, "Reads current user and role from")
+    Rel(featurePages, languageProvider, "Reads language for appointment date formatting")
+    Rel(apiClient, backendApi, "Sends authenticated JSON requests to", "HTTPS / REST")
+```
+
+Route-level guards and role-filtered navigation control client-side routing and visibility. The backend remains authoritative for authorization and resource scope. The feature-page module is grouped here for readability; its dialogs are internal to `pages/pages.jsx`, not separate route components.
+
 ---
 
 ## 5. Deployment Diagram
