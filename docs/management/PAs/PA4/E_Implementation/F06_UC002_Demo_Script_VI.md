@@ -1,119 +1,80 @@
-# Kịch bản Demo Chi tiết: F06/UC-002 — Quản lý Task Theo dõi (Follow-up Tasks)
+# Kịch bản demo: F06/UC-002 — Quản lý công việc theo dõi (Follow-up Tasks)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
----
+## 1. Thông tin chung
 
-## 1. Thông tin chung về Phân đoạn Demo
+| Mục | Nội dung |
+|---|---|
+| Chức năng | F06/UC-002 — Quản lý công việc theo dõi lead (FR-033) |
+| Người soạn kịch bản | Phan Lê Thành Nhân (M1) |
+| Người quay và thuyết minh | Lâm Tuấn Khánh (M3) |
+| Thời lượng | khoảng 3 phút |
+| Ngôn ngữ giao diện | Tiếng Việt (mặc định). Các nhãn trong kịch bản là nhãn tiếng Việt thật trên màn hình. |
+| Tài khoản demo (mật khẩu `synthetic-demo-password`) | Tư vấn viên: `tvv@demo.vn` · Quản lý: `manager@demo.vn` |
+| Lead dùng để demo | **Tran Gia Bao** (giai đoạn Đã liên hệ, thuộc `tvv@demo.vn`) |
 
-- **Chức năng:** F06/UC-002 — Quản lý công việc theo dõi Lead (Follow-up Task Management).
-- **Người thực hiện quay & thuyết minh:** Lam Tuấn Khánh (M3).
-- **Người biên soạn kịch bản:** Phan Lê Thanh Nhàn (M1).
-- **Thời lượng dự kiến:** ~2 phút 30 giây đến 3 phút.
-- **Tài khoản sử dụng để demo:**
-  - Tư vấn viên (Counselor): `counselor1@nexus.local` / mật khẩu mặc định (hoặc tài khoản tư vấn viên đang phụ trách lead).
-  - Trưởng nhóm tuyển sinh (Manager): `manager@nexus.local` (để minh họa quyền xem xét tổng quan).
+## 2. Chuẩn bị trước khi quay
 
----
-
-## 2. Chuẩn bị trước khi bấm máy (Pre-requisites)
-
-1. Khởi động Docker Database:
+1. Chạy `quick-launch.bat` (Windows + WSL2) và chọn seed dữ liệu demo. Nếu chạy tay:
    ```bash
    docker compose up -d db
-   ```
-2. Khởi động Backend API:
-   ```bash
-   cd src/backend && npm run dev
-   ```
-3. Khởi động Frontend Vite SPA:
-   ```bash
+   cd src/backend && npm run db:migrate && ALLOW_DEMO_SEED=true npm run db:seed && npm run dev
    cd src/frontend && npm run dev
    ```
-4. Truy cập trình duyệt tại `http://localhost:5173`.
-5. Đảm bảo đã có ít nhất một Lead ở trạng thái đang chăm sóc (ví dụ: `Contacted` hoặc `Consulting`).
+2. Mở `http://localhost:5173`, đăng nhập bằng `tvv@demo.vn`.
+3. **Chuẩn bị một task quá hạn** (giao diện không cho tạo task có hạn trong quá khứ, đây là đúng yêu cầu):
+   - Trên lead **Tran Gia Bao**, tạo task tên `Gọi lại xác nhận lịch kiểm tra đầu vào`, hạn chót bất kỳ trong tương lai.
+   - Chạy lệnh sau để đẩy hạn chót về 2 giờ trước:
+     ```bash
+     docker compose exec db psql -U crm -d edu_crm -c "UPDATE tasks SET due_at = now() - interval '2 hours' WHERE title = 'Gọi lại xác nhận lịch kiểm tra đầu vào';"
+     ```
+   - Tải lại trang: task này hiện viền đỏ và nhãn **QUÁ HẠN**.
 
----
+## 3. Kịch bản
 
-## 3. Kịch bản Thao tác và Lời thoại (Step-by-Step Script)
+### Cảnh 1 — Giới thiệu (00:00–00:25)
+**Thao tác:** Menu **Khách hàng tiềm năng** → mở lead **Tran Gia Bao** → cuộn tới khung **Công việc cần theo dõi**.
 
-### Phân cảnh 1: Giới thiệu giao diện Follow-up Tasks (00:00 - 00:30)
+**Lời thoại:**
+> "Tiếp theo là F06/UC-002, quản lý công việc theo dõi. Trên trang chi tiết lead, tư vấn viên thấy mọi công việc của lead này cùng mức ưu tiên, hạn chót và trạng thái, nên không bỏ sót cuộc gọi hay lịch hẹn nào."
 
-* **Hành động trên màn hình:**
-  1. Người quay đăng nhập vào hệ thống với vai trò Admissions Counselor.
-  2. Bấm vào menu **"Khách hàng tiềm năng" (Leads)**.
-  3. Chọn một hồ sơ Lead (ví dụ: Lead *"Nguyễn Văn An"* đang ở giai đoạn `Đang tư vấn`).
-  4. Cuộn màn hình xuống khu vực **"Follow-up Tasks" (Công việc theo dõi)** ở cột bên phải / dưới cùng.
-* **Lời thoại thuyết minh (Voiceover):**
-  > *"Tiếp theo, tôi xin demo chức năng **F06/UC-002: Quản lý công việc theo dõi Lead (Follow-up Tasks)**. Đây là tính năng cốt lõi giúp Tư vấn viên lên kế hoạch chăm sóc khách hàng, không bỏ sót bất kỳ cuộc gọi hay buổi hẹn nào. Tại trang chi tiết của Lead, hệ thống hiển thị danh sách toàn bộ các task được giao cùng hạn chót và trạng thái hiện tại."*
+### Cảnh 2 — Tạo công việc và kiểm tra dữ liệu (00:25–01:10)
+**Thao tác:**
+1. Bấm **+ Thêm công việc theo dõi** → mở hộp thoại **Tạo công việc cần theo dõi**.
+2. Khi **Tên công việc** còn trống, nút **Lưu công việc** bị khóa — chỉ vào nút này.
+3. Nhập tên `Gọi tư vấn lộ trình IELTS và học phí`, **Mức độ ưu tiên** = cao, **Ngày và giờ đến hạn** = một giờ đã qua của hôm nay → bấm **Lưu công việc** → hiện lỗi đỏ "Hạn chót của công việc phải ở thời điểm trong tương lai." (API cũng từ chối hạn chót trong quá khứ).
+4. Sửa **Ngày và giờ đến hạn** thành ngày mai 14:00 → **Lưu công việc**.
+5. Hộp thoại đóng; công việc mới xuất hiện với viền xanh dương, trạng thái `todo`, giao cho tư vấn viên đang sở hữu lead.
 
----
+**Lời thoại:**
+> "Tôi bấm Thêm công việc theo dõi. Tên công việc là bắt buộc nên khi để trống, nút Lưu bị khóa. Nếu chọn hạn chót trong quá khứ, hệ thống báo lỗi và không lưu. Tôi đặt hạn vào 14 giờ ngày mai và lưu. Công việc được ghi vào cơ sở dữ liệu với trạng thái todo, giao cho tư vấn viên đang phụ trách lead, đồng thời hệ thống ghi một dòng vào dòng thời gian và nhật ký kiểm toán."
 
-### Phân cảnh 2: Tạo mới một Follow-up Task có kiểm tra ràng buộc (00:30 - 01:15)
+### Cảnh 3 — Công việc quá hạn (01:10–01:40)
+**Thao tác:** Chỉ vào công việc `Gọi lại xác nhận lịch kiểm tra đầu vào` có viền đỏ và nhãn **QUÁ HẠN**. Mở menu **Công việc** để thấy danh sách chung: cột trạng thái hiện **Quá hạn**; gõ `IELTS` vào ô tìm kiếm để lọc.
 
-* **Hành động trên màn hình:**
-  1. Bấm nút **"+ Thêm công việc" (+ Add Task)**.
-  2. Modal `Thêm công việc theo dõi` bật lên.
-  3. Thử nghiệm validation:
-     - Để trống tiêu đề hoặc chọn một ngày trong quá khứ -> bấm `Tạo công việc` -> Hệ thống hiển thị cảnh báo lỗi màu đỏ (Hạn chót phải ở trong tương lai).
-  4. Nhập dữ liệu hợp lệ:
-     - **Tiêu đề công việc:** `Gọi điện tư vấn lộ trình IELTS và học phí`
-     - **Hạn chót (Due date):** Chọn ngày mai lúc `14:00`
-     - **Người phụ trách:** Mặc định là tư vấn viên hiện tại.
-  5. Bấm **"Tạo công việc"**.
-  6. Dialog đóng lại, danh sách task lập tức xuất hiện task mới với badge trạng thái màu xanh lam `todo` và ngày giờ hiển thị rõ ràng.
-* **Lời thoại thuyết minh (Voiceover):**
-  > *"Bây giờ tôi bấm nút **Thêm công việc**. Hệ thống kiểm soát chặt chẽ tính toàn vẹn dữ liệu: Tiêu đề không được để trống và hạn hoàn thành bắt buộc phải là một thời điểm trong tương lai. Tôi nhập tiêu đề là 'Gọi điện tư vấn lộ trình IELTS' và đặt hẹn vào ngày mai lúc 14 giờ. Bấm Tạo công việc, task mới lập tức được lưu vào cơ sở dữ liệu và hiển thị ngay trên giao diện với trạng thái khởi tạo là 'todo'."*
+**Lời thoại:**
+> "Một công việc chỉ bị coi là quá hạn khi còn ở trạng thái todo và đã qua hạn chót. Trạng thái quá hạn được tính lúc truy vấn, không ghi đè vào cơ sở dữ liệu. Công việc đã hoàn thành hoặc đã hủy thì không bao giờ bị đánh dấu quá hạn. Ở trang Công việc, tư vấn viên xem toàn bộ công việc của mình và tìm theo tên công việc hoặc tên lead."
 
----
+### Cảnh 4 — Đổi lịch (01:40–02:10)
+**Thao tác:** Quay lại lead **Tran Gia Bao** → ở công việc quá hạn bấm **Đổi lịch** → hộp thoại **Đổi lịch công việc** → **Ngày và giờ đến hạn mới** = 2 ngày sau 09:30, **Lý do đổi lịch** = `Phụ huynh bận, hẹn gọi lại sáng thứ Năm` → **Xác nhận đổi lịch**. Viền đỏ và nhãn **QUÁ HẠN** biến mất.
 
-### Phân cảnh 3: Minh họa cơ chế phát hiện Quá hạn (Overdue) tự động (01:15 - 01:45)
+**Lời thoại:**
+> "Khi phụ huynh hẹn lại, tư vấn viên bấm Đổi lịch, chọn hạn mới và ghi lý do. Sau khi xác nhận, công việc không còn quá hạn, và lần đổi lịch được lưu vào dòng thời gian cùng nhật ký kiểm toán."
 
-* **Hành động trên màn hình:**
-  1. Chỉ con trỏ chuột vào một task có hạn chót đã trôi qua trong quá khứ mà trạng thái vẫn là `todo`.
-  2. Rê chuột vào badge đỏ **"Quá hạn" (Overdue)** nhấp nháy hoặc nổi bật.
-* **Lời thoại thuyết minh (Voiceover):**
-  > *"Theo quyết định thiết kế DEC-09 của nhóm, hệ thống áp dụng cơ chế tự động tính toán trạng thái Quá hạn (Overdue) tại thời điểm truy vấn. Bất kỳ task nào có trạng thái là 'todo' mà thời gian hiện tại đã vượt quá hạn chót sẽ tự động được gắn cờ màu đỏ 'Quá hạn'. Ngược lại, nếu task đã hoàn thành hoặc đã đóng, cờ quá hạn sẽ không bao giờ xuất hiện, đảm bảo thông tin trực quan chính xác nhất cho tư vấn viên."*
+### Cảnh 5 — Hoàn thành kèm kết quả (02:10–02:45)
+**Thao tác:** Ở công việc `Gọi tư vấn lộ trình IELTS và học phí` bấm **Đánh dấu hoàn thành** → hộp thoại **Hoàn thành công việc** → **Ghi chú kết quả** = `Phụ huynh đồng ý cho học thử lớp IELTS Starter cuối tuần` → **Đánh dấu hoàn thành**. Công việc chuyển viền xanh lá, trạng thái `done`, hiện **Kết quả** và thời điểm hoàn thành. Cuộn xuống **Dòng thời gian tương tác** để thấy các dòng ghi chú về công việc.
 
----
+**Lời thoại:**
+> "Gọi xong, tư vấn viên bấm Đánh dấu hoàn thành và ghi kết quả. Công việc chuyển sang done, lưu kết quả và thời điểm hoàn thành. Các thao tác tạo, đổi lịch và hoàn thành đều xuất hiện trên dòng thời gian của lead."
 
-### Phân cảnh 4: Dời lịch / Gia hạn công việc (Reschedule) (01:45 - 02:15)
+### Cảnh 6 — Phạm vi quyền và kết thúc (02:45–03:00)
+**Thao tác:** Đăng xuất, đăng nhập `manager@demo.vn`, mở menu **Công việc**: quản lý thấy công việc của các tư vấn viên trong nhóm mình.
 
-* **Hành động trên màn hình:**
-  1. Tại hàng của task đang quá hạn (hoặc task cần đổi lịch), bấm vào nút **"Dời lịch" (Reschedule)**.
-  2. Modal `Dời lịch công việc` xuất hiện.
-  3. Chọn hạn chót mới: Chọn vào 2 ngày sau lúc `09:30`.
-  4. Nhập lý do: `Khách hàng bận họp, hẹn gọi lại vào sáng thứ Năm`.
-  5. Bấm **"Cập nhật hạn chót"**.
-  6. Task cập nhật hạn chót mới, cờ đỏ "Quá hạn" tự động biến mất và trở về bình thường.
-* **Lời thoại thuyết minh (Voiceover):**
-  > *"Trong trường hợp phụ huynh bận và yêu cầu liên hệ lại vào dịp khác, tư vấn viên có thể bấm **Dời lịch**. Tôi chọn một hạn chót mới vào sáng thứ Năm tới và nhập lý do khách hàng bận. Khi bấm Cập nhật, hạn hoàn thành được dời lại thành công và cờ Quá hạn màu đỏ được gỡ bỏ ngay lập tức."*
+**Lời thoại:**
+> "Quản lý xem được công việc của nhóm mình, còn tư vấn viên chỉ thấy công việc của chính mình. Như vậy F06/UC-002 chạy trọn vẹn từ giao diện, qua API Express, tới PostgreSQL. Phần tiếp theo là lên lịch học thử và chuyển lead thành học viên."
 
----
+## 4. Ghi chú cho người quay
 
-### Phân cảnh 5: Hoàn thành công việc kèm ghi chú kết quả (Complete) (02:15 - 02:45)
-
-* **Hành động trên màn hình:**
-  1. Bấm vào nút **"Hoàn thành" (Complete)** ở task vừa thực hiện xong.
-  2. Modal `Hoàn thành công việc` mở ra.
-  3. Nhập kết quả vào ô **Kết quả tương tác (Outcome note)**: `Đã trao đổi 15 phút, phụ huynh đồng ý đăng ký học thử lớp IELTS Starter vào cuối tuần`.
-  4. Bấm **"Xác nhận hoàn thành"**.
-  5. Task đổi trạng thái sang badge xám/xanh lá `done`, thời gian hoàn tất được ghi nhận, kết quả tương tác hiển thị rõ ràng trên dòng lịch sử hoạt động của Lead.
-* **Lời thoại thuyết minh (Voiceover):**
-  > *"Sau khi đã gọi điện trao đổi xong với khách hàng, tư vấn viên bấm **Hoàn thành**. Tại đây, hệ thống yêu cầu hoặc khuyến khích ghi lại kết quả cuộc gọi. Tôi nhập: 'Phụ huynh đồng ý cho con học thử vào cuối tuần'. Bấm Xác nhận hoàn thành, task chuyển sang trạng thái 'done', đóng lại hoàn toàn và tạo tiền đề để chuyển tiếp sang quy trình lên lịch học thử (F06/UC-003) hoặc đăng ký nhập học (F07)."*
-
----
-
-### Phân cảnh 6: Kết luận và chuyển giao luồng (02:45 - 03:00)
-
-* **Hành động trên màn hình:**
-  1. Quay trở lại màn hình tổng quan Pipeline hoặc chuyển sang chức năng tiếp theo (Lên lịch hẹn / Chuyển đổi học viên).
-* **Lời thoại thuyết minh (Voiceover):**
-  > *"Như vậy tính năng F06/UC-002 Quản lý task theo dõi đã vận hành trơn tru từ giao diện người dùng, qua tầng API Express, đến cơ sở dữ liệu PostgreSQL. Tiếp theo đây, bạn Khánh/Ly sẽ trình bày tiếp tính năng F06/UC-003 Lên lịch hẹn và F07 Chuyển đổi thành học viên chính thức."*
-
----
-
-## 4. Ghi chú kỹ thuật dành riêng cho Người quay video (M3)
-
-- **Màu sắc giao diện:** Hãy đảm bảo độ phân giải màn hình tối thiểu Full HD (1920x1080) và thu âm rõ tiếng, không bị tạp âm.
-- **Dữ liệu mồi (Seed Data):** Trước khi bấm quay, có thể chạy `npm run db:seed` để có sẵn danh sách lead và user mẫu đầy đủ.
-- **Nếu cần tạo task quá hạn để demo:** Có thể chỉnh thời gian trong DB hoặc dùng API POST trực tiếp với `due_at` lùi lại một chút (nếu tắt tạm validate) hoặc đổi đồng hồ hệ thống. Trong UI thực tế, khi một task để qua hạn thì tự động cờ đỏ sẽ hiện ra.
+- Quay ở độ phân giải tối thiểu 1920×1080; nói rõ, không có tạp âm.
+- Nếu lỡ đổi giao diện sang tiếng Anh, bấm nút chuyển ngôn ngữ trên thanh menu để quay lại tiếng Việt.
+- Tài khoản Administrator (`admin@demo.vn`) không có menu **Công việc**; đây là đúng thiết kế (chỉ Counselor và Manager quản lý công việc theo dõi).
