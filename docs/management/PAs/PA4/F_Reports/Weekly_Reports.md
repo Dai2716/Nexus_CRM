@@ -67,7 +67,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | 2026-11-27 | F07/UC-002/003: student detail, registration cancellation UI, integration tests, Spec Kit 008. | Huy | Commit `de358b1`, PR #44; test `student-enrollment.test.js` |
 | 2026-11-27 | Decision to **retain the Administrator role** in PA4 documentation; Architecture Document Sections 1–2 revised; `Changes.md` updated. | Tai | Commit `bd5fc8d`, PR #45 |
 | 2026-11-27 | Vietnamese default language with English toggle restored. | Tai | Commit `332c15c` |
-| 2026-11-27 | F07/UC-001 lead conversion, specification and Spec Kit 009. | Ly | Commit `14ae55b` on branch `truc-ly/pa4-f07-uc001` (**not yet merged**) |
+| 2026-11-27 | F07/UC-001 lead conversion, specification and Spec Kit 009. | Ly | Commit `14ae55b` on branch `truc-ly/pa4-f07-uc001` (not yet merged at the time of that commit) |
 | 2026-11-27 | Architecture Document Sections 3–6 rewritten against the merged code and combined with the Administrator wording from PR #45: Container Diagram (4 containers; outbox worker inside the API process; no email gateway), F06/UC-002 component view, Deployment Diagram converted to valid Mermaid `C4Deployment` (the previous `deployment` block does not render), traceability matrix. | Nhan | Branch `PA4/nhan` |
 | 2026-11-27 | F06/UC-002 review fixes: `DELETE /api/tasks/:id` now scoped and audited (it previously let any staff member cancel any task in the organization); lead owner must be an active Counselor; Tasks page shows lead, priority, Overdue and assignee and supports search; Tasks hidden from the Administrator; deadline message from spec 6.3 shown in the UI. `follow-up-tasks.test.js` 10/10; flow checked through the Vite proxy on seeded data. | Nhan | Branch `PA4/nhan` |
 | 2026-11-27 | Use Case Model v1.2: Administrator actor added; F01/UC-005 and F02/UC-001 moved to Administrator to match the code; F01/UC-001 (public registration) marked not implemented; PA4 status refreshed. Change note added to `Changes.md` (Section B). Demo script rewritten with the real seed accounts and Vietnamese UI labels. | Nhan | Branch `PA4/nhan` |
@@ -76,12 +76,12 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 
 ## 4. Status by Use Case (as of 2026-11-27)
 
-| Use case | Owner | Spec Kit | Code on `main` | Integration test | Status |
+| Use case | Owner | Spec Kit | Code in current integration | Integration test | Status |
 |---|---|---|:---:|:---:|---|
 | F06/UC-001 Record Lead Interaction | Tai | — | Yes | `lead-interactions.test.js` | Merged |
 | F06/UC-002 Manage Follow-up Tasks | Nhan | `007-pa4-follow-up-tasks` | Yes (review fixes on `PA4/nhan`) | `follow-up-tasks.test.js` (10/10 pass) | Done, verified |
-| F06/UC-003 Schedule Placement / Trial | Khanh | — | No | — | **Not found in repository** |
-| F07/UC-001 Convert Lead to Student | Ly | `009-pa4-ly-conversion-resume` | No (branch only) | `lead-conversion.test.js` (branch) | Awaiting PR/merge |
+| F06/UC-003 Schedule Placement / Trial | Khanh | `006-pa3-lead-management` extension | Yes in current branch | `appointment-scheduling.test.js` (2/2) | API verified; UI checks pending |
+| F07/UC-001 Convert Lead to Student | Ly | `009-pa4-ly-conversion-resume` | Included in current merge | `lead-conversion.test.js` | Integration verification pending |
 | F07/UC-002 Enroll in Class Intake | Huy | `008-pa4-student-enrollment` | Yes | `student-enrollment.test.js` | Merged |
 | F07/UC-003 Cancel Class Registration | Huy | `008-pa4-student-enrollment` | Yes | `student-enrollment.test.js` | Merged |
 
@@ -95,7 +95,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | **Le Duy Tai** | F06/UC-001 timeline (`3f97b50`); `Changes.md` and Administrator-role decision (PR #45); Architecture Sections 1–2; i18n restore; merging PRs #40–#45. | Jira evidence, final packaging. |
 | **Tran Ngoc Truc Ly** | F07/UC-001 implementation, specification and Spec Kit 009 on branch `truc-ly/pa4-f07-uc001`. | Open PR and merge; Backend component diagram; `AI_Usage_Report.md` (not yet in the PA4 folder). |
 | **Nguyen Quang Huy (M2)** | F07/UC-002/003 with UI, tests and Spec Kit 008 (PR #44). | Architecture cross-review record. |
-| **Lam Tuan Khanh (M3)** | Specification consistency review (PR #41). | F06/UC-003 implementation; Frontend component diagram; demo video. |
+| **Lam Tuan Khanh (M3)** | Specification consistency review (PR #41). | Manual UI verification for F06/UC-003; Frontend component diagram; demo video. |
 
 ---
 
@@ -103,14 +103,14 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 
 | # | Risk / blocker | Impact | Action | Owner |
 |---|---|---|---|---|
-| 1 | F06/UC-003 has no code in the repository one day before the review. | End-to-end walkthrough (lead → interaction → task → appointment → conversion → enrollment) cannot be demonstrated. | Confirm status at Meeting 3; descope or finish before 2026-11-29. | Khanh, Tai |
+| 1 | F06/UC-003 browser cancellation and timezone presentation have not yet been checked. | The API path is implemented; a manual UI walkthrough is still needed. | Run the manual UI guide and record the outcome before packaging. | Khanh, Tai |
 | 2 | F07/UC-001 is only on a feature branch. | F07/UC-002 depends on conversion (`<<include>>`). | Open PR and merge after tests pass on `main`. | Ly |
 | 3 | Architecture Document Section 3 was edited both in PR #45 and on `PA4/nhan`. | Merge conflict. | **Resolved 2026-11-27**: `PA4/nhan` updated to `main`; Sections 1–2 kept from PR #45, Sections 3–7 rewritten with the Administrator role. | Nhan |
 | 4 | Administrator role retained (PR #45), but Use Case Model v1.1 described only Manager and Counselor. | Inconsistent deliverables. | **Resolved 2026-11-27** in Use Case Model v1.2 and `Changes.md` Section B. | Nhan |
 | 5 | Commit messages cite the wrong Jira keys (`548c3d2` says SCRUM-60, Use Case Model is SCRUM-61; `f7609a4` says SCRUM-66, F06/UC-002 is SCRUM-67). | Traceability between Git and Jira. | Note the mapping in the evidence section. | Nhan |
 | 6 | `Submission_Evidence/` and `AI_Usage_Report.md` are not yet in the PA4 folder. | Missing submission items. | Add before packaging. | Tai, Ly |
 | 7 | In the code, staff and team management are Administrator-only, while Vision FR-023/FR-024 name the Manager; public registration (FR-018) was removed. | Vision and implementation disagree. | Vision owner to confirm or update FR-018, FR-023, FR-024. | Tai |
-| 8 | `student-enrollment.test.js` fails one assertion: it expects error code `STUDENT_CONVERSION_REQUIRED`, but `errorHandler` returns only the generic `CONFLICT` code. | Backend integration suite is 44/45 on `main` + `PA4/nhan`. | Owner to either expose the specific code in `errorHandler` or update the test. | Huy |
+| 8 | Historical `student-enrollment.test.js` run expected `STUDENT_CONVERSION_REQUIRED` while `errorHandler` returned generic `CONFLICT`. | The earlier `main` + `PA4/nhan` baseline was 44/45; `error.js` is changed in this merge and the integrated suite has not been rerun. | Re-run the suite and record the result before release. | Huy |
 
 ---
 
@@ -119,8 +119,8 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 - **Planned date and time:** 2026-11-28, 20:30 (Asia/Ho_Chi_Minh), Google Meet
 - **Facilitator:** Le Duy Tai
 - **Agenda:**
-  1. Decide on F06/UC-003 (finish or descope) and merge F07/UC-001.
-  2. Run the full backend test suite on `main` after all merges (currently 44/45, see risk 8).
+  1. Decide on Complete F06/UC-003 UI checks and verify the integrated F07/UC-001 flow.
+  2. Run the full backend test suite after resolving this merge; the prior branch baseline was 43/43, but current merged code has not been rerun.
   3. Integrated walkthrough on the merged build.
   4. Confirm the Administrator wording and the Vision FR-018/FR-023/FR-024 decision (risk 7).
   5. Check the package for build artifacts and secrets (`dist/`, `node_modules/`, `.env`).
@@ -143,8 +143,8 @@ Jira project `SCRUM`. The **Repository status** column reflects Git evidence as 
 | SCRUM-65 | `Changes.md` and Sprint 4 backlog | Le Duy Tai | Done | `bd5fc8d` |
 | SCRUM-66 | F06/UC-001 Lead Interaction Logging | Le Duy Tai | Done | `3f97b50` |
 | SCRUM-67 | F06/UC-002 Follow-up Task Management | Phan Le Thanh Nhan | Done | `f7609a4` (message says SCRUM-66) |
-| SCRUM-68 | F06/UC-003 Trial & Placement Scheduling | Lam Tuan Khanh | Not started in repository | — |
-| SCRUM-69 | F07/UC-001 Student Conversion | Tran Ngoc Truc Ly | In progress (branch) | `14ae55b` |
+| SCRUM-68 | F06/UC-003 Trial & Placement Scheduling | Lam Tuan Khanh | Implemented; API verified, UI checks pending | `2c33f38`; T052 |
+| SCRUM-69 | F07/UC-001 Student Conversion | Tran Ngoc Truc Ly | Included in current merge; verification pending | `14ae55b` |
 | SCRUM-70 | F07/UC-002/003 Enrollment & Cancellation | Nguyen Quang Huy | Done | `de358b1` |
 | SCRUM-71 | Integrate F06 and F07 end-to-end | Full team | Blocked by SCRUM-68, SCRUM-69 | — |
 | SCRUM-72 | System Context & Tech Stack | Le Duy Tai | Done | `bd5fc8d` |

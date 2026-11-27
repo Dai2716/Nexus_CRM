@@ -132,9 +132,9 @@ test('UC-LM-01–08 lead flows enforce scope, lifecycle, archive and assignment 
 
   await pool.query(`INSERT INTO tasks(org_id,title,status,assignee_id,lead_id,created_by)
     VALUES ($1,'Open handover task','todo',$2,$3,$2),($1,'Completed task','done',$2,$3,$2)`, [fixture.orgId, ownerA, lead.id]);
-  await pool.query(`INSERT INTO appointments(org_id,lead_id,owner_id,title,scheduled_at,status,created_by)
-    VALUES ($1,$2,$3,'Scheduled handover',now()+interval '1 day','scheduled',$3),
-      ($1,$2,$3,'Completed appointment',now()-interval '1 day','completed',$3)`, [fixture.orgId, lead.id, ownerA]);
+  await pool.query(`INSERT INTO appointments(org_id,lead_id,owner_id,title,scheduled_at,ends_at,status,created_by)
+    VALUES ($1,$2,$3,'Scheduled handover',now()+interval '1 day',now()+interval '1 day 1 hour','scheduled',$3),
+      ($1,$2,$3,'Completed appointment',now()-interval '1 day',now()-interval '23 hours','completed',$3)`, [fixture.orgId, lead.id, ownerA]);
   const managerSameTeam = await pool.query(`INSERT INTO users(org_id,team_id,email,password_hash,full_name,role)
     VALUES ($1,$2,$3,$4,'Synthetic Counselor C','counselor') RETURNING id`,
   [fixture.orgId, fixture.teams[0], `counselor-c-${randomUUID()}@example.test`, await bcrypt.hash(fixture.password, 10)]);

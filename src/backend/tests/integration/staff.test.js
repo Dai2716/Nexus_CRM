@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import { randomUUID, createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { pool } from '../../src/db/pool.js';
 import { runMigrations, migrationsDirectory } from '../../src/db/migration-runner.js';
@@ -11,7 +11,8 @@ import { seedDemo } from '../../src/db/seed-service.js';
 import { assertTestDatabase } from '../helpers/guard.js';
 
 const schemas = [];
-const appliedMigrationIds = ['0001','0002','0003','0004','0005','0006','0007','0008','0009','0010'];
+const appliedMigrationIds = (await readdir(migrationsDirectory))
+  .filter((file) => /^\d{4}_.+\.sql$/.test(file)).sort().map((file) => file.slice(0, 4));
 const password = 'synthetic-initial-admin-password';
 const hash = await bcrypt.hash(password, 10);
 const values = { ALLOW_ADMIN_BOOTSTRAP: 'true', BOOTSTRAP_ORG_NAME: 'Synthetic Bootstrap',

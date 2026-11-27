@@ -16,6 +16,7 @@ export default function App() {
         <Route path="leads/new" element={<ProtectedRoute roles={['counselor', 'manager']}><P.LeadForm /></ProtectedRoute>} />
         <Route path="leads/:id/edit" element={<P.LeadForm />} />
         <Route path="leads/:id" element={<P.LeadDetail />} />
+        <Route path="appointments" element={<ProtectedRoute roles={['counselor','manager']}><P.Appointments /></ProtectedRoute>} />
         <Route path="pipeline" element={<Pipeline />} />
         <Route path="students" element={<P.Students />} />
         <Route path="students/:id" element={<P.StudentDetail />} />

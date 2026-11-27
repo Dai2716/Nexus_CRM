@@ -2,7 +2,7 @@
 
 **Source**: [plan.md](plan.md), [spec.md](spec.md), [data-model.md](data-model.md), and [contracts/lead-api.md](contracts/lead-api.md).
 
-**Status**: T001–T046 complete; T042–T045 outcomes and the remaining unit-test failure are recorded in [verification.md](verification.md). T047 is deferred until submission preparation by user direction.
+**Status**: T001–T046 and F06/UC-003 implementation/acceptance tasks T048–T052 complete; T042–T045 and T052 outcomes are recorded in [verification.md](verification.md). The backend integration suite passed 43/43. One unit shutdown test failure and browser UI checks remain documented. T047 is deferred until submission preparation by user direction.
 
 ## How to use this list
 
@@ -79,9 +79,17 @@
 - [x] T046 [UC-LM-01–08] Update Part E implementation and Spec Kit artifact indexes with the implemented Lead Management use cases, source paths, stack, and verified evidence links in `docs/management/PAs/PA3/E_Implementation/`.
 - [ ] T047 [Shared] **Deferred until submission preparation by user direction.** At that stage, complete the demo link and source-packaging checklist from verified team work; PA3-AI-42 is logged, but weekly meeting, Jira, demo, team-review, PDF, and final-archive evidence are not yet supplied. See the [Project Plan](../../../docs/management/PAs/PA3/A_Project_Plan/Project_Plan.md), [AI Usage Report](../../../docs/management/PAs/PA3/F_Reports/AI_Usage_Report.md), and [Jira evidence index](../../../docs/management/PAs/PA3/Submission_Evidence/Jira_Evidence_Index.md).
 
+## F06/UC-003: Placement test and trial class scheduling
+
+- [x] T048 [F06/UC-003] Extend the existing appointment/task/activity persistence additively for appointment type, interval, room, course context, reminder linkage and timeline linkage.
+- [x] T049 [F06/UC-003] Implement scoped appointment scheduling; allow Counselors to assign themselves or an active same-team Counselor, require Managers to explicitly select an active same-team Counselor, and enforce these checks server-side. Add same-student/staff overlap locking, valid interval enforcement, reminder-task creation, timeline activity and transactional audit.
+- [x] T050 [F06/UC-003] Expose the schedule and scoped upcoming-calendar APIs; include appointment history/action authorization in Lead detail.
+- [x] T051 [F06/UC-003] Add the Lead scheduling dialog, conflict feedback, appointment timeline, and Counselor/Manager calendar list.
+- [x] T052 [F06/UC-003] Verify Counselor self/same-team and Manager explicit proctor authorization, conflict, invalid interval, lead scope, reminder, timeline and audit rollback flows with isolated synthetic data; record actual outcomes in [verification.md](verification.md).
+
 ## Dependency order
 
-1. Complete T001–T007 and T010 before dependent schema/API implementation; these tasks resolve the open runtime design gates named in `plan.md`. Complete T008–T009 before PA3 packaging, and revisit runtime design only if they change a use-case ID or flow.
+1. T001–T007 and T010 were completed before dependent schema/API implementation and resolved the runtime design gates named in `plan.md`. Complete T008–T009 before PA3 packaging, and revisit runtime design only if they change a use-case ID or flow.
 2. Complete persistence/domain tasks T011–T017 before dependent API and UI tasks.
 3. Complete create/edit before integrating duplicate confirmation into its UI (T018–T022); complete scoped list/detail/search APIs before their UI journeys (T023–T028).
 4. Complete stage/archive foundation before their API and UI tasks (T029–T033).

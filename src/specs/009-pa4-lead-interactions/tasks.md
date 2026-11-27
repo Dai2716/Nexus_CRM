@@ -1,6 +1,6 @@
 # Tasks: PA4 Lead Interaction Logging and Timeline
 
-**Input**: Design documents from `src/specs/009-pa4-lead-interactions/`  
+**Input**: Design documents from `src/specs/009-pa4-lead-interactions/`
 **Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/`, `quickstart.md`, `test-cases.md`
 
 **Tests**: Required by PA4's Spec Kit implementation and generated test-case deliverable. Write or update tests before implementation changes, and demonstrate the expected failure when the environment allows it.

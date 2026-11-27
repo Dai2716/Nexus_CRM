@@ -1,6 +1,6 @@
 # Research: PA4 Lead Interaction Logging and Timeline
 
-**Feature**: [spec.md](spec.md)  
+**Feature**: [spec.md](spec.md)
 **Date**: 2026-11-27
 
 ## Decision 1 — Use the approved UC-001 as behavioral source

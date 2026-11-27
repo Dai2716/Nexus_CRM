@@ -26,6 +26,26 @@ const translations = {
   'Owner': 'Người phụ trách', 'Select a Counselor': 'Chọn tư vấn viên', 'Courses of interest': 'Khóa học quan tâm',
   'Provide at least one learner contact method. Phone numbers are saved in Vietnamese international format.': 'Vui lòng cung cấp ít nhất một phương thức liên hệ học viên. Số điện thoại được lưu theo định dạng quốc tế của Việt Nam.',
   'Students': 'Học viên', 'Guardians': 'Phụ huynh', 'Tasks': 'Công việc', 'Task': 'Công việc', 'Due': 'Hạn hoàn thành',
+  'Appointments calendar': 'Lịch hẹn', 'Appointments': 'Lịch hẹn',
+  'Schedule Placement Test / Trial Class': 'Lên lịch kiểm tra đầu vào / học thử',
+  'Appointment type': 'Loại lịch hẹn', 'Placement Test': 'Kiểm tra đầu vào', 'Trial Class': 'Lớp học thử',
+  'Assigned proctor / Counselor': 'Nhân viên / tư vấn viên phụ trách', 'Date and start time': 'Ngày và giờ bắt đầu',
+  'End time': 'Giờ kết thúc', 'Room': 'Phòng', 'A call reminder task is assigned to this Counselor and is due before the appointment.': 'Đã tạo nhắc việc gọi cho tư vấn viên trước lịch hẹn.',
+  'Confirm Appointment': 'Xác nhận lịch hẹn', 'No appointments scheduled.': 'Chưa có lịch hẹn nào.',
+  'Date and time': 'Ngày và giờ', 'Appointment': 'Lịch hẹn',
+  'Course': 'Khóa học', 'Unable to load appointments': 'Không thể tải lịch hẹn',
+  'Appointment timeline': 'Dòng thời gian lịch hẹn', 'Call reminder due before': 'Nhắc gọi trước lịch hẹn lúc',
+  'scheduled': 'đã lên lịch', 'completed': 'đã hoàn thành',
+  'Loading appointments…': 'Đang tải lịch hẹn…', 'No upcoming appointments.': 'Chưa có lịch hẹn sắp tới.',
+  'Loading Counselors…': 'Đang tải danh sách tư vấn viên…',
+  'Unable to load available Counselors': 'Không thể tải danh sách tư vấn viên phù hợp',
+  'An error occurred while saving the appointment. Please check connection and retry.': 'Không thể lưu lịch hẹn. Vui lòng kiểm tra kết nối và thử lại.',
+  'The end time must be later than the start time.': 'Giờ kết thúc phải sau giờ bắt đầu.',
+  'Choose an active Counselor for this appointment': 'Hãy chọn tư vấn viên đang hoạt động cho lịch hẹn này',
+  'Assigned staff member is unavailable': 'Nhân viên được chọn hiện không khả dụng',
+  'Appointment overlaps another scheduled appointment': 'Lịch hẹn bị trùng với một lịch đã lên lịch khác',
+  'Placement tests and trial classes can only be scheduled for Consulting or Trial leads': 'Chỉ có thể lên lịch kiểm tra đầu vào hoặc học thử cho khách hàng ở giai đoạn Đang tư vấn hoặc Học thử',
+  'Appointment scheduling is not permitted': 'Bạn không có quyền lên lịch hẹn',
   'Assignee': 'Người phụ trách', 'Overdue': 'Quá hạn', 'OVERDUE': 'QUÁ HẠN',
   'The task deadline must be in the future.': 'Hạn chót của công việc phải ở thời điểm trong tương lai.',
   'Activities': 'Hoạt động', 'Subject': 'Chủ đề', 'Occurred': 'Thời điểm', 'Email drafts': 'Bản nháp email',
@@ -193,12 +213,15 @@ function localize(root, language) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   let node;
   while ((node = walker.nextNode())) {
+    if (node.parentElement?.closest('[data-i18n-skip="true"]')) continue;
     if (!originalText.has(node)) originalText.set(node, node.nodeValue);
     const original = originalText.get(node);
     const next = translate(original.trim(), language);
-    if (next !== original.trim()) node.nodeValue = original.replace(original.trim(), next);
+    const localized = original.replace(original.trim(), next);
+    if (node.nodeValue !== localized) node.nodeValue = localized;
   }
   root.querySelectorAll?.('*').forEach((element) => {
+    if (element.closest('[data-i18n-skip="true"]')) return;
     for (const attr of ['placeholder', 'aria-label', 'title']) {
       if (!element.hasAttribute(attr)) continue;
       let originals = originalAttributes.get(element);
@@ -220,6 +243,7 @@ export function LanguageProvider({ children }) {
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         if (record.type === 'characterData') {
+          if (record.target.parentElement?.closest('[data-i18n-skip="true"]')) continue;
           const current = record.target.nodeValue;
           let original = originalText.get(record.target);
           if (original === undefined || (current !== translate(original.trim(), language) && current !== original)) {
@@ -232,6 +256,7 @@ export function LanguageProvider({ children }) {
           record.addedNodes.forEach((node) => {
             if (node.nodeType === Node.ELEMENT_NODE) localize(node, language);
             else if (node.nodeType === Node.TEXT_NODE) {
+              if (node.parentElement?.closest('[data-i18n-skip="true"]')) return;
               originalText.set(node, node.nodeValue);
               const original = node.nodeValue;
               const next = translate(original.trim(), language);

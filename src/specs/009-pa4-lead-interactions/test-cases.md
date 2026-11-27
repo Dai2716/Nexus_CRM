@@ -1,6 +1,6 @@
 # Generated Test Cases: PA4 F06/UC-001
 
-**Source**: `spec.md` acceptance scenarios and approved PA3 F06/UC-001.  
+**Source**: `spec.md` acceptance scenarios and approved PA3 F06/UC-001.
 **Test data**: Synthetic users and Leads in isolated organizations only.
 
 | ID | User story | Priority | Setup / action | Expected result | Test level |

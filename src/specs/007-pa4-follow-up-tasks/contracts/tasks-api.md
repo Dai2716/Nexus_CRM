@@ -107,4 +107,3 @@ Soft-cancels the task (`status = 'cancelled'`); the row is kept. Scoped like the
 Response `200 OK`: the updated task with `status: "cancelled"` and `is_overdue: false`.
 
 Errors: `404` task not found or outside scope; `409` task already `done`, `cancelled` or `closed`.
-

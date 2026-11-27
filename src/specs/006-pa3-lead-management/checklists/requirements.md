@@ -25,6 +25,9 @@
 - [x] CHK011 Aligns audit transaction/failure behavior with approved contract.
 - [x] CHK012 Approves the proposed legacy status mapping; row-count and exceptional-value review remains required before migration.
 - [x] CHK013 Resolves single vs multiple course-interest persistence.
+- [x] CHK017 F06/UC-003 acceptance scenarios cover scheduling, overlap, invalid interval, scope, save failure, and cancellation from Part D.
+- [x] CHK018 Appointment, reminder task, Lead timeline, and audit are specified as one transaction; DEC-09 overlap and timezone behavior are explicit.
+- [x] CHK019 Counselor self-assignment and Manager team scope are testable and server-enforced.
 
 ## PA3 evidence
 

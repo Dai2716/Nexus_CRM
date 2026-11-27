@@ -1,7 +1,7 @@
 # Specification Quality Checklist: PA4 Lead Interaction Logging and Timeline
 
-**Purpose**: Validate specification completeness and quality before proceeding to planning  
-**Created**: 2026-11-27  
+**Purpose**: Validate specification completeness and quality before proceeding to planning
+**Created**: 2026-11-27
 **Feature**: [spec.md](../spec.md)
 
 ## Content Quality

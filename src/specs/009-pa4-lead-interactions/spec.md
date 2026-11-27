@@ -1,8 +1,8 @@
 # Feature Specification: PA4 Lead Interaction Logging and Timeline
 
-**Feature Branch**: `codex/f06-uc001-speckit`  
-**Created**: 2026-11-27  
-**Status**: Draft  
+**Feature Branch**: `codex/f06-uc001-speckit`
+**Created**: 2026-11-27
+**Status**: Draft
 **Input**: PA4 F06/UC-001 implementation, traced to the approved PA3 use case specification.
 
 ## Scope and source of truth

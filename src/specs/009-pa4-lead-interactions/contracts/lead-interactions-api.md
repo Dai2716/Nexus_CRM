@@ -1,7 +1,7 @@
 # Lead Interactions API Contract
 
-**Status**: Existing routes to verify against this contract during implementation.  
-**Authentication**: Existing session/JWT middleware.  
+**Status**: Existing routes to verify against this contract during implementation.
+**Authentication**: Existing session/JWT middleware.
 **Authorized roles**: Admissions Counselor and Admissions Manager, constrained by Lead scope. Admin is denied.
 
 ## Read Lead interactions

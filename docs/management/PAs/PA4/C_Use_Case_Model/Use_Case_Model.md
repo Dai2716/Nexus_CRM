@@ -16,11 +16,11 @@ Review record: Pending re-review by Le Duy Tai and Tran Ngoc Truc Ly for the PA4
 ## 1. Purpose and scope
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**PA4 delta (v1.1).** The PA3 model (F01–F09, FR-001–FR-038) is unchanged in structure and requirements. PA4 adds delivery status per use case. The Sprint 4 implementation focus is F06 (Activity & Task Management) and F07 (Student & Enrollment Management); F06/UC-002 Manage Follow-up Tasks is implemented by M1 (see Spec Kit `src/specs/007-pa4-follow-up-tasks`). Section 8 lists every change against PA3.
+**PA4 delta (v1.1).** The PA3 model (F01–F09, FR-001–FR-038) is unchanged in structure and requirements. PA4 adds delivery status per use case. F06/UC-003 is implemented under FR-034/DEC-09 in feature 006 because that feature already covers the Lead Detail workflow and scheduling extension. Its identifier is separate from F03/UC-003 (View Lead Detail). The Sprint 4 implementation focus is F06 (Activity & Task Management) and F07 (Student & Enrollment Management); F06/UC-002 Manage Follow-up Tasks is implemented by M1 (see Spec Kit `src/specs/007-pa4-follow-up-tasks`). Section 8 lists every change against PA3.
 
 This model establishes the official and complete Use-Case Model for Nexus CRM across the nine feature groups in the project baseline: F01 Authentication & Account Management, F02 Team & Assignment Management, F03 Lead Management, F04 Admission Pipeline Management, F05 Course Management, F06 Activity & Task Management, F07 Student & Enrollment Management, F08 Admissions Dashboard & Reporting, and F09 AI Email Draft Assistant.
 
-The use cases below consolidate the baseline architecture, the approved scope refinements, and all architectural decisions recorded for PA3. Public self-registration is retained as an approved PA3 scope change, superseding the PA2 account-creation baseline. Traceability is synchronized to the current PA3 Vision Document and the complete Part D specification set. Every active use case corresponds directly to a numbered functional requirement in the Vision (FR-001 through FR-038) and is verified in the crosswalk matrix below.
+The use cases below consolidate the baseline architecture, the approved scope refinements, and all architectural decisions recorded for PA3. Public self-registration remains in the PA3 baseline but the endpoint is absent in the PA4 implementation; this discrepancy is recorded for Vision-owner review. Traceability is synchronized to the current PA3 Vision Document and the complete Part D specification set. Every active use case corresponds directly to a numbered functional requirement in the Vision (FR-001 through FR-038) and is verified in the crosswalk matrix below.
 
 The model uses feature-prefixed identifiers (`F01/UC-001`, etc.) so IDs remain unique across feature folders. Each active model use case has one corresponding specification in Part D. Substeps such as validating a form, detecting a duplicate, writing an audit event, and showing a confirmation remain steps or system behavior inside a use case unless the team establishes them as separate actor goals.
 
@@ -72,8 +72,8 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | F05/UC-004 | Generate Rule-Based Course Suggestions | Counselor, Manager | F05 | Course consultation / Medium | Planned (PA5) |
 | F06/UC-001 | Record Lead Interaction | Counselor, Manager | F06 | Consultation history / High | Delivered (PA4) |
 | F06/UC-002 | Manage Follow-up Tasks | Counselor, Manager | F06 | Follow-up / High | Delivered (PA4) |
-| F06/UC-003 | Schedule Placement / Trial Appointment | Counselor, Manager | F04, F06, F07 | Admissions appointment / High | PA4 target — not on `main` as of 2026-11-27 |
-| F07/UC-001 | Convert Lead to Student and Link Guardian | Counselor, Manager | F07 | Student onboarding / High | PA4 target — feature branch, not merged as of 2026-11-27 |
+| F06/UC-003 | Schedule Placement / Trial Appointment | Counselor, Manager | F04, F06, F07 | Admissions appointment / High | Implemented; API acceptance verified (T052); browser UI checks pending |
+| F07/UC-001 | Convert Lead to Student and Link Guardian | Counselor, Manager | F07 | Student onboarding / High | Implementation/specification present in this integration; full end-to-end verification pending |
 | F07/UC-002 | Enroll in Class Intake and Check Capacity | Counselor, Manager | F05, F07 | Enrollment / High | Delivered (PA4) |
 | F07/UC-003 | Cancel Class Registration | Manager | F07 | Enrollment maintenance / Medium | Delivered (PA4) |
 | F08/UC-001 | View Admissions Dashboard and Reports | Counselor, Manager | F08 | Performance review / Medium | Planned (PA5) |
@@ -366,8 +366,8 @@ The table mirrors the PA3 Vision traceability table and maps every numbered requ
 | FR-031 | F05/UC-004 | Explainable rule-based course suggestions. | Planned (PA5) |
 | FR-032 | F06/UC-001 | Record interaction and view lead timeline. | Delivered (PA4) |
 | FR-033 | F06/UC-002 | Follow-up task creation, update, completion, and overdue handling. | Delivered (PA4) |
-| FR-034 | F06/UC-003 | Schedule placement/trial appointments with conflict checks. | PA4 target — not on `main` |
-| FR-035 | F07/UC-001 | Convert eligible lead to student and link guardian. | PA4 target — not merged |
+| FR-034 | F06/UC-003 | Schedule placement/trial appointments with conflict checks. | Implemented; T052 API checks passed; browser UI checks pending |
+| FR-035 | F07/UC-001 | Convert eligible lead to student and link guardian. | Integration code and test present in current merge; verify suite before calling complete |
 | FR-036 | F07/UC-002 | Atomic intake registration, capacity allocation, and Enrolled transition. | Delivered (PA4) |
 | FR-037 | F07/UC-003 | Manager cancels active registration with reason and releases seat. | Delivered (PA4) |
 | FR-038 | F08/UC-001 | Role-scoped read-only admissions and class reports. | Planned (PA5) |
@@ -414,7 +414,7 @@ This Use-Case Model is finalized and verified against project architecture basel
 | 4 | Added PA4 implementation invariants (overdue definition, atomic capacity reservation). | Capture rules introduced by the F06/UC-002 and F07 work. |
 | 5 | Added actor ACT-05 Administrator; changed the primary actor of F01/UC-005 and F02/UC-001 from Manager to Administrator (v1.2). | Team decision of 2026-11-27 (`Changes.md`) to retain the Administrator role; in the code, `POST/PATCH /api/users` and team writes require `admin`. This differs from Vision FR-023/FR-024, which name the Manager; the Vision owner must confirm or update the requirement. |
 | 6 | Marked F01/UC-001 Public Self-Register (FR-018) as not implemented (v1.2). | The registration endpoint was removed; the auth integration test checks that `/api/auth/register` is not available. |
-| 7 | Updated PA4 status from the code on `main` as of 2026-11-27 (v1.2). | F06/UC-001, F06/UC-002, F07/UC-002 and F07/UC-003 merged; F07/UC-001 on a feature branch; F06/UC-003 not found. |
+| 7 | Updated PA4 status using the integrated working tree as of 2026-11-27 (v1.2). | F06/UC-001/002/003 and F07/UC-002/003 are implemented; F07/UC-001 files are included in the current merge and require integration verification. |
 | 8 | No functional requirement or use case ID was added, removed, or renumbered. | PA4 scope does not change the Vision requirement list. |
 
 ## 9. References

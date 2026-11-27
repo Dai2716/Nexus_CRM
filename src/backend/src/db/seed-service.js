@@ -100,9 +100,9 @@ async function seedLeadFixtures(client, orgId, demoUsers) {
                ($1,'Prepare course options','Prepare two IELTS study options',now()+interval '2 days','doing','medium',$2,$3,$2),
                ($1,'Send introduction','Initial brochure sent',now()-interval '1 day','done','low',$2,$3,$2)`,
       [orgId, demoUsers.counselor, lead.id]);
-      await client.query(`INSERT INTO appointments(org_id,lead_id,owner_id,title,scheduled_at,status,created_by)
-        VALUES ($1,$2,$3,'IELTS follow-up consultation',now()+interval '1 day','scheduled',$3),
-               ($1,$2,$3,'Initial introduction call',now()-interval '1 day','completed',$3)`,
+      await client.query(`INSERT INTO appointments(org_id,lead_id,owner_id,title,scheduled_at,ends_at,status,created_by)
+        VALUES ($1,$2,$3,'IELTS follow-up consultation',now()+interval '1 day',now()+interval '1 day 1 hour','scheduled',$3),
+               ($1,$2,$3,'Initial introduction call',now()-interval '1 day',now()-interval '23 hours','completed',$3)`,
       [orgId, lead.id, demoUsers.counselor]);
     }
   }

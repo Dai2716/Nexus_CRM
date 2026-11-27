@@ -50,3 +50,22 @@ The Docker harness's shell script has CRLF line endings in this checkout, which 
 ## Scope and remaining work
 
 T042 verifies the supported UC-LM-01–08 backend use-case journeys and frontend compilation; it does not claim browser-driven UI verification. The standalone backend unit-test shutdown case remains failing and should be diagnosed separately. T009 now uses the user-approved PNG-only prototype set; SVG files are not used as Part D screenshots. T046 report/index work is complete. T047 is deferred until submission preparation.
+
+## T052 focused acceptance — 2026-11-27
+
+**Focused result: PASS, 2/2 tests.** Ran `node --test --test-concurrency=1 tests/integration/appointment-scheduling.test.js` in Node.js 22.23.4 (`node:22-bookworm-slim`) against a fresh PostgreSQL 16 Docker container with a tmpfs data directory and the `nexus-crm:isolated-test:v1` marker. The container and its data were removed on exit. Fixtures used synthetic organizations, users, leads and appointments.
+
+Coverage: Counselor self and active same-team proctor selection; Manager explicit proctor requirement and same-team selection; rejection of cross-team, inactive, foreign-organization and Admin requests; invalid lead stage and `end_at <= start_at`; staff and learner overlap conflicts with 409 `APPOINTMENT_TIME_CONFLICT`; adjacent intervals accepted; UTC+7 offset preserved as the same instant; calendar and Lead detail visibility; reminder assignee and `due_at` at appointment start; linked timeline activity; exactly one schedule audit; and no partial appointment/task/activity/audit writes when each of those four inserts is forced to fail. Conflict and invalid requests were checked for unchanged record counts. Browser-level dialog cancellation, rendered timezone presentation, and Vietnamese/English switching were not exercised.
+
+The focused run exposed that the error middleware replaced the domain conflict code/message with generic `CONFLICT`. The middleware now preserves `APPOINTMENT_TIME_CONFLICT`, its fixed message, and the already-filtered conflict details. The focused suite passed after this correction.
+
+## Broader backend checks — 2026-11-27
+
+| Check | Outcome | Details |
+|---|---|---|
+| `npm run test:unit` in Node 22 Docker | FAIL, 12/13 | `SIGTERM drains the actual server process and exits cleanly` failed because the child process exit code was `null` instead of `0`. |
+| `node tests/run.js integration` in fresh marked PostgreSQL 16 Docker | PASS, 43/43 | Reran after fixes below. Lead flows, migration replay/concurrency/adoption, seed repeat, legacy upgrade paths, and F07 enrollment conversion all passed. |
+| Focused UC-003 integration file | PASS, 2/2 | Detailed coverage above; run in a fresh disposable database. |
+| Frontend production build | PASS | `npm run build` completed with Vite 5.4.21. |
+
+The broader run exposed stale migration-ID lists, fixture/seed appointments missing the now-required `ends_at`, and a domain error code being flattened by middleware. Migration tests now derive applied IDs from migration files; lead fixtures and demo seed appointments include one-hour durations; and the error middleware preserves validated domain codes while exposing only filtered details for appointment conflicts. The disposable PostgreSQL container completed cleanup after the run. Browser-level dialog cancellation, timezone presentation, and language switching remain unverified.

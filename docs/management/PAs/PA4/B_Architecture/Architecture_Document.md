@@ -99,7 +99,7 @@ C4Container
 | **Web Server** | Vite 5.3 (`npm run dev`); `vite build` produces a static bundle in `dist/` | 5173 | HTTP; proxy `/api` → `http://localhost:4000` | Delivers the SPA. The proxy keeps the SPA and API on one origin, so the refresh cookie and the `CLIENT_ORIGIN` check (default `http://localhost:5173`) work. | `src/frontend/vite.config.js` |
 | **Single-Page Application** | React 18.3, React Router 6.24, Axios 1.7 | (browser) | Calls `/api/*`; adds `X-CSRF-Protection: 1` on `/auth/login`, `/auth/refresh`, `/auth/logout`; retries once after `/auth/refresh` on `401` | UI for leads, pipeline, interactions, follow-up tasks (overdue badges; create, reschedule and complete dialogs), students, enrollments, staff, audit log and AI drafts. Menus and routes are filtered by role. The access token is kept in memory; `localStorage` stores only the UI language. | `src/frontend/src/` (`api/client.js`, `App.jsx`, `components/Layout.jsx`, `pages/`) |
 | **API Application** | Node.js ≥ 22, Express 4.19, Helmet 7, CORS 2.8, cookie-parser, Zod 3.23, bcryptjs 2.4, jsonwebtoken 9, pg 8.12, @anthropic-ai/sdk 0.40 | 4000 (`PORT`) | REST/JSON: public `/api/health`, `/api/auth`; authenticated `/api/users`, `/teams`, `/leads`, `/pipeline-stages`, `/activities`, `/tasks`, `/courses`, `/class-intakes`, `/students`, `/guardians`, `/registrations`, `/enrollments`, `/ai`, `/dashboard`, `/audit-logs` | Authentication (15-minute JWT access token, rotating 7-day HttpOnly refresh cookie, per-IP login limiter); role checks for Administrator, Manager and Counselor plus team/owner data scope; validation; transactional writes with audit logging; notification outbox worker. | `src/backend/src/` (`app.js`, `server.js`, `middleware/`, `modules/`) |
-| **Database** | PostgreSQL 16 (`postgres:16` image via Docker Compose) | 5432 | PostgreSQL wire protocol | System of record. Constraints, indexes and versioned migrations `0001`–`0010`. Follow-up tasks are stored in table `tasks`; migration `0010_follow_up_tasks.sql` adds `outcome`, `completed_at`, the `cancelled`/`closed` statuses and three indexes. | `src/backend/src/db/migrations/`, `docker-compose.yml` (volume `pgdata`) |
+| **Database** | PostgreSQL 16 (`postgres:16` image via Docker Compose) | 5432 | PostgreSQL wire protocol | System of record. Constraints, indexes and versioned migrations `0001`–`0011`. Follow-up tasks are stored in table `tasks`; migration `0010_follow_up_tasks.sql` adds `outcome`, `completed_at`, the `cancelled`/`closed` statuses and three indexes. | `src/backend/src/db/migrations/`, `docker-compose.yml` (volume `pgdata`) |
 
 ### 3.2 Notes and boundaries
 
@@ -144,6 +144,75 @@ flowchart LR
 | `task.service.js` | Validates input with Zod (non-empty title, `low`/`medium`/`high` priority, future deadline). Assigns the task to the current Lead owner, who must be an active Counselor. Rejects archived leads. Locks the task row (`FOR UPDATE OF t`) before changes. Blocks reschedule, complete and cancel on `done`, `cancelled` or `closed` tasks. Writes the task, a lead timeline note (`activities`) and an audit entry in one transaction. |
 | `scopeClause` | Counselor: tasks assigned to them. Manager: tasks assigned to members of their team or to themselves. Out-of-scope tasks return `404`. |
 | Overdue rule (DEC-09) | `is_overdue = (status = 'todo' AND due_at < now())`, computed in every query; never stored. |
+
+### 4.2 F06/UC-003 Placement / Trial Appointment Component Architecture
+
+- `appointment.service.js` implements `POST /api/leads/:id/appointments` and `GET /api/appointments`, mounted through `crm.routes.js` and `app.js`.
+- Scheduling is limited to active, in-scope Leads in `consulting` or `trial`. Counselors may select themselves or an active same-team Counselor and default to self. Managers must explicitly select an active same-team Counselor. Administrator is not an appointment actor.
+- Transaction-scoped advisory locks serialize conflict checks for the selected staff member and learner. Intervals use half-open `[start,end)` semantics: overlapping scheduled appointments are rejected with `409 APPOINTMENT_TIME_CONFLICT`; adjacent appointments are allowed.
+- A successful transaction writes the appointment, linked call-before task (due at appointment start), Lead timeline activity, and audit row together. Failure of any write rolls back all four records.
+- The React Lead detail dialog creates appointments; the calendar lists appointments within Counselor/Manager scope. Input and display use `Asia/Ho_Chi_Minh`; visible date formatting follows the selected UI language.
+
+### 4.3 C4 Level 3: Frontend Component Diagram
+Section owner: Lam Tuan Khanh | Reviewer: Pending
+
+This diagram follows the current `src/frontend/src/` implementation. `main.jsx` mounts the route tree inside language and authentication providers. The authenticated layout hosts the feature routes, while pages use one shared Axios client for backend requests.
+
+```mermaid
+C4Component
+    title Frontend Component Diagram — Nexus CRM (PA4)
+
+    Person(staffUser, "Staff User", "Counselor, Manager, or Administrator using the CRM in a browser")
+
+    Container_Boundary(frontendSpa, "Nexus CRM Frontend SPA") {
+        Component(bootstrap, "Application Bootstrap", "React DOM / main.jsx", "Mounts the application root and global CSS; wraps the app in BrowserRouter, LanguageProvider, and AuthProvider.")
+        Component(browserRouter, "Browser Router", "React Router / BrowserRouter", "Provides URL, navigation, and nested-route context.")
+        Component(languageProvider, "Language Provider", "i18n.jsx / React Context", "Stores Vietnamese or English preference in localStorage, exposes language state, and localizes visible DOM text.")
+        Component(authProvider, "Authentication Provider", "AuthContext.jsx / React Context", "Restores the session on startup and exposes user/loading state plus login and logout actions.")
+        Component(appRoutes, "Route Composition", "React Router / App.jsx", "Maps paths to the Login, Dashboard, Pipeline, and feature-page components; nests signed-in routes under ProtectedRoute and Layout.")
+        Component(routeGuard, "Protected Route", "ProtectedRoute.jsx", "Waits for auth initialization, redirects signed-out users to Login, and applies route-level role filters.")
+        Component(appLayout, "Authenticated Layout", "Layout.jsx", "Renders role-filtered navigation, language switch, user identity, sign-out control, and nested route Outlet.")
+        Component(loginPage, "Login Page", "Login.jsx", "Collects credentials and delegates authentication to AuthProvider.")
+        Component(dashboardPage, "Dashboard Page", "Dashboard.jsx", "Loads and renders dashboard summary metrics.")
+        Component(pipelinePage, "Admissions Pipeline Page", "Pipeline.jsx", "Loads enrollment stages and submits stage changes.")
+        Component(featurePages, "CRM Feature Pages", "pages/pages.jsx", "Exports Leads, LeadForm, LeadDetail, Appointments, Students, StudentDetail, Guardians, Courses, Tasks, Activities, EmailDrafts, Users, and AuditLog. Lead and enrollment workflows compose dialogs within this module.")
+        Component(dataTable, "Shared Data Table", "DataTable.jsx", "Loads and searches rows for list views, including Students, Guardians, Courses, Tasks, Activities, EmailDrafts, Users, and AuditLog.")
+        Component(apiClient, "API Client", "Axios / api/client.js", "Calls /api with credentials and access-token/CSRF headers; retries eligible 401 responses through a shared refresh request.")
+    }
+
+    Container_Ext(backendApi, "Nexus CRM Backend API", "Node.js / Express", "REST endpoints under /api; authoritative authentication, role, and resource-scope checks.")
+
+    Rel(staffUser, bootstrap, "Uses in browser", "HTTPS")
+    Rel(bootstrap, browserRouter, "Creates routing context")
+    Rel(bootstrap, languageProvider, "Wraps the application")
+    Rel(bootstrap, authProvider, "Wraps the application")
+    Rel(browserRouter, appRoutes, "Provides Routes and Route")
+    Rel(appRoutes, loginPage, "Routes /login to")
+    Rel(appRoutes, routeGuard, "Wraps signed-in route tree with")
+    Rel(routeGuard, authProvider, "Reads user and loading state from")
+    Rel(routeGuard, appLayout, "Renders after access check")
+    Rel(appLayout, authProvider, "Reads user and invokes logout from")
+    Rel(appLayout, languageProvider, "Reads and changes language through")
+    Rel(appLayout, browserRouter, "Uses NavLink and Outlet from")
+    Rel(appRoutes, dashboardPage, "Routes / to")
+    Rel(appRoutes, pipelinePage, "Routes /pipeline to")
+    Rel(appRoutes, featurePages, "Routes CRM paths to")
+    Rel(authProvider, apiClient, "Uses for session refresh, login, and logout")
+    Rel(apiClient, authProvider, "Dispatches auth:logout when refresh fails")
+    Rel(loginPage, authProvider, "Submits credentials through")
+    Rel(loginPage, browserRouter, "Uses Navigate and useNavigate from")
+    Rel(dashboardPage, apiClient, "Loads dashboard data through")
+    Rel(pipelinePage, apiClient, "Loads and updates enrollment stages through")
+    Rel(featurePages, apiClient, "Loads and updates feature data through")
+    Rel(featurePages, dataTable, "Composes generic list views from")
+    Rel(featurePages, browserRouter, "Uses Link, useNavigate, and useParams from")
+    Rel(dataTable, apiClient, "Loads list data through")
+    Rel(featurePages, authProvider, "Reads current user and role from")
+    Rel(featurePages, languageProvider, "Reads language for appointment date formatting")
+    Rel(apiClient, backendApi, "Sends authenticated JSON requests to", "HTTPS / REST")
+```
+
+Route-level guards and role-filtered navigation control client-side routing and visibility. The backend remains authoritative for authorization and resource scope. The feature-page module is grouped here for readability; its dialogs are internal to `pages/pages.jsx`, not separate route components.
 
 ---
 
@@ -208,6 +277,9 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly 
 | Task migration | `src/backend/src/db/migrations/0010_follow_up_tasks.sql` | Schema change for tasks | Adds `outcome`, `completed_at`, statuses `todo`/`doing`/`done`/`cancelled`/`closed`, indexes `idx_tasks_lead_status`, `idx_tasks_assignee_overdue`, `idx_tasks_due_status`. |
 | Task tests | `src/backend/tests/integration/follow-up-tasks.test.js` | F06/UC-002 integration tests | 10 tests: create, validation, overdue/reschedule, complete, scope, Manager assignment, inactive owner, cancel, search. |
 | Database runtime | `docker-compose.yml` | PostgreSQL container | `postgres:16`, port 5432, volume `pgdata`. |
+| Appointment service | `src/backend/src/modules/crm/appointment.service.js` | F06/UC-003 scheduling and conflict checks | Scope, interval, same-team proctor, reminder, timeline and audit writes are transactional. |
+| Appointment routes/UI | `src/backend/src/modules/crm/crm.routes.js`, `src/frontend/src/pages/pages.jsx` | Schedule from Lead detail and view calendar | Counselor/Manager only; browser cancellation/timezone checks remain pending. |
+| Appointment migration | `src/backend/src/db/migrations/0011_schedule_placement_trial.sql` | FR-034 schema extension | Version 0011 follows PA4 task migration 0010. |
 | Local launcher | `quick-launch.bat` | Windows + WSL2 start-up | Starts PostgreSQL, runs migrations, starts API and web app. |
 
 ---
@@ -217,3 +289,5 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly 
 - **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). The PA4 decision to retain the Administrator role is recorded in `Changes.md`; reviewer confirmation is pending.
 - **Code check (2026-11-27, Phan Le Thanh Nhan):** Sections 3–6 were checked against `origin/main` after PRs #40–#45: ports (`vite.config.js` 5173 → 4000, `settings.js` default 4000, `docker-compose.yml` 5432), route prefixes in `app.js`, worker start-up in `server.js`, and migration `0010`. Backend tests on an isolated test database: unit 13/13; integration 44/45 (the failing test is `student-enrollment.test.js`, see the Weekly Report).
 - **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly (pending).
+
+- **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. Browser dialog cancellation and timezone checks remain pending. Current integration has not been rerun.
