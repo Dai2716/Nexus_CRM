@@ -4,7 +4,7 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex und
 
 ## PA4 baseline confirmation
 
-Le Duy Tai approved [PA3 Vision v1.5](../PA3/B_Vision/Vision_Document.md) as the PA4 baseline on 2026-11-28. The PA4 implementation scope is F06 Activity & Task Management and F07 Student & Enrollment Management. Sections A and B record the PA4 decisions for FR-018, FR-023 and FR-024.
+Le Duy Tai approved [PA3 Vision v1.5](../PA3/B_Vision/Vision_Document.md) as the PA4 baseline on 2026-11-13. The PA4 implementation scope is F06 Activity & Task Management and F07 Student & Enrollment Management. Sections A and B record the PA4 decisions for FR-018, FR-023 and FR-024.
 
 ## A. Role and architecture clarification
 
