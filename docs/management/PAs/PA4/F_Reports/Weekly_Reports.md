@@ -115,7 +115,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | **Le Duy Tai** | F06/UC-001 timeline (`3f97b50`) and Spec Kit (PR #47); `Changes.md` and Administrator-role decision (PR #45); Architecture Sections 1–2; i18n restore; documentation review and verification sync (PRs #50, #52); submission evidence (PR #53); merging team PRs. | Final packaging of `PA4-Group07.zip`. |
 | **Tran Ngoc Truc Ly** | F07/UC-001 merged in PR #46. Backend Component Diagram and AI disclosures merged in PR #51. | Finalize the team AI Usage Report; independent review of the package. |
 | **Nguyen Quang Huy (M2)** | F07/UC-002/003 with UI, tests and Spec Kit 008 (PR #44). | Architecture cross-review record. |
-| **Lam Tuan Khanh (M3)** | Specification consistency review (PR #41); F06/UC-003 scheduling (`2c33f38`, `8a5b894`); frontend Component Diagram (PR #48). | Add the demo video link. |
+| **Lam Tuan Khanh (M3)** | Specification consistency review (PR #41); F06/UC-003 scheduling (`2c33f38`, `8a5b894`); frontend Component Diagram (PR #48) and [PA4 demo video](https://www.youtube.com/watch?v=H_7PayHT4k4). | — |
 
 ---
 
@@ -205,7 +205,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | 3 | Architecture and report status | Architecture Document, Use Case Model v1.2, Weekly Report and AI Usage Report reviewed. | Full team | Done |
 | 4 | FR-018 / FR-023 / FR-024 scope decision | PA3 Vision stays unchanged; PA4 differences remain recorded in `Changes.md` and Use Case Model v1.2. | Le Duy Tai | Done |
 | 5 | Package check (`dist/`, `node_modules/`, `.env`) | No build artifacts or secrets in the repository. | Phan Le Thanh Nhan | Done |
-| 6 | Demo video link | Add the YouTube demo URL after upload. | Lam Tuan Khanh | Link pending |
+| 6 | Demo video link | [PA4 demo video](https://www.youtube.com/watch?v=H_7PayHT4k4) | Lam Tuan Khanh | Link added |
 
 ### 7.3 Retrospective
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
@@ -245,5 +245,5 @@ Jira project `SCRUM`. The **Repository status** column reflects repository evide
 | SCRUM-76 | Deployment Diagram | Phan Le Thanh Nhan | Done | `91a4fd8`, PR #49 |
 | SCRUM-77 | Sprint 4 Weekly Report | Phan Le Thanh Nhan | Done | `91a4fd8`, this document |
 | SCRUM-78 | Team AI Usage Report | Tran Ngoc Truc Ly | Draft includes disclosures from Khanh, Ly, Nhan and Tai (Tai: PA4-AI-16 and PA4-AI-17). Huy’s disclosure and the remaining conversation links are pending. | [AI Usage Report](AI_Usage_Report.md) |
-| SCRUM-79 | PA4 demo video | Lam Tuan Khanh | YouTube URL pending | — |
+| SCRUM-79 | PA4 demo video | Lam Tuan Khanh | YouTube link added | [PA4 demo video](https://www.youtube.com/watch?v=H_7PayHT4k4) |
 | SCRUM-80 | Source review & `PA4-Group07.zip` | Le Duy Tai / Phan Le Thanh Nhan | Source review done on `1868ad1`; package check confirmed at Meeting 3; ZIP packaging by Le Duy Tai | [Independent re-run](#integrated-build-verification) |

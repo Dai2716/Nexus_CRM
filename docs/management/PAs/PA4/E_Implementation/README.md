@@ -29,4 +29,5 @@ Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edite
 
 - F06/UC-003 browser checks were accepted at Scrum Meeting 3 (2026-11-28); see the [Weekly Report](../F_Reports/Weekly_Reports.md#72-minutes).
 - [Submission evidence](../Submission_Evidence) contains the Jira screenshot and per-member Git logs. Meeting 3 records the document review and package checks.
-- Before submission, add the YouTube demo URL, export the required PDFs, and assemble `PA4-Group07.zip`. The sprint report cites commit `a61e241` for the prototype consistency review.
+- [PA4 demo video on YouTube](https://www.youtube.com/watch?v=H_7PayHT4k4).
+- Before submission, export the required PDFs and assemble `PA4-Group07.zip`. The sprint report cites commit `a61e241` for the prototype consistency review.
