@@ -1,25 +1,20 @@
-# PA4 AI Usage Report — F06/UC-003 Workstream
+# PA4 AI Usage Report — Group 07
 Performed by: Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh
 
 | Field | Value |
 |---|---|
 | Assignment | Project Assignment 4 (PA4), Group 07 |
-| Contributor | Lam Tuan Khanh (M3) |
 | AI tool | OpenAI Codex desktop, GPT-6 |
 | Reporting date | 2026-11-27 |
-| Status | Scoped draft for student/team review; attach required transcript evidence before submission |
+| Status | Team draft. Remaining disclosures and conversation evidence are pending. |
 
 ---
 
-This report records Codex assistance in the F06/UC-003 workstream and its PA4 documentation. It is a scoped contribution record, not a complete AI-use declaration for every PA4 team member or tool. The Git implementation commits are authored as `ltk6`; this report does not attribute the student's implementation commit to the AI. The student supplied the task direction, business decisions, and review feedback, and should validate each disclosure against course policy.
-
-## Sprint declaration
-
-AI assistance was used for the F06/UC-003 workstream. This is a scoped record, not a complete AI-use declaration for every PA4 team member or tool. The implementation commits are authored by `ltk6`; this report does not attribute the student's implementation commit to the AI. The student supplied task direction, business decisions, and review feedback. The contributor should validate this disclosure against course policy and merge it into the team report if required.
+The report records AI assistance for F06/UC-003, F07/UC-001, architecture and PA4 documentation. Each entry identifies the work and its supporting evidence.
 
 ## AI Usage Notes
 
-| Log ID | Team member | Tool / version / platform | Date | Task and affected deliverables | AI-assisted contribution | Student direction, edits, and validation | Evidence | AI conversation / transcript link |
+| Log ID | Contributor / workstream | Tool / version / platform | Date | Task and affected deliverables | AI-assisted contribution | Student direction, edits, and validation | Evidence | AI conversation / transcript link |
 |---|---|---|---|---|---|---|---|---|
 | PA4-AI-01 | Lam Tuan Khanh (M3) | OpenAI Codex, GPT-6, Codex desktop | 2026-11-27 | Guide Spec Kit workflow and resolve the F06/UC-003 vs feature-number confusion; `src/specs/006-pa3-lead-management/` and PA4 traceability. | Explained the distinction between F03/UC-003 View Lead Detail, F06/UC-003 appointment scheduling, and the numbered Spec Kit feature directory. Recommended retaining the existing 006 artifact set and tracing the scheduling extension through FR-034/DEC-09 instead of creating duplicate feature artifacts. | Student clarified that F06/UC-003 was the implementation task and directed that related documentation be updated. The use-case ID and feature directory were not renumbered. | [006 spec](../../../../../src/specs/006-pa3-lead-management/spec.md); [PA4 Use-Case Model](../C_Use_Case_Model/Use_Case_Model.md) | [Chat](LINK_HERE) |
 | PA4-AI-02 | Lam Tuan Khanh (M3) | OpenAI Codex, GPT-6, Codex desktop | 2026-11-27 | Independent F06/UC-003 implementation review, T052 focused verification, and 006 verification artifacts. | Reviewed appointment authorization, overlap and transaction behavior; helped run checks only against a disposable, marked PostgreSQL 16 test database; identified the migration-version collision between PA4 migration 0010 and the appointment extension; recorded the appointment migration as 0011; and updated acceptance evidence and task status. | Student explicitly requested independent code review and authorized minor fixes. Verification used synthetic fixtures; no persistent development database was used. Student supplied the final 2/2 focused, 43/43 integration, 12/13 unit, and browser-check status recorded in the project artifacts. | Commits `2c33f38`, `8a5b894`; [test file](../../../../../src/backend/tests/integration/appointment-scheduling.test.js); [006 verification](../../../../../src/specs/006-pa3-lead-management/verification.md) | [Chat](LINK_HERE) |
@@ -28,14 +23,15 @@ AI assistance was used for the F06/UC-003 workstream. This is a scoped record, n
 | PA4-AI-05 | Tran Ngoc Truc Ly | OpenAI Codex desktop | November 2026 (day unspecified) | F07/UC-001 — Convert Lead to Student; conversion API and registration-dialog continuation. | Helped implement Lead-to-Student conversion, optional Guardian linkage, input validation, duplicate-conversion protection, and audit logging within the same transaction. Helped update the frontend so closing and reopening the dialog after conversion resumes class selection. | Stated the business requirements, defined the feature scope, and reviewed the changes proposed by AI. | Commit `14ae55b`; [conversion API](../../../../../src/backend/src/modules/crm/crm.routes.js); [frontend workflow](../../../../../src/frontend/src/pages/pages.jsx). | [Chat](LINK_HERE) |
 | PA4-AI-06 | Tran Ngoc Truc Ly | OpenAI Codex desktop | November 2026 (day unspecified) | F07/UC-001 specification and verification; Spec Kit 009 and integration tests. | Helped prepare the use-case specification, Spec Kit 009, integration tests, and verification record. Compared implementation with the documented workflow and recorded test results together with their coverage limits. | Stated the verification requirements, reviewed the documentation, and compared the recorded results with the project's functionality. | [F07/UC-001 specification](../D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md); [Spec Kit 009 tasks](../../../../../src/specs/009-pa4-ly-conversion-resume/tasks.md); [conversion tests](../../../../../src/backend/tests/integration/lead-conversion.test.js); [verification record](../../../../../src/specs/009-pa4-ly-conversion-resume/verification.md). | [Chat](LINK_HERE) |
 | PA4-AI-07 | Tran Ngoc Truc Ly | OpenAI Codex desktop | November 2026 (day unspecified) | C4 Level 3 Backend Component Diagram; Architecture Document Section 4.4. | Analyzed the backend structure, helped write the Mermaid diagram and code-traceability table, checked the rendered diagram, and adjusted its layout to four columns. | Stated the content and presentation requirements, reviewed the draft, requested revisions, and approved the content before inclusion in the report. | [Architecture Document, Section 4.4](../B_Architecture/Architecture_Document.md#44-c4-level-3-backend-component-diagram). | [Chat](LINK_HERE) |
+| PA4-AI-08 | PA4 documentation and verification | Codex desktop | 2026-11-28 | Baseline, F07/UC-001 review and post-merge verification. | Compared the documentation with the implementation, ran automated checks and recorded the results. | The assigned reviewer confirmed the baseline and approved the specification. Manual test results were supplied separately. | [Changes](../Changes.md#pa4-baseline-confirmation), [Weekly Report](Weekly_Reports.md#integrated-build-verification) | Pending |
 
 ## Evidence and review status
 
 - Implementation and follow-up commits are identified by hash in the table. The implementation commit author shown by Git is `ltk6`.
 - The recorded runtime evidence is in the repository test and verification artifacts. The database used for the focused and broad integration runs was disposable PostgreSQL 16 with synthetic data.
 - No shareable Codex chat URL or transcript export was supplied for this report. If the PA4 submission requires conversation evidence, attach it before submission; no link is claimed here.
-- A team member should review this scoped record, confirm student-vs-AI attribution, and merge it into the final team-wide AI declaration if required.
+- Contributors still need to confirm their disclosures and supply the remaining entries.
 - The existing F07 verification record reports a targeted run of seven passing tests on 2026-11-27. This result does not represent the complete backend integration suite.
-- During the project review on 2026-11-28, the frontend production build passed and the backend unit suite passed 12 of 13 tests. The remaining failure was the actual-process SIGTERM shutdown test. The complete integration suite was not rerun in that review.
+- During the project review on 2026-11-28, the frontend production build passed and the backend unit suite passed 12 of 13 tests. The remaining failure was the actual-process SIGTERM shutdown test. The complete integration suite was not rerun in that review. A separate run on the same application source passed 13/13 unit tests and 53/53 integration tests. See the [Weekly Report](Weekly_Reports.md#integrated-build-verification).
 - The Backend Component Diagram was checked in Mermaid Live Editor. A content comparison confirmed that only Section 4.4 was added to the architecture document and that all pre-existing sections remained unchanged.
 - The AI conversation / transcript link column is intentionally blank for each contributor to attach their conversation evidence later. The Evidence column retains code, commit and document references.

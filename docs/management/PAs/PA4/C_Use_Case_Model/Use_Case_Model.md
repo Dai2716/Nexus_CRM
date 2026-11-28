@@ -356,7 +356,7 @@ The table mirrors the PA3 Vision traceability table and maps every numbered requ
 | FR-021 | F01/UC-003 | End current session and redirect to Login. | Baseline (PA2/PA3) |
 | FR-022 | F01/UC-004 | Self-managed profile updates; role is protected. | Baseline (PA2/PA3) |
 | FR-023 | F01/UC-005 | PA3 Vision: Manager edits Counselor role/access, team membership, and status within scope. | PA4 implementation uses Administrator; actor delta confirmed 2026-11-28 (see Sections 6 and 8) |
-| FR-024 | F02/UC-001 | PA3 Vision assigns team create/edit/disband to Manager; includes atomic disband with pre-processing snapshot and preserved history. | PA4 implementation uses Administrator; actor delta confirmed 2026-11-28 (see Sections 6 and 8) |
+| FR-024 | F02/UC-001 | PA3 Vision assigns team create/edit/disband to Manager; includes atomic disband with pre-processing snapshot and preserved history. | Partially implemented. Administrator can create, rename and delete team records. The FR-024 disband workflow remains unimplemented. |
 | FR-025 | F02/UC-004 | Manager team workload and Counselor personal workload/snapshot. | Baseline (PA2/PA3) |
 | FR-026 | F04/UC-002 | Record placement/trial results linked to lead and appointment. | Planned (PA5) |
 | FR-027 | F04/UC-003 | Read-only chronological pipeline history. | Delivered (PA3) |
