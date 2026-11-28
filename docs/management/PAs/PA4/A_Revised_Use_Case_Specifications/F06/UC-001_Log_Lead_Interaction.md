@@ -124,4 +124,4 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 ## PA4 implementation and verification
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-The API returns 403 for an excluded role, 404 for a Lead outside writable scope and 409 for writes to archived Leads. A former Counselor owner may read the history where the assignment-history rule applies. The [Spec Kit verification record](../../../../../../src/specs/009-pa4-lead-interactions/verification.md) contains the test evidence.
+The API returns 403 for an excluded role, 404 for a Lead outside writable scope and 409 for writes to archived Leads. A former Counselor owner may read the history where the assignment-history rule applies. The [Spec Kit verification record](../../E_Implementation/Source_Code/src/specs/009-pa4-lead-interactions/verification.md) contains the test evidence.

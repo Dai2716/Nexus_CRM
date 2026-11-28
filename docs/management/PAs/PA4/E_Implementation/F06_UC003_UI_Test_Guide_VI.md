@@ -11,6 +11,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 ---
 
 ## 1. Chuẩn bị
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. Mở ứng dụng Nexus CRM và đăng nhập bằng tài khoản **Counselor** hoặc **Manager**.
 2. Vào **Leads** → mở một lead mà tài khoản được phép xem, đang ở giai đoạn **Consulting** hoặc **Trial**.
@@ -18,6 +19,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 4. Dùng một khung giờ tương lai còn trống và ghi nhớ timezone nhập liệu là **Asia/Ho_Chi_Minh**.
 
 ## 2. A — Kiểm tra đổi ngôn ngữ trên trang Lead
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. Ở sidebar, bấm **English**.
 2. Xác nhận cùng trang lead vẫn đang mở, không bị tải lại hoặc quay về Dashboard; tiêu đề/nút trong trang chuyển sang tiếng Anh.
@@ -26,6 +28,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 5. Giữ giao diện tiếng Việt để tiếp tục các bước sau.
 
 ## 3. B — Mở dialog và kiểm tra hủy
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. Trong trang chi tiết lead, bấm **Lên lịch kiểm tra đầu vào / học thử** (English: **Schedule Placement Test / Trial Class**).
 2. Xác nhận dialog có loại lịch, người phụ trách, thời gian bắt đầu/kết thúc, phòng, thông báo reminder và nút xác nhận.
@@ -33,6 +36,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 4. Xác nhận dialog đóng. Chưa có appointment mới trong **Appointment timeline** hoặc **Appointments calendar**.
 
 ## 4. C — Counselor đặt Placement Test thành công
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. Với Counselor, mở lại dialog. Xác nhận tên Counselor đang đăng nhập được chọn mặc định.
 2. Chọn **Kiểm tra đầu vào** (English: **Placement Test**).
@@ -45,6 +49,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 9. Đổi sang English rồi về Vietnamese ngay trên trang calendar; kiểm tra tiêu đề, trạng thái rỗng nếu có, và ngày giờ theo ngôn ngữ hiện chọn. Xác nhận trang không điều hướng lại.
 
 ## 5. D — Manager phải chọn Counselor
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. Đăng xuất, đăng nhập bằng tài khoản **Manager** cùng team với lead test và mở lại lead.
 2. Bấm **Lên lịch kiểm tra đầu vào / học thử**.
@@ -54,6 +59,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 6. Kiểm tra timeline và calendar hiển thị đúng Counselor được chọn.
 
 ## 6. E — Kiểm tra khoảng thời gian không hợp lệ
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. Mở dialog trên lead test.
 2. Chọn giờ bắt đầu và giờ kết thúc bằng nhau, nhập các trường còn lại.
@@ -62,6 +68,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 5. Lặp lại với giờ kết thúc sớm hơn giờ bắt đầu nếu UI cho phép nhập.
 
 ## 7. F — Kiểm tra lịch trùng
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 1. Dùng một lead test có appointment vừa tạo ở bước C hoặc D.
 2. Mở dialog và chọn cùng khung giờ chồng lấn với appointment đó. Có thể dùng cùng Counselor trên lead khác hoặc cùng lead với appointment trước.
@@ -71,7 +78,8 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 6. Bấm **Cancel** để kết thúc luồng conflict.
 
 ## 8. G — Ghi nhận kết quả
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Ghi PASS/FAIL riêng cho các mục A–F, tài khoản role đã dùng, lead test, timezone/múi giờ trình duyệt, và ảnh chụp màn hình nếu quy trình nộp bài yêu cầu. Không đánh dấu browser verification hoàn tất trong [verification record](../../../../../src/specs/006-pa3-lead-management/verification.md) cho đến khi các bước đã được chạy thật.
+Ghi PASS/FAIL riêng cho các mục A–F, tài khoản role đã dùng, lead test, timezone/múi giờ trình duyệt, và ảnh chụp màn hình nếu quy trình nộp bài yêu cầu. Không đánh dấu browser verification hoàn tất trong [verification record](Source_Code/src/specs/006-pa3-lead-management/verification.md) cho đến khi các bước đã được chạy thật.
 
 Các kiểm tra rollback khi lỗi database, audit, reminder, quyền truy cập xuyên team/tổ chức và số lượng record được bao phủ trong focused API acceptance T052; chúng không thể được xác nhận đầy đủ chỉ qua UI.

@@ -13,6 +13,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 ---
 
 ## 1. Scrum Meeting 1 — Sprint Planning & Work Allocation
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 - **Date and time:** 2026-11-16, 21:00 (Asia/Ho_Chi_Minh)
 - **Location / tool:** Google Meet & group Zalo
@@ -20,9 +21,12 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 - **Attendees:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh (5/5)
 
 ### 1.1 Purpose
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
 Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5 according to the PA4 task distribution.
 
 ### 1.2 Confirmed responsibilities
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | Member | Short name | Sprint 4 responsibilities | Deliverables owned |
 |---|:---:|---|---|
@@ -35,6 +39,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 ---
 
 ## 2. Scrum Meeting 2 — Mid-Sprint Progress & Integration
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 - **Date and time:** 2026-11-21, 21:00 (Asia/Ho_Chi_Minh)
 - **Location / tool:** Google Meet
@@ -42,6 +47,8 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 - **Attendees:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh
 
 ### 2.1 Progress review
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
 1. **G1:** Use Case Model draft and `Changes.md` in progress; Jira backlog created.
 2. **G2:**
    - F06/UC-001 (Tai): interaction logging and timeline under development.
@@ -51,12 +58,15 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
    - F07/UC-002/003 (Huy): intake capacity check and Manager cancellation under development.
 
 ### 2.2 Agreed invariant (DEC-09)
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+
 - A follow-up task is **overdue** only when `status = 'todo' AND due_at < now()`. Tasks in `doing`, `done`, `closed` or `cancelled` are never overdue. Overdue is derived at query time and never stored.
 - Migration `0010_follow_up_tasks.sql` extends the existing `tasks` table without destructive changes.
 
 ---
 
 ## 3. Work Completed Since Meeting 2 (2026-11-22 to 2026-11-28)
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | Date | Work item | Owner | Evidence |
 |---|---|---|---|
@@ -83,6 +93,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 ---
 
 ## 4. Status by Use Case (as of 2026-11-28)
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | Use case | Owner | Spec Kit | Code in current integration | Integration test | Status |
 |---|---|---|:---:|:---:|---|
@@ -96,6 +107,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 ---
 
 ## 5. Member Contributions
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | Member | Completed (with evidence) | Remaining |
 |---|---|---|
@@ -108,6 +120,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 ---
 
 ## 6. Risks and Blockers
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | # | Risk / blocker | Impact | Action | Owner |
 |---|---|---|---|---|
@@ -119,9 +132,10 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | 6 | Submission evidence and team AI declaration are incomplete. | Final submission items outstanding. | Git logs for all five members and `Jira_01.png` added (PR #53). Remaining: AI conversation links and disclosures from Tai and Huy. | Tai, Ly |
 | 7 | PA3 Vision includes public registration and assigns staff/team administration to Manager. PA4 omits registration and uses Administrator for staff/team writes. | PA3 baseline and PA4 implementation differ. | **Resolved 2026-11-28:** Group 07 confirmed that PA3 Vision remains unchanged and documented the PA4 differences in `Changes.md` and Use Case Model v1.2. | Tai |
 | 8 | Earlier enrollment integration test failed on the error code. | The merged suite passes, including F07/UC-001–003. | Verified on `f00ff97`. | Huy |
-| 9 | Two Spec Kit folders used number `009` (`009-pa4-lead-interactions` and `010-pa4-ly-conversion-resume`). | Ambiguous feature numbering. | **Resolved 2026-11-28:** F07/UC-001 Spec Kit renamed to `010-pa4-ly-conversion-resume` (also in `E_Implementation/Source_Code`). The Git logs in `Submission_Evidence/gitlog/` show the old path because they record history. | Ly (renamed by Nhan with permission) |
+| 9 | Two Spec Kit folders previously used number `009` (`009-pa4-lead-interactions` and `009-pa4-ly-conversion-resume`). | Ambiguous feature numbering. | **Resolved 2026-11-28:** F07/UC-001 Spec Kit renamed to `010-pa4-ly-conversion-resume` (also in `E_Implementation/Source_Code`). The Git logs in `Submission_Evidence/gitlog/` show the old path because they record history. | Ly (renamed by Nhan with permission) |
 
 ### Integrated build verification
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source trees at `ff504d3` match that commit.
 
@@ -143,9 +157,14 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 | Tracked files | No `.env`, `node_modules/` or `dist/` committed; only `.env.example` files. No API keys found. |
 | F06/UC-002 flow through the Vite proxy (2026-11-27, seeded data) | Create, overdue flag, search, Manager team scope, Administrator blocked (403), reschedule, complete, and timeline entries passed. |
 
+**Refresh fix after the full run.** Commit `afdc364` added the CSRF header to automatic session refresh. A separate endpoint check recorded HTTP 403 without the header and HTTP 200 with it. The 13/13 unit, 53/53 integration, and build results above apply to `1868ad1`. No full rerun after the refresh fix is recorded.
+
+**F06/UC-002 time-zone limitation.** The create and reschedule forms interpret due dates in the browser time zone, and the Tasks list displays them in the browser time zone. The PA4 specification requires Asia/Ho_Chi_Minh (GMT+7). The Meeting 3 time-zone acceptance covers F06/UC-003 appointments. See the [follow-up task specification](../A_Revised_Use_Case_Specifications/F06/UC-002_Manage_Follow_Up_Tasks.md).
+
 ---
 
 ## 7. Scrum Meeting 3 — Final Sprint Review & Retrospective
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 - **Date and time:** 2026-11-28, 20:30–21:10 (Asia/Ho_Chi_Minh), Google Meet
 - **Facilitator:** Le Duy Tai
@@ -158,6 +177,7 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
   6. Retrospective.
 
 ### 7.1 Input prepared before the meeting (from repository evidence)
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 These points are prepared for discussion. They are not meeting decisions.
 
@@ -172,6 +192,7 @@ These points are prepared for discussion. They are not meeting decisions.
 | Open items: appointment timezone display, demo video, AI conversation links, ZIP packaging. | Risks 1 and 6; Section 8 |
 
 ### 7.2 Minutes
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 - **Start / end time:** 20:30 / 21:10
 - **Attendees:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh (5/5)
@@ -184,9 +205,10 @@ These points are prepared for discussion. They are not meeting decisions.
 | 3 | Architecture and report status | Architecture Document, Use Case Model v1.2, Weekly Report and AI Usage Report reviewed. | Full team | Done |
 | 4 | FR-018 / FR-023 / FR-024 scope decision | PA3 Vision stays unchanged; PA4 differences remain recorded in `Changes.md` and Use Case Model v1.2. | Le Duy Tai | Done |
 | 5 | Package check (`dist/`, `node_modules/`, `.env`) | No build artifacts or secrets in the repository. | Phan Le Thanh Nhan | Done |
-| 6 | Demo video link | Video link: [PA4 demo video](VIDEO_LINK_HERE) — to be added after upload. | Lam Tuan Khanh | Link pending |
+| 6 | Demo video link | Add the YouTube demo URL after upload. | Lam Tuan Khanh | Link pending |
 
-**Retrospective**
+### 7.3 Retrospective
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | What went well | What to improve | Action for the next sprint | Owner |
 |---|---|---|---|
@@ -198,12 +220,13 @@ These points are prepared for discussion. They are not meeting decisions.
 ---
 
 ## 8. Jira Sprint Backlog
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 Jira project `SCRUM`. The **Repository status** column reflects repository evidence as of 2026-11-28. See the [Jira screenshot](../Submission_Evidence/jira/Jira_01.png) and [Git logs](../Submission_Evidence/gitlog).
 
 | Jira key | Work item | Assignee | Repository status | Git evidence |
 |---|---|---|---|---|
-| SCRUM-60 | Review and finalize Vision v1.5 baseline | Le Duy Tai | Confirmed on 2026-11-28 | [Baseline confirmation](../Changes.md#pa4-baseline-confirmation) |
+| SCRUM-60 | Review and finalize Vision v1.5 baseline | Le Duy Tai | Approved on 2026-11-13 | [Baseline confirmation](../Changes.md#pa4-baseline-confirmation) |
 | SCRUM-61 | Update Use Case Model and traceability | Phan Le Thanh Nhan | Done | `548c3d2` (message says SCRUM-60), `91a4fd8` |
 | SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | All three revised F06 specifications are included | [Part A specifications](../A_Revised_Use_Case_Specifications/README.md) |
 | SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | All three revised F07 specifications are included. F07/UC-001 was approved | [Part A specifications](../A_Revised_Use_Case_Specifications/README.md) |
@@ -221,6 +244,6 @@ Jira project `SCRUM`. The **Repository status** column reflects repository evide
 | SCRUM-75 | C4 Level 3 Backend Component Diagram | Tran Ngoc Truc Ly | Merged | [Architecture Section 4.4](../B_Architecture/Architecture_Document.md#44-c4-level-3-backend-component-diagram), PR #51 |
 | SCRUM-76 | Deployment Diagram | Phan Le Thanh Nhan | Done | `91a4fd8`, PR #49 |
 | SCRUM-77 | Sprint 4 Weekly Report | Phan Le Thanh Nhan | Done | `91a4fd8`, this document |
-| SCRUM-78 | Team AI Usage Report | Tran Ngoc Truc Ly | Draft includes disclosures from Khanh, Ly and Nhan (PA4-AI-09 to PA4-AI-15); entries from Tai and Huy and conversation links pending | [AI Usage Report](AI_Usage_Report.md) |
-| SCRUM-79 | PA4 demo video | Lam Tuan Khanh | Link to be added | [PA4 demo video](VIDEO_LINK_HERE) |
+| SCRUM-78 | Team AI Usage Report | Tran Ngoc Truc Ly | Draft includes disclosures from Khanh, Ly, Nhan and Tai (Tai: PA4-AI-16 and PA4-AI-17). Huy’s disclosure and the remaining conversation links are pending. | [AI Usage Report](AI_Usage_Report.md) |
+| SCRUM-79 | PA4 demo video | Lam Tuan Khanh | YouTube URL pending | — |
 | SCRUM-80 | Source review & `PA4-Group07.zip` | Le Duy Tai / Phan Le Thanh Nhan | Source review done on `1868ad1`; package check confirmed at Meeting 3; ZIP packaging by Le Duy Tai | [Independent re-run](#integrated-build-verification) |

@@ -41,7 +41,7 @@ Measured by `src/backend/scripts/benchmark-bulk-assignment.js` on the same dispo
 |---|---:|---:|---:|---:|
 | Bulk assign 50 leads | 538.86 ms | 620.53 ms | 620.53 ms | <1,000 ms |
 
-All 10 requests returned 50 updated leads and 50 delivered notifications. After each request, a direct PostgreSQL query verified 50 updated lead owners/versions, 50 assignment-history rows sharing the bulk operation ID, 50 audit rows, 50 delivered outbox rows, and 50 persisted in-app notifications. The machine-readable measurements and counts are captured in [bulk-assignment-benchmark.json](../../../docs/management/PAs/PA3/E_Implementation/Evidence/bulk-assignment-benchmark.json). These local sequential results meet SC-005; they do not represent production or concurrent-load capacity.
+All 10 requests returned 50 updated leads and 50 delivered notifications. After each request, a direct PostgreSQL query verified 50 updated lead owners/versions, 50 assignment-history rows sharing the bulk operation ID, 50 audit rows, 50 delivered outbox rows, and 50 persisted in-app notifications. The machine-readable measurements and counts are captured in bulk-assignment-benchmark.json (historical reference outside the PA4 package). These local sequential results meet SC-005; they do not represent production or concurrent-load capacity.
 
 T045 runtime/persistence evidence for the Lead Management functional group consists of the passing UC-LM-01–08 integration acceptance outcome recorded above and the directly captured bulk assignment/runtime persistence measurements linked here. No browser-driven UI screenshot was captured, and frontend behavior beyond successful production compilation has not been runtime-verified.
 

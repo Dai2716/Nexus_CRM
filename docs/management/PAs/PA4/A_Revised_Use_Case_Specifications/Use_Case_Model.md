@@ -427,7 +427,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 ## 9. References
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-- [PA3 Vision Document](../../PA3/B_Vision/Vision_Document.md) — source of functional requirements and traceability.
-- [PA2 Vision Document](../../PA2/02-Vision-Document.md) — baseline for F01–F09, actors, product scope, and business workflows.
+- PA3 Vision Document (historical reference outside the PA4 package) — source of functional requirements and traceability.
+- PA2 Vision Document (historical reference outside the PA4 package) — baseline for F01–F09, actors, product scope, and business workflows.
 - PA3-2026 assignment handout — Mermaid diagrams, use-case coverage, and submission requirements (course-provided PDF; not assumed to be part of the project repository).
 - [PA4 Part A specification index](README.md) compares the six delivered use cases with their PA3 specifications.

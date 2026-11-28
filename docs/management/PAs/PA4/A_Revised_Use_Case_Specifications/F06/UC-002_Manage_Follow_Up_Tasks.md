@@ -149,4 +149,4 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 ## PA4 implementation and verification
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-The Tasks page shows the Lead, priority, assignee and derived Overdue status, with search by task title or Lead name. The [Spec Kit API contract](../../../../../../src/specs/007-pa4-follow-up-tasks/contracts/tasks-api.md) documents task scope and state transitions.
+The Tasks page shows the Lead, priority, assignee and derived Overdue status, with search by task title or Lead name. The [Spec Kit API contract](../../E_Implementation/Source_Code/src/specs/007-pa4-follow-up-tasks/contracts/tasks-api.md) documents task scope and state transitions.
