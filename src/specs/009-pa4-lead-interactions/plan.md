@@ -26,11 +26,11 @@ Deliver PA4 F06/UC-001 by reconciling the Lead interaction API, persistence, aud
 
 **Constraints**: Enforce org and Lead scope server-side; only Counselor and Manager for this Lead workflow; keep activity and audit writes atomic; timezone Asia/Ho_Chi_Minh; summary 1–2,000 trimmed characters; append-only; no schema change unless an existing gap is proven; preserve existing language selection, stage history, and assignment history.
 
-**Scale/Scope**: One organization; per-Lead interaction timeline; three interaction types; one feature task (PA4 SCRUM-66).
+**Scale/Scope**: One organization; per-Lead interaction timeline; three interaction types; one feature task (PA4 SCRUM-65).
 
 ## Constitution Check
 
-- **Approved scope and traceability — PASS**: PA4 SCRUM-66 maps to PA3 F06/UC-001 and DEC-02; the detailed source is linked from the spec.
+- **Approved scope and traceability — PASS**: PA4 SCRUM-65 maps to PA3 F06/UC-001 and DEC-02; the detailed source is linked from the spec.
 - **Authorization and data boundaries — PASS**: Server validates signed-in role, org, Lead scope, and archived status; client-supplied author is not trusted. Admin remains in the product, but is not authorized for this Lead workflow.
 - **Transactional invariants — PASS**: Activity and audit event use the existing database transaction pattern; test rollback behavior.
 - **Evidence-based verification — PASS WITH ENVIRONMENT NOTE**: Run safe unit tests and, when an isolated test database is configured, integration tests. Record any unavailable database/browser checks as NOT RUN with reason.
