@@ -1,0 +1,24 @@
+Git commit history — Nguyen Quang Huy
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author-date range: 2026-11-10T00:00:00+07:00 to 2026-11-28T13:11:44+07:00 (inclusive).
+Author identities included: 1
+  - nang6264 <nqh6264@gmail.com>
+Attributed commits: 1
+
+commit de358b1fd9d9ebf861ea0f3d96b9f6f9de0a8b3f
+Author:     nang6264 <nqh6264@gmail.com>
+AuthorDate: 2026-11-27T00:31:07+07:00
+Commit:     nang6264 <nqh6264@gmail.com>
+CommitDate: 2026-11-27T00:31:07+07:00
+
+    feat(f07): add student detail, registration cancellation UI, integration tests, and spec 008
+
+ .../tests/integration/student-enrollment.test.js   | 193 +++++++++++++++++++++
+ src/frontend/src/App.jsx                           |   1 +
+ src/frontend/src/index.css                         |   5 +
+ src/frontend/src/pages/pages.jsx                   | 183 ++++++++++++++++++-
+ src/specs/008-pa4-student-enrollment/plan.md       |  23 +++
+ src/specs/008-pa4-student-enrollment/spec.md       |  25 +++
+ src/specs/008-pa4-student-enrollment/tasks.md      |   8 +
+ 7 files changed, 437 insertions(+), 1 deletion(-)

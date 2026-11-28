@@ -1,0 +1,42 @@
+Git commit history — Tran Ngoc Truc Ly
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author-date range: 2026-11-10T00:00:00+07:00 to 2026-11-28T13:11:44+07:00 (inclusive).
+Author identities included: 1
+  - unknown <24120376@student.hcmus.edu.vn>
+Attributed commits: 2
+
+commit 5a61a4f71228b97f0845bed801fbfd1eb4012d35
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-11-28T01:56:34+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-11-28T01:56:34+07:00
+
+    docs(pa4): add backend diagram, AI disclosures and reviewer names
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 100 +++++++++++++++++++--
+ docs/management/PAs/PA4/Changes.md                 |   2 +-
+ .../F07/UC-001_Convert_Lead_To_Student.md          |  22 ++---
+ .../PAs/PA4/F_Reports/AI_Usage_Report.md           |  21 +++--
+ src/specs/009-pa4-ly-conversion-resume/plan.md     |  10 +--
+ src/specs/009-pa4-ly-conversion-resume/spec.md     |  18 ++--
+ src/specs/009-pa4-ly-conversion-resume/tasks.md    |   8 +-
+ .../009-pa4-ly-conversion-resume/verification.md   |   8 +-
+ 8 files changed, 140 insertions(+), 49 deletions(-)
+
+commit 14ae55b593ee1d71114a66e8daf76ed6810eff0c
+Author:     unknown <24120376@student.hcmus.edu.vn>
+AuthorDate: 2026-11-27T02:57:59+07:00
+Commit:     unknown <24120376@student.hcmus.edu.vn>
+CommitDate: 2026-11-27T02:57:59+07:00
+
+    feat(f07): lead conversion and uc001
+
+ .../F07/UC-001_Convert_Lead_To_Student.md          | 117 +++++++++++++
+ .../tests/integration/lead-conversion.test.js      | 183 +++++++++++++++++++++
+ src/frontend/src/pages/pages.jsx                   |   9 +-
+ src/specs/009-pa4-ly-conversion-resume/plan.md     |  54 ++++++
+ src/specs/009-pa4-ly-conversion-resume/spec.md     | 106 ++++++++++++
+ src/specs/009-pa4-ly-conversion-resume/tasks.md    |  30 ++++
+ .../009-pa4-ly-conversion-resume/verification.md   |  52 ++++++
+ 7 files changed, 550 insertions(+), 1 deletion(-)

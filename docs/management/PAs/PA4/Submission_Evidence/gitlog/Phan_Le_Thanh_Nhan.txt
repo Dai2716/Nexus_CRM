@@ -1,0 +1,194 @@
+Git commit history — Phan Le Thanh Nhan
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author-date range: 2026-11-10T00:00:00+07:00 to 2026-11-28T13:11:44+07:00 (inclusive).
+Author identities included: 2
+  - Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+  - congahoccode <thanhnhan01081209@gmail.com>
+Attributed commits: 8
+
+commit f10d6f630c2f345d9924d4ae1b980fa13195c854
+Merge: 239bc9c 91a4fd8
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-11-27T19:09:11+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-27T19:09:11+07:00
+
+    Merge pull request #49 from Dai2716/PA4/nhan
+    
+    Pa4/nhan
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 209 ++++++++++-----------
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     |  61 +++---
+ docs/management/PAs/PA4/Changes.md                 |   9 +
+ .../E_Implementation/F06_UC002_Demo_Script_VI.md   | 151 ++++++---------
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 201 ++++++++++++--------
+ src/backend/src/modules/crm/crm.routes.js          |   9 +-
+ src/backend/src/modules/crm/task.service.js        |  58 ++++++
+ .../tests/integration/follow-up-tasks.test.js      |  83 ++++++++
+ src/frontend/src/App.jsx                           |   2 +-
+ src/frontend/src/components/Layout.jsx             |   2 +-
+ src/frontend/src/i18n.jsx                          |   2 +
+ src/frontend/src/pages/pages.jsx                   |  23 ++-
+ .../007-pa4-follow-up-tasks/contracts/tasks-api.md |  17 ++
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |   2 +
+ 14 files changed, 514 insertions(+), 315 deletions(-)
+
+commit 91a4fd8540de006b2a180dc5891f3ad62e5365e9
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-11-27T18:53:56+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-11-27T18:53:56+07:00
+
+    SCRUM-61 SCRUM-73 SCRUM-76 SCRUM-77 PA4 docs: architecture, use case model v1.2, weekly report
+    
+    - Architecture Sections 3-7 checked against merged code with the Administrator role:
+      Container Diagram, F06/UC-002 component view, Deployment Diagram as valid C4Deployment,
+      traceability matrix
+    - Use Case Model v1.2: Administrator actor, F01/UC-005 and F02/UC-001 actor change,
+      F01/UC-001 not implemented, PA4 status refreshed; change note in Changes.md
+    - Weekly Report with repository evidence, risks and Meeting 3 agenda
+    - F06/UC-002 demo script with seed accounts and Vietnamese UI labels
+
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     |  61 +++++----
+ docs/management/PAs/PA4/Changes.md                 |   9 ++
+ .../E_Implementation/F06_UC002_Demo_Script_VI.md   | 151 ++++++++-------------
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md |  24 ++--
+ 4 files changed, 113 insertions(+), 132 deletions(-)
+
+commit 5ccee110e75142498c49984b945e3a10a7174dab
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-11-27T18:53:56+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-11-27T18:53:56+07:00
+
+    SCRUM-67 F06/UC-002: scope task cancel, require active owner, task queue search
+    
+    - DELETE /api/tasks/:id now uses cancelFollowUpTask: caller scope, blocks done/cancelled/closed,
+      writes timeline note and task.cancel audit in one transaction (previously any staff member
+      could cancel any task in the organization)
+    - Task creation requires the lead owner to be an active Counselor (UC step 2)
+    - GET /api/tasks supports q (task title or lead name, LIKE wildcards escaped)
+    - Tasks page shows lead, priority, Overdue, due time and assignee; Tasks menu/route limited to
+      Manager and Counselor; UI shows the spec 6.3 deadline message
+    - Tests: follow-up-tasks.test.js 10/10; Spec Kit 007 contract and tasks updated
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 209 ++++++++++-----------
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 197 +++++++++++--------
+ src/backend/src/modules/crm/crm.routes.js          |   9 +-
+ src/backend/src/modules/crm/task.service.js        |  58 ++++++
+ .../tests/integration/follow-up-tasks.test.js      |  83 ++++++++
+ src/frontend/src/App.jsx                           |   2 +-
+ src/frontend/src/components/Layout.jsx             |   2 +-
+ src/frontend/src/i18n.jsx                          |   2 +
+ src/frontend/src/pages/pages.jsx                   |  23 ++-
+ .../007-pa4-follow-up-tasks/contracts/tasks-api.md |  17 ++
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |   2 +
+ 11 files changed, 411 insertions(+), 193 deletions(-)
+
+commit 83e569c25e8eb8eeea34f744eae7bca4574d7e71
+Merge: f4b43a5 f7609a4
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-11-24T15:29:52+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24T15:29:52+07:00
+
+    Merge pull request #43 from Dai2716/PA4/nhan
+    
+    SCRUM-66 F06-UC002 Following task manage
+
+ src/backend/src/modules/crm/lead-detail.service.js |  2 +-
+ src/backend/src/modules/crm/task.service.js        | 66 +++++++++++++++-------
+ src/backend/tests/helpers/http.js                  |  5 ++
+ .../tests/integration/follow-up-tasks.test.js      | 35 ++++++++----
+ .../tests/integration/lead-management.test.js      |  8 ++-
+ src/backend/tests/integration/migrations.test.js   |  6 +-
+ src/backend/tests/integration/staff.test.js        |  2 +-
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |  2 +-
+ 8 files changed, 86 insertions(+), 40 deletions(-)
+
+commit f7609a43027dba3371a5f829122ed76964907aa3
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-11-24T15:27:26+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-11-24T15:27:26+07:00
+
+    SCRUM-66 F06-UC002 Following task manage
+
+ src/backend/src/modules/crm/lead-detail.service.js |  2 +-
+ src/backend/src/modules/crm/task.service.js        | 66 +++++++++++++++-------
+ src/backend/tests/helpers/http.js                  |  5 ++
+ .../tests/integration/follow-up-tasks.test.js      | 35 ++++++++----
+ .../tests/integration/lead-management.test.js      |  8 ++-
+ src/backend/tests/integration/migrations.test.js   |  6 +-
+ src/backend/tests/integration/staff.test.js        |  2 +-
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |  2 +-
+ 8 files changed, 86 insertions(+), 40 deletions(-)
+
+commit f4b43a5bb9011112e30bd34da58d6f9b0a8dd3fe
+Merge: baaaa83 548c3d2
+Author:     Congahoccode <141097890+Congahoccode@users.noreply.github.com>
+AuthorDate: 2026-11-24T14:43:09+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24T14:43:09+07:00
+
+    Merge pull request #42 from Dai2716/PA4/nhan
+    
+    Pa4/nhan
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 204 ++++++++++
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     | 419 +++++++++++++++++++++
+ .../E_Implementation/F06_UC002_Demo_Script_VI.md   | 119 ++++++
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 113 ++++++
+ .../src/db/migrations/0010_follow_up_tasks.sql     |  15 +
+ src/backend/src/modules/crm/crm.routes.js          |  39 +-
+ src/backend/src/modules/crm/task.service.js        | 295 +++++++++++++++
+ .../tests/integration/follow-up-tasks.test.js      | 181 +++++++++
+ src/frontend/src/i18n.jsx                          |   4 +-
+ src/frontend/src/pages/pages.jsx                   | 277 +++++++++++++-
+ .../checklists/requirements.md                     |  11 +
+ .../007-pa4-follow-up-tasks/contracts/tasks-api.md |  93 +++++
+ src/specs/007-pa4-follow-up-tasks/data-model.md    |  35 ++
+ src/specs/007-pa4-follow-up-tasks/plan.md          |  70 ++++
+ src/specs/007-pa4-follow-up-tasks/quickstart.md    |  16 +
+ src/specs/007-pa4-follow-up-tasks/spec.md          |  57 +++
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |  16 +
+ 17 files changed, 1955 insertions(+), 9 deletions(-)
+
+commit 548c3d2b8f22e30ea1a6f228d4e3342cd46fc019
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-11-24T14:40:59+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-11-24T14:40:59+07:00
+
+    Review and remake Use Case Model - SCRUM-60
+
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     | 483 +++++++++++++++------
+ 1 file changed, 353 insertions(+), 130 deletions(-)
+
+commit 0cc446b1ecfaace2478bbd2f55a05d5db104e625
+Author:     congahoccode <thanhnhan01081209@gmail.com>
+AuthorDate: 2026-11-20T17:55:45+07:00
+Commit:     congahoccode <thanhnhan01081209@gmail.com>
+CommitDate: 2026-11-20T17:55:45+07:00
+
+    Thanh nhan done demo task in PA4
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 204 ++++++++++++++
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     | 196 ++++++++++++++
+ .../E_Implementation/F06_UC002_Demo_Script_VI.md   | 119 +++++++++
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 113 ++++++++
+ .../src/db/migrations/0010_follow_up_tasks.sql     |  15 ++
+ src/backend/src/modules/crm/crm.routes.js          |  39 ++-
+ src/backend/src/modules/crm/task.service.js        | 295 +++++++++++++++++++++
+ .../tests/integration/follow-up-tasks.test.js      | 181 +++++++++++++
+ src/frontend/src/i18n.jsx                          |   4 +-
+ src/frontend/src/pages/pages.jsx                   | 277 ++++++++++++++++++-
+ .../checklists/requirements.md                     |  11 +
+ .../007-pa4-follow-up-tasks/contracts/tasks-api.md |  93 +++++++
+ src/specs/007-pa4-follow-up-tasks/data-model.md    |  35 +++
+ src/specs/007-pa4-follow-up-tasks/plan.md          |  70 +++++
+ src/specs/007-pa4-follow-up-tasks/quickstart.md    |  16 ++
+ src/specs/007-pa4-follow-up-tasks/spec.md          |  57 ++++
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |  16 ++
+ 17 files changed, 1732 insertions(+), 9 deletions(-)
