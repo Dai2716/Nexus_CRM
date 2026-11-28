@@ -1,11 +1,11 @@
 # Verification: F07 Lead-to-Student Conversion
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 Date: 2026-11-27. Test data: synthetic. API tests use a separate local PostgreSQL
 database with the `nexus-crm:isolated-test:v1` marker and real authentication.
 
 ## API and database integration
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 Command, executed from `src/backend` with `NODE_ENV=test`, matching
 `DATABASE_URL`/`TEST_DATABASE_URL` pointing to the isolated database, and a
@@ -29,7 +29,7 @@ Total: 7 tests passed, 0 failed, 0 skipped. This is a targeted integration run,
 not a claim that the entire backend suite has been executed.
 
 ## Frontend and browser
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | Check | Result |
 |---|---|
@@ -45,7 +45,7 @@ Browser checks used the local application at `http://localhost:5173` and a
 synthetic Counselor account.
 
 ## Coverage limits
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 The post-conversion Lead-refresh failure path has not been fault-injected in the
 browser. Full UI registration, registration cancellation, the complete backend

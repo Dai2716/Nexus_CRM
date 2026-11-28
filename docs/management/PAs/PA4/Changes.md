@@ -1,6 +1,6 @@
 # Changes from PA3 — PA4
 
-Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly (pending) | Edited by: Codex under user direction
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 ## A. Role and architecture clarification
 

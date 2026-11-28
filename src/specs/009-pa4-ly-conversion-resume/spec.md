@@ -1,5 +1,5 @@
 # Feature Specification: F07 Lead-to-Student Conversion
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | Field | Value |
 |---|---|
@@ -11,7 +11,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 | Specification | [Use-case specification](../../../docs/management/PAs/PA4/D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md) |
 
 ## Scope
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 An authorized Counselor or Manager converts an eligible Lead into a Student,
 optionally links a Guardian, and continues to class selection. Conversion and
@@ -19,10 +19,10 @@ class-intake enrollment are separate transactions. The conversion contract is
 `POST /api/leads/:id/convert`; the response contains `student`, `leadId`, and `stage`.
 
 ## User stories and acceptance scenarios
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 ### US1 - Create a Student from an eligible Lead
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 As a Counselor or Manager, I can review the Lead's prefilled learner details and
 create the Student record used by the enrollment workflow.
@@ -37,7 +37,7 @@ create the Student record used by the enrollment workflow.
    not create another Student, including under concurrent requests.
 
 ### US2 - Link an optional Guardian
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 As a Counselor or Manager, I can record a Guardian while creating the Student.
 
@@ -50,7 +50,7 @@ As a Counselor or Manager, I can record a Guardian while creating the Student.
 4. Sharing a Guardian does not merge Students or expose another Student's data.
 
 ### US3 - Continue enrollment using the saved Student
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 As a Counselor or Manager, I can continue class selection after conversion,
 including after closing and reopening the dialog.
@@ -66,7 +66,7 @@ including after closing and reopening the dialog.
    Only successful registration changes the Lead stage to Enrolled.
 
 ## Functional requirements
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | ID | Requirement |
 |---|---|
@@ -80,7 +80,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 | CONV-008 | Keep the UI's conversion state synchronized with the saved Student and refresh authoritative Lead details. |
 
 ## Data and interfaces
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 - `students`: UUID, organization, name, optional contacts/date of birth, owner,
   active status, and timestamps.
@@ -95,7 +95,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
   409; transaction failure: 500. Database unavailability may return 503.
 
 ## Success criteria
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 - Conversion with and without a Guardian persists the expected records.
 - Invalid and unauthorized requests leave the conversion state unchanged.

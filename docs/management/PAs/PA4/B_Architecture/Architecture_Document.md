@@ -11,7 +11,7 @@ The current implementation includes three application roles: **Administrator** (
 
 ### 1.1 Technology Stack Summary
 
-Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly (pending)
+Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly
 Owner review completed by Le Duy Tai on 2026-11-28. Peer review by Tran Ngoc Truc Ly is pending.
 
 | Layer / Component | Technology | Declared Version / Runtime | Responsibility |
@@ -31,7 +31,7 @@ Package version values are declared in the package manifests; `^` allows compati
 
 ## 2. C4 Level 1: System Context Diagram
 
-Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly (pending)
+Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly
 Owner review completed by Le Duy Tai on 2026-11-28. Peer review by Tran Ngoc Truc Ly is pending.
 
 The System Context diagram shows the people who use Nexus CRM and the optional external AI service. PostgreSQL is an internal data-store container and is shown in the Container Diagram rather than as an external system.
@@ -64,7 +64,7 @@ C4Context
 ---
 
 ## 3. C4 Level 2: Container Diagram
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 
 Nexus CRM has four containers: a web server that delivers the frontend bundle, the React Single-Page Application running in the user's browser, the Node.js/Express API application, and the PostgreSQL database. The notification outbox worker is **not** a separate container: it is a timer started by `server.js` inside the API process (see 3.2). The only external system called at runtime is the Anthropic Claude API, and only when `ANTHROPIC_API_KEY` is configured.
 
@@ -115,7 +115,7 @@ C4Container
 ---
 
 ## 4. F06/UC-002 Component View (API Application)
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 
 This view shows the API components involved in follow-up task management. The full backend and frontend Component Diagrams are owned by Tran Ngoc Truc Ly and Lam Tuan Khanh.
 
@@ -158,7 +158,7 @@ flowchart LR
 - The React Lead detail dialog creates appointments; the calendar lists appointments within Counselor/Manager scope. Input and display use `Asia/Ho_Chi_Minh`; visible date formatting follows the selected UI language.
 
 ### 4.3 C4 Level 3: Frontend Component Diagram
-Section owner: Lam Tuan Khanh | Reviewer: Pending
+Section owner: Lam Tuan Khanh | Reviewer: Tran Ngoc Truc Ly
 
 This diagram follows the current `src/frontend/src/` implementation. `main.jsx` mounts the route tree inside language and authentication providers. The authenticated layout hosts the feature routes, while pages use one shared Axios client for backend requests.
 
@@ -220,8 +220,92 @@ Route-level guards and role-filtered navigation control client-side routing and 
 
 ---
 
+### 4.4 C4 Level 3: Backend Component Diagram
+Section owner: Tran Ngoc Truc Ly | Reviewer: Le Duy Tai
+
+This view describes the components inside the existing Express API application. Components are grouped by responsibility; they run in one Node.js process. The Frontend SPA, PostgreSQL database, and optional Anthropic Claude API are outside this container boundary. The diagram shows the principal dependencies; the table below records the shared security, audit, and database dependencies without drawing a separate connector for every module.
+
+#### 4.4.1 Component overview
+
+The diagram uses short labels, four components per row, and generous spacing. Detailed responsibilities and source locations are listed below so that the component boxes remain readable when the diagram is opened at full size.
+
+```mermaid
+%%{init: {"c4": {"diagramMarginX": 15, "diagramMarginY": 20, "width": 200, "height": 100, "padding": 20, "boxMargin": 50, "c4ShapeMargin": 35, "c4ShapePadding": 30, "c4BoundaryInRow": 1, "c4ShapeInRow": 4}}}%%
+C4Component
+    title Backend Component Diagram - Nexus CRM (PA4)
+
+    Container_Ext(backendSpa, "Frontend SPA", "React / Axios", "Calls REST endpoints under /api.")
+
+    Container_Boundary(backendApi, "Nexus CRM Backend API - one Node.js process") {
+        Component(backendAuth, "Authentication Module", "auth.routes.js / auth.service.js", "Login, refresh rotation, logout, password change.")
+        Component(backendHttp, "HTTP Application", "Express / app.js", "Request middleware, health checks, route mounting, error handling.")
+        Component(backendCrm, "CRM Routes and Services", "crm.routes.js / CRM services", "Lead, Student, Guardian, registration, tasks and appointments.")
+        Component(backendSecurity, "Access Control", "auth.js / scope helpers", "Current session, role checks, organization and data scope.")
+        Component(backendStaff, "Staff and Teams", "users.routes.js", "Staff lists and Administrator-managed staff/team writes.")
+        Component(backendAudit, "Audit Writer", "middleware/audit.js", "Transactional appendAudit and legacy response-finish audit.")
+        Component(backendDb, "Database Access", "pg / db/pool.js", "Connection pool, queries, transactions and readiness probe.")
+        Component(backendWorker, "Notification Outbox Worker", "notification-outbox.service.js", "Processes assignment notifications every 15 seconds.")
+        Component(backendAi, "AI Email Drafts", "ai.routes.js", "Generate, edit, approve and discard drafts.")
+        Component(backendReports, "Dashboard and Audit Queries", "dashboard.routes.js / audit.routes.js", "Summary metrics and Administrator-only audit-log reads.")
+    }
+
+    ContainerDb_Ext(backendPostgres, "CRM Database", "PostgreSQL 16", "Business records, sessions, audit logs and notification outbox.")
+    System_Ext(backendClaude, "Anthropic Claude API", "Optional email-draft generation over HTTPS.")
+
+    Rel(backendSpa, backendHttp, "Calls", "HTTP / JSON locally")
+    Rel(backendHttp, backendAuth, "Auth routes")
+    Rel(backendHttp, backendCrm, "CRM routes")
+    Rel(backendHttp, backendStaff, "Staff routes")
+    Rel(backendHttp, backendAi, "Draft routes")
+    Rel(backendCrm, backendSecurity, "Checks scope")
+    Rel(backendCrm, backendAudit, "Audit")
+    Rel(backendCrm, backendWorker, "Enqueues")
+    Rel(backendCrm, backendDb, "Transactions")
+    Rel(backendAuth, backendDb, "Sessions")
+    Rel(backendSecurity, backendDb, "Identity")
+    Rel(backendAi, backendClaude, "Optional generation", "HTTPS")
+    Rel(backendWorker, backendDb, "Outbox delivery")
+    Rel(backendAudit, backendDb, "Audit writes")
+    Rel(backendDb, backendPostgres, "Queries", "PostgreSQL wire protocol")
+
+    Rel(backendReports, backendDb, "Scoped queries")
+
+    UpdateRelStyle(backendCrm, backendSecurity, $offsetY="-25")
+    UpdateRelStyle(backendAudit, backendDb, $offsetY="25")
+    UpdateLayoutConfig($c4ShapeInRow="4", $c4BoundaryInRow="1")
+```
+
+#### 4.4.2 Responsibilities and code traceability
+
+Source paths below are relative to `src/backend/src/`.
+
+| Component | Responsibility and implementation boundary | Source files |
+|---|---|---|
+| HTTP Application | `createApp()` mounts health/auth routes and the authenticated API router; applies request context, Helmet, CORS, JSON/cookie parsing, not-found handling and the common error handler. The health readiness probe uses Database Access. | `app.js`, `middleware/request.js`, `middleware/error.js` |
+| Authentication Module | Validates credentials, issues access tokens, rotates refresh sessions, logs out and changes passwords. Login limiting and cookie-origin checks are applied by the auth routes. `/me` and `/change-password` also use `authenticate`. | `modules/auth/auth.routes.js`, `auth.service.js`, `auth.security.js` |
+| Access Control | `authenticate` verifies JWT claims and the current active database session. `authorize` restricts roles; scope/policy helpers supply organization, team, owner and Lead access rules to the calling modules. | `middleware/auth.js`, `utils/scope.js`, `modules/crm/lead-policy.js` |
+| CRM Routes and Services | Mounts Lead, Student, Guardian, course, pipeline, class-intake, registration, activity, task and appointment endpoints. Lead lifecycle services, interaction logging, task management, scheduling and class registration enforce their business rules and transactional writes. Shared CRUD routes use the existing CRUD factory. | `modules/crm/crm.routes.js`, `lead*.js`, `task.service.js`, `appointment.service.js`, `class-intake.service.js`, `utils/crud.js` |
+| F07/UC-001 conversion within CRM | `POST /api/leads/:id/convert` is implemented directly in `crm.routes.js`. It validates and normalizes input, locks an eligible scoped Lead, creates a Student, optionally creates/reuses a Guardian and primary link, updates the Lead reference/version, and calls `appendAudit` in the same transaction. | `modules/crm/crm.routes.js`, `lead-normalization.js`, `middleware/audit.js`, `db/pool.js` |
+| Staff and Teams | Authenticated staff can list users. Administrator authorization protects staff/team writes. Uses the shared database access and audit helpers; team CRUD is built by the existing CRUD factory. | `modules/users/users.routes.js`, `utils/crud.js` |
+| AI Email Drafts | Loads scoped Lead/Student context, generates and persists drafts, and supports edit/approve/discard. Calls Claude only when an API key is configured; otherwise creates sample content locally. Uses Database Access, scope helpers and the legacy audit helper. Approval currently records draft approval; actual email delivery is not implemented. | `modules/ai/ai.routes.js` |
+| Dashboard and Audit Queries | Dashboard queries compute organization/role-scoped summary metrics. Audit-log queries are organization-scoped and are mounted behind `authorize('admin')`. Both query PostgreSQL through Database Access. | `modules/dashboard/dashboard.routes.js`, `modules/audit/audit.routes.js`, `app.js` |
+| Notification Outbox Worker | Assignment workflows enqueue outbox intents using their transaction client. The worker claims pending entries, writes in-app notifications, and retries failures. It starts in the API process after the listener is ready and stops during shutdown. | `modules/crm/lead-assignment.service.js`, `notification-outbox.service.js`, `server.js` |
+| Audit Writer | `appendAudit(client, ...)` writes using the caller's transaction client, so a failed audit rolls back that business transaction. Older routes use `auditable(...)` after response completion; this legacy audit is not atomic with their mutation. | `middleware/audit.js` |
+| Database Access | Exposes the `pg.Pool`, `query`, `checkReady` and `tx` helpers. `tx` checks out a client, begins a transaction, commits/rolls back and releases the client. Services may use that client directly for all writes within one transaction. | `db/pool.js` |
+
+#### 4.4.3 F07 conversion and related component boundaries
+
+1. The Frontend SPA submits `POST /api/leads/:id/convert` through the HTTP Application. Authentication and the Lead router's Counselor/Manager role check run before conversion.
+2. The conversion handler validates Student/optional Guardian input, applies Lead scope, and locks the Lead in a database transaction. Only an unarchived Consulting/Trial Lead without a saved Student can be converted.
+3. Student creation, optional Guardian reuse/linking, the Lead Student reference and version update, and the conversion audit commit together. Conversion preserves the Lead's current pipeline stage.
+4. The frontend receives the saved Student and can continue to F07/UC-002 class registration. `class-intake.service.js` owns the subsequent capacity allocation, registration and Enrolled stage transition; these are a separate transaction from conversion.
+
+The F06 task and appointment views in Sections 4 and 4.2 provide the detailed workflow views behind the CRM component. Section 4.3 describes the calling Frontend SPA. Shared components and the outbox worker shown here belong to the same API process; the database is accessed through the existing `pg` pool. Runtime secrets come from configuration and are not included in the diagram.
+
+---
+
 ## 5. Deployment Diagram
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 
 The project is run locally for development, grading and the demo, using `quick-launch.bat` (Windows + WSL2) or the commands in the README. There is no hosted production environment in PA4.
 
@@ -267,7 +351,7 @@ C4Deployment
 ---
 
 ## 6. Architecture to Codebase Traceability Matrix
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly (pending)
+Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 
 | Architectural element | Location in repository | Responsibility | Verified behaviour |
 |---|---|---|---|
@@ -293,6 +377,6 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly 
 - **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). Le Duy Tai confirmed that Administrator remains in PA4 on 2026-11-28; the independent review by Tran Ngoc Truc Ly is pending.
 - **Code check (2026-11-27, Phan Le Thanh Nhan):** Sections 3–6 were checked against `origin/main` after PRs #40–#45: ports (`vite.config.js` 5173 → 4000, `settings.js` default 4000, `docker-compose.yml` 5432), route prefixes in `app.js`, worker start-up in `server.js`, and migration `0010`. Backend tests on an isolated test database: unit 13/13; integration 44/45 (the failing test is `student-enrollment.test.js`, see the Weekly Report).
 - **System Context / Tech Stack owner check (2026-11-28):** Checked against the package manifests, Node engine, Docker Compose configuration, and AI route. Claude is optional; without an API key, the app generates a sample draft. The app does not send email. Peer review is pending.
-- **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly (pending).
+- **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly.
 
 - **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. Browser dialog cancellation and timezone checks remain pending. Current integration has not been rerun.

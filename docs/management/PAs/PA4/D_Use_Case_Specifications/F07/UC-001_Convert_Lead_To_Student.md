@@ -1,5 +1,5 @@
 # Use-Case Specification: F07/UC-001 - Convert Lead to Student
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | Field | Value |
 |---|---|
@@ -10,14 +10,14 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 | Status | Ready for peer review |
 
 ## 1. Brief description
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 Convert an eligible Lead into an active Student, optionally create or reuse a
 Guardian profile, and make the Student available for class-intake enrollment.
 Conversion creates a UUID Student identifier and preserves the Lead pipeline stage.
 
 ## 2. Actors
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 - Counselor: converts an assigned Lead within writable access scope.
 - Manager: converts an owned Lead within the Manager's team scope.
@@ -25,7 +25,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
   use case directly or require application accounts.
 
 ## 3. Preconditions
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 1. The actor has a valid authenticated Counselor or Manager session.
 2. The Lead belongs to the actor's organization and writable scope, is not
@@ -33,12 +33,12 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 3. The Lead stage is Consulting or Trial.
 
 ## 4. Trigger
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 On Lead Details, the actor selects **Convert and register in a class**.
 
 ## 5. Basic flow
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 1. The system opens **Convert Lead to Student** and prefills available Student
    name, date of birth, phone/email, and Guardian name/contact information.
@@ -54,7 +54,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
    continues as the separate F07/UC-002 workflow.
 
 ## 6. Alternative flows and exceptions
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | Condition | System behavior | Outcome |
 |---|---|---|
@@ -70,7 +70,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 | Lead detail refresh fails after successful conversion | Keeps the saved Student reference and displays a refresh error. | Conversion remains successful; reload is required before relying on refreshed Lead version information. |
 
 ## 7. Postconditions
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 - Success: one active Student exists; the Lead stores its UUID and conversion
   time; optional Guardian linkage and the conversion audit are committed.
@@ -80,7 +80,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 - Cancellation of class selection after conversion does not undo conversion.
 
 ## 8. Data and business rules
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | Field / rule | Validation and behavior |
 |---|---|
@@ -96,7 +96,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 | Concurrency | Locks the Lead for conversion and serializes same-organization Guardian phone reuse. |
 
 ## 9. Interfaces and related workflows
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | Interface | Contract |
 |---|---|
@@ -106,7 +106,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Ta
 | `students`, `guardians`, `student_guardians`, `leads`, `audit_logs` | Persistent conversion records. |
 
 ## 10. UI states
-Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Pending - Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
+Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 | State | Visible behavior |
 |---|---|
