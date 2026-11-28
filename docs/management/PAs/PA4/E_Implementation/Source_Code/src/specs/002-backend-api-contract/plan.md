@@ -25,7 +25,7 @@ src/specs/002-backend-api-contract/
   contracts/api.md
   checklists/requirements.md
 ```
-Entry link: docs/backend/API_CONTRACT.md. Traceability: src/specs/ROADMAP.md.
+Entry link: [backend API contract](../../../docs/backend/API_CONTRACT.md). Traceability: [Spec Kit roadmap](../ROADMAP.md).
 No backend/frontend source files are modified. No complexity deviations.
 
 ## Execution

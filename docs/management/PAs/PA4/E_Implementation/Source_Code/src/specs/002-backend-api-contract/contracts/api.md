@@ -1,8 +1,8 @@
 # API contract — BE-03
 
 **Target contract v0.1.0, 2026-10-04.** This defines intended behavior for later BE tasks.
-Current source inventory: [baseline](../../../../docs/backend/BASELINE.md).
-Business rules/permissions: [requirements](../../../../docs/backend/REQUIREMENTS.md).
+[Current source inventory: baseline](../../../../docs/backend/BASELINE.md).
+[Business rules/permissions: requirements](../../../../docs/backend/REQUIREMENTS.md).
 Source-present means a handler exists; it does not mean runtime acceptance passed.
 
 ## Common conventions

@@ -33,13 +33,13 @@ One education organization; preserve internal org_id boundaries. No public signu
 guardian login, new tenant management, payment, LMS, auto-email, AI win probability or external
 calendar/mail integration. Timezone: Asia/Ho_Chi_Minh. AI drafts are edited/copied and sent
 manually; disabled/mock/live states remain explicit. Approved details: DEC-01–12 in
-../../../docs/backend/REQUIREMENTS.md (relative to this constitution).
+[the bundled backend requirements](../../../docs/backend/REQUIREMENTS.md).
 
 ## Development Workflow
 
 Feature spec -> clarification if needed -> plan -> tasks -> consistency review -> implementation.
 Keep Spec Kit under src/ with this single active constitution. Preserve BE-00–58 IDs and exact
-dependencies. Complete one BE task per turn, verify, update BACKEND_WORKLOG.md, then stop.
+dependencies. Complete one BE task per turn, verify, update the [backend worklog](../../../BACKEND_WORKLOG.md), then stop.
 Work on <type>/<kebab-case-name>; preserve teammate changes. Push only when requested,
 verify the destination, never push/merge main automatically. Existing user authorization applies.
 

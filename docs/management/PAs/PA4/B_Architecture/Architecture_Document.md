@@ -4,14 +4,15 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 ---
 
 ## 1. Executive Summary & Technology Stack
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 Nexus CRM is a web-based customer relationship management system for educational admissions teams. It supports lead management, interaction logging, follow-up tasks, student and enrollment workflows, staff administration, audit logging, and AI-assisted email drafts.
 
 The current implementation includes three application roles: **Administrator** (`admin`), **Manager** (`manager`), and **Counselor** (`counselor`). The API enforces role and resource-scope checks for protected operations.
 
 ### 1.1 Technology Stack Summary
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly
 Owner review completed by Le Duy Tai on 2026-11-28. Tran Ngoc Truc Ly completed peer review.
 
 | Layer / Component | Technology | Declared Version / Runtime | Responsibility |
@@ -30,8 +31,8 @@ Package version values are declared in the package manifests; `^` allows compati
 ---
 
 ## 2. C4 Level 1: System Context Diagram
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly
 Owner review completed by Le Duy Tai on 2026-11-28. Tran Ngoc Truc Ly completed peer review.
 
 The System Context diagram shows the people who use Nexus CRM and the optional external AI service. PostgreSQL is an internal data-store container and is shown in the Container Diagram rather than as an external system.
@@ -64,7 +65,7 @@ C4Context
 ---
 
 ## 3. C4 Level 2: Container Diagram
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 Nexus CRM has four containers: a web server that delivers the frontend bundle, the React Single-Page Application running in the user's browser, the Node.js/Express API application, and the PostgreSQL database. The notification outbox worker is **not** a separate container: it is a timer started by `server.js` inside the API process (see 3.2). The only external system called at runtime is the Anthropic Claude API, and only when `ANTHROPIC_API_KEY` is configured.
 
@@ -98,6 +99,7 @@ C4Container
 ```
 
 ### 3.1 Container specifications
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | Container | Technology | Port | Interfaces | Responsibilities | Code |
 |---|---|---|---|---|---|
@@ -107,6 +109,7 @@ C4Container
 | **Database** | PostgreSQL 16 (`postgres:16` image via Docker Compose) | 5432 | PostgreSQL wire protocol | System of record. Constraints, indexes and versioned migrations `0001`–`0011`. Follow-up tasks are stored in table `tasks`; migration `0010_follow_up_tasks.sql` adds `outcome`, `completed_at`, the `cancelled`/`closed` statuses and three indexes. | `src/backend/src/db/migrations/`, `docker-compose.yml` (volume `pgdata`) |
 
 ### 3.2 Notes and boundaries
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 - **Notification outbox worker:** `startNotificationOutboxWorker()` in `modules/crm/notification-outbox.service.js` runs every 15 s inside the API process. It claims pending `notification_outbox` rows, writes them to the in-app `notifications` table and retries with exponential backoff (5 s up to 1 h). It does not send email or call webhooks.
 - **No email gateway:** Outbound email is not implemented. AI drafts are stored in `email_drafts`; approving a draft changes its status only.
@@ -116,9 +119,10 @@ C4Container
 ---
 
 ## 4. C4 Level 3: Component Views
+Performed by: Phan Le Thanh Nhan, Lam Tuan Khanh, and Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 ### 4.1 F06/UC-002 Follow-up Task Component View (API Application)
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 This view shows the API components involved in follow-up task management. The full backend and frontend Component Diagrams are owned by Tran Ngoc Truc Ly and Lam Tuan Khanh.
 
@@ -153,6 +157,7 @@ flowchart LR
 | Overdue rule (DEC-09) | `is_overdue = (status = 'todo' AND due_at < now())`, computed in every query; never stored. |
 
 ### 4.2 F06/UC-003 Placement / Trial Appointment Component Architecture
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Lam Tuan Khanh
 
 - `appointment.service.js` implements `POST /api/leads/:id/appointments` and `GET /api/appointments`, mounted through `crm.routes.js` and `app.js`.
 - Scheduling is limited to active, in-scope Leads in `consulting` or `trial`. Counselors may select themselves or an active same-team Counselor and default to self. Managers must explicitly select an active same-team Counselor. Administrator is not an appointment actor.
@@ -161,7 +166,7 @@ flowchart LR
 - The React Lead detail dialog creates appointments; the calendar lists appointments within Counselor/Manager scope. Input and display use `Asia/Ho_Chi_Minh`; visible date formatting follows the selected UI language.
 
 ### 4.3 C4 Level 3: Frontend Component Diagram
-Section owner: Lam Tuan Khanh | Reviewer: Tran Ngoc Truc Ly
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Lam Tuan Khanh
 
 This diagram follows the current `src/frontend/src/` implementation. `main.jsx` mounts the route tree inside language and authentication providers. The authenticated layout hosts the feature routes, while pages use one shared Axios client for backend requests.
 
@@ -224,11 +229,12 @@ Route-level guards and role-filtered navigation control client-side routing and 
 ---
 
 ### 4.4 C4 Level 3: Backend Component Diagram
-Section owner: Tran Ngoc Truc Ly | Reviewer: Le Duy Tai
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai | Edited by: Tran Ngoc Truc Ly
 
 This view describes the components inside the existing Express API application. Components are grouped by responsibility; they run in one Node.js process. The Frontend SPA, PostgreSQL database, and optional Anthropic Claude API are outside this container boundary. The diagram shows the principal dependencies; the table below records the shared security, audit, and database dependencies without drawing a separate connector for every module.
 
 #### 4.4.1 Component overview
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai | Edited by: Tran Ngoc Truc Ly
 
 The diagram uses short labels, four components per row, and generous spacing. Detailed responsibilities and source locations are listed below so that the component boxes remain readable when the diagram is opened at full size.
 
@@ -279,6 +285,7 @@ C4Component
 ```
 
 #### 4.4.2 Responsibilities and code traceability
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai | Edited by: Tran Ngoc Truc Ly
 
 Source paths below are relative to `src/backend/src/`.
 
@@ -297,6 +304,7 @@ Source paths below are relative to `src/backend/src/`.
 | Database Access | Exposes the `pg.Pool`, `query`, `checkReady` and `tx` helpers. `tx` checks out a client, begins a transaction, commits/rolls back and releases the client. Services may use that client directly for all writes within one transaction. | `db/pool.js` |
 
 #### 4.4.3 F07 conversion and related component boundaries
+Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai | Edited by: Tran Ngoc Truc Ly
 
 1. The Frontend SPA submits `POST /api/leads/:id/convert` through the HTTP Application. Authentication and the Lead router's Counselor/Manager role check run before conversion.
 2. The conversion handler validates Student/optional Guardian input, applies Lead scope, and locks the Lead in a database transaction. Only an unarchived Consulting/Trial Lead without a saved Student can be converted.
@@ -308,7 +316,7 @@ The F06 task and appointment views in Sections 4 and 4.2 provide the detailed wo
 ---
 
 ## 5. Deployment Diagram
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 The project is run locally for development, grading and the demo, using `quick-launch.bat` (Windows + WSL2) or the commands in the README. There is no hosted production environment in PA4.
 
@@ -342,6 +350,7 @@ C4Deployment
 ```
 
 ### 5.1 Deployment node specifications
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | Node | Runs | Ports | Configuration | Notes |
 |---|---|---|---|---|
@@ -354,7 +363,7 @@ C4Deployment
 ---
 
 ## 6. Architecture to Codebase Traceability Matrix
-Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
+Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 | Architectural element | Location in repository | Responsibility | Verified behaviour |
 |---|---|---|---|
@@ -376,6 +385,7 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 ---
 
 ## 7. Review & Verification Confirmation
+Performed by: Le Duy Tai, Phan Le Thanh Nhan, Nguyen Quang Huy, and Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 - **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). Le Duy Tai confirmed that Administrator remains in PA4 on 2026-11-28; Tran Ngoc Truc Ly completed the independent review.
 - **Code check (2026-11-27, Phan Le Thanh Nhan):** Sections 3–6 were checked against `origin/main` after PRs #40–#45: ports (`vite.config.js` 5173 → 4000, `settings.js` default 4000, `docker-compose.yml` 5432), route prefixes in `app.js`, worker start-up in `server.js`, and migration `0010`. Re-checked on 2026-11-28 at `1868ad1`: backend unit 13/13, integration 53/53, frontend build passed (see the Weekly Report).

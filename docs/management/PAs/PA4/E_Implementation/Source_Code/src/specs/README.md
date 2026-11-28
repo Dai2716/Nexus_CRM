@@ -1,7 +1,8 @@
 # Backend Spec Kit — quick guide
 
 **Read first:** [constitution](../.specify/memory/constitution.md),
-[approved requirements](../../docs/backend/REQUIREMENTS.md), [roadmap](ROADMAP.md).
+[approved requirements](../../docs/backend/REQUIREMENTS.md), [backend API contract](../../docs/backend/API_CONTRACT.md),
+[roadmap](ROADMAP.md), and [backend worklog](../../BACKEND_WORKLOG.md).
 
 ## Installed setup
 
