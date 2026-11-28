@@ -1,85 +1,87 @@
-# Hướng dẫn kiểm thử UI — F06/UC-003 Lên lịch Placement / Trial
+# UI Test Guide — F06/UC-003 Placement / Trial Scheduling
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Scrum Meeting 3, 2026-11-28) | Edited by: Codex under user direction
 
-| Trường | Nội dung |
+| Field | Details |
 |---|---|
-| Phạm vi | Kiểm tra thủ công các luồng F06/UC-003 hiển thị trên trình duyệt |
-| Môi trường | Test/dev với dữ liệu tổng hợp; không kiểm thử trên production |
-| Nguồn hành vi | [Part A F06/UC-003](../D_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md), FR-034 và DEC-09 |
-| Trạng thái | Đã chạy trên bản merge; lên lịch, hủy dialog và hiển thị múi giờ được nhóm xác nhận tại Scrum Meeting 3 (28/11/2026). Kết quả từng bước A–F không được ghi riêng. |
+| Scope | Manual checks of the F06/UC-003 workflows displayed in the browser |
+| Environment | Test/development with synthetic data; do not test in production |
+| Behavior source | [Part A F06/UC-003](../D_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md), FR-034 and DEC-09 |
+| Status | Executed on the merged build. Scheduling, dialog cancellation, and timezone display were confirmed by the team at Scrum Meeting 3 (2026-11-28). Individual results for steps A–F were not recorded separately. |
+
+UI labels below are given in English. When the UI is set to Vietnamese, use the corresponding translated controls.
 
 ---
 
-## 1. Chuẩn bị
+## 1. Preparation
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. Mở ứng dụng Nexus CRM và đăng nhập bằng tài khoản **Counselor** hoặc **Manager**.
-2. Vào **Leads** → mở một lead mà tài khoản được phép xem, đang ở giai đoạn **Consulting** hoặc **Trial**.
-3. Nếu chưa có lead phù hợp, dùng dữ liệu tổng hợp sẵn trong môi trường test hoặc tạo lead test và chuyển trạng thái theo luồng UI đến Consulting. Không dùng hồ sơ người học thật.
-4. Dùng một khung giờ tương lai còn trống và ghi nhớ timezone nhập liệu là **Asia/Ho_Chi_Minh**.
+1. Open Nexus CRM and sign in with a **Counselor** or **Manager** account.
+2. Open **Leads** → select a Lead the account is permitted to view, at the **Consulting** or **Trial** stage.
+3. If no suitable Lead exists, use synthetic data available in the test environment, or create a test Lead and move it to Consulting through the UI workflow. Do not use real learner records.
+4. Choose an available future time slot. The input timezone is **Asia/Ho_Chi_Minh**.
 
-## 2. A — Kiểm tra đổi ngôn ngữ trên trang Lead
+## 2. A — Check language switching on the Lead page
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. Ở sidebar, bấm **English**.
-2. Xác nhận cùng trang lead vẫn đang mở, không bị tải lại hoặc quay về Dashboard; tiêu đề/nút trong trang chuyển sang tiếng Anh.
-3. Bấm **Tiếng Việt**.
-4. Xác nhận nội dung chuyển về tiếng Việt ngay, vẫn trên cùng lead và không cần refresh.
-5. Giữ giao diện tiếng Việt để tiếp tục các bước sau.
+1. Select **English** in the sidebar.
+2. Confirm that the same Lead page remains open without reloading or returning to the Dashboard, and that its headings and buttons change to English.
+3. Select the **Vietnamese** language button.
+4. Confirm that the content immediately switches back to Vietnamese on the same Lead, without requiring a refresh.
+5. Keep the UI in Vietnamese for the following checks.
 
-## 3. B — Mở dialog và kiểm tra hủy
+## 3. B — Open the dialog and check cancellation
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. Trong trang chi tiết lead, bấm **Lên lịch kiểm tra đầu vào / học thử** (English: **Schedule Placement Test / Trial Class**).
-2. Xác nhận dialog có loại lịch, người phụ trách, thời gian bắt đầu/kết thúc, phòng, thông báo reminder và nút xác nhận.
-3. Bấm **Cancel** hoặc **Close**.
-4. Xác nhận dialog đóng. Chưa có appointment mới trong **Appointment timeline** hoặc **Appointments calendar**.
+1. On Lead Details, select **Schedule Placement Test / Trial Class**.
+2. Confirm that the dialog includes the appointment type, assigned Counselor, start and end times, room, reminder notice, and confirmation button.
+3. Select **Cancel** or **Close**.
+4. Confirm that the dialog closes and that no new appointment appears in the **Appointment timeline** or **Appointments calendar**.
 
-## 4. C — Counselor đặt Placement Test thành công
+## 4. C — Counselor successfully schedules a Placement Test
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. Với Counselor, mở lại dialog. Xác nhận tên Counselor đang đăng nhập được chọn mặc định.
-2. Chọn **Kiểm tra đầu vào** (English: **Placement Test**).
-3. Nếu danh sách có Counselor active khác cùng team, chọn người đó một lần để kiểm tra lựa chọn cùng team; nếu muốn kiểm tra mặc định, chọn lại chính mình.
-4. Chọn ngày/giờ bắt đầu và giờ kết thúc muộn hơn, nhập phòng test.
-5. Bấm **Xác nhận lịch hẹn**.
-6. Xác nhận dialog đóng và lịch mới xuất hiện trong **Appointment timeline** của lead.
-7. Vào **Tasks** từ sidebar. Xác nhận có reminder gọi cho lead với hạn hoàn thành bằng giờ bắt đầu appointment; task được giao cho Counselor đã chọn.
-8. Vào **Lịch hẹn** (English: **Appointments calendar**) từ sidebar. Xác nhận ngày giờ, loại appointment, lead, phòng và Counselor hiển thị.
-9. Đổi sang English rồi về Vietnamese ngay trên trang calendar; kiểm tra tiêu đề, trạng thái rỗng nếu có, và ngày giờ theo ngôn ngữ hiện chọn. Xác nhận trang không điều hướng lại.
+1. As a Counselor, reopen the dialog. Confirm that the signed-in Counselor is selected by default.
+2. Select **Placement Test**.
+3. If another active Counselor on the same team is listed, select that person once to check same-team selection. To check the default selection, select yourself again.
+4. Choose a start date and time and a later end time, and enter a test room.
+5. Select **Confirm Appointment**.
+6. Confirm that the dialog closes and the new appointment appears in the Lead's **Appointment timeline**.
+7. Open **Tasks** from the sidebar. Confirm that a call reminder for the Lead exists, with a deadline equal to the appointment start time, and is assigned to the selected Counselor.
+8. Open **Appointments calendar** from the sidebar. Confirm that the date and time, appointment type, Lead, room, and Counselor are displayed.
+9. Switch to English and back to Vietnamese directly on the calendar page. Check the heading, empty state if applicable, and date/time formatting for the selected language. Confirm that the page does not navigate away.
 
-## 5. D — Manager phải chọn Counselor
+## 5. D — Manager must select a Counselor
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. Đăng xuất, đăng nhập bằng tài khoản **Manager** cùng team với lead test và mở lại lead.
-2. Bấm **Lên lịch kiểm tra đầu vào / học thử**.
-3. Xác nhận ô Counselor chưa tự chọn người thay Manager.
-4. Bấm **Xác nhận lịch hẹn** khi chưa chọn Counselor. Nút phải bị vô hiệu hóa hoặc UI không cho gửi.
-5. Chọn một Counselor active cùng team, điền khung giờ test khác đang trống và phòng, rồi xác nhận.
-6. Kiểm tra timeline và calendar hiển thị đúng Counselor được chọn.
+1. Sign out, sign in as a **Manager** on the test Lead's team, and reopen the Lead.
+2. Select **Schedule Placement Test / Trial Class**.
+3. Confirm that the Counselor field has not automatically selected someone for the Manager.
+4. Try to select **Confirm Appointment** without choosing a Counselor. The button must be disabled or the UI must prevent submission.
+5. Select an active Counselor on the same team, enter a different available test time slot and room, and confirm.
+6. Check that the timeline and calendar display the selected Counselor correctly.
 
-## 6. E — Kiểm tra khoảng thời gian không hợp lệ
+## 6. E — Check invalid time intervals
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. Mở dialog trên lead test.
-2. Chọn giờ bắt đầu và giờ kết thúc bằng nhau, nhập các trường còn lại.
-3. Bấm **Xác nhận lịch hẹn**.
-4. Xác nhận hệ thống từ chối và giữ dialog để sửa dữ liệu; không có lịch mới trong timeline/calendar.
-5. Lặp lại với giờ kết thúc sớm hơn giờ bắt đầu nếu UI cho phép nhập.
+1. Open the dialog on the test Lead.
+2. Set the start and end times to the same value, and complete the remaining fields.
+3. Select **Confirm Appointment**.
+4. Confirm that the system rejects the request and keeps the dialog open for correction, with no new appointment in the timeline or calendar.
+5. Repeat with an end time earlier than the start time if the UI allows it.
 
-## 7. F — Kiểm tra lịch trùng
+## 7. F — Check overlapping appointments
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-1. Dùng một lead test có appointment vừa tạo ở bước C hoặc D.
-2. Mở dialog và chọn cùng khung giờ chồng lấn với appointment đó. Có thể dùng cùng Counselor trên lead khác hoặc cùng lead với appointment trước.
-3. Bấm **Xác nhận lịch hẹn**.
-4. Xác nhận UI hiện thông báo conflict bằng ngôn ngữ hiện chọn, giữ các giá trị đã nhập và không tạo lịch thứ hai.
-5. Đổi Việt → English → Việt ngay khi dialog còn mở; xác nhận dialog không đóng và nội dung được cập nhật theo ngôn ngữ mới.
-6. Bấm **Cancel** để kết thúc luồng conflict.
+1. Use a test Lead with an appointment created in check C or D.
+2. Open the dialog and choose a time slot overlapping that appointment. You can use the same Counselor on another Lead or the same Lead as the earlier appointment.
+3. Select **Confirm Appointment**.
+4. Confirm that the UI displays a conflict message in the selected language, preserves the entered values, and does not create a second appointment.
+5. Switch from Vietnamese → English → Vietnamese while the dialog remains open. Confirm that the dialog stays open and its content updates to the new language.
+6. Select **Cancel** to end the conflict workflow.
 
-## 8. G — Ghi nhận kết quả
+## 8. G — Record results
 Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
-Ghi PASS/FAIL riêng cho các mục A–F, tài khoản role đã dùng, lead test, timezone/múi giờ trình duyệt, và ảnh chụp màn hình nếu quy trình nộp bài yêu cầu. Không đánh dấu browser verification hoàn tất trong [verification record](Source_Code/src/specs/006-pa3-lead-management/verification.md) cho đến khi các bước đã được chạy thật.
+Record PASS/FAIL separately for checks A–F, the account role used, test Lead, browser timezone, and screenshots if required by the submission process. Do not mark browser verification complete in the [verification record](Source_Code/src/specs/006-pa3-lead-management/verification.md) until the steps have actually been executed.
 
-Các kiểm tra rollback khi lỗi database, audit, reminder, quyền truy cập xuyên team/tổ chức và số lượng record được bao phủ trong focused API acceptance T052; chúng không thể được xác nhận đầy đủ chỉ qua UI.
+Database, audit, and reminder rollback checks, cross-team/organization access checks, and record-count checks are covered by focused API acceptance T052. They cannot be fully verified through the UI alone.

@@ -1,96 +1,96 @@
-# Kịch bản demo: F06/UC-002 — Quản lý công việc theo dõi (Follow-up Tasks)
+# Demo Script: F06/UC-002 — Follow-up Task Management
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-## 1. Thông tin chung
+## 1. General information
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-| Mục | Nội dung |
+| Item | Details |
 |---|---|
-| Chức năng | F06/UC-002 — Quản lý công việc theo dõi lead (FR-033) |
-| Người soạn kịch bản | Phan Lê Thành Nhân (M1) |
-| Người quay và thuyết minh | Lâm Tuấn Khánh (M3) |
-| Thời lượng | khoảng 3 phút |
-| Ngôn ngữ giao diện | Tiếng Việt (mặc định). Các nhãn trong kịch bản là nhãn tiếng Việt thật trên màn hình. |
-| Tài khoản demo (mật khẩu `synthetic-demo-password`) | Tư vấn viên: `tvv@demo.vn` · Quản lý: `manager@demo.vn` |
-| Lead dùng để demo | **Tran Gia Bao** (giai đoạn Đã liên hệ, thuộc `tvv@demo.vn`) |
+| Feature | F06/UC-002 — Lead follow-up task management (FR-033) |
+| Script author | Phan Lê Thành Nhân (M1) |
+| Recording and narration | Lâm Tuấn Khánh (M3) |
+| Duration | Approximately 3 minutes |
+| UI language | Vietnamese (default). UI labels below are English translations of the Vietnamese labels shown on screen. |
+| Demo accounts (password: `synthetic-demo-password`) | Counselor: `tvv@demo.vn` · Manager: `manager@demo.vn` |
+| Demo Lead | **Tran Gia Bao** (Contacted stage, owned by `tvv@demo.vn`) |
 
-## 2. Chuẩn bị trước khi quay
+## 2. Preparation before recording
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-1. Chạy `quick-launch.bat` (Windows + WSL2) và chọn seed dữ liệu demo. Nếu chạy tay:
+1. Run `quick-launch.bat` (Windows + WSL2) and choose to seed the demo data. For manual startup:
    ```bash
    docker compose up -d db
    cd src/backend && npm run db:migrate && ALLOW_DEMO_SEED=true npm run db:seed && npm run dev
    cd src/frontend && npm run dev
    ```
-2. Mở `http://localhost:5173`, đăng nhập bằng `tvv@demo.vn`.
-3. **Chuẩn bị một task quá hạn** (giao diện không cho tạo task có hạn trong quá khứ, đây là đúng yêu cầu):
-   - Trên lead **Tran Gia Bao**, tạo task tên `Gọi lại xác nhận lịch kiểm tra đầu vào`, hạn chót bất kỳ trong tương lai.
-   - Chạy lệnh sau để đẩy hạn chót về 2 giờ trước:
+2. Open `http://localhost:5173` and sign in as `tvv@demo.vn`.
+3. **Prepare an overdue task** (the UI correctly prevents creating tasks with a deadline in the past):
+   - On Lead **Tran Gia Bao**, create a task titled `Call back to confirm the placement test appointment`, with any future deadline.
+   - Run the following command to set its deadline to two hours ago:
      ```bash
-     docker compose exec db psql -U crm -d edu_crm -c "UPDATE tasks SET due_at = now() - interval '2 hours' WHERE title = 'Gọi lại xác nhận lịch kiểm tra đầu vào';"
+     docker compose exec db psql -U crm -d edu_crm -c "UPDATE tasks SET due_at = now() - interval '2 hours' WHERE title = 'Call back to confirm the placement test appointment';"
      ```
-   - Tải lại trang: task này hiện viền đỏ và nhãn **QUÁ HẠN**.
+   - Reload the page: the task has a red border and an **OVERDUE** label.
 
-## 3. Kịch bản
+## 3. Demo script
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-### Cảnh 1 — Giới thiệu (00:00–00:25)
+### Scene 1 — Introduction (00:00–00:25)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**Thao tác:** Menu **Khách hàng tiềm năng** → mở lead **Tran Gia Bao** → cuộn tới khung **Công việc cần theo dõi**.
+**Actions:** Open **Leads** → open Lead **Tran Gia Bao** → scroll to the **Follow-up Tasks** panel.
 
-**Lời thoại:**
-> "Tiếp theo là F06/UC-002, quản lý công việc theo dõi. Trên trang chi tiết lead, tư vấn viên thấy mọi công việc của lead này cùng mức ưu tiên, hạn chót và trạng thái, nên không bỏ sót cuộc gọi hay lịch hẹn nào."
+**Narration:**
+> "Next is F06/UC-002, follow-up task management. On the Lead Details page, the Counselor can see every task for this Lead, together with its priority, deadline, and status, helping them keep track of calls and appointments."
 
-### Cảnh 2 — Tạo công việc và kiểm tra dữ liệu (00:25–01:10)
+### Scene 2 — Create a task and validate input (00:25–01:10)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**Thao tác:**
-1. Bấm **+ Thêm công việc theo dõi** → mở hộp thoại **Tạo công việc cần theo dõi**.
-2. Khi **Tên công việc** còn trống, nút **Lưu công việc** bị khóa — chỉ vào nút này.
-3. Nhập tên `Gọi tư vấn lộ trình IELTS và học phí`, **Mức độ ưu tiên** = cao, **Ngày và giờ đến hạn** = một giờ đã qua của hôm nay → bấm **Lưu công việc** → hiện lỗi đỏ "Hạn chót của công việc phải ở thời điểm trong tương lai." (API cũng từ chối hạn chót trong quá khứ).
-4. Sửa **Ngày và giờ đến hạn** thành ngày mai 14:00 → **Lưu công việc**.
-5. Hộp thoại đóng; công việc mới xuất hiện với viền xanh dương, trạng thái `todo`, giao cho tư vấn viên đang sở hữu lead.
+**Actions:**
+1. Select **+ Add Follow-up Task** → the **Create Follow-up Task** dialog opens.
+2. Leave **Task Title** empty and point out that **Save Task** is disabled.
+3. Enter `Call to discuss the IELTS study plan and tuition fees`, set **Priority** to High, and set **Due Date and Time** to an earlier time today → select **Save Task** → the red error "The task deadline must be in the future." appears (the API also rejects deadlines in the past).
+4. Change **Due Date and Time** to tomorrow at 14:00 → select **Save Task**.
+5. The dialog closes. The new task appears with a blue border and status `todo`, assigned to the Counselor who currently owns the Lead.
 
-**Lời thoại:**
-> "Tôi bấm Thêm công việc theo dõi. Tên công việc là bắt buộc nên khi để trống, nút Lưu bị khóa. Nếu chọn hạn chót trong quá khứ, hệ thống báo lỗi và không lưu. Tôi đặt hạn vào 14 giờ ngày mai và lưu. Công việc được ghi vào cơ sở dữ liệu với trạng thái todo, giao cho tư vấn viên đang phụ trách lead, đồng thời hệ thống ghi một dòng vào dòng thời gian và nhật ký kiểm toán."
+**Narration:**
+> "I select Add Follow-up Task. A task title is required, so Save is disabled while the title is empty. If I choose a deadline in the past, the system displays an error and does not save. I set the deadline to 14:00 tomorrow and save. The task is stored in the database with status todo and assigned to the Counselor responsible for the Lead. The system also writes an entry to the timeline and audit log."
 
-### Cảnh 3 — Công việc quá hạn (01:10–01:40)
+### Scene 3 — Overdue tasks (01:10–01:40)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**Thao tác:** Chỉ vào công việc `Gọi lại xác nhận lịch kiểm tra đầu vào` có viền đỏ và nhãn **QUÁ HẠN**. Mở menu **Công việc** để thấy danh sách chung: cột trạng thái hiện **Quá hạn**; gõ `IELTS` vào ô tìm kiếm để lọc.
+**Actions:** Point to the task `Call back to confirm the placement test appointment`, which has a red border and an **OVERDUE** label. Open **Tasks** to show the overall list: the status column displays **Overdue**. Enter `IELTS` in the search field to filter the list.
 
-**Lời thoại:**
-> "Một công việc chỉ bị coi là quá hạn khi còn ở trạng thái todo và đã qua hạn chót. Trạng thái quá hạn được tính lúc truy vấn, không ghi đè vào cơ sở dữ liệu. Công việc đã hoàn thành hoặc đã hủy thì không bao giờ bị đánh dấu quá hạn. Ở trang Công việc, tư vấn viên xem toàn bộ công việc của mình và tìm theo tên công việc hoặc tên lead."
+**Narration:**
+> "A task is overdue only when its status is todo and its deadline has passed. Overdue is calculated when the data is queried; it does not overwrite the stored status. Completed or cancelled tasks are never marked overdue. On the Tasks page, Counselors can view their tasks and search by task title or Lead name."
 
-### Cảnh 4 — Đổi lịch (01:40–02:10)
+### Scene 4 — Reschedule a task (01:40–02:10)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**Thao tác:** Quay lại lead **Tran Gia Bao** → ở công việc quá hạn bấm **Đổi lịch** → hộp thoại **Đổi lịch công việc** → **Ngày và giờ đến hạn mới** = 2 ngày sau 09:30, **Lý do đổi lịch** = `Phụ huynh bận, hẹn gọi lại sáng thứ Năm` → **Xác nhận đổi lịch**. Viền đỏ và nhãn **QUÁ HẠN** biến mất.
+**Actions:** Return to Lead **Tran Gia Bao** → select **Reschedule** on the overdue task → the **Reschedule Task** dialog opens → set **New Due Date and Time** to two days from now at 09:30 and **Reason for Rescheduling** to `The parent is busy; call back on Thursday morning` → select **Confirm Reschedule**. The red border and **OVERDUE** label disappear.
 
-**Lời thoại:**
-> "Khi phụ huynh hẹn lại, tư vấn viên bấm Đổi lịch, chọn hạn mới và ghi lý do. Sau khi xác nhận, công việc không còn quá hạn, và lần đổi lịch được lưu vào dòng thời gian cùng nhật ký kiểm toán."
+**Narration:**
+> "When the parent requests another time, the Counselor selects Reschedule, chooses a new deadline, and records the reason. After confirmation, the task is no longer overdue. The rescheduling is recorded in the timeline and audit log."
 
-### Cảnh 5 — Hoàn thành kèm kết quả (02:10–02:45)
+### Scene 5 — Complete a task with an outcome (02:10–02:45)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**Thao tác:** Ở công việc `Gọi tư vấn lộ trình IELTS và học phí` bấm **Đánh dấu hoàn thành** → hộp thoại **Hoàn thành công việc** → **Ghi chú kết quả** = `Phụ huynh đồng ý cho học thử lớp IELTS Starter cuối tuần` → **Đánh dấu hoàn thành**. Công việc chuyển viền xanh lá, trạng thái `done`, hiện **Kết quả** và thời điểm hoàn thành. Cuộn xuống **Dòng thời gian tương tác** để thấy các dòng ghi chú về công việc.
+**Actions:** On the task `Call to discuss the IELTS study plan and tuition fees`, select **Mark as Complete** → the **Complete Task** dialog opens → enter `The parent agreed to a trial IELTS Starter class this weekend` in **Outcome Notes** → select **Mark as Complete**. The task has a green border and status `done`, and displays its **Outcome** and completion time. Scroll to the **Interaction Timeline** to show the task notes.
 
-**Lời thoại:**
-> "Gọi xong, tư vấn viên bấm Đánh dấu hoàn thành và ghi kết quả. Công việc chuyển sang done, lưu kết quả và thời điểm hoàn thành. Các thao tác tạo, đổi lịch và hoàn thành đều xuất hiện trên dòng thời gian của lead."
+**Narration:**
+> "After the call, the Counselor selects Mark as Complete and records the outcome. The task changes to done, and the outcome and completion time are saved. Task creation, rescheduling, and completion all appear in the Lead timeline."
 
-### Cảnh 6 — Phạm vi quyền và kết thúc (02:45–03:00)
+### Scene 6 — Access scope and conclusion (02:45–03:00)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**Thao tác:** Đăng xuất, đăng nhập `manager@demo.vn`, mở menu **Công việc**: quản lý thấy công việc của các tư vấn viên trong nhóm mình.
+**Actions:** Sign out, sign in as `manager@demo.vn`, and open **Tasks**. The Manager can see tasks belonging to Counselors on their team.
 
-**Lời thoại:**
-> "Quản lý xem được công việc của nhóm mình, còn tư vấn viên chỉ thấy công việc của chính mình. Như vậy F06/UC-002 chạy trọn vẹn từ giao diện, qua API Express, tới PostgreSQL. Phần tiếp theo là lên lịch học thử và chuyển lead thành học viên."
+**Narration:**
+> "Managers can view their team's tasks, while Counselors can see only their own. This demonstrates F06/UC-002 end to end, from the UI through the Express API to PostgreSQL. The next section covers scheduling trial classes and converting Leads into Students."
 
-## 4. Ghi chú cho người quay
+## 4. Recording notes
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-- Quay ở độ phân giải tối thiểu 1920×1080; nói rõ, không có tạp âm.
-- Nếu lỡ đổi giao diện sang tiếng Anh, bấm nút chuyển ngôn ngữ trên thanh menu để quay lại tiếng Việt.
-- Tài khoản Administrator (`admin@demo.vn`) không có menu **Công việc**; đây là đúng thiết kế (chỉ Counselor và Manager quản lý công việc theo dõi).
+- Record at a minimum resolution of 1920×1080, with clear narration and no background noise.
+- If the UI is accidentally switched to English, use the language switch in the menu bar to return to Vietnamese.
+- The Administrator account (`admin@demo.vn`) has no **Tasks** menu. This is intentional: only Counselors and Managers manage follow-up tasks.
