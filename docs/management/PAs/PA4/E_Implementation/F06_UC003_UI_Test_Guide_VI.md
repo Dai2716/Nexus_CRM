@@ -1,12 +1,12 @@
 # Hướng dẫn kiểm thử UI — F06/UC-003 Lên lịch Placement / Trial
-Performed by: Lam Tuan Khanh | Reviewed by: Pending | Edited by: Codex under user direction
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Scrum Meeting 3, 2026-11-28) | Edited by: Codex under user direction
 
 | Trường | Nội dung |
 |---|---|
 | Phạm vi | Kiểm tra thủ công các luồng F06/UC-003 hiển thị trên trình duyệt |
 | Môi trường | Test/dev với dữ liệu tổng hợp; không kiểm thử trên production |
 | Nguồn hành vi | [Part D F06/UC-003](../../PA3/D_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md), FR-034 và DEC-09 |
-| Trạng thái | Hướng dẫn kiểm thử; kết quả chạy chưa được ghi nhận |
+| Trạng thái | Đã chạy trên bản merge; lên lịch, hủy dialog và hiển thị múi giờ được nhóm xác nhận tại Scrum Meeting 3 (28/11/2026). Kết quả từng bước A–F không được ghi riêng. |
 
 ---
 

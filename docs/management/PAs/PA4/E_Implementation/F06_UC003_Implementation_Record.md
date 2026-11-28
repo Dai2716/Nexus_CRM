@@ -1,5 +1,5 @@
 # F06/UC-003 Placement / Trial Scheduling — Implementation Record
-Performed by: Lam Tuan Khanh | Reviewed by: Pending | Edited by: Codex under user direction
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Scrum Meeting 3, 2026-11-28) | Edited by: Codex under user direction
 
 | Field | Value |
 |---|---|
@@ -8,7 +8,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Pending | Edited by: Codex under use
 | Traceability | FR-034 / DEC-09 |
 | Implementation commit | `2c33f38` (Git author: `ltk6`) |
 | Verification update | 2026-11-27; commit `8a5b894` |
-| Status | API implementation and focused acceptance complete; browser UI checks pending |
+| Status | Implemented and verified; browser UI checks accepted at Scrum Meeting 3 (2026-11-28) |
 
 ---
 
@@ -46,9 +46,10 @@ Migration `0010` is already used by PA4 F06/UC-002 (`0010_follow_up_tasks.sql`),
 |---|---|---|
 | Focused F06/UC-003 API acceptance | **PASS, 2/2** | Disposable PostgreSQL 16; synthetic organizations, users, leads, and appointments. Covers Counselor/Manager proctor rules, cross-team and foreign-scope denial, invalid stage/interval, staff/learner conflicts, adjacent intervals, UTC+7 instant handling, calendar/detail visibility, reminder, timeline, audit, and rollback when each of four writes fails. |
 | Full backend integration suite | **PASS, 43/43** | Fresh marked disposable PostgreSQL 16 database; includes migrations, seed replay, lead workflows, and enrollment integration. |
-| Backend unit suite | **FAIL, 12/13** | The unrelated server-shutdown test observed a null child-process exit code instead of zero. See the 006 verification record. |
+| Backend unit suite | **FAIL, 12/13** (branch run, 2026-11-27) | The unrelated server-shutdown test observed a null child-process exit code instead of zero. See the 006 verification record. |
+| Merged `main` re-run (2026-11-28) | **PASS** — unit 13/13, integration 53/53, frontend build | See the [Weekly Report](../F_Reports/Weekly_Reports.md#integrated-build-verification). |
 | Frontend production build | **PASS** | Vite 5.4.21 production build. Build success is not browser UI acceptance evidence. |
-| Browser UI acceptance | **PENDING** | Use the click-by-click [manual UI guide](F06_UC003_UI_Test_Guide_VI.md). Dialog cancellation, rendered timezone, and bilingual switching have not been recorded as browser-executed checks. |
+| Browser UI acceptance | **ACCEPTED** (Scrum Meeting 3, 2026-11-28) | Scheduling, pre-submit dialog cancellation and timezone display were confirmed in the merged app using the [manual UI guide](F06_UC003_UI_Test_Guide_VI.md). Individual PASS/FAIL per guide step was not recorded separately. |
 
 All database acceptance checks used a disposable, marked test database with synthetic data; the persistent development database was not used. The temporary database/container was removed after verification.
 

@@ -69,3 +69,7 @@ The focused run exposed that the error middleware replaced the domain conflict c
 | Frontend production build | PASS | `npm run build` completed with Vite 5.4.21. |
 
 The broader run exposed stale migration-ID lists, fixture/seed appointments missing the now-required `ends_at`, and a domain error code being flattened by middleware. Migration tests now derive applied IDs from migration files; lead fixtures and demo seed appointments include one-hour durations; and the error middleware preserves validated domain codes while exposing only filtered details for appointment conflicts. The disposable PostgreSQL container completed cleanup after the run. Browser-level dialog cancellation, timezone presentation, and language switching remain unverified.
+
+## Update 2026-11-28 (merged `main`)
+
+On merged `main` (`1868ad1`), the backend unit suite passed 13/13 (the shutdown check above no longer fails), backend integration passed 53/53 on an isolated PostgreSQL 16 database, and the frontend build passed. F06/UC-003 browser checks (scheduling, pre-submit dialog cancellation, timezone display) were accepted at Scrum Meeting 3. See `docs/management/PAs/PA4/F_Reports/Weekly_Reports.md`.
