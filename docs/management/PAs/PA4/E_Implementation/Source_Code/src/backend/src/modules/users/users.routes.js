@@ -1,0 +1,50 @@
+import { Router } from 'express';
+import bcrypt from 'bcryptjs';
+import { z } from 'zod';
+import { query } from '../../db/pool.js';
+import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
+import { authorize } from '../../middleware/auth.js';
+import { auditable } from '../../middleware/audit.js';
+import { makeCrud, crudRouter } from '../../utils/crud.js';
+
+export const usersRouter = Router();
+const COLS = 'id, team_id, email, full_name, role, is_active, created_at';
+
+// Mọi user đều xem được danh sách (dùng cho dropdown người phụ trách)
+usersRouter.get('/', ah(async (req, res) => {
+  const { rows } = await query(`SELECT ${COLS} FROM users WHERE org_id = $1 ORDER BY full_name`, [req.user.orgId]);
+  res.json({ data: rows });
+}));
+
+const createSchema = z.object({
+  email: z.string().email(), fullName: z.string().min(2), password: z.string().min(6),
+  role: z.enum(['admin', 'manager', 'counselor']), teamId: z.string().uuid().nullish(),
+});
+
+usersRouter.post('/', authorize('admin'), auditable('user', 'create'), ah(async (req, res) => {
+  const b = createSchema.parse(req.body);
+  const { rows: [u] } = await query(
+    `INSERT INTO users(org_id,team_id,email,password_hash,full_name,role) VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${COLS}`,
+    [req.user.orgId, b.teamId ?? null, b.email.toLowerCase(), await bcrypt.hash(b.password, 10), b.fullName, b.role]);
+  res.locals.entityId = u.id;
+  res.status(201).json(u);
+}));
+
+usersRouter.patch('/:id', authorize('admin'), auditable('user', 'update'), ah(async (req, res) => {
+  const b = z.object({
+    fullName: z.string().min(2).optional(), role: z.enum(['admin', 'manager', 'counselor']).optional(),
+    teamId: z.string().uuid().nullable().optional(), isActive: z.boolean().optional(), password: z.string().min(6).optional(),
+  }).parse(req.body);
+  const { rows: [u] } = await query(
+    `UPDATE users SET full_name = COALESCE($1, full_name), role = COALESCE($2, role),
+       team_id = CASE WHEN $3::boolean THEN $4::uuid ELSE team_id END,
+       is_active = COALESCE($5, is_active), password_hash = COALESCE($6, password_hash), updated_at = now()
+     WHERE id = $7 AND org_id = $8 RETURNING ${COLS}`,
+    [b.fullName, b.role, 'teamId' in b, b.teamId ?? null, b.isActive, b.password ? await bcrypt.hash(b.password, 10) : null, req.params.id, req.user.orgId]);
+  if (!u) throw new HttpError(404, 'User not found');
+  res.json(u);
+}));
+
+export const teamsRouter = crudRouter(
+  makeCrud({ table: 'teams', fields: ['name'], searchCols: ['name'] }),
+  { entity: 'team', write: ['admin'], remove: ['admin'] });
