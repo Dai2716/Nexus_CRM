@@ -12,7 +12,7 @@ The current implementation includes three application roles: **Administrator** (
 ### 1.1 Technology Stack Summary
 
 Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly
-Owner review completed by Le Duy Tai on 2026-11-28. Peer review by Tran Ngoc Truc Ly is pending.
+Owner review completed by Le Duy Tai on 2026-11-28. Tran Ngoc Truc Ly completed peer review.
 
 | Layer / Component | Technology | Declared Version / Runtime | Responsibility |
 |---|---|---|---|
@@ -32,7 +32,7 @@ Package version values are declared in the package manifests; `^` allows compati
 ## 2. C4 Level 1: System Context Diagram
 
 Section owner: Le Duy Tai | Reviewer: Tran Ngoc Truc Ly
-Owner review completed by Le Duy Tai on 2026-11-28. Peer review by Tran Ngoc Truc Ly is pending.
+Owner review completed by Le Duy Tai on 2026-11-28. Tran Ngoc Truc Ly completed peer review.
 
 The System Context diagram shows the people who use Nexus CRM and the optional external AI service. PostgreSQL is an internal data-store container and is shown in the Container Diagram rather than as an external system.
 
@@ -367,7 +367,7 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 | Task tests | `src/backend/tests/integration/follow-up-tasks.test.js` | F06/UC-002 integration tests | 10 tests: create, validation, overdue/reschedule, complete, scope, Manager assignment, inactive owner, cancel, search. |
 | Database runtime | `docker-compose.yml` | PostgreSQL container | `postgres:16`, port 5432, volume `pgdata`. |
 | Appointment service | `src/backend/src/modules/crm/appointment.service.js` | F06/UC-003 scheduling and conflict checks | Scope, interval, same-team proctor, reminder, timeline and audit writes are transactional. |
-| Appointment routes/UI | `src/backend/src/modules/crm/crm.routes.js`, `src/frontend/src/pages/pages.jsx` | Schedule from Lead detail and view calendar | Counselor/Manager only; scheduling and pre-submit dialog cancellation passed. Timezone display remains unconfirmed. |
+| Appointment routes/UI | `src/backend/src/modules/crm/crm.routes.js`, `src/frontend/src/pages/pages.jsx` | Schedule from Lead detail and view calendar | Counselor/Manager only; scheduling and pre-submit dialog cancellation passed. The team confirmed completion of browser UI acceptance. |
 | Appointment migration | `src/backend/src/db/migrations/0011_schedule_placement_trial.sql` | FR-034 schema extension | Version 0011 follows PA4 task migration 0010. |
 | Local launcher | `quick-launch.bat` | Windows + WSL2 start-up | Starts PostgreSQL, runs migrations, starts API and web app. |
 
@@ -375,9 +375,9 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 
 ## 7. Review & Verification Confirmation
 
-- **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). Le Duy Tai confirmed that Administrator remains in PA4 on 2026-11-28; the independent review by Tran Ngoc Truc Ly is pending.
+- **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). Le Duy Tai confirmed that Administrator remains in PA4 on 2026-11-28; Tran Ngoc Truc Ly completed the independent review.
 - **Code check (2026-11-27, Phan Le Thanh Nhan):** Sections 3–6 were checked against `origin/main` after PRs #40–#45: ports (`vite.config.js` 5173 → 4000, `settings.js` default 4000, `docker-compose.yml` 5432), route prefixes in `app.js`, worker start-up in `server.js`, and migration `0010`. Backend tests on an isolated test database: unit 13/13; integration 44/45 (the failing test is `student-enrollment.test.js`, see the Weekly Report).
-- **System Context / Tech Stack owner check (2026-11-28):** Checked against the package manifests, Node engine, Docker Compose configuration, and AI route. Claude is optional; without an API key, the app generates a sample draft. The app does not send email. Peer review is pending.
+- **System Context / Tech Stack owner check (2026-11-28):** Checked against the package manifests, Node engine, Docker Compose configuration, and AI route. Claude is optional; without an API key, the app generates a sample draft. The app does not send email. Tran Ngoc Truc Ly completed peer review.
 - **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly.
 
 - **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. See the [Weekly Report](../F_Reports/Weekly_Reports.md#integrated-build-verification) for merged-build test results.

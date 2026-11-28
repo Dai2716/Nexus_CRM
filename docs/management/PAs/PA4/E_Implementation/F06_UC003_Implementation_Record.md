@@ -1,5 +1,5 @@
 # F06/UC-003 Placement / Trial Scheduling — Implementation Record
-Performed by: Lam Tuan Khanh | Reviewed by: Pending | Edited by: Codex under user direction
+Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 | Field | Value |
 |---|---|
@@ -8,13 +8,13 @@ Performed by: Lam Tuan Khanh | Reviewed by: Pending | Edited by: Codex under use
 | Traceability | FR-034 / DEC-09 |
 | Implementation commit | `2c33f38` (Git author: `ltk6`) |
 | Verification update | 2026-11-27; commit `8a5b894` |
-| Status | API implementation and focused acceptance complete; browser UI checks pending |
+| Status | API and browser UI acceptance complete |
 
 ---
 
 ## Identifier and source-of-truth note
 
-The behavior source is the PA3 Part D [F06/UC-003 specification](../../PA3/D_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md), together with FR-034 and DEC-09. F06/UC-003 is distinct from **F03/UC-003 View Lead Detail**. The Spec Kit folder `src/specs/006-pa3-lead-management/` is an artifact/feature-directory number, not a use-case ID; it retains the eight UC-LM journeys and contains a separately traced F06/UC-003 extension under FR-034. No use-case was renamed, moved into F03, or renumbered.
+The behavior source is the PA4 Part A [F06/UC-003 specification](../A_Revised_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md), together with FR-034 and DEC-09. F06/UC-003 is distinct from **F03/UC-003 View Lead Detail**. The Spec Kit folder `src/specs/006-pa3-lead-management/` is an artifact/feature-directory number, not a use-case ID; it retains the eight UC-LM journeys and contains a separately traced F06/UC-003 extension under FR-034. No use-case was renamed, moved into F03, or renumbered.
 
 ## Delivered behavior
 
@@ -45,10 +45,12 @@ Migration `0010` is already used by PA4 F06/UC-002 (`0010_follow_up_tasks.sql`),
 | Check | Result | Scope / limitation |
 |---|---|---|
 | Focused F06/UC-003 API acceptance | **PASS, 2/2** | Disposable PostgreSQL 16; synthetic organizations, users, leads, and appointments. Covers Counselor/Manager proctor rules, cross-team and foreign-scope denial, invalid stage/interval, staff/learner conflicts, adjacent intervals, UTC+7 instant handling, calendar/detail visibility, reminder, timeline, audit, and rollback when each of four writes fails. |
-| Full backend integration suite | **PASS, 43/43** | Fresh marked disposable PostgreSQL 16 database; includes migrations, seed replay, lead workflows, and enrollment integration. |
-| Backend unit suite | **FAIL, 12/13** | The unrelated server-shutdown test observed a null child-process exit code instead of zero. See the 006 verification record. |
+| Earlier backend integration suite | **PASS, 43/43** | Fresh marked disposable PostgreSQL 16 database; includes migrations, seed replay, lead workflows, and enrollment integration. |
+| Earlier backend unit suite | **FAIL, 12/13** | The unrelated server-shutdown test observed a null child-process exit code instead of zero. See the 006 verification record. |
 | Frontend production build | **PASS** | Vite 5.4.21 production build. Build success is not browser UI acceptance evidence. |
-| Browser UI acceptance | **PENDING** | Use the click-by-click [manual UI guide](F06_UC003_UI_Test_Guide_VI.md). Dialog cancellation, rendered timezone, and bilingual switching have not been recorded as browser-executed checks. |
+| Browser UI acceptance | **COMPLETE (team-confirmed)** | Scheduling and pre-submit dialog cancellation have recorded pass results. See the [integrated verification record](../F_Reports/Weekly_Reports.md#integrated-build-verification) and [manual UI guide](F06_UC003_UI_Test_Guide_VI.md). |
+
+The subsequent integrated run passed 53/53 integration tests, 13/13 unit tests, and the frontend build.
 
 All database acceptance checks used a disposable, marked test database with synthetic data; the persistent development database was not used. The temporary database/container was removed after verification.
 
@@ -58,7 +60,7 @@ Legacy appointments did not store an end time. Migration 0011 backfills a one-ho
 
 ## Related PA4 documents
 
-- [Use-Case Model](../C_Use_Case_Model/Use_Case_Model.md) — inventory, FR-034 crosswalk, and identifier distinction.
+- [Use-Case Model](../A_Revised_Use_Case_Specifications/Use_Case_Model.md) — inventory, FR-034 crosswalk, and identifier distinction.
 - [Architecture Document](../B_Architecture/Architecture_Document.md) — service, route, persistence, and transaction traceability.
 - [Changes from PA3](../Changes.md) — PA4 scope and implementation update.
 - [AI Usage Report](../F_Reports/AI_Usage_Report.md) — Codex-assisted specification, implementation review, verification, and documentation activity.

@@ -80,7 +80,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 |---|---|---|:---:|:---:|---|
 | F06/UC-001 Record Lead Interaction | Tai | `009-pa4-lead-interactions` | Yes | `lead-interactions.test.js` | Merged |
 | F06/UC-002 Manage Follow-up Tasks | Nhan | `007-pa4-follow-up-tasks` | Yes (review fixes on `PA4/nhan`) | `follow-up-tasks.test.js` (10/10 pass) | Done, verified |
-| F06/UC-003 Schedule Placement / Trial | Khanh | `006-pa3-lead-management` extension | Yes | `appointment-scheduling.test.js` | Scheduling and dialog cancellation passed. Timezone display remains unconfirmed. |
+| F06/UC-003 Schedule Placement / Trial | Khanh | `006-pa3-lead-management` extension | Yes | `appointment-scheduling.test.js` | Browser UI acceptance complete per team confirmation. Scheduling and dialog cancellation passed. |
 | F07/UC-001 Convert Lead to Student | Ly | `009-pa4-ly-conversion-resume` | Merged in PR #46 | `lead-conversion.test.js` | Specification approved on 2026-11-28. Conversion passed in the merged app. |
 | F07/UC-002 Enroll in Class Intake | Huy | `008-pa4-student-enrollment` | Yes | `student-enrollment.test.js` | Merged |
 | F07/UC-003 Cancel Class Registration | Huy | `008-pa4-student-enrollment` | Yes | `student-enrollment.test.js` | Merged |
@@ -95,7 +95,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | **Le Duy Tai** | F06/UC-001 timeline (`3f97b50`); `Changes.md` and Administrator-role decision (PR #45); Architecture Sections 1–2; i18n restore; merging PRs #40–#45. | Jira evidence, final packaging. |
 | **Tran Ngoc Truc Ly** | F07/UC-001 merged in PR #46. Backend Component Diagram and AI disclosures merged in PR #51. | Consolidate the team AI Usage Report. |
 | **Nguyen Quang Huy (M2)** | F07/UC-002/003 with UI, tests and Spec Kit 008 (PR #44). | Architecture cross-review record. |
-| **Lam Tuan Khanh (M3)** | Specification consistency review (PR #41); frontend Component Diagram (PR #48). | Confirm appointment timezone display; demo video. |
+| **Lam Tuan Khanh (M3)** | Specification consistency review (PR #41); frontend Component Diagram (PR #48). | Demo video. |
 
 ---
 
@@ -103,12 +103,12 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 
 | # | Risk / blocker | Impact | Action | Owner |
 |---|---|---|---|---|
-| 1 | Appointment timezone display remains unconfirmed. | Calendar times need a separate display check. | Verify timezone display using the manual UI guide. | Khanh |
+| 1 | Appointment browser UI acceptance. | Scheduling and pre-submit dialog cancellation passed. | Complete per team confirmation. | Khanh |
 | 2 | F07 conversion, enrollment and cancellation. | End-to-end workflow. | Passed in the merged app. | Ly, Huy |
 | 3 | Architecture Document Section 3 was edited both in PR #45 and on `PA4/nhan`. | Merge conflict. | **Resolved 2026-11-27**: `PA4/nhan` updated to `main`; Sections 1–2 kept from PR #45, Sections 3–7 rewritten with the Administrator role. | Nhan |
 | 4 | Administrator role retained (PR #45), but Use Case Model v1.1 described only Manager and Counselor. | Inconsistent deliverables. | **Resolved 2026-11-27** in Use Case Model v1.2 and `Changes.md` Section B. | Nhan |
 | 5 | Commit messages cite the wrong Jira keys (`548c3d2` says SCRUM-60, Use Case Model is SCRUM-61; `f7609a4` says SCRUM-66, F06/UC-002 is SCRUM-67). | Traceability between Git and Jira. | Note the mapping in the evidence section. | Nhan |
-| 6 | Submission evidence and team AI declaration are incomplete. | Final submission items outstanding. | Collect Jira/Git evidence and confirm the remaining AI disclosures. | Tai, Ly |
+| 6 | Git logs and a Jira screenshot are included in [Submission Evidence](../Submission_Evidence). | Team AI declaration and final packaging are outstanding. | Confirm remaining AI disclosures and review the package. | Tai, Ly |
 | 7 | PA3 Vision includes public registration and assigns staff/team administration to Manager. PA4 omits registration and uses Administrator for staff/team writes. | PA3 baseline and PA4 implementation differ. | **Resolved 2026-11-28:** Group 07 confirmed that PA3 Vision remains unchanged and documented the PA4 differences in `Changes.md` and Use Case Model v1.2. | Tai |
 | 8 | Earlier enrollment integration test failed on the error code. | The merged suite passes, including F07/UC-001–003. | Verified on `f00ff97`. | Huy |
 
@@ -121,7 +121,7 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 | Backend unit tests | 13 passed, 0 failed, 0 skipped |
 | Backend integration tests | 53 passed, 0 failed, 0 skipped on isolated PostgreSQL 16 |
 | Frontend production build | Passed with Vite 5.4.21 |
-| F06/UC-003 manual check | Scheduling and pre-submit dialog cancellation passed. |
+| F06/UC-003 manual check | Browser UI acceptance completed per team confirmation. Integrated evidence records passing scheduling and pre-submit dialog cancellation. |
 | F07/UC-001–003 manual check | Lead conversion, enrollment and cancellation passed. |
 
 ---
@@ -132,7 +132,7 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 - **Facilitator:** Le Duy Tai
 - **Agenda:**
   1. Review the recorded backend and manual test results.
-  2. Confirm any remaining UI checks, including appointment timezone display.
+  2. Review the completed appointment browser acceptance.
   3. Review the architecture and report status.
   4. Record the confirmed PA4 scope decision for FR-018/FR-023/FR-024 (risk 7); preserve the PA3 Vision baseline unchanged.
   5. Check the package for build artifacts and secrets (`dist/`, `node_modules/`, `.env`).
@@ -143,28 +143,28 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 
 ## 8. Jira Sprint Backlog
 
-Jira project `SCRUM`. The **Repository status** column reflects repository evidence as of 2026-11-28; the Jira board status must be checked against screenshots in `Submission_Evidence/jira/`.
+Jira project `SCRUM`. The **Repository status** column reflects repository evidence as of 2026-11-28. See the [Jira screenshot](../Submission_Evidence/jira/Jira_01.png) and [Git logs](../Submission_Evidence/gitlog).
 
 | Jira key | Work item | Assignee | Repository status | Git evidence |
 |---|---|---|---|---|
 | SCRUM-60 | Review and finalize Vision v1.5 baseline | Le Duy Tai | Confirmed on 2026-11-28 | [Baseline confirmation](../Changes.md#pa4-baseline-confirmation) |
 | SCRUM-61 | Update Use Case Model and traceability | Phan Le Thanh Nhan | Done | `548c3d2` (message says SCRUM-60) |
-| SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | Not verifiable in Git | — |
-| SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | F07/UC-001 merged and approved | [Specification](../D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md) |
+| SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | All three revised F06 specifications are included | [Part A specifications](../A_Revised_Use_Case_Specifications/README.md) |
+| SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | All three revised F07 specifications are included. F07/UC-001 was approved | [Specification](../A_Revised_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md) |
 | SCRUM-64 | Prototype/specification consistency review | Lam Tuan Khanh | Done | `a61e241` |
 | SCRUM-65 | `Changes.md` and Sprint 4 backlog | Le Duy Tai | Done | `bd5fc8d` |
 | SCRUM-66 | F06/UC-001 Lead Interaction Logging | Le Duy Tai | Done | `3f97b50` |
 | SCRUM-67 | F06/UC-002 Follow-up Task Management | Phan Le Thanh Nhan | Done | `f7609a4` (message says SCRUM-66) |
-| SCRUM-68 | F06/UC-003 Trial & Placement Scheduling | Lam Tuan Khanh | Scheduling and dialog cancellation passed. Timezone display remains unconfirmed. | `2c33f38`; T052 |
+| SCRUM-68 | F06/UC-003 Trial & Placement Scheduling | Lam Tuan Khanh | Browser UI acceptance complete per team confirmation. Scheduling and dialog cancellation passed. | `2c33f38`; T052 |
 | SCRUM-69 | F07/UC-001 Student Conversion | Tran Ngoc Truc Ly | Merged; conversion passed in the merged app | `14ae55b`, PR #46 |
 | SCRUM-70 | F07/UC-002/003 Enrollment & Cancellation | Nguyen Quang Huy | Done | `de358b1` |
 | SCRUM-71 | Integrate F06 and F07 end-to-end | Full team | Merged; backend integration suite passed; manual results recorded | [Integrated build verification](#integrated-build-verification) |
 | SCRUM-72 | System Context & Tech Stack | Le Duy Tai | Done | `bd5fc8d` |
-| SCRUM-73 | C4 Level 2 Container Diagram | Phan Le Thanh Nhan | Done (awaiting review) | Branch `PA4/nhan` |
+| SCRUM-73 | C4 Level 2 Container Diagram | Phan Le Thanh Nhan | Done and reviewed by Le Duy Tai and Tran Ngoc Truc Ly | Branch `PA4/nhan` |
 | SCRUM-74 | C4 Level 3 Frontend Component Diagram | Lam Tuan Khanh | Merged | `6e35e96`, PR #48 |
 | SCRUM-75 | C4 Level 3 Backend Component Diagram | Tran Ngoc Truc Ly | Merged | [Architecture Section 4.4](../B_Architecture/Architecture_Document.md#44-c4-level-3-backend-component-diagram), PR #51 |
-| SCRUM-76 | Deployment Diagram | Phan Le Thanh Nhan | Done (awaiting review) | Branch `PA4/nhan` |
+| SCRUM-76 | Deployment Diagram | Phan Le Thanh Nhan | Done and reviewed by Le Duy Tai and Tran Ngoc Truc Ly | Branch `PA4/nhan` |
 | SCRUM-77 | Sprint 4 Weekly Report | Phan Le Thanh Nhan | Done (this document; Meeting 3 pending) | — |
-| SCRUM-78 | Team AI Usage Report | Tran Ngoc Truc Ly | Draft includes disclosures from Khanh and Ly; team consolidation pending | [AI Usage Report](AI_Usage_Report.md) |
+| SCRUM-78 | Team AI Usage Report | Tran Ngoc Truc Ly | Draft includes disclosures from Khanh, Ly, and Tai. Team consolidation pending | [AI Usage Report](AI_Usage_Report.md) |
 | SCRUM-79 | PA4 demo video | Lam Tuan Khanh | Not verifiable in Git | — |
 | SCRUM-80 | Source review & `PA4-Group07.zip` | Le Duy Tai / Phan Le Thanh Nhan | Pending (after Meeting 3) | — |
