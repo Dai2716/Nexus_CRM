@@ -31,4 +31,4 @@
 
 ## Notes
 
-- Scope traces to PA3 F06/UC-001 and PA4 SCRUM-66. Design artifacts must document the existing persistence mapping and preserve the approved actor boundary.
+- Scope traces to PA3 F06/UC-001 and PA4 SCRUM-65. Design artifacts must document the existing persistence mapping and preserve the approved actor boundary.

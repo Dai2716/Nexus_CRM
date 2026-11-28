@@ -13,7 +13,7 @@
 
 **Purpose**: Prepare reviewable artifacts and baseline evidence; no app behavior changes.
 
-- [x] T001 [P] Review the approved source and verify trace links in `src/specs/009-pa4-lead-interactions/spec.md` against `docs/management/PAs/PA3/D_Use_Case_Specifications/F06/UC-001_Log_Lead_Interaction.md` and PA4 SCRUM-66.
+- [x] T001 [P] Review the approved source and verify trace links in `src/specs/009-pa4-lead-interactions/spec.md` against `docs/management/PAs/PA3/D_Use_Case_Specifications/F06/UC-001_Log_Lead_Interaction.md` and PA4 SCRUM-65.
 - [x] T002 [P] Verify test IDs TC-001–TC-022 in `src/specs/009-pa4-lead-interactions/test-cases.md` map to the spec's user stories and acceptance criteria.
 
 ## Phase 2: User Story 1 — Review a Lead's interaction timeline (P1)

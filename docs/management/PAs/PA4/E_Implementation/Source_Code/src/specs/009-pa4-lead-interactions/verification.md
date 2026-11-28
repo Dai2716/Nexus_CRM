@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-27 (Asia/Ho_Chi_Minh)
 **Branch**: `codex/f06-uc001-speckit`
-**Scope**: PA4 SCRUM-66 / Lead Interaction Logging and Timeline
+**Scope**: PA4 SCRUM-65 / Lead Interaction Logging and Timeline
 
 ## Provenance
 
