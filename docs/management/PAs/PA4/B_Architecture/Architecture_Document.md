@@ -89,7 +89,8 @@ C4Container
     Rel(manager, spa, "Uses", "Browser")
     Rel(admin, spa, "Uses", "Browser")
     Rel(web, spa, "Delivers HTML/JS/CSS bundle", "HTTP(S)")
-    Rel(spa, api, "Calls /api/* with Bearer access token; refresh via HttpOnly cookie on /api/auth", "JSON over HTTP(S), proxied by the web server in development")
+    Rel(spa, web, "Calls /api/*", "HTTP :5173")
+    Rel(web, api, "Proxies /api/*", "HTTP :4000")
     Rel(api, db, "Parameterised SQL in transactions; worker polls notification_outbox every 15 s", "PostgreSQL wire protocol, TCP 5432")
     Rel(api, claude, "Requests an email draft when ANTHROPIC_API_KEY is set", "HTTPS, @anthropic-ai/sdk")
 
@@ -102,7 +103,7 @@ C4Container
 |---|---|---|---|---|---|
 | **Web Server** | Vite 5.3 (`npm run dev`); `vite build` produces a static bundle in `dist/` | 5173 | HTTP; proxy `/api` → `http://localhost:4000` | Delivers the SPA. The proxy keeps the SPA and API on one origin, so the refresh cookie and the `CLIENT_ORIGIN` check (default `http://localhost:5173`) work. | `src/frontend/vite.config.js` |
 | **Single-Page Application** | React 18.3, React Router 6.24, Axios 1.7 | (browser) | Calls `/api/*`; adds `X-CSRF-Protection: 1` on `/auth/login`, `/auth/refresh`, `/auth/logout`; retries once after `/auth/refresh` on `401` | UI for leads, pipeline, interactions, follow-up tasks (overdue badges; create, reschedule and complete dialogs), students, enrollments, staff, audit log and AI drafts. Menus and routes are filtered by role. The access token is kept in memory; `localStorage` stores only the UI language. | `src/frontend/src/` (`api/client.js`, `App.jsx`, `components/Layout.jsx`, `pages/`) |
-| **API Application** | Node.js ≥ 22, Express 4.19, Helmet 7, CORS 2.8, cookie-parser, Zod 3.23, bcryptjs 2.4, jsonwebtoken 9, pg 8.12, @anthropic-ai/sdk 0.40 | 4000 (`PORT`) | REST/JSON: public `/api/health`, `/api/auth`; authenticated `/api/users`, `/teams`, `/leads`, `/pipeline-stages`, `/activities`, `/tasks`, `/courses`, `/class-intakes`, `/students`, `/guardians`, `/registrations`, `/enrollments`, `/ai`, `/dashboard`, `/audit-logs` | Authentication (15-minute JWT access token, rotating 7-day HttpOnly refresh cookie, per-IP login limiter); role checks for Administrator, Manager and Counselor plus team/owner data scope; validation; transactional writes with audit logging; notification outbox worker. | `src/backend/src/` (`app.js`, `server.js`, `middleware/`, `modules/`) |
+| **API Application** | Node.js ≥ 22, Express 4.19, Helmet 7, CORS 2.8, cookie-parser, Zod 3.23, bcryptjs 2.4, jsonwebtoken 9, pg 8.12, @anthropic-ai/sdk 0.40 | 4000 (`PORT`) | REST/JSON: public `/api/health`, `/api/auth`; authenticated `/api/users`, `/teams`, `/leads`, `/pipeline-stages`, `/activities`, `/tasks`, `/courses`, `/class-intakes`, `/appointments`, `/students`, `/guardians`, `/registrations`, `/enrollments`, `/ai`, `/dashboard`, `/audit-logs` | Authentication (15-minute JWT access token, rotating 7-day HttpOnly refresh cookie, per-IP login limiter); role checks for Administrator, Manager and Counselor plus team/owner data scope; validation; transactional writes with audit logging; notification outbox worker. | `src/backend/src/` (`app.js`, `server.js`, `middleware/`, `modules/`) |
 | **Database** | PostgreSQL 16 (`postgres:16` image via Docker Compose) | 5432 | PostgreSQL wire protocol | System of record. Constraints, indexes and versioned migrations `0001`–`0011`. Follow-up tasks are stored in table `tasks`; migration `0010_follow_up_tasks.sql` adds `outcome`, `completed_at`, the `cancelled`/`closed` statuses and three indexes. | `src/backend/src/db/migrations/`, `docker-compose.yml` (volume `pgdata`) |
 
 ### 3.2 Notes and boundaries
@@ -324,7 +325,7 @@ C4Deployment
             Container(api, "API Application", "Express 4", "Port 4000; runs the notification outbox worker")
         }
         Deployment_Node(docker, "Docker Engine (in WSL2 on Windows)", "Docker Compose v2") {
-            Deployment_Node(dbc, "Container nexus_crm-db-1", "Image postgres:16, restart unless-stopped") {
+            Deployment_Node(dbc, "Compose service db", "Image postgres:16, restart unless-stopped") {
                 ContainerDb(db, "Database", "PostgreSQL 16", "Port 5432; data in named volume pgdata")
             }
         }
@@ -366,7 +367,7 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 | Task tests | `src/backend/tests/integration/follow-up-tasks.test.js` | F06/UC-002 integration tests | 10 tests: create, validation, overdue/reschedule, complete, scope, Manager assignment, inactive owner, cancel, search. |
 | Database runtime | `docker-compose.yml` | PostgreSQL container | `postgres:16`, port 5432, volume `pgdata`. |
 | Appointment service | `src/backend/src/modules/crm/appointment.service.js` | F06/UC-003 scheduling and conflict checks | Scope, interval, same-team proctor, reminder, timeline and audit writes are transactional. |
-| Appointment routes/UI | `src/backend/src/modules/crm/crm.routes.js`, `src/frontend/src/pages/pages.jsx` | Schedule from Lead detail and view calendar | Counselor/Manager only; browser cancellation/timezone checks remain pending. |
+| Appointment routes/UI | `src/backend/src/modules/crm/crm.routes.js`, `src/frontend/src/pages/pages.jsx` | Schedule from Lead detail and view calendar | Counselor/Manager only; scheduling and pre-submit dialog cancellation passed. Timezone display remains unconfirmed. |
 | Appointment migration | `src/backend/src/db/migrations/0011_schedule_placement_trial.sql` | FR-034 schema extension | Version 0011 follows PA4 task migration 0010. |
 | Local launcher | `quick-launch.bat` | Windows + WSL2 start-up | Starts PostgreSQL, runs migrations, starts API and web app. |
 
@@ -379,4 +380,6 @@ Section owner: Phan Le Thanh Nhan | Reviewers: Le Duy Tai and Tran Ngoc Truc Ly
 - **System Context / Tech Stack owner check (2026-11-28):** Checked against the package manifests, Node engine, Docker Compose configuration, and AI route. Claude is optional; without an API key, the app generates a sample draft. The app does not send email. Peer review is pending.
 - **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly.
 
-- **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. Browser dialog cancellation and timezone checks remain pending. Current integration has not been rerun.
+- **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. See the [Weekly Report](../F_Reports/Weekly_Reports.md#integrated-build-verification) for merged-build test results.
+
+**Session refresh finding:** The automatic refresh call after an HTTP 401 omits the `X-CSRF-Protection` header required by the API. This was identified in code review. Session expiry has not been checked in the browser.

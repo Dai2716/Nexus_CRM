@@ -7,7 +7,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited
 | Version / date | 1.1 / 2026-11-27 |
 | Primary actors | Admissions Counselor (ACT-01), Admissions Manager (ACT-02) |
 | Functional requirement | FR-035 - Lead conversion and Guardian linkage |
-| Status | Ready for peer review |
+| Status | Approved on 2026-11-28 |
 
 ## 1. Brief description
 Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
@@ -20,7 +20,7 @@ Conversion creates a UUID Student identifier and preserves the Lead pipeline sta
 Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction
 
 - Counselor: converts an assigned Lead within writable access scope.
-- Manager: converts an owned Lead within the Manager's team scope.
+- Manager: converts a Lead assigned to themselves or to a staff member on their team.
 - Student and Guardian: people represented by records; they do not perform this
   use case directly or require application accounts.
 
