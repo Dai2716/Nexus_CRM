@@ -128,7 +128,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | 2 | F07 conversion, enrollment and cancellation. | End-to-end workflow. | Passed in the merged app. | Ly, Huy |
 | 3 | Architecture Document Section 3 was edited both in PR #45 and on `PA4/nhan`. | Merge conflict. | **Resolved 2026-11-27**: `PA4/nhan` updated to `main`; Sections 1–2 kept from PR #45, Sections 3–7 rewritten with the Administrator role. | Nhan |
 | 4 | Administrator role retained (PR #45), but Use Case Model v1.1 described only Manager and Counselor. | Inconsistent deliverables. | **Resolved 2026-11-27** in Use Case Model v1.2 and `Changes.md` Section B. | Nhan |
-| 5 | Commit messages cite the wrong Jira keys (`548c3d2` says SCRUM-60, Use Case Model is SCRUM-61; `f7609a4` says SCRUM-66, F06/UC-002 is SCRUM-67). | Traceability between Git and Jira. | **Resolved:** correct mapping recorded in Section 8; later commits `5ccee11` and `91a4fd8` use the correct keys. | Nhan |
+| 5 | Some commit messages reference a different Jira issue than the work delivered. | Traceability between Git and Jira. | Reconciled against the live Sprint 4 backlog. The [Jira evidence index](../Submission_Evidence/jira/Jira_Evidence_Index.md) explains the commit mappings. | Nhan |
 | 6 | Submission evidence and team AI declaration are incomplete. | Final submission items outstanding. | Git logs for all five members and `Jira_01.png` added (PR #53). Remaining: AI conversation links and disclosures from Tai and Huy. | Tai, Ly |
 | 7 | PA3 Vision includes public registration and assigns staff/team administration to Manager. PA4 omits registration and uses Administrator for staff/team writes. | PA3 baseline and PA4 implementation differ. | **Resolved 2026-11-28:** Group 07 confirmed that PA3 Vision remains unchanged and documented the PA4 differences in `Changes.md` and Use Case Model v1.2. | Tai |
 | 8 | Earlier enrollment integration test failed on the error code. | The merged suite passes, including F07/UC-001–003. | Verified on `f00ff97`. | Huy |
@@ -188,7 +188,7 @@ These points are prepared for discussion. They are not meeting decisions.
 | Most integration happened on 2026-11-27, four days after the 23/11 implementation milestone. | Merge dates of PRs #44–#49 |
 | Several shared tests were stale (migration list, lead detail, seed) and blocked the suite until 2026-11-24. | Commit `f7609a4` |
 | The Architecture Document was edited by several members at the same time, which caused a merge conflict. | PRs #45, #49 |
-| Two early commit messages used the wrong Jira key. | Risk 5 |
+| Some commit messages referenced a different Jira issue than the work delivered. | Risk 5 |
 | Open items: appointment timezone display, demo video, AI conversation links, ZIP packaging. | Risks 1 and 6; Section 8 |
 
 ### 7.2 Minutes
@@ -214,7 +214,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 |---|---|---|---|
 | All six F06/F07 use cases were delivered and merged; the full test suite passes. | Integration was concentrated on 2026-11-27, four days after the 23/11 milestone. | Merge each feature to `main` as soon as its tests pass, at least two days before the integration deadline. | Full team |
 | Spec Kit artifacts and tests exist for each feature. | Shared tests became stale and blocked the suite. | Run the full integration suite before opening each PR. | Full team |
-| Repository evidence (Git logs, Jira screenshot) was collected before packaging. | Several members edited the Architecture Document at the same time, and two commits used the wrong Jira key. | Assign one editor per document section and include the correct Jira key in every commit message. | Le Duy Tai |
+| Repository evidence (Git logs, Jira screenshot) was collected before packaging. | Several members edited the Architecture Document at the same time, and some commit messages referenced a different Jira issue than the work delivered. | Assign one editor per document section and include the correct Jira key in every commit message. | Le Duy Tai |
 
 
 ---
@@ -222,28 +222,32 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 ## 8. Jira Sprint Backlog
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-Jira project `SCRUM`. The **Repository status** column reflects repository evidence as of 2026-11-28. See the [Jira screenshot](../Submission_Evidence/jira/Jira_01.png) and [Git logs](../Submission_Evidence/gitlog).
+The issue keys and work items follow the [Jira Sprint 4 backlog](https://dtai2716.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog). The **Repository status** column records repository evidence as of 2026-11-28. See the [Jira evidence index](../Submission_Evidence/jira/Jira_Evidence_Index.md).
 
 | Jira key | Work item | Assignee | Repository status | Git evidence |
 |---|---|---|---|---|
-| SCRUM-60 | Review and finalize Vision v1.5 baseline | Le Duy Tai | Approved on 2026-11-13 | [Baseline confirmation](../Changes.md#pa4-baseline-confirmation) |
-| SCRUM-61 | Update Use Case Model and traceability | Phan Le Thanh Nhan | Done | `548c3d2` (message says SCRUM-60), `91a4fd8` |
-| SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | All three revised F06 specifications are included | [Part A specifications](../D_Use_Case_Specifications/README.md) |
-| SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | All three revised F07 specifications are included. F07/UC-001 was approved | [Part A specifications](../D_Use_Case_Specifications/README.md) |
-| SCRUM-64 | Prototype/specification consistency review | Lam Tuan Khanh | Done | `a61e241` |
-| SCRUM-65 | `Changes.md` and Sprint 4 backlog | Le Duy Tai | Done | `bd5fc8d` |
-| SCRUM-66 | F06/UC-001 Lead Interaction Logging | Le Duy Tai | Done | `3f97b50` |
-| SCRUM-67 | F06/UC-002 Follow-up Task Management | Phan Le Thanh Nhan | Done | `f7609a4` (message says SCRUM-66), `5ccee11` |
-| SCRUM-68 | F06/UC-003 Trial & Placement Scheduling | Lam Tuan Khanh | Done; timezone display confirmed at Meeting 3 | `2c33f38`; T052 |
-| SCRUM-69 | F07/UC-001 Student Conversion | Tran Ngoc Truc Ly | Merged; conversion passed in the merged app | `14ae55b`, PR #46 |
-| SCRUM-70 | F07/UC-002/003 Enrollment & Cancellation | Nguyen Quang Huy | Done | `de358b1` |
-| SCRUM-71 | Integrate F06 and F07 end-to-end | Full team | Merged; backend integration suite passed; manual results recorded | [Integrated build verification](#integrated-build-verification) |
-| SCRUM-72 | System Context & Tech Stack | Le Duy Tai | Done | `bd5fc8d` |
-| SCRUM-73 | C4 Level 2 Container Diagram | Phan Le Thanh Nhan | Done | `91a4fd8`, PR #49 |
-| SCRUM-74 | C4 Level 3 Frontend Component Diagram | Lam Tuan Khanh | Merged | `6e35e96`, PR #48 |
-| SCRUM-75 | C4 Level 3 Backend Component Diagram | Tran Ngoc Truc Ly | Merged | [Architecture Section 4.4](../B_Architecture/Architecture_Document.md#44-c4-level-3-backend-component-diagram), PR #51 |
-| SCRUM-76 | Deployment Diagram | Phan Le Thanh Nhan | Done | `91a4fd8`, PR #49 |
-| SCRUM-77 | Sprint 4 Weekly Report | Phan Le Thanh Nhan | Done | `91a4fd8`, this document |
-| SCRUM-78 | Team AI Usage Report | Tran Ngoc Truc Ly | Draft includes disclosures from Khanh, Ly, Nhan and Tai (Tai: PA4-AI-16 and PA4-AI-17). Huy’s disclosure and the remaining conversation links are pending. | [AI Usage Report](AI_Usage_Report.md) |
-| SCRUM-79 | PA4 demo video | Lam Tuan Khanh | YouTube link added | [PA4 demo video](https://www.youtube.com/watch?v=H_7PayHT4k4) |
-| SCRUM-80 | Source review & `PA4-Group07.zip` | Le Duy Tai / Phan Le Thanh Nhan | Source review done on `1868ad1`; package check confirmed at Meeting 3; ZIP packaging by Le Duy Tai | [Independent re-run](#integrated-build-verification) |
+| [SCRUM-58](https://dtai2716.atlassian.net/jira/browse/SCRUM-58) | PA4 task distribution | Full team | Work allocation recorded at Sprint Planning | [Confirmed responsibilities](#12-confirmed-responsibilities) |
+| [SCRUM-59](https://dtai2716.atlassian.net/jira/browse/SCRUM-59) | Review and finalize Vision v1.5 baseline | Le Duy Tai | Approved on 2026-11-13 | [Baseline confirmation](../Changes.md#pa4-baseline-confirmation) |
+| [SCRUM-60](https://dtai2716.atlassian.net/jira/browse/SCRUM-60) | Update Use Case Model and traceability | Phan Le Thanh Nhan | Done | `548c3d2`, `91a4fd8` (see evidence index) |
+| [SCRUM-61](https://dtai2716.atlassian.net/jira/browse/SCRUM-61) | F06 use-case specifications | Nguyen Quang Huy | All three revised F06 specifications are included | [Part A specifications](../D_Use_Case_Specifications/README.md) |
+| [SCRUM-62](https://dtai2716.atlassian.net/jira/browse/SCRUM-62) | F07 use-case specifications | Tran Ngoc Truc Ly | All three revised F07 specifications are included. F07/UC-001 was approved | [Part A specifications](../D_Use_Case_Specifications/README.md) |
+| [SCRUM-63](https://dtai2716.atlassian.net/jira/browse/SCRUM-63) | Prototype/specification consistency review | Lam Tuan Khanh | Done | `a61e241` |
+| [SCRUM-64](https://dtai2716.atlassian.net/jira/browse/SCRUM-64) | `Changes.md` and Sprint 4 backlog | Le Duy Tai | Done | `bd5fc8d` |
+| [SCRUM-65](https://dtai2716.atlassian.net/jira/browse/SCRUM-65) | F06/UC-001 Lead Interaction Logging | Le Duy Tai | Done | `3f97b50` |
+| [SCRUM-66](https://dtai2716.atlassian.net/jira/browse/SCRUM-66) | F06/UC-002 Follow-up Task Management | Phan Le Thanh Nhan | Done | `f7609a4`, `5ccee11` (commit message references SCRUM-67) |
+| [SCRUM-67](https://dtai2716.atlassian.net/jira/browse/SCRUM-67) | F06/UC-003 Trial & Placement Scheduling | Lam Tuan Khanh | Done; timezone display confirmed at Meeting 3 | `2c33f38`; T052 |
+| [SCRUM-68](https://dtai2716.atlassian.net/jira/browse/SCRUM-68) | F07/UC-001 Student Conversion | Tran Ngoc Truc Ly | Merged; conversion passed in the merged app | `14ae55b`, PR #46 |
+| [SCRUM-69](https://dtai2716.atlassian.net/jira/browse/SCRUM-69) | Integrate F06 and F07 end-to-end | Full team | Merged; backend integration suite passed; manual results recorded | [Integrated build verification](#integrated-build-verification) |
+| [SCRUM-70](https://dtai2716.atlassian.net/jira/browse/SCRUM-70) | F07/UC-002/003 Enrollment & Cancellation | Nguyen Quang Huy | Done | `de358b1` |
+| [SCRUM-71](https://dtai2716.atlassian.net/jira/browse/SCRUM-71) | System Context & Tech Stack | Le Duy Tai | Done | `bd5fc8d` |
+| [SCRUM-72](https://dtai2716.atlassian.net/jira/browse/SCRUM-72) | C4 Level 2 Container Diagram | Phan Le Thanh Nhan | Done | `bd5fc8d` (Architecture Document) |
+| [SCRUM-73](https://dtai2716.atlassian.net/jira/browse/SCRUM-73) | C4 Level 3 Frontend Component Diagram | Lam Tuan Khanh | Merged | `6e35e96`, PR #48 |
+| [SCRUM-74](https://dtai2716.atlassian.net/jira/browse/SCRUM-74) | C4 Level 3 Backend Component Diagram | Tran Ngoc Truc Ly | Merged | [Architecture Section 4.4](../B_Architecture/Architecture_Document.md#44-c4-level-3-backend-component-diagram), PR #51 |
+| [SCRUM-75](https://dtai2716.atlassian.net/jira/browse/SCRUM-75) | Deployment Diagram | Phan Le Thanh Nhan | Done | `bd5fc8d` (Architecture Document) |
+| [SCRUM-76](https://dtai2716.atlassian.net/jira/browse/SCRUM-76) | Team AI Usage Report | Tran Ngoc Truc Ly | Draft includes disclosures from Khanh, Ly, Nhan and Tai (Tai: PA4-AI-16 and PA4-AI-17). Huy’s disclosure and the remaining conversation links are pending. | [AI Usage Report](AI_Usage_Report.md) |
+| [SCRUM-77](https://dtai2716.atlassian.net/jira/browse/SCRUM-77) | Sprint 4 Weekly Report | Phan Le Thanh Nhan | Done | `91a4fd8`, this document |
+| [SCRUM-78](https://dtai2716.atlassian.net/jira/browse/SCRUM-78) | Git log and Jira evidence | Le Duy Tai | Five per-member Git logs and the Jira screenshot are included | [Evidence index](../Submission_Evidence/jira/Jira_Evidence_Index.md) |
+| [SCRUM-79](https://dtai2716.atlassian.net/jira/browse/SCRUM-79) | Final architecture-to-code review | Full team | Architecture-to-code checks recorded | [Architecture verification](../B_Architecture/Architecture_Document.md#7-review--verification-confirmation) |
+| [SCRUM-80](https://dtai2716.atlassian.net/jira/browse/SCRUM-80) | PA4 demo video | Lam Tuan Khanh | YouTube link added | [PA4 demo video](https://www.youtube.com/watch?v=H_7PayHT4k4) |
+
+**Submission packaging.** Le Duy Tai handles `PA4-Group07.zip`, and Phan Le Thanh Nhan performed source review at `1868ad1`. The Sprint 4 backlog has no separate packaging issue.

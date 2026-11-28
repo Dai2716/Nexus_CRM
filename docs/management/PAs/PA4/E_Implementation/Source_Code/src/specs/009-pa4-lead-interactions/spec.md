@@ -7,7 +7,7 @@
 
 ## Scope and source of truth
 
-This feature covers recording and reviewing append-only interactions on an accessible Lead. Its approved behavior source is `docs/management/PAs/PA3/D_Use_Case_Specifications/F06/UC-001_Log_Lead_Interaction.md`, together with the Lead access scope decision DEC-02. The PA4 task is SCRUM-66 / F06/UC-001, assigned to Le Duy Tai. The PA3 use case and project policy are authoritative where existing code differs.
+This feature covers recording and reviewing append-only interactions on an accessible Lead. Its approved behavior source is `docs/management/PAs/PA3/D_Use_Case_Specifications/F06/UC-001_Log_Lead_Interaction.md`, together with the Lead access scope decision DEC-02. The PA4 task is SCRUM-65 / F06/UC-001, assigned to Le Duy Tai. The PA3 use case and project policy are authoritative where existing code differs.
 
 Only authenticated Admissions Counselors and Admissions Managers with access to the Lead may use this feature. Admin is not an authorized actor for Lead interactions. This feature adds no edit/delete interaction flow and does not change stage or assignment history.
 
