@@ -18,7 +18,9 @@ api.interceptors.response.use((r) => r, async (err) => {
   const orig = err.config;
   if (err.response?.status === 401 && !orig._retry && !orig.url.startsWith('/auth/')) {
     orig._retry = true;
-    refreshing ||= axios.post('/api/auth/refresh', {}, { withCredentials: true }).finally(() => { refreshing = null; });
+    // The API's cookieOrigin guard requires this header on /auth/refresh (same as the request interceptor above).
+    refreshing ||= axios.post('/api/auth/refresh', {}, { withCredentials: true, headers: { 'X-CSRF-Protection': '1' } })
+      .finally(() => { refreshing = null; });
     try {
       const { data } = await refreshing;
       setToken(data.accessToken);

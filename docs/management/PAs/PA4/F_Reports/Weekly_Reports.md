@@ -89,7 +89,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | F06/UC-001 Record Lead Interaction | Tai | `009-pa4-lead-interactions` | Yes | `lead-interactions.test.js` | Merged |
 | F06/UC-002 Manage Follow-up Tasks | Nhan | `007-pa4-follow-up-tasks` | Yes (PRs #43, #49) | `follow-up-tasks.test.js` (10/10 pass) | Merged, verified |
 | F06/UC-003 Schedule Placement / Trial | Khanh | `006-pa3-lead-management` extension | Yes | `appointment-scheduling.test.js` | Scheduling and dialog cancellation passed; timezone display confirmed at Meeting 3. |
-| F07/UC-001 Convert Lead to Student | Ly | `009-pa4-ly-conversion-resume` | Merged in PR #46 | `lead-conversion.test.js` | Specification approved on 2026-11-28. Conversion passed in the merged app. |
+| F07/UC-001 Convert Lead to Student | Ly | `010-pa4-ly-conversion-resume` | Merged in PR #46 | `lead-conversion.test.js` | Specification approved on 2026-11-28. Conversion passed in the merged app. |
 | F07/UC-002 Enroll in Class Intake | Huy | `008-pa4-student-enrollment` | Yes | `student-enrollment.test.js` | Merged |
 | F07/UC-003 Cancel Class Registration | Huy | `008-pa4-student-enrollment` | Yes | `student-enrollment.test.js` | Merged |
 
@@ -119,6 +119,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | 6 | Submission evidence and team AI declaration are incomplete. | Final submission items outstanding. | Git logs for all five members and `Jira_01.png` added (PR #53). Remaining: AI conversation links and disclosures from Tai and Huy. | Tai, Ly |
 | 7 | PA3 Vision includes public registration and assigns staff/team administration to Manager. PA4 omits registration and uses Administrator for staff/team writes. | PA3 baseline and PA4 implementation differ. | **Resolved 2026-11-28:** Group 07 confirmed that PA3 Vision remains unchanged and documented the PA4 differences in `Changes.md` and Use Case Model v1.2. | Tai |
 | 8 | Earlier enrollment integration test failed on the error code. | The merged suite passes, including F07/UC-001–003. | Verified on `f00ff97`. | Huy |
+| 9 | Two Spec Kit folders used number `009` (`009-pa4-lead-interactions` and `009-pa4-ly-conversion-resume`). | Ambiguous feature numbering. | **Resolved 2026-11-28:** F07/UC-001 Spec Kit renamed to `010-pa4-ly-conversion-resume` (also in `E_Implementation/Source_Code`). The Git logs in `Submission_Evidence/gitlog/` show the old path because they record history. | Ly (renamed by Nhan with permission) |
 
 ### Integrated build verification
 
