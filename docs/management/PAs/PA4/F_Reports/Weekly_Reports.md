@@ -119,7 +119,7 @@ Review PA3 feedback, baseline Vision v1.5, and divide work across groups G0–G5
 | 6 | Submission evidence and team AI declaration are incomplete. | Final submission items outstanding. | Git logs for all five members and `Jira_01.png` added (PR #53). Remaining: AI conversation links and disclosures from Tai and Huy. | Tai, Ly |
 | 7 | PA3 Vision includes public registration and assigns staff/team administration to Manager. PA4 omits registration and uses Administrator for staff/team writes. | PA3 baseline and PA4 implementation differ. | **Resolved 2026-11-28:** Group 07 confirmed that PA3 Vision remains unchanged and documented the PA4 differences in `Changes.md` and Use Case Model v1.2. | Tai |
 | 8 | Earlier enrollment integration test failed on the error code. | The merged suite passes, including F07/UC-001–003. | Verified on `f00ff97`. | Huy |
-| 9 | Two Spec Kit folders used number `009` (`009-pa4-lead-interactions` and `009-pa4-ly-conversion-resume`). | Ambiguous feature numbering. | **Resolved 2026-11-28:** F07/UC-001 Spec Kit renamed to `010-pa4-ly-conversion-resume` (also in `E_Implementation/Source_Code`). The Git logs in `Submission_Evidence/gitlog/` show the old path because they record history. | Ly (renamed by Nhan with permission) |
+| 9 | Two Spec Kit folders used number `009` (`009-pa4-lead-interactions` and `010-pa4-ly-conversion-resume`). | Ambiguous feature numbering. | **Resolved 2026-11-28:** F07/UC-001 Spec Kit renamed to `010-pa4-ly-conversion-resume` (also in `E_Implementation/Source_Code`). The Git logs in `Submission_Evidence/gitlog/` show the old path because they record history. | Ly (renamed by Nhan with permission) |
 
 ### Integrated build verification
 
@@ -130,7 +130,7 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 | Backend unit tests | 13 passed, 0 failed, 0 skipped |
 | Backend integration tests | 53 passed, 0 failed, 0 skipped on isolated PostgreSQL 16 |
 | Frontend production build | Passed with Vite 5.4.21 |
-| F06/UC-003 manual check | Scheduling and pre-submit dialog cancellation passed. |
+| F06/UC-003 manual check | Browser UI acceptance completed per team confirmation. Integrated evidence records passing scheduling and pre-submit dialog cancellation. |
 | F07/UC-001–003 manual check | Lead conversion, enrollment and cancellation passed. |
 
 **Independent re-run (Phan Le Thanh Nhan, 2026-11-28 14:15, `main` at `1868ad1`).** Since `f00ff97`, only Spec Kit 009 documents changed under `src/`; application code is identical.
@@ -151,7 +151,7 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 - **Facilitator:** Le Duy Tai
 - **Agenda:**
   1. Review the recorded backend and manual test results.
-  2. Confirm any remaining UI checks, including appointment timezone display.
+  2. Review the completed appointment browser acceptance.
   3. Review the architecture and report status.
   4. Record the confirmed PA4 scope decision for FR-018/FR-023/FR-024 (risk 7); preserve the PA3 Vision baseline unchanged.
   5. Check the package for build artifacts and secrets (`dist/`, `node_modules/`, `.env`).
@@ -199,14 +199,14 @@ These points are prepared for discussion. They are not meeting decisions.
 
 ## 8. Jira Sprint Backlog
 
-Jira project `SCRUM`. The **Repository status** column reflects repository evidence as of 2026-11-28; the Jira board status must be checked against screenshots in `Submission_Evidence/jira/`.
+Jira project `SCRUM`. The **Repository status** column reflects repository evidence as of 2026-11-28. See the [Jira screenshot](../Submission_Evidence/jira/Jira_01.png) and [Git logs](../Submission_Evidence/gitlog).
 
 | Jira key | Work item | Assignee | Repository status | Git evidence |
 |---|---|---|---|---|
 | SCRUM-60 | Review and finalize Vision v1.5 baseline | Le Duy Tai | Confirmed on 2026-11-28 | [Baseline confirmation](../Changes.md#pa4-baseline-confirmation) |
 | SCRUM-61 | Update Use Case Model and traceability | Phan Le Thanh Nhan | Done | `548c3d2` (message says SCRUM-60), `91a4fd8` |
-| SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | Not verifiable in Git | — |
-| SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | F07/UC-001 merged and approved | [Specification](../D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md) |
+| SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | All three revised F06 specifications are included | [Part A specifications](../A_Revised_Use_Case_Specifications/README.md) |
+| SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | All three revised F07 specifications are included. F07/UC-001 was approved | [Part A specifications](../A_Revised_Use_Case_Specifications/README.md) |
 | SCRUM-64 | Prototype/specification consistency review | Lam Tuan Khanh | Done | `a61e241` |
 | SCRUM-65 | `Changes.md` and Sprint 4 backlog | Le Duy Tai | Done | `bd5fc8d` |
 | SCRUM-66 | F06/UC-001 Lead Interaction Logging | Le Duy Tai | Done | `3f97b50` |

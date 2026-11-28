@@ -2,7 +2,7 @@
 
 ## 1. Purpose and scope
 
-This index lists implementation and verification artifacts in the repository and identifies executed evidence, demo/runbook material, and items awaiting a browser run or team sign-off.
+This index lists implementation and verification artifacts in the repository and identifies executed evidence, demo/runbook material, and remaining submission evidence.
 
 ## 2. F06 — Activity and Task Management
 

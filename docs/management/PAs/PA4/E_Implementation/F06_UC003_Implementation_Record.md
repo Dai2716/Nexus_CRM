@@ -14,7 +14,7 @@ Performed by: Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly (Sc
 
 ## Identifier and source-of-truth note
 
-The behavior source is the PA3 Part D [F06/UC-003 specification](../../PA3/D_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md), together with FR-034 and DEC-09. F06/UC-003 is distinct from **F03/UC-003 View Lead Detail**. The Spec Kit folder `src/specs/006-pa3-lead-management/` is an artifact/feature-directory number, not a use-case ID; it retains the eight UC-LM journeys and contains a separately traced F06/UC-003 extension under FR-034. No use-case was renamed, moved into F03, or renumbered.
+The behavior source is the PA4 Part A [F06/UC-003 specification](../A_Revised_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md), together with FR-034 and DEC-09. F06/UC-003 is distinct from **F03/UC-003 View Lead Detail**. The Spec Kit folder `src/specs/006-pa3-lead-management/` is an artifact/feature-directory number, not a use-case ID; it retains the eight UC-LM journeys and contains a separately traced F06/UC-003 extension under FR-034. No use-case was renamed, moved into F03, or renumbered.
 
 ## Delivered behavior
 
@@ -59,7 +59,7 @@ Legacy appointments did not store an end time. Migration 0011 backfills a one-ho
 
 ## Related PA4 documents
 
-- [Use-Case Model](../C_Use_Case_Model/Use_Case_Model.md) — inventory, FR-034 crosswalk, and identifier distinction.
+- [Use-Case Model](../A_Revised_Use_Case_Specifications/Use_Case_Model.md) — inventory, FR-034 crosswalk, and identifier distinction.
 - [Architecture Document](../B_Architecture/Architecture_Document.md) — service, route, persistence, and transaction traceability.
 - [Changes from PA3](../Changes.md) — PA4 scope and implementation update.
 - [AI Usage Report](../F_Reports/AI_Usage_Report.md) — Codex-assisted specification, implementation review, verification, and documentation activity.
