@@ -9,8 +9,8 @@ This index lists implementation and verification artifacts in the repository and
 | Use case | Artifact | Evidence status |
 |---|---|---|
 | F06/UC-002 — Manage Follow-up Tasks | [Vietnamese demo script](F06_UC002_Demo_Script_VI.md) | Demo narration/runbook for the implemented task feature. The canonical feature artifacts are in [`src/specs/007-pa4-follow-up-tasks/`](../../../../../src/specs/007-pa4-follow-up-tasks/spec.md). |
-| F06/UC-003 — Schedule Placement / Trial Appointment | [Implementation and verification record](F06_UC003_Implementation_Record.md) | Focused API acceptance passed 2/2. The integrated run passed 53/53 integration tests, 13/13 unit tests, and the frontend build. |
-| F06/UC-003 — Schedule Placement / Trial Appointment | [Manual UI test guide (Vietnamese)](F06_UC003_UI_Test_Guide_VI.md) | Click-by-click checks for language switching, dialog cancel, scheduling, interval rejection, conflict feedback, reminder, timeline, and calendar. Browser UI acceptance completed per team confirmation. Integrated evidence records passing scheduling and pre-submit dialog cancellation. |
+| F06/UC-003 — Schedule Placement / Trial Appointment | [Implementation and verification record](F06_UC003_Implementation_Record.md) | Focused API acceptance 2/2 and backend integration 43/43 on the branch; merged `main` re-run on 2026-11-28: unit 13/13, integration 53/53, frontend build passed. |
+| F06/UC-003 — Schedule Placement / Trial Appointment | [Manual UI test guide (Vietnamese)](F06_UC003_UI_Test_Guide_VI.md) | Click-by-click checks for language switching, dialog cancel, scheduling, interval rejection, conflict feedback, reminder, timeline, and calendar. Accepted at Scrum Meeting 3 (2026-11-28): scheduling, dialog cancellation and timezone display. |
 
 ## 3. Canonical verification sources
 
@@ -20,4 +20,5 @@ This index lists implementation and verification artifacts in the repository and
 
 ## 4. Evidence still to attach or complete
 
-- Attach prototype consistency review evidence, the video/demo URL and final team sign-off where required by the PA4 submission checklist. Do not infer these artifacts from code or API tests.
+- F06/UC-003 browser checks were accepted at Scrum Meeting 3 (2026-11-28); see the [Weekly Report](../F_Reports/Weekly_Reports.md#72-minutes).
+- Attach prototype consistency review evidence, video/demo URL, Jira screenshots, and final team sign-off where required by the PA4 submission checklist. Do not infer these artifacts from code or API tests.
