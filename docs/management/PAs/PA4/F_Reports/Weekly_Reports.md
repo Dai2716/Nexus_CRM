@@ -146,7 +146,7 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 
 ## 7. Scrum Meeting 3 — Final Sprint Review & Retrospective
 
-- **Date and time:** 2026-11-28, 14:00–14:50 (Asia/Ho_Chi_Minh), Google Meet (moved forward from the planned 20:30)
+- **Date and time:** 2026-11-28, 20:30–21:10 (Asia/Ho_Chi_Minh), Google Meet
 - **Facilitator:** Le Duy Tai
 - **Agenda:**
   1. Review the recorded backend and manual test results.
@@ -172,7 +172,7 @@ These points are prepared for discussion. They are not meeting decisions.
 
 ### 7.2 Minutes
 
-- **Start / end time:** 14:00 / 14:50
+- **Start / end time:** 20:30 / 21:10
 - **Attendees:** Le Duy Tai, Tran Ngoc Truc Ly, Nguyen Quang Huy, Phan Le Thanh Nhan, Lam Tuan Khanh (5/5)
 - **Absent:** None
 

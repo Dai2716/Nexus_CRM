@@ -1,22 +1,22 @@
 # Use-Case Model — Nexus CRM (PA4 Update)
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-Review record: Pending re-review by Le Duy Tai and Tran Ngoc Truc Ly for the PA4 update (PA3 v1.0 was approved on 2026-11-07).
+Review record: PA4 update reviewed by Le Duy Tai and Tran Ngoc Truc Ly at Scrum Meeting 3 on 2026-11-28 (PA3 v1.0 was approved on 2026-11-07).
 
 | Field | Value |
 |---|---|
 | Product / project | Nexus CRM |
 | Group | Group 07 |
 | Assignment | Project Assignment 4 (PA4 2026) |
-| Version / date | 1.2 (PA4 update, builds on PA3 v1.0) / 2026-11-27 |
-| Status | Updated for PA4 / awaiting review |
+| Version / date | 1.2 (PA4 update, builds on PA3 v1.0) / 2026-11-28 |
+| Status | Final for PA4 / reviewed 2026-11-28 |
 | Primary author | Phan Le Thanh Nhan (M1); PA3 baseline by Nguyen Quang Huy |
 | Confirmed reviewers | Le Duy Tai and Tran Ngoc Truc Ly |
 
 ## 1. Purpose and scope
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
-**PA4 delta (v1.1).** The PA3 model (F01–F09, FR-001–FR-038) is unchanged in structure and requirements. PA4 adds delivery status per use case. F06/UC-003 is implemented under FR-034/DEC-09 in feature 006 because that feature already covers the Lead Detail workflow and scheduling extension. Its identifier is separate from F03/UC-003 (View Lead Detail). The Sprint 4 implementation focus is F06 (Activity & Task Management) and F07 (Student & Enrollment Management); F06/UC-002 Manage Follow-up Tasks is implemented by M1 (see Spec Kit `src/specs/007-pa4-follow-up-tasks`). Section 8 lists every change against PA3.
+**PA4 delta (v1.2).** The PA3 model (F01–F09, FR-001–FR-038) is unchanged in structure and requirements. PA4 adds delivery status per use case. F06/UC-003 is implemented under FR-034/DEC-09 in feature 006 because that feature already covers the Lead Detail workflow and scheduling extension. Its identifier is separate from F03/UC-003 (View Lead Detail). The Sprint 4 implementation focus is F06 (Activity & Task Management) and F07 (Student & Enrollment Management); F06/UC-002 Manage Follow-up Tasks is implemented by M1 (see Spec Kit `src/specs/007-pa4-follow-up-tasks`). Section 8 lists every change against PA3.
 
 This model establishes the official and complete Use-Case Model for Nexus CRM across the nine feature groups in the project baseline: F01 Authentication & Account Management, F02 Team & Assignment Management, F03 Lead Management, F04 Admission Pipeline Management, F05 Course Management, F06 Activity & Task Management, F07 Student & Enrollment Management, F08 Admissions Dashboard & Reporting, and F09 AI Email Draft Assistant.
 
@@ -50,9 +50,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | Use-case ID | Use case | Actor(s) | Related feature | Workflow / priority | PA4 status |
 |---|---|---|---|---|---|
 | F01/UC-001 | Register Account | Guest | F01 | Account registration / High | PA3 Vision baseline; not implemented or delivered in PA4 |
-| F01/UC-002 | Log In | Manager, Counselor | F01 | Authentication / High | Baseline (PA2/PA3) |
-| F01/UC-003 | Log Out | Manager, Counselor | F01 | Authentication / High | Baseline (PA2/PA3) |
-| F01/UC-004 | Update Personal Profile | Manager, Counselor | F01 | Account maintenance / Medium | Baseline (PA2/PA3) |
+| F01/UC-002 | Log In | Manager, Counselor, Administrator | F01 | Authentication / High | Baseline (PA2/PA3) |
+| F01/UC-003 | Log Out | Manager, Counselor, Administrator | F01 | Authentication / High | Baseline (PA2/PA3) |
+| F01/UC-004 | Update Personal Profile | Manager, Counselor, Administrator | F01 | Account maintenance / Medium | Baseline (PA2/PA3) |
 | F01/UC-005 | Edit Staff Account | Administrator | F01 | Staff administration / High | PA3 Vision names Manager; PA4 actor delta confirmed 2026-11-28 |
 | F02/UC-001 | Manage Counseling Teams | Administrator | F02 | Team administration / High | PA3 Vision names Manager; PA4 actor delta confirmed 2026-11-28 |
 | F02/UC-004 | View Workload | Manager, Counselor | F02, F03, F06 | Workload review / Medium | Baseline (PA2/PA3) |
@@ -72,8 +72,8 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | F05/UC-004 | Generate Rule-Based Course Suggestions | Counselor, Manager | F05 | Course consultation / Medium | Planned (PA5) |
 | F06/UC-001 | Record Lead Interaction | Counselor, Manager | F06 | Consultation history / High | Delivered (PA4) |
 | F06/UC-002 | Manage Follow-up Tasks | Counselor, Manager | F06 | Follow-up / High | Delivered (PA4) |
-| F06/UC-003 | Schedule Placement / Trial Appointment | Counselor, Manager | F04, F06, F07 | Admissions appointment / High | Implemented; API acceptance verified (T052); browser UI checks pending |
-| F07/UC-001 | Convert Lead to Student and Link Guardian | Counselor, Manager | F07 | Student onboarding / High | Implementation/specification present in this integration; full end-to-end verification pending |
+| F06/UC-003 | Schedule Placement / Trial Appointment | Counselor, Manager | F04, F06, F07 | Admissions appointment / High | Delivered (PA4) |
+| F07/UC-001 | Convert Lead to Student and Link Guardian | Counselor, Manager | F07 | Student onboarding / High | Delivered (PA4) |
 | F07/UC-002 | Enroll in Class Intake and Check Capacity | Counselor, Manager | F05, F07 | Enrollment / High | Delivered (PA4) |
 | F07/UC-003 | Cancel Class Registration | Manager | F07 | Enrollment maintenance / Medium | Delivered (PA4) |
 | F08/UC-001 | View Admissions Dashboard and Reports | Counselor, Manager | F08 | Performance review / Medium | Planned (PA5) |
@@ -87,7 +87,7 @@ The F03 inventory follows the active F03 specifications in Part D. Lead assignme
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
 
 The diagrams model actor participation, use cases, and standard UML relationships (`<<include>>`, `<<extend>>`, and actor generalization):
-- **Actor Generalization (`--|>`):** `Manager` and `Counselor` generalize from an abstract `Staff User` base actor to inherit common authentication and profile maintenance operations, while retaining distinct role-scoped authorizations.
+- **Actor Generalization (`--|>`):** `Manager`, `Counselor` and `Administrator` generalize from an abstract `Staff User` base actor to inherit common authentication and profile maintenance operations, while retaining distinct role-scoped authorizations.
 - **Include (`<<include>>`):** Represents mandatory functional inclusion where a base use case unconditionally relies on another sub-flow to complete its transaction (e.g., `F04/UC-002` includes `F04/UC-001` to transition pipeline stages upon recording placement/trial results; `F07/UC-002` includes `F07/UC-001` to ensure lead conversion prior to class enrollment).
 - **Extend (`<<extend>>`):** Represents optional or conditional workflow branch points (e.g., from `F03/UC-003` Lead Detail, authorized actors conditionally trigger `F03/UC-004` Edit, `F03/UC-006` Archive, or `F03/UC-008` Reassign; `F03/UC-007` Quick Search and `F03/UC-003` Lead Detail extend `F03/UC-002` Lead List; `F05/UC-004` course recommendations extend `F05/UC-003` course searching; `F06/UC-002` tasks and `F06/UC-003` appointments extend `F06/UC-001` consultation interactions; `F07/UC-003` cancellation extends `F07/UC-002` enrollment).
 - Internal technical checks (field validation, duplicate detection, and transactional audit logging) remain system steps within their respective use cases rather than standalone use cases.
@@ -366,8 +366,8 @@ The table mirrors the PA3 Vision traceability table and maps every numbered requ
 | FR-031 | F05/UC-004 | Explainable rule-based course suggestions. | Planned (PA5) |
 | FR-032 | F06/UC-001 | Record interaction and view lead timeline. | Delivered (PA4) |
 | FR-033 | F06/UC-002 | Follow-up task creation, update, completion, and overdue handling. | Delivered (PA4) |
-| FR-034 | F06/UC-003 | Schedule placement/trial appointments with conflict checks. | Implemented; T052 API checks passed; browser UI checks pending |
-| FR-035 | F07/UC-001 | Convert eligible lead to student and link guardian. | Integration code and test present in current merge; verify suite before calling complete |
+| FR-034 | F06/UC-003 | Schedule placement/trial appointments with conflict checks. | Delivered (PA4) |
+| FR-035 | F07/UC-001 | Convert eligible lead to student and link guardian. | Delivered (PA4) |
 | FR-036 | F07/UC-002 | Atomic intake registration, capacity allocation, and Enrolled transition. | Delivered (PA4) |
 | FR-037 | F07/UC-003 | Manager cancels active registration with reason and releases seat. | Delivered (PA4) |
 | FR-038 | F08/UC-001 | Role-scoped read-only admissions and class reports. | Planned (PA5) |
@@ -385,11 +385,11 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 - **UML relationships (include, extend, generalization):** Behavioral dependencies and structural relationships are explicitly modeled across the diagrams using standard UML stereotypes:
   - `<<include>>`: Mandatory functional inclusion where a use case unconditionally depends on another (e.g., `F04/UC-002` includes `F04/UC-001` stage transitions upon recording trial results; `F07/UC-002` includes `F07/UC-001` lead conversion prior to intake enrollment).
   - `<<extend>>`: Optional or conditional extension points (e.g., from `F03/UC-003` Lead Detail, authorized actors conditionally trigger `F03/UC-004` Edit, `F03/UC-006` Archive, or `F03/UC-008` Reassign; `F03/UC-007` Quick Search and `F03/UC-003` Detail extend `F03/UC-002` Lead List; `F05/UC-004` course recommendations extend `F05/UC-003` course searching; `F06/UC-002` tasks and `F06/UC-003` appointments extend `F06/UC-001` interaction logging; `F07/UC-003` registration cancellation extends `F07/UC-002` enrollment).
-  - Generalization: Modeled in F01, where `Manager` and `Counselor` generalize from the abstract `Staff User` base actor to inherit login, logout, and profile management capabilities while preserving their differentiated business permissions. Internal technical steps (field validation, duplicate checks, audit logging) remain system steps within their respective use cases.
+  - Generalization: Modeled in F01, where `Manager`, `Counselor` and `Administrator` generalize from the abstract `Staff User` base actor to inherit login, logout, and profile management capabilities while preserving their differentiated business permissions. Internal technical steps (field validation, duplicate checks, audit logging) remain system steps within their respective use cases.
 
 ### PA4 implementation invariants
 - **Overdue task definition (F06/UC-002, FR-033):** A task is Overdue if and only if its stored status is `todo` and `due_at < now()`. Tasks in any other status are never overdue. `Overdue` is a derived display value and never overwrites the stored lifecycle status.
-- **Atomic capacity reservation (F07/UC-002 and F07/UC-003, FR-036/FR-037):** Enrollment and cancellation run in a single serializable transaction so an intake never exceeds its capacity and a cancelled seat is released exactly once.
+- **Atomic capacity reservation (F07/UC-002 and F07/UC-003, FR-036/FR-037):** Enrollment and cancellation each run in one database transaction that locks the class intake row (`SELECT … FOR UPDATE`) before checking and changing the seat count, so an intake never exceeds its capacity and a cancelled seat is released exactly once.
 - **Role model:** Counselor, Manager and Administrator all specialize the abstract Staff User (ACT-00); none is a sub-type of another. Counselor scope is owned records, Manager scope is the Manager's team, and the Administrator handles staff, teams and audit records only. Follow-up tasks (`/api/tasks`) are limited to Counselor and Manager.
 
 ## 7. Architectural Decisions and Implementation Traceability
@@ -414,7 +414,7 @@ This Use-Case Model is finalized and verified against project architecture basel
 | 4 | Added PA4 implementation invariants (overdue definition, atomic capacity reservation). | Capture rules introduced by the F06/UC-002 and F07 work. |
 | 5 | Added actor ACT-05 Administrator; changed the primary actor of F01/UC-005 and F02/UC-001 from Manager to Administrator (v1.2). | Group 07 confirmed this PA4 actor assignment on 2026-11-28 to match the `admin` authorization in code. PA3 Vision FR-023/FR-024 remain unchanged and name Manager; see `Changes.md`. |
 | 6 | Recorded F01/UC-001 Public Self-Register (FR-018) as not implemented or delivered in PA4 (v1.2). | Group 07 confirmed this PA4 status on 2026-11-28. FR-018 remains in the PA3 Vision baseline. |
-| 7 | Updated PA4 status using the integrated working tree as of 2026-11-27 (v1.2). | F06/UC-001/002/003 and F07/UC-002/003 are implemented; F07/UC-001 files are included in the current merge and require integration verification. |
+| 7 | Updated PA4 status using `main` as of 2026-11-28 (v1.2). | All six F06/F07 use cases are merged; backend integration 53/53 and the manual F06/F07 checks passed (Weekly Report, Integrated build verification). |
 | 8 | No functional requirement or use case ID was added, removed, or renumbered. | PA4 scope does not change the Vision requirement list. |
 
 ## 9. References
@@ -423,4 +423,4 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 - [PA3 Vision Document](../../PA3/B_Vision/Vision_Document.md) — source of functional requirements and traceability.
 - [PA2 Vision Document](../../PA2/02-Vision-Document.md) — baseline for F01–F09, actors, product scope, and business workflows.
 - PA3-2026 assignment handout — Mermaid diagrams, use-case coverage, and submission requirements (course-provided PDF; not assumed to be part of the project repository).
-- Part D use-case specifications under `../../PA3/D_Use_Case_Specifications/` (F06/F07 specifications are carried over unchanged; the F06/UC-002 implementation plan is in `src/specs/007-pa4-follow-up-tasks/`) — each model use case must have a matching specification and prototype evidence.
+- Part D use-case specifications under `../../PA3/D_Use_Case_Specifications/`; F07/UC-001 was updated for PA4 in [`../D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md`](../D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md). Implementation plans are in `src/specs/` (F06/UC-002: `007-pa4-follow-up-tasks`) — each model use case must have a matching specification and prototype evidence.
