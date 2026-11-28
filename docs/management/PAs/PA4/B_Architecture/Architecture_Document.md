@@ -385,12 +385,13 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 ---
 
 ## 7. Review & Verification Confirmation
-Performed by: Le Duy Tai, Phan Le Thanh Nhan, Nguyen Quang Huy, and Lam Tuan Khanh | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
+Performed by: Le Duy Tai, Phan Le Thanh Nhan, Nguyen Quang Huy, and Lam Tuan Khanh | Reviewed by: Le Duy Tai, Tran Ngoc Truc Ly, and Nguyen Quang Huy | Edited by: Phan Le Thanh Nhan
 
 - **Role consistency:** The implementation has three roles: Administrator (`admin`), Manager (`manager`) and Counselor (`counselor`). Le Duy Tai confirmed that Administrator remains in PA4 on 2026-11-28; Tran Ngoc Truc Ly completed the independent review.
 - **Code check (2026-11-27, Phan Le Thanh Nhan):** Sections 3–6 were checked against `origin/main` after PRs #40–#45: ports (`vite.config.js` 5173 → 4000, `settings.js` default 4000, `docker-compose.yml` 5432), route prefixes in `app.js`, worker start-up in `server.js`, and migration `0010`. Re-checked on 2026-11-28 at `1868ad1`: backend unit 13/13, integration 53/53, frontend build passed (see the Weekly Report).
 - **System Context / Tech Stack owner check (2026-11-28):** Checked against the package manifests, Node engine, Docker Compose configuration, and AI route. Claude is optional; without an API key, the app generates a sample draft. The app does not send email. Tran Ngoc Truc Ly completed peer review.
-- **Reviewed by:** Le Duy Tai and Tran Ngoc Truc Ly.
+- **Architecture cross-review:** Completed by Nguyen Quang Huy. Completion was confirmed by Tran Ngoc Truc Ly on 2026-11-28.
+- **Reviewed by:** Le Duy Tai, Tran Ngoc Truc Ly, and Nguyen Quang Huy.
 
 - **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. See the [Weekly Report](../F_Reports/Weekly_Reports.md#integrated-build-verification) for merged-build test results.
 

@@ -75,7 +75,7 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
 - **Branch point:** Step 4 of the basic flow
-1. **System:** Fails to commit the transaction (registration creation, capacity decrement, stage transition to Enrolled, or audit logging).
+1. **System:** Fails to commit the transaction (registration creation, occupancy increase, stage transition to Enrolled, or audit logging).
 2. **System:** Rolls back all transactional writes so that no seat is allocated and the lead stage remains unchanged, then displays: *“Enrollment transaction failed. No changes were saved. Please retry.”*
 3. **Actor:** Selects **Confirm Enrollment** again to retry.
 - **Resolution:** Return to Step 4 of the basic flow.
