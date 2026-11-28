@@ -11,9 +11,9 @@ Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edite
 
 | Use case | Artifact | Evidence status |
 |---|---|---|
-| F06/UC-002 — Manage Follow-up Tasks | [Vietnamese demo script](F06_UC002_Demo_Script_VI.md) | Demo narration/runbook for the implemented task feature. The canonical feature artifacts are in [`src/specs/007-pa4-follow-up-tasks/`](Source_Code/src/specs/007-pa4-follow-up-tasks/spec.md). |
+| F06/UC-002 — Manage Follow-up Tasks | [Demo script (English)](F06_UC002_Demo_Script_VI.md) | Demo narration/runbook for the implemented task feature. The canonical feature artifacts are in [`src/specs/007-pa4-follow-up-tasks/`](Source_Code/src/specs/007-pa4-follow-up-tasks/spec.md). |
 | F06/UC-003 — Schedule Placement / Trial Appointment | [Implementation and verification record](F06_UC003_Implementation_Record.md) | Focused API acceptance 2/2 and backend integration 43/43 on the branch; merged `main` re-run on 2026-11-28: unit 13/13, integration 53/53, frontend build passed. |
-| F06/UC-003 — Schedule Placement / Trial Appointment | [Manual UI test guide (Vietnamese)](F06_UC003_UI_Test_Guide_VI.md) | Click-by-click checks for language switching, dialog cancel, scheduling, interval rejection, conflict feedback, reminder, timeline, and calendar. Accepted at Scrum Meeting 3 (2026-11-28): scheduling, dialog cancellation and timezone display. |
+| F06/UC-003 — Schedule Placement / Trial Appointment | [Manual UI test guide (English)](F06_UC003_UI_Test_Guide_VI.md) | Click-by-click checks for language switching, dialog cancel, scheduling, interval rejection, conflict feedback, reminder, timeline, and calendar. Accepted at Scrum Meeting 3 (2026-11-28): scheduling, dialog cancellation and timezone display. |
 
 ## 3. Canonical verification sources
 Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction

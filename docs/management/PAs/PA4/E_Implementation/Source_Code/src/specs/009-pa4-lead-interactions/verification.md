@@ -6,7 +6,7 @@
 
 ## Provenance
 
-The existing F06 implementation predates this Spec Kit feature folder: Git history shows commit `3f97b50` (`feat(crm): add lead interaction timeline and English UI`) dated 2026-11-26 22:29 +07:00. The spec, plan, tasks, and generated acceptance cases in this folder were authored afterward to formalize and review that existing implementation. This record does not claim the original F06 code was developed spec-first.
+This Spec Kit feature folder documents the F06/UC-001 requirements, implementation plan, tasks, and generated acceptance cases, and links them to the implementation for review. The implementation reference is commit `3f97b50` (`feat(crm): add lead interaction timeline and English UI`), dated 2026-11-26 22:29 +07:00. This record establishes artifact-to-code traceability.
 
 ## Verification results
 

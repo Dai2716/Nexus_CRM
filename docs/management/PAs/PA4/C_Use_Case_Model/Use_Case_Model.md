@@ -88,7 +88,7 @@ The F03 inventory follows the active PA3 baseline. Lead assignment and reassignm
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 
 The diagrams model actor participation, use cases, and standard UML relationships (`<<include>>`, `<<extend>>`, and actor generalization):
-- **Actor Generalization (`--|>`):** `Manager`, `Counselor` and `Administrator` generalize from an abstract `Staff User` base actor to inherit common authentication and profile maintenance operations, while retaining distinct role-scoped authorizations.
+- **Actor Generalization (arrows labeled `generalization`):** `Manager`, `Counselor` and `Administrator` generalize from an abstract `Staff User` base actor to inherit common authentication and profile maintenance operations, while retaining distinct role-scoped authorizations. The Mermaid flowchart uses labeled arrows to represent this UML relationship.
 - **Include (`<<include>>`):** Represents mandatory functional inclusion where a base use case unconditionally relies on another sub-flow to complete its transaction (e.g., `F04/UC-002` includes `F04/UC-001` to transition pipeline stages upon recording placement/trial results; `F07/UC-002` includes `F07/UC-001` to ensure lead conversion prior to class enrollment).
 - **Extend (`<<extend>>`):** Represents optional or conditional workflow branch points (e.g., from `F03/UC-003` Lead Detail, authorized actors conditionally trigger `F03/UC-004` Edit, `F03/UC-006` Archive, or `F03/UC-008` Reassign; `F03/UC-007` Quick Search and `F03/UC-003` Lead Detail extend `F03/UC-002` Lead List; `F05/UC-004` course recommendations extend `F05/UC-003` course searching; `F06/UC-002` tasks and `F06/UC-003` appointments extend `F06/UC-001` consultation interactions; `F07/UC-003` cancellation extends `F07/UC-002` enrollment).
 - Internal technical checks (field validation, duplicate detection, and transactional audit logging) remain system steps within their respective use cases rather than standalone use cases.
@@ -110,9 +110,9 @@ flowchart LR
     Profile([F01/UC-004 Update Personal Profile])
     EditStaff([F01/UC-005 Edit Staff Account])
 
-    Manager --|> Staff
-    Counselor --|> Staff
-    Admin --|> Staff
+    Manager -->|generalization| Staff
+    Counselor -->|generalization| Staff
+    Admin -->|generalization| Staff
 
     Guest --- Register
     Staff --- Login
