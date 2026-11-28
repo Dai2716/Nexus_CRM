@@ -1,7 +1,9 @@
-# Part A — Revised Use-Case Specifications
+# Revised Use-Case Specifications — PA4
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
 
-This section covers the six use cases delivered in PA4. The [Use-Case Model](Use_Case_Model.md) retains the project's full requirements map. [Changes.md](../Changes.md#d-part-a-revisions-by-document) records revisions by document.
+These specifications form the revised use-case submission for Part A together with the [Use Case Model](../C_Use_Case_Model/Use_Case_Model.md).
+
+This section covers the six use cases delivered in PA4. The [Use-Case Model](../C_Use_Case_Model/Use_Case_Model.md) retains the project's full requirements map. [Changes.md](../Changes.md#d-part-a-revisions-by-document) records revisions by document.
 
 ## PA3 baseline and PA4 delivery
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Tai
