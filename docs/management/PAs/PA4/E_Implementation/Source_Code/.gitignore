@@ -1,0 +1,16 @@
+# OS metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Dependencies & Environments
+node_modules
+.env
+dist
+coverage/
+*.log
+
