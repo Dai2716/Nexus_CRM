@@ -1,0 +1,347 @@
+Git commit history — Le Duy Tai
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author-date range: 2026-11-10T00:00:00+07:00 to 2026-11-28T13:11:44+07:00 (inclusive).
+Author identities included: 3
+  - dt <dtai2716@gmail.com>
+  - Duy Tài <duytai@MacBook-Air-cua-Duy.local>
+  - Lê Duy Tài <dtai2716@gmail.com>
+Attributed commits: 16
+
+commit b3484d299210b6e3325ec4e5c9b19f3eb87aad1b
+Merge: ff504d3 ccd46f9
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-28T09:06:53+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-28T09:06:53+07:00
+
+    Merge pull request #52 from Dai2716/codex/pa4-docs-sync
+    
+    docs(pa4): sync review decisions and verification results
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 13 +++--
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     |  2 +-
+ docs/management/PAs/PA4/Changes.md                 | 10 ++--
+ .../F07/UC-001_Convert_Lead_To_Student.md          |  4 +-
+ .../PAs/PA4/F_Reports/AI_Usage_Report.md           | 18 +++----
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 56 +++++++++++++---------
+ 6 files changed, 59 insertions(+), 44 deletions(-)
+
+commit ccd46f9a6ab0e98ea6baaf93f835b688e3408afa
+Author:     Duy Tài <duytai@MacBook-Air-cua-Duy.local>
+AuthorDate: 2026-11-28T09:04:54+07:00
+Commit:     Duy Tài <duytai@MacBook-Air-cua-Duy.local>
+CommitDate: 2026-11-28T09:04:54+07:00
+
+    docs(pa4): sync review decisions and verification results
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 13 +++--
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     |  2 +-
+ docs/management/PAs/PA4/Changes.md                 | 10 ++--
+ .../F07/UC-001_Convert_Lead_To_Student.md          |  4 +-
+ .../PAs/PA4/F_Reports/AI_Usage_Report.md           | 18 +++----
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 56 +++++++++++++---------
+ 6 files changed, 59 insertions(+), 44 deletions(-)
+
+commit ff504d38156c207408f2866cee6e955555a316a2
+Merge: a7bf80e 5a61a4f
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-28T08:52:55+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-28T08:52:55+07:00
+
+    Merge pull request #51 from Dai2716/ai-usage-report
+    
+    docs(pa4): add backend diagram, AI khai báo and reviewer names
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 100 +++++++++++++++++++--
+ docs/management/PAs/PA4/Changes.md                 |   2 +-
+ .../F07/UC-001_Convert_Lead_To_Student.md          |  22 ++---
+ .../PAs/PA4/F_Reports/AI_Usage_Report.md           |  21 +++--
+ src/specs/009-pa4-ly-conversion-resume/plan.md     |  10 +--
+ src/specs/009-pa4-ly-conversion-resume/spec.md     |  18 ++--
+ src/specs/009-pa4-ly-conversion-resume/tasks.md    |   8 +-
+ .../009-pa4-ly-conversion-resume/verification.md   |   8 +-
+ 8 files changed, 140 insertions(+), 49 deletions(-)
+
+commit a7bf80e10d9fc06fe5a3fccda68c55d75abb8060
+Merge: 6f69250 f00ff97
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-28T00:54:02+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-28T00:54:02+07:00
+
+    Merge pull request #50 from Dai2716/codex/pa4-docs-review-2026-11-28
+    
+    docs(pa4): clarify scope and verification status
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 17 ++++++----
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     | 28 ++++++++---------
+ docs/management/PAs/PA4/Changes.md                 |  6 ++--
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md |  4 +--
+ .../009-pa4-lead-interactions/verification.md      | 36 ++++++++++++----------
+ 5 files changed, 49 insertions(+), 42 deletions(-)
+
+commit f00ff97868e6a0ea7bbdcba21ceb179940f182fb
+Author:     dt <dtai2716@gmail.com>
+AuthorDate: 2026-11-28T00:48:42+07:00
+Commit:     dt <dtai2716@gmail.com>
+CommitDate: 2026-11-28T00:48:42+07:00
+
+    docs(pa4): clarify scope and verification status
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 17 ++++++----
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     | 28 ++++++++---------
+ docs/management/PAs/PA4/Changes.md                 |  6 ++--
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md |  4 +--
+ .../009-pa4-lead-interactions/verification.md      | 36 ++++++++++++----------
+ 5 files changed, 49 insertions(+), 42 deletions(-)
+
+commit 6f69250c097d25b28c886aa0eb757ff7038308c2
+Merge: f10d6f6 6e35e96
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T20:49:47+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-27T20:49:47+07:00
+
+    Merge pull request #48 from Dai2716/feat/khanh
+    
+    Feat/khanh
+
+ .../PA4/B_Architecture/Architecture_Document.md    |  76 +++++++-
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     |  14 +-
+ docs/management/PAs/PA4/Changes.md                 |  12 ++
+ .../F06_UC003_Implementation_Record.md             |  64 +++++++
+ .../E_Implementation/F06_UC003_UI_Test_Guide_VI.md |  77 +++++++++
+ docs/management/PAs/PA4/E_Implementation/README.md |  24 +++
+ .../PAs/PA4/F_Reports/AI_Usage_Report.md           |  34 ++++
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md |  22 +--
+ src/backend/src/app.js                             |   1 +
+ .../migrations/0011_schedule_placement_trial.sql   |  31 ++++
+ src/backend/src/db/seed-service.js                 |   6 +-
+ src/backend/src/middleware/error.js                |  19 +-
+ src/backend/src/modules/crm/appointment.service.js | 137 +++++++++++++++
+ src/backend/src/modules/crm/crm.routes.js          |  12 ++
+ src/backend/src/modules/crm/lead-detail.service.js |  15 +-
+ .../integration/appointment-scheduling.test.js     | 192 +++++++++++++++++++++
+ .../tests/integration/lead-management.test.js      |   6 +-
+ src/backend/tests/integration/migrations.test.js   |   5 +-
+ src/backend/tests/integration/staff.test.js        |   5 +-
+ src/frontend/src/App.jsx                           |   1 +
+ src/frontend/src/components/Layout.jsx             |   6 +-
+ src/frontend/src/i18n.jsx                          |  27 ++-
+ src/frontend/src/pages/pages.jsx                   | 112 +++++++++++-
+ .../checklists/requirements.md                     |   3 +
+ .../006-pa3-lead-management/contracts/lead-api.md  |   2 +
+ src/specs/006-pa3-lead-management/data-model.md    |   1 +
+ src/specs/006-pa3-lead-management/plan.md          |  68 ++++++--
+ src/specs/006-pa3-lead-management/quickstart.md    |  48 ++++--
+ src/specs/006-pa3-lead-management/research.md      |  19 +-
+ src/specs/006-pa3-lead-management/spec.md          |  33 +++-
+ src/specs/006-pa3-lead-management/tasks.md         |  12 +-
+ src/specs/006-pa3-lead-management/verification.md  |  19 ++
+ .../007-pa4-follow-up-tasks/contracts/tasks-api.md |   1 -
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |   5 +-
+ .../checklists/requirements.md                     |   4 +-
+ .../contracts/lead-interactions-api.md             |   4 +-
+ src/specs/009-pa4-lead-interactions/research.md    |   2 +-
+ src/specs/009-pa4-lead-interactions/spec.md        |   6 +-
+ src/specs/009-pa4-lead-interactions/tasks.md       |   2 +-
+ src/specs/009-pa4-lead-interactions/test-cases.md  |   2 +-
+ .../009-pa4-lead-interactions/verification.md      |   4 +-
+ 41 files changed, 1038 insertions(+), 95 deletions(-)
+
+commit 239bc9ccaa6e76fd7f43463cb5c52f31af892a8d
+Merge: a515718 14ae55b
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T16:08:20+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-27T16:08:20+07:00
+
+    Merge pull request #46 from Dai2716/truc-ly/pa4-f07-uc001
+    
+    feat(f07): lead conversion and uc001
+
+ .../F07/UC-001_Convert_Lead_To_Student.md          | 117 +++++++++++++
+ .../tests/integration/lead-conversion.test.js      | 183 +++++++++++++++++++++
+ src/frontend/src/pages/pages.jsx                   |   9 +-
+ src/specs/009-pa4-ly-conversion-resume/plan.md     |  54 ++++++
+ src/specs/009-pa4-ly-conversion-resume/spec.md     | 106 ++++++++++++
+ src/specs/009-pa4-ly-conversion-resume/tasks.md    |  30 ++++
+ .../009-pa4-ly-conversion-resume/verification.md   |  52 ++++++
+ 7 files changed, 550 insertions(+), 1 deletion(-)
+
+commit a515718dd21b89c57a9bd60ae65f10eebdc285ec
+Merge: daecef7 b0e2259
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T16:08:03+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-27T16:08:03+07:00
+
+    Merge pull request #47 from Dai2716/codex/f06-uc001-speckit
+    
+    feat(f06): document lead interactions spec and cases
+
+ .../tests/integration/lead-interactions.test.js    |  32 +++++-
+ .../checklists/requirements.md                     |  34 ++++++
+ .../contracts/lead-interactions-api.md             |  41 ++++++++
+ src/specs/009-pa4-lead-interactions/data-model.md  |  44 ++++++++
+ src/specs/009-pa4-lead-interactions/plan.md        |  94 +++++++++++++++++
+ src/specs/009-pa4-lead-interactions/quickstart.md  |  35 +++++++
+ src/specs/009-pa4-lead-interactions/research.md    |  55 ++++++++++
+ src/specs/009-pa4-lead-interactions/spec.md        | 114 +++++++++++++++++++++
+ src/specs/009-pa4-lead-interactions/tasks.md       |  92 +++++++++++++++++
+ src/specs/009-pa4-lead-interactions/test-cases.md  |  33 ++++++
+ .../009-pa4-lead-interactions/verification.md      |  47 +++++++++
+ 11 files changed, 618 insertions(+), 3 deletions(-)
+
+commit b0e2259d053e7a5c833f915846cab5f0fb916376
+Author:     dt <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T16:07:14+07:00
+Commit:     dt <dtai2716@gmail.com>
+CommitDate: 2026-11-27T16:07:14+07:00
+
+    feat(f06): document lead interactions spec and cases
+
+ .../tests/integration/lead-interactions.test.js    |  32 +++++-
+ .../checklists/requirements.md                     |  34 ++++++
+ .../contracts/lead-interactions-api.md             |  41 ++++++++
+ src/specs/009-pa4-lead-interactions/data-model.md  |  44 ++++++++
+ src/specs/009-pa4-lead-interactions/plan.md        |  94 +++++++++++++++++
+ src/specs/009-pa4-lead-interactions/quickstart.md  |  35 +++++++
+ src/specs/009-pa4-lead-interactions/research.md    |  55 ++++++++++
+ src/specs/009-pa4-lead-interactions/spec.md        | 114 +++++++++++++++++++++
+ src/specs/009-pa4-lead-interactions/tasks.md       |  92 +++++++++++++++++
+ src/specs/009-pa4-lead-interactions/test-cases.md  |  33 ++++++
+ .../009-pa4-lead-interactions/verification.md      |  47 +++++++++
+ 11 files changed, 618 insertions(+), 3 deletions(-)
+
+commit daecef7a798d95d343990c072ebb55a796cd32a7
+Merge: 53d022c de358b1
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T02:40:24+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-27T02:40:24+07:00
+
+    Merge pull request #44 from Dai2716/feature/f07-student-enrollment
+    
+    feat(f07): add student detail, registration cancellation UI, integrat…
+
+ .../tests/integration/student-enrollment.test.js   | 193 +++++++++++++++++++++
+ src/frontend/src/App.jsx                           |   1 +
+ src/frontend/src/index.css                         |   5 +
+ src/frontend/src/pages/pages.jsx                   | 183 ++++++++++++++++++-
+ src/specs/008-pa4-student-enrollment/plan.md       |  23 +++
+ src/specs/008-pa4-student-enrollment/spec.md       |  25 +++
+ src/specs/008-pa4-student-enrollment/tasks.md      |   8 +
+ 7 files changed, 437 insertions(+), 1 deletion(-)
+
+commit 53d022caa15ee677cd2d568f9d3cc9edf90852a5
+Merge: 3f97b50 332c15c
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T02:40:03+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-27T02:40:03+07:00
+
+    Merge pull request #45 from Dai2716/codex/pa4-retain-admin-docs
+    
+    Codex/pa4 retain admin docs
+
+ .../PA4/B_Architecture/Architecture_Document.md    |  76 ++++---
+ docs/management/PAs/PA4/Changes.md                 |   9 +
+ src/frontend/src/components/Layout.jsx             |   6 +
+ src/frontend/src/i18n.jsx                          | 249 +++++++++++++++++++++
+ src/frontend/src/index.css                         |   1 +
+ src/frontend/src/main.jsx                          |   3 +-
+ 6 files changed, 313 insertions(+), 31 deletions(-)
+
+commit 332c15c68996f69e72e988a0ccd515e86a3973a2
+Author:     dt <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T02:35:10+07:00
+Commit:     dt <dtai2716@gmail.com>
+CommitDate: 2026-11-27T02:35:10+07:00
+
+    feat(i18n): restore Vietnamese default and English toggle
+
+ src/frontend/src/components/Layout.jsx |   6 +
+ src/frontend/src/i18n.jsx              | 249 +++++++++++++++++++++++++++++++++
+ src/frontend/src/index.css             |   1 +
+ src/frontend/src/main.jsx              |   3 +-
+ 4 files changed, 258 insertions(+), 1 deletion(-)
+
+commit bd5fc8d22bc00df50708deeb0e207568a1fdc994
+Author:     dt <dtai2716@gmail.com>
+AuthorDate: 2026-11-27T02:34:22+07:00
+Commit:     dt <dtai2716@gmail.com>
+CommitDate: 2026-11-27T02:34:22+07:00
+
+    docs(pa4): retain admin in architecture documentation
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 76 +++++++++++++---------
+ docs/management/PAs/PA4/Changes.md                 |  9 +++
+ 2 files changed, 55 insertions(+), 30 deletions(-)
+
+commit 3f97b5046680f6ca8c376096c55762bc73158e0f
+Author:     dt <dtai2716@gmail.com>
+AuthorDate: 2026-11-26T22:29:22+07:00
+Commit:     dt <dtai2716@gmail.com>
+CommitDate: 2026-11-26T22:29:22+07:00
+
+    feat(crm): add lead interaction timeline and English UI
+
+ src/backend/src/middleware/error.js                |  16 +-
+ src/backend/src/modules/ai/ai.routes.js            |  33 ++--
+ src/backend/src/modules/crm/crm.routes.js          |  89 +++++++++-
+ .../src/modules/crm/lead-interaction.service.js    |  91 ++++++++++
+ src/backend/src/modules/crm/task.service.js        |  12 +-
+ src/backend/src/modules/users/users.routes.js      |   2 +-
+ src/backend/src/utils/crud.js                      |   4 +-
+ .../tests/integration/lead-interactions.test.js    | 189 +++++++++++++++++++++
+ src/frontend/src/api/client.js                     |   2 +-
+ src/frontend/src/auth/ProtectedRoute.jsx           |   2 +-
+ src/frontend/src/components/DataTable.jsx          |   8 +-
+ src/frontend/src/components/Layout.jsx             |  36 +---
+ src/frontend/src/i18n.jsx                          | 121 -------------
+ src/frontend/src/index.css                         |  12 +-
+ src/frontend/src/main.jsx                          |   3 +-
+ src/frontend/src/pages/Dashboard.jsx               |  14 +-
+ src/frontend/src/pages/Login.jsx                   |   8 +-
+ src/frontend/src/pages/Pipeline.jsx                |  19 +--
+ src/frontend/src/pages/pages.jsx                   | 127 +++++++++++++-
+ 19 files changed, 568 insertions(+), 220 deletions(-)
+
+commit a0f2268fff5ea2f8a88d90c18c5426e0fafdc8a8
+Merge: 83e569c a61e241
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-24T16:26:27+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-24T16:26:27+07:00
+
+    Merge pull request #41 from Dai2716/feat/khanh
+    
+    docs: review F06, F07 and update others for consistency
+
+ docs/management/PAs/PA3/Changes.md                               | 9 +++++++++
+ .../D_Use_Case_Specifications/F04/UC-001_Pipeline_Transition.md  | 2 +-
+ .../PAs/PA3/D_Use_Case_Specifications/F04/UC-002_Trial_Result.md | 2 +-
+ .../D_Use_Case_Specifications/F05/UC-002_Intake_Management.md    | 2 +-
+ .../PA3/D_Use_Case_Specifications/F05/UC-003_Search_Course.md    | 2 +-
+ .../D_Use_Case_Specifications/F05/UC-004_Course_Suggestion.md    | 2 +-
+ .../F07/UC-001_Convert_Lead_To_Student.md                        | 8 ++++----
+ .../D_Use_Case_Specifications/F07/UC-002_Enroll_Class_Intake.md  | 2 +-
+ .../D_Use_Case_Specifications/F08/UC-001_Admissions_Dashboard.md | 2 +-
+ .../PAs/PA3/D_Use_Case_Specifications/Prototypes/index.html      | 2 +-
+ docs/management/PAs/PA3/Review_Record.md                         | 2 +-
+ 11 files changed, 22 insertions(+), 13 deletions(-)
+
+commit baaaa83bbb6314109459d5e874f218e6e5ae521e
+Merge: e44655e 8b358b6
+Author:     Lê Duy Tài <dtai2716@gmail.com>
+AuthorDate: 2026-11-23T13:49:48+07:00
+Commit:     GitHub <noreply@github.com>
+CommitDate: 2026-11-23T13:49:48+07:00
+
+    Merge pull request #40 from Dai2716/feat/lead-management
+    
+    docs: final polish final
+

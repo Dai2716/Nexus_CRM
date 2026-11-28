@@ -1,0 +1,174 @@
+Git commit history — Lam Tuan Khanh
+Repository: /Users/duytai/Desktop/Nexus_CRM
+Scope: all commits reachable from local and remote refs (--all), newest first.
+Author-date range: 2026-11-10T00:00:00+07:00 to 2026-11-28T13:11:44+07:00 (inclusive).
+Author identities included: 1
+  - ltk6 <ltk54264@gmail.com>
+Attributed commits: 7
+
+commit 6e35e967807513ac2139b5875ea6721e6ef25c1f
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-27T20:42:16+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-27T20:42:16+07:00
+
+    docs: component diagram frontend
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 61 ++++++++++++++++++++++
+ 1 file changed, 61 insertions(+)
+
+commit 27ac4d4603afadffabd57a2e20ec9a0300a2ae16
+Merge: 0c4540a f10d6f6
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-27T20:38:44+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-27T20:38:44+07:00
+
+    Merge branch 'main' of https://github.com/Dai2716/Nexus_CRM into feat/khanh
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 235 ++++++++++-----------
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     |  82 +++----
+ docs/management/PAs/PA4/Changes.md                 |  23 +-
+ .../F07/UC-001_Convert_Lead_To_Student.md          | 117 ++++++++++
+ .../E_Implementation/F06_UC002_Demo_Script_VI.md   | 151 +++++--------
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 205 ++++++++++--------
+ src/backend/src/modules/crm/crm.routes.js          |   9 +-
+ src/backend/src/modules/crm/task.service.js        |  58 +++++
+ .../tests/integration/follow-up-tasks.test.js      |  83 ++++++++
+ .../tests/integration/lead-conversion.test.js      | 183 ++++++++++++++++
+ .../tests/integration/lead-interactions.test.js    |  32 ++-
+ src/frontend/src/App.jsx                           |   2 +-
+ src/frontend/src/components/Layout.jsx             |   2 +-
+ src/frontend/src/i18n.jsx                          |   2 +
+ src/frontend/src/pages/pages.jsx                   |  32 ++-
+ .../007-pa4-follow-up-tasks/contracts/tasks-api.md |  16 ++
+ src/specs/007-pa4-follow-up-tasks/tasks.md         |   5 +-
+ .../checklists/requirements.md                     |  34 +++
+ .../contracts/lead-interactions-api.md             |  41 ++++
+ src/specs/009-pa4-lead-interactions/data-model.md  |  44 ++++
+ src/specs/009-pa4-lead-interactions/plan.md        |  94 +++++++++
+ src/specs/009-pa4-lead-interactions/quickstart.md  |  35 +++
+ src/specs/009-pa4-lead-interactions/research.md    |  55 +++++
+ src/specs/009-pa4-lead-interactions/spec.md        | 114 ++++++++++
+ src/specs/009-pa4-lead-interactions/tasks.md       |  92 ++++++++
+ src/specs/009-pa4-lead-interactions/test-cases.md  |  33 +++
+ .../009-pa4-lead-interactions/verification.md      |  47 +++++
+ src/specs/009-pa4-ly-conversion-resume/plan.md     |  54 +++++
+ src/specs/009-pa4-ly-conversion-resume/spec.md     | 106 ++++++++++
+ src/specs/009-pa4-ly-conversion-resume/tasks.md    |  30 +++
+ .../009-pa4-ly-conversion-resume/verification.md   |  52 +++++
+ 31 files changed, 1706 insertions(+), 362 deletions(-)
+
+commit 0c4540ab58cbe51e76cda46f0ba123deb1f44b79
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-27T20:27:36+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-27T20:27:36+07:00
+
+    docs: polish
+
+ .../F06_UC003_Implementation_Record.md             | 17 +++++++-----
+ .../E_Implementation/F06_UC003_UI_Test_Guide_VI.md | 30 +++++++++++++---------
+ docs/management/PAs/PA4/E_Implementation/README.md | 10 +++++---
+ .../PAs/PA4/F_Reports/AI_Usage_Report.md           | 24 ++++++++++++-----
+ 4 files changed, 52 insertions(+), 29 deletions(-)
+
+commit 5751d71c864a6b07781ea19338d2a377e3c9ee0f
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-27T18:10:24+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-27T18:10:24+07:00
+
+    docs: add docs for F06/UC-003
+
+ .../PA4/B_Architecture/Architecture_Document.md    | 33 +++++++---
+ .../PAs/PA4/C_Use_Case_Model/Use_Case_Model.md     | 35 ++++++-----
+ docs/management/PAs/PA4/Changes.md                 | 14 ++++-
+ .../F06_UC003_Implementation_Record.md             | 59 ++++++++++++++++++
+ .../E_Implementation/F06_UC003_UI_Test_Guide_VI.md | 71 ++++++++++++++++++++++
+ docs/management/PAs/PA4/E_Implementation/README.md | 22 +++++++
+ .../PAs/PA4/F_Reports/AI_Usage_Report.md           | 24 ++++++++
+ .../management/PAs/PA4/F_Reports/Weekly_Reports.md | 28 ++++++---
+ src/specs/006-pa3-lead-management/data-model.md    |  2 +-
+ src/specs/006-pa3-lead-management/plan.md          |  6 +-
+ src/specs/006-pa3-lead-management/quickstart.md    |  4 +-
+ src/specs/006-pa3-lead-management/research.md      |  2 +-
+ src/specs/006-pa3-lead-management/spec.md          |  2 +-
+ src/specs/006-pa3-lead-management/tasks.md         |  2 +-
+ src/specs/006-pa3-lead-management/verification.md  |  4 +-
+ 15 files changed, 263 insertions(+), 45 deletions(-)
+
+commit 8a5b894f6ab322429238052eda71317a18a67c16
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-27T17:52:21+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-27T17:52:21+07:00
+
+    feat: implement specs 006 T52 and quick language bug fix
+
+ ...trial.sql => 0011_schedule_placement_trial.sql} |   0
+ src/backend/src/db/seed-service.js                 |   6 +-
+ src/backend/src/middleware/error.js                |  21 ++-
+ .../integration/appointment-scheduling.test.js     | 192 +++++++++++++++++++++
+ .../tests/integration/lead-management.test.js      |   6 +-
+ src/backend/tests/integration/migrations.test.js   |   5 +-
+ src/backend/tests/integration/staff.test.js        |   5 +-
+ src/frontend/src/components/Layout.jsx             |   5 +-
+ src/frontend/src/i18n.jsx                          |  19 +-
+ src/frontend/src/pages/pages.jsx                   |  24 ++-
+ src/specs/006-pa3-lead-management/data-model.md    |   2 +-
+ src/specs/006-pa3-lead-management/plan.md          |  14 +-
+ src/specs/006-pa3-lead-management/quickstart.md    |  15 +-
+ src/specs/006-pa3-lead-management/spec.md          |   2 +-
+ src/specs/006-pa3-lead-management/tasks.md         |   4 +-
+ src/specs/006-pa3-lead-management/verification.md  |  19 ++
+ 16 files changed, 299 insertions(+), 40 deletions(-)
+
+commit 2c33f3874a8368e2e450042a9f0742664facd622
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-27T16:11:16+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-27T16:11:16+07:00
+
+    feat: implement f06-uc003
+
+ src/backend/src/app.js                             |   1 +
+ .../migrations/0010_schedule_placement_trial.sql   |  31 +++++
+ src/backend/src/middleware/error.js                |   2 +-
+ src/backend/src/modules/crm/appointment.service.js | 137 +++++++++++++++++++++
+ src/backend/src/modules/crm/crm.routes.js          |  12 ++
+ src/backend/src/modules/crm/lead-detail.service.js |  15 ++-
+ src/frontend/src/App.jsx                           |   1 +
+ src/frontend/src/components/Layout.jsx             |   1 +
+ src/frontend/src/i18n.jsx                          |   8 ++
+ src/frontend/src/pages/pages.jsx                   | 100 ++++++++++++++-
+ .../checklists/requirements.md                     |   3 +
+ .../006-pa3-lead-management/contracts/lead-api.md  |   2 +
+ src/specs/006-pa3-lead-management/data-model.md    |   1 +
+ src/specs/006-pa3-lead-management/plan.md          |  68 +++++++---
+ src/specs/006-pa3-lead-management/quickstart.md    |  49 +++++---
+ src/specs/006-pa3-lead-management/research.md      |  19 ++-
+ src/specs/006-pa3-lead-management/spec.md          |  33 ++++-
+ src/specs/006-pa3-lead-management/tasks.md         |  12 +-
+ 18 files changed, 448 insertions(+), 47 deletions(-)
+
+commit a61e241d19c8c6e79586769f9152afd7d69e37cc
+Author:     ltk6 <ltk54264@gmail.com>
+AuthorDate: 2026-11-24T13:06:28+07:00
+Commit:     ltk6 <ltk54264@gmail.com>
+CommitDate: 2026-11-24T13:10:53+07:00
+
+    docs: review F06, F07 and update others for consistency
+
+ docs/management/PAs/PA3/Changes.md                               | 9 +++++++++
+ .../D_Use_Case_Specifications/F04/UC-001_Pipeline_Transition.md  | 2 +-
+ .../PAs/PA3/D_Use_Case_Specifications/F04/UC-002_Trial_Result.md | 2 +-
+ .../D_Use_Case_Specifications/F05/UC-002_Intake_Management.md    | 2 +-
+ .../PA3/D_Use_Case_Specifications/F05/UC-003_Search_Course.md    | 2 +-
+ .../D_Use_Case_Specifications/F05/UC-004_Course_Suggestion.md    | 2 +-
+ .../F07/UC-001_Convert_Lead_To_Student.md                        | 8 ++++----
+ .../D_Use_Case_Specifications/F07/UC-002_Enroll_Class_Intake.md  | 2 +-
+ .../D_Use_Case_Specifications/F08/UC-001_Admissions_Dashboard.md | 2 +-
+ .../PAs/PA3/D_Use_Case_Specifications/Prototypes/index.html      | 2 +-
+ docs/management/PAs/PA3/Review_Record.md                         | 2 +-
+ 11 files changed, 22 insertions(+), 13 deletions(-)
