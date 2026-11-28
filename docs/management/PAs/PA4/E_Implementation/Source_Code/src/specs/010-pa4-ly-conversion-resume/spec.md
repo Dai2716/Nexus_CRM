@@ -8,7 +8,7 @@ Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited
 | Vision requirement | FR-035 |
 | Related workflow | F07/UC-002 - class-intake enrollment |
 | Status | Implemented, locally verified, and reviewed by Le Duy Tai |
-| Specification | [Use-case specification](../../../../../A_Revised_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md) |
+| Specification | [Use-case specification](../../../../../D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md) |
 
 ## Scope
 Performed by: Tran Ngoc Truc Ly (AI-assisted) | Reviewed by: Le Duy Tai | Edited by: Codex under Tran Ngoc Truc Ly's direction

@@ -159,7 +159,7 @@ Automated checks ran on 2026-11-28 at `f00ff97`. The backend and frontend source
 
 **Refresh fix after the full run.** Commit `afdc364` added the CSRF header to automatic session refresh. A separate endpoint check recorded HTTP 403 without the header and HTTP 200 with it. The 13/13 unit, 53/53 integration, and build results above apply to `1868ad1`. No full rerun after the refresh fix is recorded.
 
-**F06/UC-002 time-zone limitation.** The create and reschedule forms interpret due dates in the browser time zone, and the Tasks list displays them in the browser time zone. The PA4 specification requires Asia/Ho_Chi_Minh (GMT+7). The Meeting 3 time-zone acceptance covers F06/UC-003 appointments. See the [follow-up task specification](../A_Revised_Use_Case_Specifications/F06/UC-002_Manage_Follow_Up_Tasks.md).
+**F06/UC-002 time-zone limitation.** The create and reschedule forms interpret due dates in the browser time zone, and the Tasks list displays them in the browser time zone. The PA4 specification requires Asia/Ho_Chi_Minh (GMT+7). The Meeting 3 time-zone acceptance covers F06/UC-003 appointments. See the [follow-up task specification](../D_Use_Case_Specifications/F06/UC-002_Manage_Follow_Up_Tasks.md).
 
 ---
 
@@ -228,8 +228,8 @@ Jira project `SCRUM`. The **Repository status** column reflects repository evide
 |---|---|---|---|---|
 | SCRUM-60 | Review and finalize Vision v1.5 baseline | Le Duy Tai | Approved on 2026-11-13 | [Baseline confirmation](../Changes.md#pa4-baseline-confirmation) |
 | SCRUM-61 | Update Use Case Model and traceability | Phan Le Thanh Nhan | Done | `548c3d2` (message says SCRUM-60), `91a4fd8` |
-| SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | All three revised F06 specifications are included | [Part A specifications](../A_Revised_Use_Case_Specifications/README.md) |
-| SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | All three revised F07 specifications are included. F07/UC-001 was approved | [Part A specifications](../A_Revised_Use_Case_Specifications/README.md) |
+| SCRUM-62 | F06 use-case specifications | Nguyen Quang Huy | All three revised F06 specifications are included | [Part A specifications](../D_Use_Case_Specifications/README.md) |
+| SCRUM-63 | F07 use-case specifications | Tran Ngoc Truc Ly | All three revised F07 specifications are included. F07/UC-001 was approved | [Part A specifications](../D_Use_Case_Specifications/README.md) |
 | SCRUM-64 | Prototype/specification consistency review | Lam Tuan Khanh | Done | `a61e241` |
 | SCRUM-65 | `Changes.md` and Sprint 4 backlog | Le Duy Tai | Done | `bd5fc8d` |
 | SCRUM-66 | F06/UC-001 Lead Interaction Logging | Le Duy Tai | Done | `3f97b50` |

@@ -70,12 +70,12 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | F05/UC-002 | Intake Management | Manager | F05 | Intake administration / High | Delivered (PA3) |
 | F05/UC-003 | Search Courses and Check Seat Capacity | Counselor, Manager | F05 | Course consultation / High | Delivered (PA3) |
 | F05/UC-004 | Generate Rule-Based Course Suggestions | Counselor, Manager | F05 | Course consultation / Medium | Planned (PA5) |
-| [F06/UC-001](F06/UC-001_Log_Lead_Interaction.md) | Record Lead Interaction | Counselor, Manager | F06 | Consultation history / High | Delivered (PA4) |
-| [F06/UC-002](F06/UC-002_Manage_Follow_Up_Tasks.md) | Manage Follow-up Tasks | Counselor, Manager | F06 | Follow-up / High | Delivered (PA4) |
-| [F06/UC-003](F06/UC-003_Schedule_Placement_and_Trial.md) | Schedule Placement / Trial Appointment | Counselor, Manager | F04, F06, F07 | Admissions appointment / High | Implemented; API acceptance verified (T052); scheduling and pre-submit cancellation passed; browser UI acceptance completed per team confirmation |
-| [F07/UC-001](F07/UC-001_Convert_Lead_To_Student.md) | Convert Lead to Student and Link Guardian | Counselor, Manager | F07 | Student onboarding / High | Specification approved; conversion passed in the integrated F07 workflow |
-| [F07/UC-002](F07/UC-002_Enroll_Class_Intake.md) | Enroll in Class Intake and Check Capacity | Counselor, Manager | F05, F07 | Enrollment / High | Delivered (PA4) |
-| [F07/UC-003](F07/UC-003_Cancel_Class_Registration.md) | Cancel Class Registration | Manager | F07 | Enrollment maintenance / Medium | Delivered (PA4) |
+| [F06/UC-001](../D_Use_Case_Specifications/F06/UC-001_Log_Lead_Interaction.md) | Record Lead Interaction | Counselor, Manager | F06 | Consultation history / High | Delivered (PA4) |
+| [F06/UC-002](../D_Use_Case_Specifications/F06/UC-002_Manage_Follow_Up_Tasks.md) | Manage Follow-up Tasks | Counselor, Manager | F06 | Follow-up / High | Delivered (PA4) |
+| [F06/UC-003](../D_Use_Case_Specifications/F06/UC-003_Schedule_Placement_and_Trial.md) | Schedule Placement / Trial Appointment | Counselor, Manager | F04, F06, F07 | Admissions appointment / High | Implemented; API acceptance verified (T052); scheduling and pre-submit cancellation passed; browser UI acceptance completed per team confirmation |
+| [F07/UC-001](../D_Use_Case_Specifications/F07/UC-001_Convert_Lead_To_Student.md) | Convert Lead to Student and Link Guardian | Counselor, Manager | F07 | Student onboarding / High | Specification approved; conversion passed in the integrated F07 workflow |
+| [F07/UC-002](../D_Use_Case_Specifications/F07/UC-002_Enroll_Class_Intake.md) | Enroll in Class Intake and Check Capacity | Counselor, Manager | F05, F07 | Enrollment / High | Delivered (PA4) |
+| [F07/UC-003](../D_Use_Case_Specifications/F07/UC-003_Cancel_Class_Registration.md) | Cancel Class Registration | Manager | F07 | Enrollment maintenance / Medium | Delivered (PA4) |
 | F08/UC-001 | View Admissions Dashboard and Reports | Counselor, Manager | F08 | Performance review / Medium | Planned (PA5) |
 | F09/UC-002 | Generate AI Email Draft | Counselor, Manager; AI email service (supporting) | F09 | Communication / Medium | Planned (PA5) |
 
@@ -430,4 +430,4 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 - PA3 Vision Document (historical reference outside the PA4 package) — source of functional requirements and traceability.
 - PA2 Vision Document (historical reference outside the PA4 package) — baseline for F01–F09, actors, product scope, and business workflows.
 - PA3-2026 assignment handout — Mermaid diagrams, use-case coverage, and submission requirements (course-provided PDF; not assumed to be part of the project repository).
-- [PA4 Part A specification index](README.md) compares the six delivered use cases with their PA3 specifications.
+- [PA4 Part A specification index](../D_Use_Case_Specifications/README.md) compares the six delivered use cases with their PA3 specifications.
