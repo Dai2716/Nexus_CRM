@@ -3,6 +3,16 @@ import { HttpError } from '../utils/errors.js';
 import { log } from '../utils/logger.js';
 import { env } from '../config/env.js';
 
+// Only these bounded, non-personal values may leave the API with a domain error.
+const count = (value) => Number.isSafeInteger(value) && value >= 0;
+const MISSING_INPUTS = ['course_interest', 'assessed_level', 'availability_slots'];
+const SAFE_DETAILS = {
+  HIDE_CONFIRMATION_REQUIRED: { affected_intakes: count },
+  CAPACITY_BELOW_OCCUPANCY: { occupancy: count, capacity: count },
+  INSUFFICIENT_LEARNING_PROFILE: { missing: (value) => Array.isArray(value) && value.length > 0
+    && value.every((item) => MISSING_INPUTS.includes(item)) },
+};
+
 export const notFound = (_req, _res, next) => next(new HttpError(404, 'Route not found'));
 
 export function errorHandler(err, req, res, next) {
@@ -24,6 +34,11 @@ export function errorHandler(err, req, res, next) {
       };
     }
   }
+  const safeDetails = domainCode && Object.hasOwn(SAFE_DETAILS, domainCode) ? SAFE_DETAILS[domainCode] : undefined;
+  if (safeDetails) {
+    const entries = Object.entries(safeDetails).filter(([key, valid]) => valid(err.details[key]));
+    if (entries.length) details = Object.fromEntries(entries.map(([key]) => [key, err.details[key]]));
+  }
   const databaseConnectionError = ['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENOTFOUND'].includes(err.code);
   if (databaseConnectionError) status = 503;
   if (err instanceof ZodError) {
@@ -37,12 +52,12 @@ export function errorHandler(err, req, res, next) {
   else if (err.code === '23505') status = 409;
   else if (err.code === '23503' || err.code === '22P02') status = 400;
   const codes = { 400: 'VALIDATION_ERROR', 401: 'UNAUTHENTICATED', 403: 'FORBIDDEN',
-    404: 'NOT_FOUND', 409: 'CONFLICT', 413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED',
+    404: 'NOT_FOUND', 409: 'CONFLICT', 413: 'PAYLOAD_TOO_LARGE', 422: 'UNPROCESSABLE', 429: 'RATE_LIMITED',
     500: 'INTERNAL_ERROR', 503: 'UNAVAILABLE', 504: 'PROVIDER_TIMEOUT' };
   if (!codes[status]) status = 500;
   const messages = { 400: 'Invalid request data', 401: 'Sign-in required or session is invalid',
     403: 'You do not have permission to perform this action', 404: 'Not found', 409: 'Data or state conflict',
-    413: 'Request payload is too large', 429: 'Too many requests', 500: 'An unexpected error occurred',
+    413: 'Request payload is too large', 422: 'The request cannot be processed with the current data', 429: 'Too many requests', 500: 'An unexpected error occurred',
     503: 'Service unavailable', 504: 'The request timed out' };
   const message = databaseConnectionError
     ? 'Unable to connect to PostgreSQL. Start the database service and check that port 5432 is available.'

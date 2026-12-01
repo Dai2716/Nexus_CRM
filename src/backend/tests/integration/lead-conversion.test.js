@@ -168,7 +168,7 @@ test('F07/UC-001: conversion result works with the existing class enrollment API
     VALUES ($1,$2,'Synthetic Conversion Course','open') RETURNING id`, [fixture.orgId, randomUUID()]);
   const intake = await http.request('/api/class-intakes', { method: 'POST', token: tokens.manager,
     body: { course_id: course.id, intake_code: randomUUID(), start_date: '2026-12-01',
-      end_date: '2027-02-01', schedule: 'Mon 18:00', capacity: 2 } });
+      end_date: '2027-02-01', schedule: 'Mon 18:00', schedule_slots: ['weekday_evening'], capacity: 2 } });
   assert.equal(intake.status, 201, JSON.stringify(intake.data));
   const lead = await createLead({ courseIds: [course.id] });
   const student = await convert(lead, conversion(lead), tokens.manager);

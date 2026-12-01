@@ -1283,7 +1283,6 @@ export function StudentDetail() {
   );
 }
 export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
-export const Courses = () => <GenericPage title="Courses" endpoint="/courses" columns={[{ key: 'name', label: 'Name' }, { key: 'code', label: 'Code' }, { key: 'status', label: 'Status' }]} />;
 // F06/UC-002 task queue: the API derives is_overdue (status 'todo' and due_at < now); it is shown, never stored.
 export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[
   { key: 'title', label: 'Task' },

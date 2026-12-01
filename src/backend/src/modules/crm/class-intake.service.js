@@ -4,7 +4,12 @@ import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
 import { appendLeadStageHistory } from './lead-history.js';
-import { assertExpectedVersion, assertStageTransition } from './lead-policy.js';
+import { assertStageTransition } from './lead-policy.js';
+import { assertVersion, slotsSchema } from './course-constants.js';
+
+// DATE is returned as text: pg's local-midnight Date serializes to the previous day in Asia/Ho_Chi_Minh.
+const INTAKE_COLUMNS = `id,org_id,course_id,intake_code,start_date::text AS start_date,end_date::text AS end_date,
+  schedule,schedule_slots,instructor_name,capacity,occupancy,status,version,created_by,created_at,updated_at`;
 
 const uuid = z.string().uuid();
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
@@ -17,6 +22,7 @@ const createSchema = z.object({
   start_date: dateOnly,
   end_date: dateOnly,
   schedule: z.string().trim().min(1).max(500),
+  schedule_slots: slotsSchema,
   instructor_name: z.string().trim().max(200).optional(),
   capacity: z.number().int().positive().max(100000),
 }).strict().refine((input) => input.end_date > input.start_date, {
@@ -27,6 +33,7 @@ const updateSchema = z.object({
   start_date: dateOnly.optional(),
   end_date: dateOnly.optional(),
   schedule: z.string().trim().min(1).max(500).optional(),
+  schedule_slots: slotsSchema.optional(),
   instructor_name: z.string().trim().max(200).nullable().optional(),
   capacity: z.number().int().positive().max(100000).optional(),
   status: z.enum(['upcoming','active','closed','cancelled']).optional(),
@@ -43,19 +50,27 @@ function assertManager(actor) {
 
 export async function listClassIntakes(actor, rawQuery = {}) {
   if (!['manager','counselor'].includes(actor.role)) throw new HttpError(403, 'Class intake access is not permitted');
-  for (const key of Object.keys(rawQuery)) if (key !== 'courseId') throw new HttpError(400, 'Unsupported class-intake parameter');
+  for (const key of Object.keys(rawQuery)) if (!['courseId','status'].includes(key)) throw new HttpError(400, 'Unsupported class-intake parameter');
   if (rawQuery.courseId !== undefined && !uuid.safeParse(rawQuery.courseId).success) {
     throw new HttpError(400, 'Invalid course identifier');
   }
-  const params = [actor.orgId];
-  const courseFilter = rawQuery.courseId ? 'AND ci.course_id=$2' : '';
+  const { status } = rawQuery;
+  if (status !== undefined && actor.role !== 'manager') throw new HttpError(403, 'Only a Manager may filter by intake status');
+  if (status !== undefined && !['upcoming','active','closed','cancelled','all'].includes(status)) {
+    throw new HttpError(400, 'Invalid intake status');
+  }
+  const statuses = status === undefined ? ['upcoming','active']
+    : status === 'all' ? ['upcoming','active','closed','cancelled'] : [status];
+  const params = [actor.orgId, statuses];
+  const courseFilter = rawQuery.courseId ? 'AND ci.course_id=$3' : '';
   if (rawQuery.courseId) params.push(rawQuery.courseId);
   const { rows } = await tx((client) => client.query(`SELECT ci.id,ci.org_id,ci.course_id,ci.intake_code,
-      ci.start_date,ci.end_date,ci.schedule,ci.instructor_name,ci.capacity,ci.occupancy,ci.status,ci.version,
+      ci.start_date::text AS start_date,ci.end_date::text AS end_date,ci.schedule,ci.schedule_slots,
+      ci.instructor_name,ci.capacity,ci.occupancy,ci.status,ci.version,c.status AS course_status,
       c.name AS course_name,c.code AS course_code,(ci.capacity-ci.occupancy) AS remaining_seats,
       (ci.status IN ('upcoming','active') AND ci.occupancy<ci.capacity) AS is_available
     FROM class_intakes ci JOIN courses c ON c.id=ci.course_id AND c.org_id=ci.org_id
-    WHERE ci.org_id=$1 AND ci.status IN ('upcoming','active') ${courseFilter}
+    WHERE ci.org_id=$1 AND ci.status=ANY($2::text[]) ${courseFilter}
     ORDER BY ci.start_date,ci.intake_code`, params), { readOnly: true });
   return { data: rows };
 }
@@ -71,9 +86,9 @@ export async function createClassIntake(actor, rawInput, { ip } = {}) {
       fieldErrors: { course_id: ['Select an active course'] },
     });
     const { rows: [intake] } = await client.query(`INSERT INTO class_intakes
-      (org_id,course_id,intake_code,start_date,end_date,schedule,instructor_name,capacity,created_by)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`, [
-      actor.orgId,input.course_id,input.intake_code,input.start_date,input.end_date,input.schedule,
+      (org_id,course_id,intake_code,start_date,end_date,schedule,schedule_slots,instructor_name,capacity,created_by)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING ${INTAKE_COLUMNS}`, [
+      actor.orgId,input.course_id,input.intake_code,input.start_date,input.end_date,input.schedule,input.schedule_slots,
       input.instructor_name ?? null,input.capacity,actor.id,
     ]);
     await appendAudit(client, {
@@ -97,19 +112,18 @@ export async function updateClassIntake(actor, intakeId, rawInput, { ip } = {}) 
   const { expected_version: expectedVersion, ...updates } = input;
   if (!Object.keys(updates).length) throw new HttpError(400, 'No intake changes were provided');
   return tx(async (client) => {
-    const { rows: [current] } = await client.query(`SELECT * FROM class_intakes
+    const { rows: [current] } = await client.query(`SELECT ${INTAKE_COLUMNS} FROM class_intakes
       WHERE id=$1 AND org_id=$2 FOR UPDATE`, [validId, actor.orgId]);
     if (!current) throw new HttpError(404, 'Class intake not found');
-    assertExpectedVersion(expectedVersion, current.version);
-    const dateString = (value) => value instanceof Date ? value.toISOString().slice(0,10) : String(value).slice(0,10);
-    const startDate = updates.start_date ?? dateString(current.start_date);
-    const endDate = updates.end_date ?? dateString(current.end_date);
+    assertVersion(expectedVersion, current.version, 'STALE_INTAKE_VERSION');
+    const startDate = updates.start_date ?? current.start_date;
+    const endDate = updates.end_date ?? current.end_date;
     if (endDate <= startDate) throw new HttpError(400, 'End date must be after start date', {
       fieldErrors: { end_date: ['End date must be after start date'] },
     });
     if (updates.capacity !== undefined && updates.capacity < current.occupancy) {
       throw new HttpError(409, 'Capacity cannot be reduced below current occupancy', {
-        code: 'CAPACITY_BELOW_OCCUPANCY', details: { occupancy: current.occupancy, capacity: updates.capacity },
+        code: 'CAPACITY_BELOW_OCCUPANCY', occupancy: current.occupancy, capacity: updates.capacity,
       });
     }
     if (updates.status === 'cancelled' && current.occupancy > 0) {
@@ -120,7 +134,7 @@ export async function updateClassIntake(actor, intakeId, rawInput, { ip } = {}) 
     const assignments = fields.map((field, index) => `${field}=$${index + 1}`);
     values.push(validId, actor.orgId);
     const { rows: [saved] } = await client.query(`UPDATE class_intakes SET ${assignments.join(', ')},
-      version=version+1,updated_at=now() WHERE id=$${values.length-1} AND org_id=$${values.length} RETURNING *`, values);
+      version=version+1,updated_at=now() WHERE id=$${values.length-1} AND org_id=$${values.length} RETURNING ${INTAKE_COLUMNS}`, values);
     await appendAudit(client, {
       orgId: actor.orgId, actorId: actor.id, action: 'update', entityType: 'class_intake', entityId: saved.id, ip,
       changes: { fields, version: saved.version },
