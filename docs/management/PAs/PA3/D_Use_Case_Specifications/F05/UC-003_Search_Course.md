@@ -59,7 +59,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
    - Total Seat Capacity
    - Currently Enrolled Student Count ($\text{Occupancy}$)
    - Remaining Open Seats ($\text{Capacity} - \text{Occupancy}$)
-   - Seat Availability Indicator (`Available`, `Limited`, `Full`)
+   - Seat Availability Indicator (`Full` at 0 seats, `Limited` at 1 to 3, `Available` above 3)
 9. The counselor reviews the options with the prospective student.
 10. The use case ends without modifying any catalog, intake, or enrollment records.
 

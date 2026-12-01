@@ -51,9 +51,9 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
    - Preferred Study Schedule and Availability
 4. The system queries active courses from the catalog (UC-001) and upcoming intake cohorts (UC-002).
 5. The system executes deterministic rule-based matching:
-   - **Level Alignment Rule:** Course proficiency requirement matches lead's assessed level.
-   - **Subject / Goal Rule:** Course topic matches recorded learning interest.
-   - **Schedule Compatibility Rule:** Intake timetable matches lead's availability.
+   - **Level Alignment Rule:** Course CEFR level (A1 to C2) equals the lead's latest assessed level.
+   - **Subject / Goal Rule:** Course is one of the lead's recorded course interests. Free-text learning needs are displayed but not interpreted.
+   - **Schedule Compatibility Rule:** Every intake schedule slot is included in the lead's availability.
 6. The system assigns one point for each satisfied rule (level, subject/goal, and schedule), then sorts results by: (1) score descending, (2) available seats before full intakes, (3) course name ascending, and (4) intake start date ascending. It displays the score and the specific matched/unmatched criteria for each result.
 7. The system renders the suggestions panel, displaying recommended courses, match reasons (e.g., *"Level matched: CEFR B2; goal matched: General English; schedule matched: weekday evenings"*), tuition, and upcoming cohort seat availability.
 8. The authorized staff member reviews the suggestions and discusses the recommended pathways with the prospective student.
@@ -88,14 +88,14 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 **Branch point:** Step 4.
 1. Certain catalog entries have unconfigured level or duration fields.
-2. The system excludes unconfigured courses from the matching pool to prevent invalid recommendations.
+2. The system excludes courses without level, duration or tuition and intakes without schedule slots. Only upcoming intakes of active courses are evaluated.
 3. The system never fabricates or infers missing tuition or level data.
 
 ### A5. Unauthorized Data Access
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Codex under user direction
 **Branch point:** Step 3.
 1. The requested lead belongs to another counselor outside the actor's scope.
-2. The system blocks the operation with a `403 Forbidden` response.
+2. The system returns `404 Not Found`, as other Lead operations do, so the Lead's existence is not disclosed. A role without Lead access receives `403 Forbidden`.
 3. No lead or suggestion data is displayed.
 
 ### A6. Data Retrieval Error

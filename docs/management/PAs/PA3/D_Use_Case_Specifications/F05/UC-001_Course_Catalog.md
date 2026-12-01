@@ -46,7 +46,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 |---|---|---|
 | 1 | Opens the Course Catalog Management console. | Retrieves and renders the master list of academic programs, showing course codes, names, levels, base tuition, and active/hidden statuses. |
 | 2 | Clicks **Add Course** (or selects an existing course and clicks **Edit**). | Displays the standardized Course Definition Form. |
-| 3 | Enters or updates course attributes: <br>• Course Code (unique identifier, e.g., `ENG-IELTS-65`) <br>• Course Title & Curriculum Description <br>• Learning Level / Target Proficiency (e.g., Intermediate, Advanced) <br>• Total Course Duration (weeks / instructional hours) <br>• Base Tuition Rate (VND, validated $\ge 0$) <br>• Lifecycle Visibility (`Active` or `Hidden`). | Validates data types, ensures course code uniqueness, and checks business constraint integrity. |
+| 3 | Enters or updates course attributes: <br>• Course Code (unique identifier, e.g., `ENG-IELTS-65`) <br>• Course Title & Curriculum Description <br>• Learning Level (CEFR A1, A2, B1, B2, C1 or C2) <br>• Total Course Duration (weeks / instructional hours) <br>• Base Tuition Rate (VND, validated $\ge 0$) <br>• Lifecycle Visibility (`Active` or `Hidden`). | Validates data types, ensures course code uniqueness, and checks business constraint integrity. |
 | 4 | Submits the form. | Atomically saves the course entity, triggers an audit event as an internal system audit event, refreshes the catalog index, and displays a success confirmation. |
 
 ## 6. Alternative Flows and Exceptions
