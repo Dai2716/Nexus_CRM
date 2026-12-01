@@ -2,7 +2,7 @@
 
 Performed by: Phan Le Thanh Nhan | Reviewed by: Pending (M3) | Edited by: Claude Code under user direction
 
-Tests are written with each story. T001 to T019 and T024 are implemented. PR A (#64) is merged to main. T020 checks pass; T023 and T025 are fixed at the database driver boundary and PR B is #65, awaiting review. T021 is blocked by F04. Results are in [verification.md](verification.md).
+Tests are written with each story. T001 to T019 and T024 are implemented. PR A (#64) is merged to main. T020 checks pass; T023 and T025 are fixed at the database driver boundary and PR B (#65) is merged to main; M3, Tai and Ly review is not recorded. T021 is blocked by F04. Results are in [verification.md](verification.md).
 
 ## Foundation
 
