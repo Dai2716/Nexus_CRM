@@ -186,8 +186,17 @@ Object.assign(translations, {
   'Student:': 'Học viên:',
 });
 
-// F05 course catalog and intakes.
+// F05 course catalog and intakes; F07 errors.
 Object.assign(translations, {
+  'This Lead has already been converted. Reload Lead Details.': 'Khách hàng đã được chuyển đổi. Hãy tải lại trang chi tiết.',
+  'Only a Consulting or Trial Lead can be converted.': 'Chỉ chuyển đổi được khách hàng đang tư vấn hoặc học thử.',
+  'Enrollment Rejected: Class Is Full. Choose another class.': 'Không thể ghi danh: lớp đã hết chỗ. Hãy chọn lớp khác.',
+  'Duplicate Class Enrollment Conflict: this Student is already registered in this class.': 'Trùng ghi danh: học viên đã có trong lớp này.',
+  'The student or class intake is not currently eligible for enrollment.': 'Học viên hoặc lớp hiện không đủ điều kiện ghi danh.',
+  'This registration was already cancelled. Close and reload the registration list.': 'Ghi danh này đã bị hủy. Hãy đóng và tải lại danh sách.',
+  'Conversion failed. No changes were saved. Please retry.': 'Chuyển đổi thất bại. Chưa có thay đổi nào được lưu, vui lòng thử lại.',
+  'Enrollment transaction failed. No changes were saved. Please retry.': 'Ghi danh thất bại. Chưa có thay đổi nào được lưu, vui lòng thử lại.',
+  'Cancellation failed. All changes have been rolled back. Please retry.': 'Hủy ghi danh thất bại. Mọi thay đổi đã được hoàn tác, vui lòng thử lại.',
   'Search courses and seats': 'Tìm khóa học và chỗ trống',
   'Keyword': 'Từ khóa',
   'All levels': 'Tất cả trình độ',

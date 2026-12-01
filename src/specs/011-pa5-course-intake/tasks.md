@@ -2,7 +2,7 @@
 
 Performed by: Phan Le Thanh Nhan | Reviewed by: Pending (M3) | Edited by: Claude Code under user direction
 
-Tests are written with each story. T001 to T019 and T024 are implemented. PR A (#64) is merged to main. T020 checks pass and PR B is not yet open. T021 is blocked by F04. Results are in [verification.md](verification.md).
+Tests are written with each story. T001 to T019 and T024 are implemented. PR A (#64) is merged to main. T020 checks pass; T023 and T025 are fixed at the database driver boundary and PR B is not yet open. T021 is blocked by F04. Results are in [verification.md](verification.md).
 
 ## Foundation
 
@@ -51,6 +51,6 @@ Order: T001-T009, then T010-T014, then T015-T020. T021 can run when F04 is avail
 
 ## Found during step 3
 
-- [ ] T023 Return date-only values without a timezone shift from F07 registration and enrollment responses
+- [x] T023 Return date-only values without a timezone shift from F07 registration and enrollment responses
 - [x] T024 Preserve a Lead's hidden course interests when its form is edited
-- [ ] T025 (F03, Tai) Return Lead and Student dates of birth without the UTC+7 one-day shift
+- [x] T025 (F03, Tai) Return Lead and Student dates of birth without the UTC+7 one-day shift

@@ -2,6 +2,9 @@ import pg from 'pg';
 import { env } from '../config/env.js';
 import { log } from '../utils/logger.js';
 
+// Keep calendar dates as YYYY-MM-DD. The default local-midnight Date moves back one day in JSON east of UTC.
+pg.types.setTypeParser(pg.types.builtins.DATE, (value) => value);
+
 export const pool = new pg.Pool({ connectionString: env.databaseUrl, max: env.poolMax,
   connectionTimeoutMillis: env.dbTimeoutMs, idleTimeoutMillis: 10000 });
 pool.on('error', (error) => log('db_idle_error', {

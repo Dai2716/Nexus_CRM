@@ -249,6 +249,20 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
   );
 }
 
+// The API returns generic messages; F07 text is selected by its stable error code.
+const REGISTRATION_ERRORS = {
+  LEAD_ALREADY_CONVERTED: 'This Lead has already been converted. Reload Lead Details.',
+  LEAD_NOT_READY_FOR_CONVERSION: 'Only a Consulting or Trial Lead can be converted.',
+  CLASS_INTAKE_FULL: 'Enrollment Rejected: Class Is Full. Choose another class.',
+  DUPLICATE_ACTIVE_REGISTRATION: 'Duplicate Class Enrollment Conflict: this Student is already registered in this class.',
+  CLASS_INTAKE_UNAVAILABLE: 'The student or class intake is not currently eligible for enrollment.',
+  STUDENT_NOT_ACTIVE: 'The student or class intake is not currently eligible for enrollment.',
+  STAGE_TRANSITION_CONFLICT: 'The student or class intake is not currently eligible for enrollment.',
+  REGISTRATION_ALREADY_CANCELLED: 'This registration was already cancelled. Close and reload the registration list.',
+};
+const registrationError = (reason, fallback) => REGISTRATION_ERRORS[reason.response?.data?.code]
+  || (reason.response?.status >= 500 || !reason.response ? fallback : reason.response.data?.message || fallback);
+
 function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
   const [step, setStep] = useState(lead.converted_student_id ? 'classes' : 'student');
   const [studentId, setStudentId] = useState(lead.converted_student_id || '');
@@ -261,6 +275,7 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
   });
   const [intakes, setIntakes] = useState([]);
   const [classId, setClassId] = useState('');
+  const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -270,7 +285,7 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
   useEffect(() => {
     if (step !== 'classes') return undefined;
     let active = true;
-    setLoading(true); setError('');
+    setLoading(true); if (!reload) setError('');
     api.get('/class-intakes').then((response) => {
       if (!active) return;
       const all = response.data.data || [];
@@ -279,7 +294,7 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
       if (active) setError(reason.response?.data?.message || 'Unable to load available classes');
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [step, lead.id]);
+  }, [step, lead.id, reload]);
 
   const updateStudent = (event) => setStudent((current) => ({ ...current, [event.target.name]: event.target.value }));
   const updateGuardian = (event) => setGuardian((current) => ({ ...current, [event.target.name]: event.target.value }));
@@ -299,7 +314,7 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
       onConverted(response.data.student.id);
       setStep('classes');
     } catch (reason) {
-      setError(reason.response?.data?.message || 'Unable to convert this Lead to a Student');
+      setError(registrationError(reason, 'Conversion failed. No changes were saved. Please retry.'));
     } finally { setSaving(false); }
   };
 
@@ -311,18 +326,23 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
       setSuccess('Class registration is complete. The Lead stage is now Enrolled.');
       setStep('success');
     } catch (reason) {
-      setError(reason.response?.data?.message || 'Unable to register this Student in the selected class');
+      setError(registrationError(reason, 'Enrollment transaction failed. No changes were saved. Please retry.'));
+      if (['CLASS_INTAKE_FULL', 'CLASS_INTAKE_UNAVAILABLE'].includes(reason.response?.data?.code)) {
+        setClassId('');
+        setReload((value) => value + 1);
+      }
     } finally { setSaving(false); }
   };
 
   const finish = () => { onComplete(); onClose(); };
+  const dismiss = () => (step === 'success' ? finish() : onClose());
   return (
-    <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
       <section className="card registration-dialog" role="dialog" aria-modal="true" aria-labelledby="registration-title">
         <div className="page-heading"><div>
           <h2 id="registration-title">{step === 'student' ? 'Convert Lead to Student' : step === 'success' ? 'Registration complete' : 'Choose a class'}</h2>
           <p className="form-hint">{step === 'student' ? 'Enter the Student and Guardian profile.' : step === 'classes' ? `Student: ${student.full_name || lead.full_name}` : 'The class registration has been saved.'}</p>
-        </div><button type="button" className="button-secondary" onClick={onClose}>Close</button></div>
+        </div><button type="button" className="button-secondary" onClick={dismiss}>Close</button></div>
 
         {step === 'student' && <form onSubmit={convertAndContinue}>
           <h3>Student</h3>
@@ -386,7 +406,7 @@ function CancelRegistrationDialog({ registration, onClose, onComplete }) {
       onComplete();
       onClose();
     } catch (reasonErr) {
-      setError(reasonErr.response?.data?.message || 'Unable to cancel this class registration');
+      setError(registrationError(reasonErr, 'Cancellation failed. All changes have been rolled back. Please retry.'));
     } finally {
       setSaving(false);
     }

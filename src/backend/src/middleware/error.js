@@ -9,6 +9,7 @@ const MISSING_INPUTS = ['course_interest', 'assessed_level', 'availability_slots
 const SAFE_DETAILS = {
   HIDE_CONFIRMATION_REQUIRED: { affected_intakes: count },
   CAPACITY_BELOW_OCCUPANCY: { occupancy: count, capacity: count },
+  CLASS_INTAKE_FULL: { capacity: count, occupancy: count },
   INSUFFICIENT_LEARNING_PROFILE: { missing: (value) => Array.isArray(value) && value.length > 0
     && value.every((item) => MISSING_INPUTS.includes(item)) },
 };
