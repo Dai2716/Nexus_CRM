@@ -1,6 +1,6 @@
 # F07 Regression Record
 
-Performed by: Claude Code (automated) | Reviewed by: Pending (Phan Le Thanh Nhan, M3, Tai, Ly) | Edited by: Claude Code under user direction
+Performed by: Claude Code (automated) | Reviewed by: Phan Le Thanh Nhan (manual UI check); M3, Tai and Ly pending | Edited by: Claude Code under user direction
 
 Baseline `3e07c2f`, 2026-12-01. Specification-based tests were written first and run on unmodified code. Synthetic data only.
 
@@ -31,7 +31,8 @@ F07-B01 may have stored wrong dates of birth before this fix. Existing records a
 | F07 browser script | PASS, 23/23, run twice |
 | F05 browser scripts | PASS, 35/35 and 27/27 |
 | Frontend build | PASS |
-| Manual UI check and review | NOT RUN |
+| Manual UI check by owner (five step 5 handover scenarios) | PASS, reported by Phan Le Thanh Nhan on 2026-12-01 |
+| M3, Tai and Ly review | NOT RUN |
 
 Concurrency for the last seat, duplicate enrollment and cancellation, rollback on failed history/audit, and occupancy equal to active registrations passed on the baseline without code changes.
 

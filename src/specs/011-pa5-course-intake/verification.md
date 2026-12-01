@@ -20,7 +20,7 @@ Defects found and fixed: intake dates shifted by one day in UTC+7; the stale-int
 
 # Verification Record: Step 4 (US3, US4 and US5)
 
-Performed by: Claude Code (automated) | Reviewed by: Pending (Phan Le Thanh Nhan, M3, Tai for US5) | Edited by: Claude Code under user direction
+Performed by: Claude Code (automated) | Reviewed by: Phan Le Thanh Nhan (manual UI check); M3 and Tai (US5) pending | Edited by: Claude Code under user direction
 
 Working tree on `c978e73`, branch `PA5/nhan-f05-suggestions`, 2026-12-01. Isolated PostgreSQL 16 and synthetic data only.
 
@@ -33,7 +33,7 @@ Working tree on `c978e73`, branch `PA5/nhan-f05-suggestions`, 2026-12-01. Isolat
 | Step 3 UI script after component extraction | PASS, 27/27 (before the final seed and layout adjustments) |
 | Mutations of scoring and ordering rules | 11/11 detected by unit tests |
 | Suggestions with a real placement result | NOT RUN, blocked by F04 (T021) |
-| Manual UI check by owner | NOT RUN |
+| Manual UI check by owner (six step 4 handover scenarios) | PASS, reported by Phan Le Thanh Nhan on 2026-12-01 |
 | M3 and Tai review | NOT RUN |
 
 Suggestion results in the browser came from the real service with an injected B2 level. The running API currently reports `assessed_level` as missing for every Lead.
