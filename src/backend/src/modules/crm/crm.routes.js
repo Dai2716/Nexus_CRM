@@ -13,7 +13,8 @@ import { quickSearchLeads } from './lead-search.service.js';
 import { changeLeadStage } from './lead-stage.service.js';
 import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
-import { createCourse, getCourse, listCourses, updateCourse } from './course.service.js';
+import { createCourse, getCourse, listCourses, searchCourses, updateCourse } from './course.service.js';
+import { suggestCourses } from './course-suggestion.service.js';
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
 import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask, cancelFollowUpTask } from './task.service.js';
@@ -26,6 +27,7 @@ const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 /* ---------- Courses (khóa học) ---------- */
 export const coursesRouter = Router();
 coursesRouter.get('/', ah(async (req, res) => res.json(await listCourses(req.user, req.query))));
+coursesRouter.get('/search', authorize('counselor','manager'), ah(async (req, res) => res.json(await searchCourses(req.user, req.query))));
 coursesRouter.get('/:id', ah(async (req, res) => res.json(await getCourse(req.user, req.params.id))));
 coursesRouter.post('/', authorize('manager'), ah(async (req, res) => {
   res.status(201).json(await createCourse(req.user, req.body, { ip: req.ip }));
@@ -36,15 +38,55 @@ coursesRouter.patch('/:id', authorize('manager'), ah(async (req, res) => {
 coursesRouter.delete('/:id', (_req, res) => res.status(405).json({ code: 'METHOD_NOT_ALLOWED', message: 'Courses are hidden, not deleted' }));
 
 /* ---------- Guardians (phụ huynh) ---------- */
-export const guardiansRouter = crudRouter(
-  makeCrud({ table: 'guardians', fields: ['full_name', 'phone', 'email', 'address', 'note'], searchCols: ['full_name', 'phone', 'email'] }),
-  { entity: 'guardian' });
+// FR-035: a Guardian is visible through an in-scope Student. A not-yet-linked Guardian stays usable for linking.
+const guardianCrud = makeCrud({
+  table: 'guardians', fields: ['full_name', 'phone', 'email', 'address', 'note'], searchCols: ['full_name', 'phone', 'email'],
+  scope: (user, startIdx) => {
+    const s = scopeClause(user, 'st.owner_id', startIdx);
+    if (!s.clause) return s;
+    return { params: s.params, clause: `(NOT EXISTS (SELECT 1 FROM student_guardians sg WHERE sg.guardian_id=guardians.id)
+      OR EXISTS (SELECT 1 FROM student_guardians sg JOIN students st ON st.id=sg.student_id
+        WHERE sg.guardian_id=guardians.id AND st.org_id=guardians.org_id AND ${s.clause}))` };
+  },
+});
+const removeGuardian = guardianCrud.remove;
+guardianCrud.remove = async function remove(user, id) {
+  await this.get(user, id);
+  // Deleting cascades to links, so a shared Guardian must not be removed from other families.
+  const { rowCount } = await query('SELECT 1 FROM student_guardians WHERE guardian_id=$1 LIMIT 1', [id]);
+  if (rowCount) throw new HttpError(409, 'This Guardian is linked to a Student', { code: 'GUARDIAN_LINKED' });
+  await removeGuardian.call(this, user, id);
+};
+export const guardiansRouter = crudRouter(guardianCrud, { entity: 'guardian' });
 
 /* ---------- Students (học viên) + liên kết phụ huynh ---------- */
 const studentCrud = makeCrud({
   table: 'students', ownerCol: 'owner_id', defaults: ownerDefault, searchCols: ['full_name', 'phone', 'email'],
   fields: ['full_name', 'dob', 'gender', 'school', 'grade', 'phone', 'email', 'status', 'owner_id'],
 });
+async function assertStudentOwner(user, ownerId) {
+  const s = scopeClause(user, 'id', 3);
+  const { rowCount } = z.string().uuid().safeParse(ownerId).success ? await query(
+    `SELECT 1 FROM users WHERE id=$1 AND org_id=$2 ${s.clause ? `AND ${s.clause}` : ''}`, [ownerId, user.orgId, ...s.params]) : { rowCount: 0 };
+  if (!rowCount) throw new HttpError(403, 'The Student owner is outside your scope');
+}
+const { create: createStudent, update: updateStudent, remove: removeStudent } = studentCrud;
+studentCrud.create = async function create(user, body) {
+  if (body?.owner_id != null) await assertStudentOwner(user, body.owner_id);
+  return createStudent.call(this, user, body);
+};
+studentCrud.update = async function update(user, id, body) {
+  const current = await this.get(user, id);
+  if (body && Object.hasOwn(body, 'owner_id') && body.owner_id !== current.owner_id) await assertStudentOwner(user, body.owner_id);
+  return updateStudent.call(this, user, id, body);
+};
+studentCrud.remove = async function remove(user, id) {
+  await this.get(user, id);
+  const { rowCount } = await query(`SELECT 1 FROM leads WHERE converted_student_id=$1
+    UNION ALL SELECT 1 FROM registrations WHERE student_id=$1 LIMIT 1`, [id]);
+  if (rowCount) throw new HttpError(409, 'A converted or registered Student is kept for history', { code: 'STUDENT_HISTORY_EXISTS' });
+  await removeStudent.call(this, user, id);
+};
 export const studentsRouter = crudRouter(studentCrud, { entity: 'student' });
 
 studentsRouter.get('/:id/guardians', ah(async (req, res) => {
@@ -58,8 +100,7 @@ studentsRouter.get('/:id/guardians', ah(async (req, res) => {
 studentsRouter.post('/:id/guardians', auditable('student_guardian', 'link'), ah(async (req, res) => {
   const b = z.object({ guardianId: z.string().uuid(), relationship: z.string().optional(), isPrimary: z.boolean().optional() }).parse(req.body);
   await studentCrud.get(req.user, req.params.id);
-  const { rowCount } = await query(`SELECT 1 FROM guardians WHERE id = $1 AND org_id = $2`, [b.guardianId, req.user.orgId]);
-  if (!rowCount) throw new HttpError(404, 'Guardian not found');
+  await guardianCrud.get(req.user, b.guardianId); // 404 outside scope
   await query(
     `INSERT INTO student_guardians(student_id,guardian_id,relationship,is_primary) VALUES ($1,$2,$3,$4)
      ON CONFLICT (student_id,guardian_id) DO UPDATE SET relationship = EXCLUDED.relationship, is_primary = EXCLUDED.is_primary`,
@@ -136,6 +177,10 @@ leadsRouter.post('/assignments', authorize('manager'), ah(async (req, res) => {
 
 leadsRouter.get('/:id', ah(async (req, res) => {
   res.json(await getLeadDetail(req.user, req.params.id));
+}));
+
+leadsRouter.get('/:id/course-suggestions', ah(async (req, res) => {
+  res.json(await suggestCourses(req.user, req.params.id));
 }));
 
 leadsRouter.get('/:id/interactions', ah(async (req, res) => {

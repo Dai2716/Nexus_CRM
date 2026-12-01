@@ -18,6 +18,20 @@ const DEMO_LEADS = [
   ['Do Quang Huy', '+84900000006', 'quang.huy@example.test', 'Facebook', 'new', 'counselor'],
   ['Nguyen Ha My', '+84900000007', 'ha.my@example.test', 'Website', 'new', null],
 ];
+// F05 demo catalog. Start offsets are days from the seed date.
+const DEMO_COURSES = [
+  ['DEMO-ENG-B2', 'English Communication B2', 'General English', 'B2', 12, 3600000, [
+    ['DEMO-B2-EVE', 14, 'Mon-Wed-Fri 18:30-20:30', ['weekday_evening'], 12],
+    ['DEMO-B2-WKD', 21, 'Sat-Sun 08:30-11:00', ['weekend_morning'], 3]]],
+  ['DEMO-IELTS-B2', 'IELTS Foundation B2', 'IELTS', 'B2', 16, 6200000, [
+    ['DEMO-IELTS-EVE', 18, 'Tue-Thu 18:30-20:30', ['weekday_evening'], 10]]],
+  ['DEMO-ENG-A1', 'English Starter A1', 'General English', 'A1', 10, 2400000, [
+    ['DEMO-A1-WKD', 28, 'Sat-Sun 08:30-11:00', ['weekend_morning'], 15]]],
+];
+const DEMO_LEAD_PROFILES = {
+  'minh.an@example.test': { course: 'DEMO-IELTS-B2', slots: ['weekday_evening'] },
+  'khanh.linh@example.test': { course: 'DEMO-ENG-B2', slots: ['weekday_evening', 'weekend_morning'] },
+};
 const DEMO_LEAD_NOTE = 'Synthetic FG3 demo seed';
 
 async function resetLeadFixtures(client, orgId, demoUsers) {
@@ -41,6 +55,20 @@ async function resetLeadFixtures(client, orgId, demoUsers) {
   await client.query('DELETE FROM lead_stage_history WHERE org_id=$1 AND lead_id=ANY($2::uuid[])', [orgId, ids]);
   await client.query('DELETE FROM lead_assignment_history WHERE org_id=$1 AND lead_id=ANY($2::uuid[])', [orgId, ids]);
   await client.query('DELETE FROM leads WHERE org_id=$1 AND id=ANY($2::uuid[])', [orgId, ids]);
+}
+
+async function seedCourseFixtures(client, orgId, managerId) {
+  for (const [code, name, program, level, weeks, tuition, intakes] of DEMO_COURSES) {
+    const { rows: [course] } = await client.query(`INSERT INTO courses(org_id,code,name,program,curriculum,level,duration_weeks,tuition)
+      VALUES ($1,$2,$3,$4,'Synthetic demo curriculum',$5,$6,$7) ON CONFLICT (org_id,code) DO NOTHING RETURNING id`,
+    [orgId, code, name, program, level, weeks, tuition]);
+    if (!course) continue; // never change or add intakes to an existing course
+    for (const [intakeCode, offset, schedule, slots, capacity] of intakes) {
+      await client.query(`INSERT INTO class_intakes(org_id,course_id,intake_code,start_date,end_date,schedule,schedule_slots,capacity,created_by)
+        VALUES ($1,$2,$3,current_date+$4::int,current_date+$4::int+$5::int*7,$6,$7,$8,$9) ON CONFLICT (org_id,intake_code) DO NOTHING`,
+      [orgId, course.id, intakeCode, offset, weeks, schedule, slots, capacity, managerId]);
+    }
+  }
 }
 
 async function seedLeadFixtures(client, orgId, demoUsers) {
@@ -77,13 +105,19 @@ async function seedLeadFixtures(client, orgId, demoUsers) {
       "INSERT INTO courses(org_id,code,name,tuition,capacity) VALUES ($1,'DEMO-COURSE','Synthetic Course',1000000,20) RETURNING id", [orgId])).rows[0];
   }
 
+  const { rows: demoCourses } = await client.query('SELECT id,code FROM courses WHERE org_id=$1 AND code=ANY($2)',
+    [orgId, DEMO_COURSES.map(([code]) => code)]);
+
   for (const [fullName, phone, email, source, status, ownerRole] of missingLeads) {
+    const profile = DEMO_LEAD_PROFILES[email];
+    const interest = demoCourses.find((item) => item.code === profile?.course);
     const ownerId = ownerRole ? demoUsers[ownerRole] : null;
     const { rows: [lead] } = await client.query(
-      `INSERT INTO leads(org_id,full_name,phone,email,source,status,owner_id,interested_course_id,lost_reason,created_by,notes)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
-      [orgId, fullName, phone, email, source, status, ownerId, course.id,
-        status === 'lost' ? 'Synthetic demo example' : null, demoUsers.manager, DEMO_LEAD_NOTE]);
+      `INSERT INTO leads(org_id,full_name,phone,email,source,status,owner_id,interested_course_id,lost_reason,created_by,notes,availability_slots)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+      [orgId, fullName, phone, email, source, status, ownerId, interest?.id ?? course.id,
+        status === 'lost' ? 'Synthetic demo example' : null, demoUsers.manager, DEMO_LEAD_NOTE, profile?.slots ?? null]);
+    if (interest) await client.query('INSERT INTO lead_courses(org_id,lead_id,course_id) VALUES ($1,$2,$3)', [orgId, lead.id, interest.id]);
     await client.query(
       `INSERT INTO lead_stage_history(org_id,lead_id,from_stage,to_stage,actor_id,reason)
        VALUES ($1,$2,NULL,$3,$4,'Synthetic demo starting stage')`,
@@ -197,6 +231,7 @@ export async function seedDemo(dbPool, { resetDemo = false } = {}) {
     }
 
     if (resetDemo) await resetLeadFixtures(client, org.id, demoUsers);
+    await seedCourseFixtures(client, org.id, demoUsers.manager);
     const seeded = await seedLeadFixtures(client, org.id, demoUsers);
     await client.query('COMMIT');
     return seeded;

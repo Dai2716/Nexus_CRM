@@ -65,3 +65,11 @@ Performed by: Lam Tuan Khanh | Review status: Pending team review
 - Aligned F07/UC-002 references across F04, F05, F08, and the prototype gallery with its canonical title, “Enroll in a Class Intake and Check Seat Capacity.”
 - Updated the intake-management cross-reference to describe seat allocation consistently.
 - Review entry: verify the UC-001-to-UC-002 handoff and the updated cross-references against the prototype flow before treating these revisions as approved.
+
+## F05 implementation alignment (2026-12-01, PA5)
+Performed by: Phan Le Thanh Nhan | Review status: Pending M3 review | Edited by: Claude Code under user direction
+
+- F05/UC-001 and UC-002 define CEFR levels and structured schedule slots.
+- F05/UC-003 defines the `Limited` seat threshold as 1 to 3.
+- F05/UC-004 defines exact matching rules and eligible data. A Lead outside scope returns 404 instead of 403.
+- Prototype images are unchanged.

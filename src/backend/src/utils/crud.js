@@ -6,12 +6,17 @@ import { authorize } from '../middleware/auth.js';
 import { auditable } from '../middleware/audit.js';
 
 // Factory CRUD dùng chung cho các bảng đơn giản. Luôn lọc theo org_id (multi-tenant).
-export function makeCrud({ table, fields, ownerCol, searchCols = [], orderBy = 'created_at DESC', defaults = () => ({}) }) {
+// `scope(user, startIdx)` adds a row filter for tables without an owner column.
+export function makeCrud({ table, fields, ownerCol, scope, searchCols = [], orderBy = 'created_at DESC', defaults = () => ({}) }) {
   const where = (user, { q, ...filters } = {}, extra = []) => {
     const params = [user.orgId];
     const w = ['org_id = $1'];
     if (ownerCol) {
       const s = scopeClause(user, ownerCol, params.length + 1);
+      if (s.clause) { w.push(s.clause); params.push(...s.params); }
+    }
+    if (scope) {
+      const s = scope(user, params.length + 1);
       if (s.clause) { w.push(s.clause); params.push(...s.params); }
     }
     for (const [k, v] of Object.entries(filters)) {

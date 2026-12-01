@@ -182,7 +182,7 @@ export async function enrollLeadInClass(actor, leadId, rawInput, { requestId, ip
       code: 'DUPLICATE_ACTIVE_REGISTRATION', details: { registration_id: duplicate.id },
     });
     if (intake.occupancy >= intake.capacity) throw new HttpError(409, 'Class intake is full', {
-      code: 'CLASS_INTAKE_FULL', details: { capacity: intake.capacity, occupancy: intake.occupancy },
+      code: 'CLASS_INTAKE_FULL', capacity: intake.capacity, occupancy: intake.occupancy,
     });
 
     const { rows: [registration] } = await client.query(`INSERT INTO registrations

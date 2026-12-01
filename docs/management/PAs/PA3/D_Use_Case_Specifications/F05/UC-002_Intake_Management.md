@@ -52,7 +52,7 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 6. The manager specifies the intake parameters:
    - Intake Code (e.g., `INTK-2026-IELTS-01`)
    - Start Date and Expected End Date (validated: End Date > Start Date)
-   - Class Schedule (e.g., Mon-Wed-Fri 18:00–20:00)
+   - Class Schedule (e.g., Mon-Wed-Fri 18:00–20:00) and one or more schedule slots (weekday/weekend morning, afternoon or evening)
    - Maximum Seat Capacity (integer $> 0$)
 7. The manager submits the form.
 8. The system validates the dates and capacity limits.

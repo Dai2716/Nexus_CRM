@@ -17,3 +17,25 @@ Working tree on `7680e1a`, 2026-12-01. Isolated PostgreSQL 16 and synthetic data
 The browser script covered create, edit, hide, duplicate code, dates, slots, capacity, stale edit and reload, load and save failure, role visibility and Vietnamese labels. It was a temporary script and is not part of the repository.
 
 Defects found and fixed: intake dates shifted by one day in UTC+7; the stale-intake error used the Lead code; safe capacity details were not returned.
+
+# Verification Record: Step 4 (US3, US4 and US5)
+
+Performed by: Claude Code (automated) | Reviewed by: Pending (Phan Le Thanh Nhan, M3, Tai for US5) | Edited by: Claude Code under user direction
+
+Working tree on `c978e73`, branch `PA5/nhan-f05-suggestions`, 2026-12-01. Isolated PostgreSQL 16 and synthetic data only.
+
+| Check | Result |
+|---|---|
+| `npm run test:unit` | PASS, 21/21 |
+| `npm run test:integration` | PASS, 86/86; 15 in `course-suggestions.test.js` |
+| Vite production build | PASS |
+| Headless Chromium UI script, step 4 | PASS, 35/35 checks |
+| Step 3 UI script after component extraction | PASS, 27/27 (before the final seed and layout adjustments) |
+| Mutations of scoring and ordering rules | 11/11 detected by unit tests |
+| Suggestions with a real placement result | NOT RUN, blocked by F04 (T021) |
+| Manual UI check by owner | NOT RUN |
+| M3 and Tai review | NOT RUN |
+
+Suggestion results in the browser came from the real service with an injected B2 level. The running API currently reports `assessed_level` as missing for every Lead.
+
+Not fixed here: Lead and Student dates of birth use the same DATE serialization that shifted intake dates (T025, by inspection).
