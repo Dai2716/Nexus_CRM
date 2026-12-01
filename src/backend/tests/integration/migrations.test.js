@@ -126,7 +126,15 @@ test('seed repeats without password resets; partial accounts fail; production re
   try {
     assert.equal(await seedDemo(seededPool), true);
     const before = (await seededPool.query('SELECT email,password_hash FROM users ORDER BY email')).rows;
+    const demo = () => seededPool.query(`SELECT c.code,c.version,ci.intake_code,ci.capacity FROM courses c
+      JOIN class_intakes ci ON ci.course_id=c.id ORDER BY ci.intake_code`).then((result) => result.rows);
+    await seededPool.query("UPDATE courses SET tuition=1 WHERE code='DEMO-ENG-B2'");
+    const demoBefore = await demo(); assert.equal(demoBefore.length, 4);
     assert.equal(await seedDemo(seededPool), false);
+    assert.deepEqual(await demo(), demoBefore);
+    assert.equal((await seededPool.query("SELECT tuition::int FROM courses WHERE code='DEMO-ENG-B2'")).rows[0].tuition, 1);
+    assert.equal((await seededPool.query('SELECT count(*)::int count FROM leads WHERE availability_slots IS NOT NULL')).rows[0].count, 2);
+    assert.equal((await seededPool.query('SELECT count(*)::int count FROM lead_courses')).rows[0].count, 2);
     assert.deepEqual((await seededPool.query('SELECT email,password_hash FROM users ORDER BY email')).rows, before);
     // Seeded users are referenced by leads/appointments/history (composite FKs), so simulate a partial/conflicting
     // account state by deactivating the core account instead of deleting it.

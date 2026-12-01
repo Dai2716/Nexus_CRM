@@ -9,6 +9,7 @@ import {
   lockLeadContactKeys, normalizeEmail, normalizeVietnamesePhone,
 } from './lead-normalization.js';
 import { assertExpectedVersion, resolveCreateOwner } from './lead-policy.js';
+import { availabilitySchema } from './course-constants.js';
 
 const optionalText = (max) => z.preprocess(
   (value) => typeof value === 'string' && value.trim() === '' ? undefined : value,
@@ -42,6 +43,7 @@ export const createLeadSchema = z.object({
   source: z.enum(['Walk-in','Referral','Facebook','Website','Phone Call','Other']),
   course_ids: z.array(z.string().uuid()).max(50).default([]),
   learning_needs: optionalText(5000),
+  availability_slots: availabilitySchema.optional(),
   notes: optionalText(5000),
   owner_id: optionalUuid,
   duplicate_confirmation_token: z.preprocess(
@@ -82,6 +84,7 @@ export const updateLeadSchema = z.object({
   source: z.string().trim().min(1).max(100).optional(),
   course_ids: z.array(z.string().uuid()).max(50).optional(),
   learning_needs: nullableText(5000),
+  availability_slots: availabilitySchema.optional(),
   notes: nullableText(5000),
   expected_version: z.number().int().positive(),
   duplicate_confirmation_token: z.preprocess(
@@ -138,11 +141,12 @@ export async function createLead(actor, rawInput, { requestId, ip } = {}) {
 
     const { rows: [lead] } = await client.query(`INSERT INTO leads
       (org_id,full_name,dob,phone,email,guardian_name,guardian_phone,guardian_email,source,
-       learning_needs,notes,interested_course_id,owner_id,created_by,status)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'new') RETURNING *`,
+       learning_needs,notes,interested_course_id,owner_id,created_by,availability_slots,status)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'new') RETURNING *`,
     [actor.orgId, input.full_name, input.dob ?? null, contacts.phone, contacts.email,
       input.guardian_name ?? null, contacts.guardian_phone, contacts.guardian_email, input.source,
-      input.learning_needs ?? null, input.notes ?? null, input.course_ids[0] ?? null, ownerId, actor.id]);
+      input.learning_needs ?? null, input.notes ?? null, input.course_ids[0] ?? null, ownerId, actor.id,
+      input.availability_slots ?? null]);
 
     if (input.course_ids.length) {
       await client.query(`INSERT INTO lead_courses(org_id,lead_id,course_id)
@@ -153,14 +157,14 @@ export async function createLead(actor, rawInput, { requestId, ip } = {}) {
     });
     await appendAudit(client, {
       orgId: actor.orgId, actorId: actor.id, action: 'create', entityType: 'lead', entityId: lead.id, ip,
-      changes: { fields: ['full_name','dob','phone','email','guardian_name','guardian_phone','guardian_email','source','learning_needs','notes'],
+      changes: { fields: ['full_name','dob','phone','email','guardian_name','guardian_phone','guardian_email','source','learning_needs','notes','availability_slots'],
         courseCount: input.course_ids.length, ownerId, initialStage: 'new' },
     });
     return { duplicateConfirmationRequired: false, lead, courseIds: input.course_ids };
   });
 }
 
-const EDITABLE_FIELDS = ['full_name','dob','phone','email','guardian_name','guardian_phone','guardian_email','source','learning_needs','notes'];
+const EDITABLE_FIELDS = ['full_name','dob','phone','email','guardian_name','guardian_phone','guardian_email','source','learning_needs','notes','availability_slots'];
 const CONTACT_FIELDS = ['phone','email','guardian_phone','guardian_email'];
 
 export async function updateLead(actor, leadId, rawInput, { requestId, ip } = {}) {
@@ -229,7 +233,7 @@ export async function updateLead(actor, leadId, rawInput, { requestId, ip } = {}
     const changedFields = [];
     const comparable = (field, value) => field === 'dob' && value
       ? new Date(value).toISOString().slice(0,10)
-      : value ?? null;
+      : Array.isArray(value) ? value.join(',') : value ?? null;
     for (const field of EDITABLE_FIELDS.filter((name) => !CONTACT_FIELDS.includes(name))) {
       if (!provided.has(field)) continue;
       const value = input[field] ?? null;

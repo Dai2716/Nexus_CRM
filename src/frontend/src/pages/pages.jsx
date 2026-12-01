@@ -4,11 +4,13 @@ import api from '../api/client';
 import DataTable from '../components/DataTable';
 import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../i18n';
+import CourseSuggestions from '../components/CourseSuggestions';
+import { SlotList, SlotPicker, allOpenCourses } from '../components/courseShared';
 
 const SOURCES = ['Walk-in','Referral','Facebook','Website','Phone Call','Other'];
 const EMPTY_LEAD = {
   full_name: '', dob: '', phone: '', email: '', guardian_name: '', guardian_phone: '', guardian_email: '',
-  source: 'Walk-in', course_ids: [], learning_needs: '', notes: '', owner_id: '',
+  source: 'Walk-in', course_ids: [], learning_needs: '', notes: '', owner_id: '', availability_slots: [],
 };
 const INTERACTION_LABELS = Object.freeze({
   call: 'Call', email: 'Email', meeting: 'Meeting', note: 'Note', trial_class: 'Trial class',
@@ -877,12 +879,13 @@ export function LeadDetail() {
         </dl></section>
         <section><h3>Admissions context</h3><dl>
           <dt>Courses</dt><dd>{lead.courses?.length ? lead.courses.map((course) => course.name).join(', ') : '—'}</dd>
-          <dt>Learning needs</dt><dd>{lead.learning_needs || '—'}</dd><dt>Notes</dt><dd>{lead.notes || '—'}</dd>
+          <dt>Learning needs</dt><dd>{lead.learning_needs || '—'}</dd><dt>Study schedule</dt><dd><SlotList slots={lead.availability_slots} /></dd><dt>Notes</dt><dd>{lead.notes || '—'}</dd>
         </dl></section>
         <section><h3>Assignment</h3><dl>
           <dt>Counselor</dt><dd>{lead.owner_name || '—'}</dd><dt>Team</dt><dd>{lead.owner_team_name || '—'}</dd>
         </dl></section>
       </div>
+      <CourseSuggestions key={lead.id} lead={lead} />
       <section>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3>Follow-up Tasks</h3>
@@ -1108,12 +1111,19 @@ export function LeadForm() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      api.get('/courses'),
+      allOpenCourses(),
       user.role === 'manager' ? api.get('/users') : Promise.resolve({ data: { data: [] } }),
       editing ? api.get(`/leads/${id}`) : Promise.resolve({ data: null }),
-    ]).then(([courseResponse, userResponse, leadResponse]) => {
+    ]).then(([openCourses, userResponse, leadResponse]) => {
       if (!active) return;
-      setCourses(courseResponse.data.data || []);
+      // Keep recorded interests selectable after a course is hidden, so editing cannot silently drop them.
+      const recorded = leadResponse.data?.courses || [];
+      const known = new Set(openCourses.map((course) => course.id));
+      const options = [...openCourses, ...recorded.filter((course) => !known.has(course.id))];
+      for (const courseId of leadResponse.data?.course_ids || []) {
+        if (!options.some((course) => course.id === courseId)) options.push({ id: courseId, name: 'Unavailable course' });
+      }
+      setCourses(options);
       setCounselors((userResponse.data.data || []).filter((person) =>
         person.role === 'counselor' && person.is_active && person.team_id === user.teamId));
       if (leadResponse.data) {
@@ -1124,6 +1134,7 @@ export function LeadForm() {
           guardian_phone: lead.guardian_phone || '', guardian_email: lead.guardian_email || '',
           source: lead.source || 'Other', course_ids: lead.course_ids || [],
           learning_needs: lead.learning_needs || '', notes: lead.notes || '', owner_id: lead.owner_id || '',
+          availability_slots: lead.availability_slots || [],
         });
         setVersion(lead.version);
       }
@@ -1149,6 +1160,7 @@ export function LeadForm() {
       full_name: form.full_name, dob: form.dob, phone: form.phone, email: form.email,
       guardian_name: form.guardian_name, guardian_phone: form.guardian_phone, guardian_email: form.guardian_email,
       source: form.source, course_ids: form.course_ids, learning_needs: form.learning_needs, notes: form.notes,
+      availability_slots: form.availability_slots,
     };
     if (user.role === 'manager' && !editing) body.owner_id = form.owner_id;
     if (editing) body.expected_version = version;
@@ -1202,6 +1214,8 @@ export function LeadForm() {
           <label className="field full-width">Courses of interest<select multiple value={form.course_ids} onChange={(e) => update('course_ids', Array.from(e.target.selectedOptions, (option) => option.value))}>
             {courses.map((course) => <option key={course.id} value={course.id}>{course.name}</option>)}
           </select>{fieldError('course_ids')}</label>
+          <SlotPicker legend="Preferred study schedule" value={form.availability_slots} invalid={Boolean(fieldErrors.availability_slots)}
+            onChange={(slots) => update('availability_slots', slots)} />
           <label className="field full-width">Learning needs<textarea rows="3" value={form.learning_needs} onChange={(e) => update('learning_needs', e.target.value)} />{fieldError('learning_needs')}</label>
           <label className="field full-width">Notes<textarea rows="3" value={form.notes} onChange={(e) => update('notes', e.target.value)} />{fieldError('notes')}</label>
         </div>

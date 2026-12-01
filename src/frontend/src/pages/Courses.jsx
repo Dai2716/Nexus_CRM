@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import api from '../api/client';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import CourseSearch from '../components/CourseSearch';
+import { LEVELS, ListState, SlotList, SlotPicker, allOpenCourses, money, useList } from '../components/courseShared';
 
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-const SLOTS = [['weekday_morning', 'Weekday morning'], ['weekday_afternoon', 'Weekday afternoon'], ['weekday_evening', 'Weekday evening'],
-  ['weekend_morning', 'Weekend morning'], ['weekend_afternoon', 'Weekend afternoon'], ['weekend_evening', 'Weekend evening']];
 const COURSE_STATUS = { open: 'Active', closed: 'Hidden', draft: 'Draft' };
 const INTAKE_STATUS = { upcoming: 'Upcoming', active: 'Active', closed: 'Closed', cancelled: 'Cancelled' };
 const PAGE_SIZE = 20;
-const money = (value) => value == null ? null : new Intl.NumberFormat('vi-VN').format(value);
 const orMissing = (value) => value ?? 'Not configured';
 
 // The API deliberately returns generic messages, so the UI chooses text from stable error codes.
@@ -30,22 +29,6 @@ const errorOf = (reason) => {
     fields: ERROR_FIELDS[code] ? [ERROR_FIELDS[code]] : fields };
 };
 const isStale = (error) => error?.code?.startsWith('STALE_');
-
-// Loads a list, ignoring responses that arrive after a newer request.
-function useList(path, params) {
-  const [state, setState] = useState({ data: [], total: 0, loading: true, failed: false });
-  const [version, setVersion] = useState(0);
-  const key = JSON.stringify(params);
-  useEffect(() => {
-    let current = true;
-    setState((previous) => ({ ...previous, loading: true, failed: false }));
-    api.get(path, { params: JSON.parse(key) })
-      .then(({ data }) => { if (current) setState({ data: data.data, total: data.total ?? data.data.length, loading: false, failed: false }); })
-      .catch(() => { if (current) setState({ data: [], total: 0, loading: false, failed: true }); });
-    return () => { current = false; };
-  }, [path, key, version]);
-  return { ...state, reload: () => setVersion((value) => value + 1) };
-}
 
 function Dialog({ title, saving, onClose, children }) {
   const ref = useRef(null);
@@ -143,15 +126,6 @@ const intakeForm = (intake) => ({ course_id: intake?.course_id ?? '', intake_cod
   schedule_slots: intake?.schedule_slots ?? [], instructor_name: intake?.instructor_name ?? '',
   capacity: intake?.capacity ?? '', status: intake?.status ?? 'upcoming' });
 
-async function allOpenCourses() {
-  const courses = [];
-  for (let page = 1; ; page += 1) {
-    const { data } = await api.get('/courses', { params: { status: 'open', limit: 100, page } });
-    courses.push(...data.data);
-    if (!data.data.length || courses.length >= data.total) return courses;
-  }
-}
-
 function IntakeDialog({ initial, onClose, onSaved }) {
   const [intake, setIntake] = useState(initial);
   const [form, setForm] = useState(() => intakeForm(initial));
@@ -185,8 +159,6 @@ function IntakeDialog({ initial, onClose, onSaved }) {
       setIntake(latest); setForm(intakeForm(latest)); setError(null);
     } catch { setError({ message: 'Unable to load data. Please retry.', fields: [], code: 'STALE_INTAKE_VERSION' }); }
   };
-  const toggle = (slot) => setForm((current) => ({ ...current, schedule_slots: current.schedule_slots.includes(slot)
-    ? current.schedule_slots.filter((item) => item !== slot) : [...current.schedule_slots, slot] }));
   const slotError = error?.fields.includes('schedule_slots');
 
   return <Dialog title={intake ? 'Edit intake' : 'Add intake'} saving={saving} onClose={onClose}>
@@ -203,20 +175,13 @@ function IntakeDialog({ initial, onClose, onSaved }) {
         <Field label="Capacity" name="capacity" error={error}>{(aria) => <input type="number" required min="1" max="100000" step="1" {...aria} {...bind('capacity')} />}</Field>
         {intake && <Field label="Intake status" name="status" error={error}>{(aria) => <select {...aria} {...bind('status')}>
           {Object.entries(INTAKE_STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>}</Field>}
-        <fieldset className="slot-options full-width" aria-invalid={slotError || undefined}><legend>Schedule slots</legend>
-          {SLOTS.map(([value, label]) => <label key={value}><input type="checkbox" checked={form.schedule_slots.includes(value)} onChange={() => toggle(value)} /><span>{label}</span></label>)}
-        </fieldset>
+        <SlotPicker legend="Schedule slots" value={form.schedule_slots} invalid={slotError}
+          onChange={(schedule_slots) => setForm((current) => ({ ...current, schedule_slots }))} />
       </div>
       {!intake && error?.fields.includes('course_id') && !courses.length && <button type="button" className="button-secondary" onClick={loadCourses}>Retry</button>}
       <FormFooter error={error} saving={saving} label="Save intake" onReload={reload} onClose={onClose} />
     </form>
   </Dialog>;
-}
-
-function ListState({ list, loadingLabel, emptyLabel, children }) {
-  if (list.failed) return <div role="alert"><p className="error">Unable to load data. Please retry.</p><button type="button" onClick={list.reload}>Retry</button></div>;
-  if (list.loading && !list.data.length) return <p>{loadingLabel}</p>;
-  return list.data.length ? <div className="table-scroll">{children}</div> : <p>{emptyLabel}</p>;
 }
 
 function Catalog({ isManager }) {
@@ -268,7 +233,7 @@ function Intakes({ isManager }) {
       <tbody>{list.data.map((intake) => <tr key={intake.id}>
         <td data-i18n-skip="true">{intake.course_name}</td><td data-i18n-skip="true">{intake.intake_code}</td><td>{intake.start_date}</td><td>{intake.end_date}</td>
         <td data-i18n-skip="true">{intake.schedule}</td>
-        <td>{intake.schedule_slots ? intake.schedule_slots.map((slot) => <div key={slot}>{Object.fromEntries(SLOTS)[slot]}</div>) : 'Not configured'}</td>
+        <td><SlotList slots={intake.schedule_slots} /></td>
         <td>{intake.occupancy}</td><td>{intake.capacity}</td><td>{intake.remaining_seats}</td><td>{INTAKE_STATUS[intake.status]}</td>
         {isManager && <td><button type="button" onClick={() => { setSuccess(''); setEditing(intake); }}>Edit</button></td>}
       </tr>)}</tbody></table></ListState>
@@ -279,13 +244,17 @@ function Intakes({ isManager }) {
 
 export default function Courses() {
   const { user } = useAuth();
-  const [tab, setTab] = useState('catalog');
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('tab');
+  const tab = user.role !== 'admin' && ['search', 'intakes'].includes(requested) ? requested : 'catalog';
+  const setTab = (value) => setParams(value === 'catalog' ? {} : { tab: value });
   const isManager = user.role === 'manager';
   return <>
     {user.role !== 'admin' && <div className="course-tabs">
       <button type="button" aria-pressed={tab === 'catalog'} className={tab === 'catalog' ? '' : 'button-secondary'} onClick={() => setTab('catalog')}>Course catalog</button>
       <button type="button" aria-pressed={tab === 'intakes'} className={tab === 'intakes' ? '' : 'button-secondary'} onClick={() => setTab('intakes')}>Intakes and capacity</button>
+      <button type="button" aria-pressed={tab === 'search'} className={tab === 'search' ? '' : 'button-secondary'} onClick={() => setTab('search')}>Search courses and seats</button>
     </div>}
-    {tab === 'catalog' ? <Catalog isManager={isManager} /> : <Intakes isManager={isManager} />}
+    {tab === 'search' ? <CourseSearch /> : tab === 'catalog' ? <Catalog isManager={isManager} /> : <Intakes isManager={isManager} />}
   </>;
 }

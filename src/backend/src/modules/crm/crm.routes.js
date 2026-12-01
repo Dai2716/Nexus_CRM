@@ -13,7 +13,8 @@ import { quickSearchLeads } from './lead-search.service.js';
 import { changeLeadStage } from './lead-stage.service.js';
 import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
-import { createCourse, getCourse, listCourses, updateCourse } from './course.service.js';
+import { createCourse, getCourse, listCourses, searchCourses, updateCourse } from './course.service.js';
+import { suggestCourses } from './course-suggestion.service.js';
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
 import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask, cancelFollowUpTask } from './task.service.js';
@@ -26,6 +27,7 @@ const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 /* ---------- Courses (khóa học) ---------- */
 export const coursesRouter = Router();
 coursesRouter.get('/', ah(async (req, res) => res.json(await listCourses(req.user, req.query))));
+coursesRouter.get('/search', authorize('counselor','manager'), ah(async (req, res) => res.json(await searchCourses(req.user, req.query))));
 coursesRouter.get('/:id', ah(async (req, res) => res.json(await getCourse(req.user, req.params.id))));
 coursesRouter.post('/', authorize('manager'), ah(async (req, res) => {
   res.status(201).json(await createCourse(req.user, req.body, { ip: req.ip }));
@@ -136,6 +138,10 @@ leadsRouter.post('/assignments', authorize('manager'), ah(async (req, res) => {
 
 leadsRouter.get('/:id', ah(async (req, res) => {
   res.json(await getLeadDetail(req.user, req.params.id));
+}));
+
+leadsRouter.get('/:id/course-suggestions', ah(async (req, res) => {
+  res.json(await suggestCourses(req.user, req.params.id));
 }));
 
 leadsRouter.get('/:id/interactions', ah(async (req, res) => {
