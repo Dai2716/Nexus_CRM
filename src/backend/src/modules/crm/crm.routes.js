@@ -13,6 +13,7 @@ import { quickSearchLeads } from './lead-search.service.js';
 import { changeLeadStage } from './lead-stage.service.js';
 import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
+import { createCourse, getCourse, listCourses, updateCourse } from './course.service.js';
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
 import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask, cancelFollowUpTask } from './task.service.js';
@@ -23,9 +24,16 @@ import { listAppointments, scheduleLeadAppointment } from './appointment.service
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
 /* ---------- Courses (khóa học) ---------- */
-export const coursesRouter = crudRouter(
-  makeCrud({ table: 'courses', fields: ['code', 'name', 'tuition', 'start_date', 'end_date', 'capacity', 'status'], searchCols: ['name', 'code'] }),
-  { entity: 'course', write: ['admin', 'manager'], remove: ['admin'] });
+export const coursesRouter = Router();
+coursesRouter.get('/', ah(async (req, res) => res.json(await listCourses(req.user, req.query))));
+coursesRouter.get('/:id', ah(async (req, res) => res.json(await getCourse(req.user, req.params.id))));
+coursesRouter.post('/', authorize('manager'), ah(async (req, res) => {
+  res.status(201).json(await createCourse(req.user, req.body, { ip: req.ip }));
+}));
+coursesRouter.patch('/:id', authorize('manager'), ah(async (req, res) => {
+  res.json(await updateCourse(req.user, req.params.id, req.body, { ip: req.ip }));
+}));
+coursesRouter.delete('/:id', (_req, res) => res.status(405).json({ code: 'METHOD_NOT_ALLOWED', message: 'Courses are hidden, not deleted' }));
 
 /* ---------- Guardians (phụ huynh) ---------- */
 export const guardiansRouter = crudRouter(

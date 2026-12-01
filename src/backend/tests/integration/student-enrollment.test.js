@@ -84,6 +84,7 @@ test('F07/UC-001–003 convert lead, enroll in class intake with capacity/duplic
       start_date: '2026-12-01',
       end_date: '2027-02-01',
       schedule: 'Mon/Wed/Fri 18:30-20:30',
+      schedule_slots: ['weekday_evening'],
       instructor_name: 'Ms. Lan',
       capacity: 1,
     },

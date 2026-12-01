@@ -54,6 +54,29 @@ test('concurrent migrators apply a version exactly once', async () => {
   const results = await Promise.all([runMigrations(pool, options), runMigrations(pool, options)]);
   assert.equal(results.flat().length, appliedMigrationIds.length);
 });
+test('F05 migration 0012 keeps legacy rows unconfigured and enforces levels and slots', async () => {
+  const name = await schema(); const dir = await directory();
+  const files = (await readdir(migrationsDirectory)).filter((file) => /^\d{4}_.+\.sql$/.test(file) && file < '0012').sort();
+  for (const file of files) await writeFile(`${dir}/${file}`, await readFile(new URL(file, migrationsDirectory), 'utf8'));
+  await runMigrations(pool, { schema: name, directory: pathToFileURL(dir + '/') });
+  const { rows: [org] } = await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic F05') RETURNING id`);
+  const { rows: [user] } = await pool.query(`INSERT INTO ${name}.users(org_id,email,password_hash,full_name,role)
+    VALUES ($1,'f05@example.test',$2,'Synthetic','admin') RETURNING id`, [org.id, await bcrypt.hash('synthetic-f05', 4)]);
+  const { rows: [course] } = await pool.query(`INSERT INTO ${name}.courses(org_id,code,name) VALUES ($1,'OLD','Old') RETURNING id`, [org.id]);
+  await pool.query(`INSERT INTO ${name}.class_intakes(org_id,course_id,intake_code,start_date,end_date,schedule,capacity,created_by)
+    VALUES ($1,$2,'OLD-1','2027-01-01','2027-02-01','Mon',5,$3)`, [org.id, course.id, user.id]);
+  await pool.query(`INSERT INTO ${name}.leads(org_id,full_name,status) VALUES ($1,'Synthetic','new')`, [org.id]);
+  assert.ok((await runMigrations(pool, { schema: name })).includes('0012'));
+  const { rows: [old] } = await pool.query(`SELECT c.program,c.level,c.duration_weeks,c.version,ci.schedule_slots,l.availability_slots
+    FROM ${name}.courses c JOIN ${name}.class_intakes ci ON ci.course_id=c.id JOIN ${name}.leads l ON l.org_id=c.org_id`);
+  assert.deepEqual(old, { program: null, level: null, duration_weeks: null, version: 1, schedule_slots: null, availability_slots: null });
+  for (const change of ["courses SET level='D1'", 'courses SET duration_weeks=0',
+    "class_intakes SET schedule_slots='{}'", "class_intakes SET schedule_slots='{midnight}'", "class_intakes SET schedule_slots='{NULL}'",
+    "leads SET availability_slots='{}'", "leads SET availability_slots='{midnight}'"]) {
+    await assert.rejects(pool.query(`UPDATE ${name}.${change}`), { code: '23514' }, change);
+  }
+  await pool.query(`UPDATE ${name}.leads SET availability_slots='{weekday_evening}'`);
+});
 test('failed migration rolls back DDL/ledger then recovers', async () => {
   const name = await schema(); const dir = await directory(); const options = { schema: name, directory: pathToFileURL(dir + '/') };
   await runMigrations(pool, options);
