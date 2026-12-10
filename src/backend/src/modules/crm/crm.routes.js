@@ -21,6 +21,7 @@ import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, reschedul
 import { createLeadInteraction, listLeadInteractions } from './lead-interaction.service.js';
 import { leadReadScopeClause } from './lead-policy.js';
 import { listAppointments, scheduleLeadAppointment } from './appointment.service.js';
+import { saveTrialResult, updateTrialResult } from './trial-result.service.js';
 
 const ownerDefault = (u, b) => ({ owner_id: b?.owner_id ?? u.id });
 
@@ -298,6 +299,16 @@ leadsRouter.post('/:id/registrations', ah(async (req, res) => {
 leadsRouter.post('/:id/appointments', authorize('counselor','manager'), ah(async (req, res) => {
   const appointment = await scheduleLeadAppointment(req.user, req.params.id, req.body, { requestId: req.requestId, ip: req.ip });
   res.status(201).json(appointment);
+}));
+
+leadsRouter.post('/:leadId/appointments/:appointmentId/result', authorize('counselor','manager'), ah(async (req, res) => {
+  const result = await saveTrialResult(req.user, req.params.leadId, req.params.appointmentId, req.body,
+    { requestId: req.requestId, ip: req.ip });
+  res.status(201).json(result);
+}));
+
+leadsRouter.patch('/:leadId/appointments/:appointmentId/result', authorize('counselor','manager'), ah(async (req, res) => {
+  res.json(await updateTrialResult(req.user, req.params.leadId, req.params.appointmentId, req.body, { ip: req.ip }));
 }));
 
 // Keep the earlier /assign URL working while the contract uses /assignment.

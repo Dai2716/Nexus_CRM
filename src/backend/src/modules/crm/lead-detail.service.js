@@ -30,6 +30,11 @@ export async function getLeadDetail(actor, leadId) {
     const { rows: courseRows } = await client.query(`SELECT c.id,c.name,c.code FROM lead_courses lc
       JOIN courses c ON c.id=lc.course_id AND c.org_id=lc.org_id
       WHERE lc.org_id=$1 AND lc.lead_id=$2 ORDER BY c.name,c.id`, [actor.orgId, leadId]);
+    const { rows: trialResults } = await client.query(`SELECT tr.*,a.appointment_type,a.status AS appointment_status,
+        a.scheduled_at AS appointment_start_at,u.full_name AS evaluator_name
+      FROM trial_results tr JOIN appointments a ON a.org_id=tr.org_id AND a.id=tr.appointment_id
+      LEFT JOIN users u ON u.id=tr.updated_by AND u.org_id=tr.org_id
+      WHERE tr.org_id=$1 AND tr.lead_id=$2 ORDER BY a.scheduled_at DESC,tr.created_at DESC`, [actor.orgId, leadId]);
     const { rows: stageHistory } = await client.query(`SELECT h.id,h.from_stage,h.to_stage,h.actor_id,u.full_name AS actor_name,
         h.occurred_at,h.reason,h.request_id
       FROM lead_stage_history h
@@ -71,6 +76,7 @@ export async function getLeadDetail(actor, leadId) {
       courses: courseRows,
       stage_history: stageHistory,
       assignment_history: assignmentHistory,
+      trial_results: trialResults,
       appointments,
       authorized_actions: {
         edit: canEdit,
