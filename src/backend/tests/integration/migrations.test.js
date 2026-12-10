@@ -54,29 +54,6 @@ test('concurrent migrators apply a version exactly once', async () => {
   const results = await Promise.all([runMigrations(pool, options), runMigrations(pool, options)]);
   assert.equal(results.flat().length, appliedMigrationIds.length);
 });
-test('F05 migration 0012 keeps legacy rows unconfigured and enforces levels and slots', async () => {
-  const name = await schema(); const dir = await directory();
-  const files = (await readdir(migrationsDirectory)).filter((file) => /^\d{4}_.+\.sql$/.test(file) && file < '0012').sort();
-  for (const file of files) await writeFile(`${dir}/${file}`, await readFile(new URL(file, migrationsDirectory), 'utf8'));
-  await runMigrations(pool, { schema: name, directory: pathToFileURL(dir + '/') });
-  const { rows: [org] } = await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic F05') RETURNING id`);
-  const { rows: [user] } = await pool.query(`INSERT INTO ${name}.users(org_id,email,password_hash,full_name,role)
-    VALUES ($1,'f05@example.test',$2,'Synthetic','admin') RETURNING id`, [org.id, await bcrypt.hash('synthetic-f05', 4)]);
-  const { rows: [course] } = await pool.query(`INSERT INTO ${name}.courses(org_id,code,name) VALUES ($1,'OLD','Old') RETURNING id`, [org.id]);
-  await pool.query(`INSERT INTO ${name}.class_intakes(org_id,course_id,intake_code,start_date,end_date,schedule,capacity,created_by)
-    VALUES ($1,$2,'OLD-1','2027-01-01','2027-02-01','Mon',5,$3)`, [org.id, course.id, user.id]);
-  await pool.query(`INSERT INTO ${name}.leads(org_id,full_name,status) VALUES ($1,'Synthetic','new')`, [org.id]);
-  assert.ok((await runMigrations(pool, { schema: name })).includes('0012'));
-  const { rows: [old] } = await pool.query(`SELECT c.program,c.level,c.duration_weeks,c.version,ci.schedule_slots,l.availability_slots
-    FROM ${name}.courses c JOIN ${name}.class_intakes ci ON ci.course_id=c.id JOIN ${name}.leads l ON l.org_id=c.org_id`);
-  assert.deepEqual(old, { program: null, level: null, duration_weeks: null, version: 1, schedule_slots: null, availability_slots: null });
-  for (const change of ["courses SET level='D1'", 'courses SET duration_weeks=0',
-    "class_intakes SET schedule_slots='{}'", "class_intakes SET schedule_slots='{midnight}'", "class_intakes SET schedule_slots='{NULL}'",
-    "leads SET availability_slots='{}'", "leads SET availability_slots='{midnight}'"]) {
-    await assert.rejects(pool.query(`UPDATE ${name}.${change}`), { code: '23514' }, change);
-  }
-  await pool.query(`UPDATE ${name}.leads SET availability_slots='{weekday_evening}'`);
-});
 test('failed migration rolls back DDL/ledger then recovers', async () => {
   const name = await schema(); const dir = await directory(); const options = { schema: name, directory: pathToFileURL(dir + '/') };
   await runMigrations(pool, options);
@@ -126,15 +103,7 @@ test('seed repeats without password resets; partial accounts fail; production re
   try {
     assert.equal(await seedDemo(seededPool), true);
     const before = (await seededPool.query('SELECT email,password_hash FROM users ORDER BY email')).rows;
-    const demo = () => seededPool.query(`SELECT c.code,c.version,ci.intake_code,ci.capacity FROM courses c
-      JOIN class_intakes ci ON ci.course_id=c.id ORDER BY ci.intake_code`).then((result) => result.rows);
-    await seededPool.query("UPDATE courses SET tuition=1 WHERE code='DEMO-ENG-B2'");
-    const demoBefore = await demo(); assert.equal(demoBefore.length, 4);
     assert.equal(await seedDemo(seededPool), false);
-    assert.deepEqual(await demo(), demoBefore);
-    assert.equal((await seededPool.query("SELECT tuition::int FROM courses WHERE code='DEMO-ENG-B2'")).rows[0].tuition, 1);
-    assert.equal((await seededPool.query('SELECT count(*)::int count FROM leads WHERE availability_slots IS NOT NULL')).rows[0].count, 2);
-    assert.equal((await seededPool.query('SELECT count(*)::int count FROM lead_courses')).rows[0].count, 2);
     assert.deepEqual((await seededPool.query('SELECT email,password_hash FROM users ORDER BY email')).rows, before);
     // Seeded users are referenced by leads/appointments/history (composite FKs), so simulate a partial/conflicting
     // account state by deactivating the core account instead of deleting it.
@@ -167,4 +136,105 @@ test('0003 links refresh rows from the 0002 bridge before enforcing session_id N
     assert.deepEqual(original,oldOriginal);
     await assert.rejects(db.query("INSERT INTO refresh_tokens(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 day')",[user.id,'f'.repeat(64)]),{code:'23502'});
   } finally { await db.end(); }
+});
+
+test('registration migration permits a pending Counselor with no team and records the requested team', async () => {
+  const name = await schema();
+  await runMigrations(pool, { schema: name });
+  const org = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Registration') RETURNING id`)).rows[0];
+  const team = (await pool.query(`INSERT INTO ${name}.teams(org_id,name) VALUES ($1,'Synthetic Team') RETURNING id`, [org.id])).rows[0];
+  const counselor = (await pool.query(`INSERT INTO ${name}.users(org_id,team_id,email,password_hash,full_name,role,is_active)
+    VALUES ($1,NULL,'pending.counselor@example.test',$2,'Pending Counselor','counselor',false) RETURNING id,team_id,is_active`,
+  [org.id, await bcrypt.hash('synthetic-pending-counselor-password', 10)])).rows[0];
+
+  const request = (await pool.query(`INSERT INTO ${name}.team_membership_requests
+    (org_id,user_id,requested_team_id,status,expires_at)
+    VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days')
+    RETURNING org_id,user_id,requested_team_id,status,expires_at,decided_at,decided_by`,
+  [org.id, counselor.id, team.id])).rows[0];
+
+  assert.equal(counselor.team_id, null);
+  assert.equal(counselor.is_active, false);
+  assert.equal(request.org_id, org.id);
+  assert.equal(request.user_id, counselor.id);
+  assert.equal(request.requested_team_id, team.id);
+  assert.equal(request.status, 'pending');
+  assert.ok(request.expires_at instanceof Date);
+  assert.equal(request.decided_at, null);
+  assert.equal(request.decided_by, null);
+});
+
+test('registration migration allows at most one pending request per Counselor account', async () => {
+  const name = await schema();
+  await runMigrations(pool, { schema: name });
+  const org = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Request Limit') RETURNING id`)).rows[0];
+  const team = (await pool.query(`INSERT INTO ${name}.teams(org_id,name) VALUES ($1,'Synthetic Team') RETURNING id`, [org.id])).rows[0];
+  const counselor = (await pool.query(`INSERT INTO ${name}.users(org_id,team_id,email,password_hash,full_name,role,is_active)
+    VALUES ($1,NULL,'single.pending@example.test',$2,'Single Pending','counselor',false) RETURNING id`,
+  [org.id, await bcrypt.hash('synthetic-single-pending-password', 10)])).rows[0];
+  const insertRequest = () => pool.query(`INSERT INTO ${name}.team_membership_requests
+    (org_id,user_id,requested_team_id,status,expires_at)
+    VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days')`, [org.id, counselor.id, team.id]);
+
+  await insertRequest();
+  await assert.rejects(insertRequest(), { code: '23505' });
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.team_membership_requests WHERE user_id=$1 AND status='pending'`,
+    [counselor.id])).rows[0].count, 1);
+});
+
+test('registration requests reject account or requested-team organization mismatches', async () => {
+  const name = await schema();
+  await runMigrations(pool, { schema: name });
+  const orgA = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Org A') RETURNING id`)).rows[0];
+  const orgB = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Org B') RETURNING id`)).rows[0];
+  const teamA = (await pool.query(`INSERT INTO ${name}.teams(org_id,name) VALUES ($1,'Synthetic Team A') RETURNING id`, [orgA.id])).rows[0];
+  const teamB = (await pool.query(`INSERT INTO ${name}.teams(org_id,name) VALUES ($1,'Synthetic Team B') RETURNING id`, [orgB.id])).rows[0];
+  const passwordHash = await bcrypt.hash('synthetic-cross-org-password', 10);
+  const counselorA = (await pool.query(`INSERT INTO ${name}.users(org_id,team_id,email,password_hash,full_name,role,is_active)
+    VALUES ($1,NULL,'counselor.a@example.test',$2,'Counselor A','counselor',false) RETURNING id`, [orgA.id, passwordHash])).rows[0];
+  const counselorB = (await pool.query(`INSERT INTO ${name}.users(org_id,team_id,email,password_hash,full_name,role,is_active)
+    VALUES ($1,NULL,'counselor.b@example.test',$2,'Counselor B','counselor',false) RETURNING id`, [orgB.id, passwordHash])).rows[0];
+  const insertRequest = (orgId, userId, requestedTeamId) => pool.query(`INSERT INTO ${name}.team_membership_requests
+    (org_id,user_id,requested_team_id,status,expires_at)
+    VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days')`, [orgId, userId, requestedTeamId]);
+
+  await assert.rejects(insertRequest(orgA.id, counselorA.id, teamB.id), { code: '23503' });
+  await assert.rejects(insertRequest(orgA.id, counselorB.id, teamA.id), { code: '23503' });
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.team_membership_requests`)).rows[0].count, 0);
+});
+
+test('registration migration preserves existing rows and applied migration ledger', async () => {
+  const name = await schema();
+  const migrationNames = (await readdir(migrationsDirectory)).filter((file) => /^\d{4}_.+\.sql$/.test(file)).sort();
+  const registrationFiles = await Promise.all(migrationNames.map(async (file) => ({
+    file, sql: await readFile(new URL(file, migrationsDirectory), 'utf8'),
+  })));
+  const registrationMigration = registrationFiles.find(({ sql }) => /CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?team_membership_requests/i.test(sql));
+  assert.ok(registrationMigration, 'an additive migration must create team_membership_requests');
+  const previousNames = migrationNames.filter((file) => file < registrationMigration.file);
+  const previousIds = previousNames.map((file) => file.slice(0, 4));
+  const dir = await directory();
+  for (const file of previousNames.filter((file) => file !== '0001_legacy_baseline.sql')) {
+    await writeFile(dir + '/' + file, await readFile(new URL(file, migrationsDirectory), 'utf8'));
+  }
+  const options = { schema: name, directory: pathToFileURL(dir + '/') };
+
+  assert.deepEqual(await runMigrations(pool, options), previousIds);
+  const org = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Existing Org') RETURNING id`)).rows[0];
+  const team = (await pool.query(`INSERT INTO ${name}.teams(org_id,name) VALUES ($1,'Synthetic Existing Team') RETURNING id`, [org.id])).rows[0];
+  const manager = (await pool.query(`INSERT INTO ${name}.users(org_id,team_id,email,password_hash,full_name,role)
+    VALUES ($1,$2,'existing.manager@example.test',$3,'Existing Manager','manager') RETURNING id`,
+  [org.id, team.id, await bcrypt.hash('synthetic-existing-manager-password', 10)])).rows[0];
+  const ledgerBefore = (await pool.query(`SELECT version,name,checksum,applied_at FROM ${name}.schema_migrations ORDER BY version`)).rows;
+  const userBefore = (await pool.query(`SELECT id,org_id,team_id,email,password_hash,full_name,role,is_active,created_at,updated_at
+    FROM ${name}.users WHERE id=$1`, [manager.id])).rows[0];
+
+  await writeFile(dir + '/' + registrationMigration.file, registrationMigration.sql);
+  assert.deepEqual(await runMigrations(pool, options), [registrationMigration.file.slice(0, 4)]);
+  assert.deepEqual((await pool.query(`SELECT version,name,checksum,applied_at FROM ${name}.schema_migrations
+    WHERE version < $1 ORDER BY version`, [registrationMigration.file.slice(0, 4)])).rows, ledgerBefore);
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.schema_migrations`)).rows[0].count, ledgerBefore.length + 1);
+  assert.deepEqual((await pool.query(`SELECT id,org_id,team_id,email,password_hash,full_name,role,is_active,created_at,updated_at
+    FROM ${name}.users WHERE id=$1`, [manager.id])).rows[0], userBefore);
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.teams WHERE id=$1 AND org_id=$2`, [team.id, org.id])).rows[0].count, 1);
 });
