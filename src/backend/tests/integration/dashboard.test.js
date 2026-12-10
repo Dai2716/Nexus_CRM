@@ -1,0 +1,163 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { pool } from '../../src/db/pool.js';
+import { runMigrations } from '../../src/db/migration-runner.js';
+import { assertTestDatabase } from '../helpers/guard.js';
+import { staffFixture } from '../helpers/fixtures.js';
+import { requestApp, loginFixture } from '../helpers/http.js';
+
+let fixture;
+let otherFixture;
+let http;
+let tokens;
+
+test.before(async () => {
+  await assertTestDatabase(pool);
+  await runMigrations(pool);
+  fixture = await staffFixture(pool);
+  otherFixture = await staffFixture(pool);
+  http = await requestApp();
+  tokens = {
+    manager: await loginFixture(http, fixture, 'manager'),
+    counselorA: await loginFixture(http, fixture, 'counselorA'),
+    counselorB: await loginFixture(http, fixture, 'counselorB'),
+    otherCounselor: await loginFixture(http, otherFixture, 'counselorA'),
+  };
+});
+
+test.after(async () => {
+  try {
+    if (http) await http.close();
+    if (fixture) await fixture.cleanup();
+    if (otherFixture) await otherFixture.cleanup();
+  } finally {
+    await pool.end();
+  }
+});
+
+function phone() {
+  const suffix = String(Number.parseInt(randomUUID().replaceAll('-', '').slice(0, 8), 16) % 100000000).padStart(8, '0');
+  return `09${suffix}`;
+}
+
+test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, and reflects registrations', async () => {
+  // Unauthenticated access is rejected.
+  const unauth = await http.request('/api/dashboard/summary');
+  assert.equal(unauth.status, 401);
+
+  // Invalid date range (from > to) returns 400.
+  const badRange = await http.request('/api/dashboard/summary?from=2026-12-10&to=2026-12-01', { token: tokens.manager });
+  assert.equal(badRange.status, 400);
+
+  // Create course and class intake.
+  const { rows: [course] } = await pool.query(
+    `INSERT INTO courses(org_id,code,name,status) VALUES ($1,$2,'Dashboard IELTS','open') RETURNING id`,
+    [fixture.orgId, `DASH-${randomUUID().slice(0, 8)}`],
+  );
+  const intakeRes = await http.request('/api/class-intakes', {
+    method: 'POST',
+    token: tokens.manager,
+    body: {
+      course_id: course.id,
+      intake_code: `DASH-INT-${randomUUID().slice(0, 6)}`,
+      start_date: '2026-12-15',
+      end_date: '2027-02-15',
+      schedule: 'Tue/Thu 18:30-20:30',
+      capacity: 10,
+    },
+  });
+  assert.equal(intakeRes.status, 201);
+  const intakeId = intakeRes.data.id;
+
+  // Counselor A creates a lead, moves to consulting, converts, and enrolls.
+  const leadARes = await http.request('/api/leads', {
+    method: 'POST',
+    token: tokens.counselorA,
+    body: { full_name: 'Dash Lead A', phone: phone(), email: `${randomUUID()}@example.test`, source: 'Walk-in', course_ids: [course.id] },
+  });
+  assert.equal(leadARes.status, 201);
+  const s1 = await http.request(`/api/leads/${leadARes.data.id}/stage`, {
+    method: 'PATCH', token: tokens.counselorA, body: { stage: 'contacted', expected_version: leadARes.data.version },
+  });
+  const s2 = await http.request(`/api/leads/${leadARes.data.id}/stage`, {
+    method: 'PATCH', token: tokens.counselorA, body: { stage: 'consulting', expected_version: s1.data.version },
+  });
+  const conv = await http.request(`/api/leads/${leadARes.data.id}/convert`, {
+    method: 'POST', token: tokens.counselorA, body: { student: { full_name: 'Dash Student A' } },
+  });
+  assert.equal(conv.status, 201);
+  const enroll = await http.request(`/api/leads/${leadARes.data.id}/registrations`, {
+    method: 'POST', token: tokens.counselorA, body: { class_intake_id: intakeId },
+  });
+  assert.equal(enroll.status, 201);
+  const registrationId = enroll.data.registration.id;
+
+  // Counselor B creates a lead and marks it lost with reason.
+  const leadBRes = await http.request('/api/leads', {
+    method: 'POST',
+    token: tokens.counselorB,
+    body: { full_name: 'Dash Lead B', phone: phone(), email: `${randomUUID()}@example.test`, source: 'Facebook', course_ids: [course.id] },
+  });
+  assert.equal(leadBRes.status, 201);
+  const lostRes = await http.request(`/api/leads/${leadBRes.data.id}/stage`, {
+    method: 'PATCH', token: tokens.counselorB, body: { stage: 'lost', expected_version: leadBRes.data.version, reason: 'Tuition budget' },
+  });
+  assert.equal(lostRes.status, 200);
+
+  // Create one done task and one overdue task for Counselor A.
+  await pool.query(
+    `INSERT INTO tasks(org_id,lead_id,assignee_id,created_by,title,status,due_at,completed_at)
+     VALUES ($1,$2,$3,$3,'Done Follow-up','done',now() + interval '1 day',now()),
+            ($1,$2,$3,$3,'Overdue Follow-up','todo',now() - interval '2 days',NULL)`,
+    [fixture.orgId, leadARes.data.id, fixture.users.counselorA.id],
+  );
+
+  const today = new Date().toISOString().slice(0, 10);
+  // Manager views consolidated team dashboard.
+  const mgrRes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}&courseId=${course.id}`, { token: tokens.manager });
+  assert.equal(mgrRes.status, 200, JSON.stringify(mgrRes.data));
+  assert.equal(mgrRes.data.newLeads, 2);
+  assert.equal(mgrRes.data.convertedLeads, 1);
+  assert.equal(mgrRes.data.activeEnrollments, 1);
+  assert.equal(mgrRes.data.conversionRate, 50);
+  assert.equal(mgrRes.data.enrollmentsByCourse[0].enrollments, 1);
+  assert.ok(mgrRes.data.lostReasons.some((r) => r.reason === 'Tuition budget' && r.count === 1));
+  assert.equal(mgrRes.data.taskSummary.done, 1);
+  assert.equal(mgrRes.data.taskSummary.overdue, 1);
+  assert.equal(mgrRes.data.classCapacity[0].occupancy, 1);
+  assert.equal(mgrRes.data.classCapacity[0].remaining_seats, 9);
+
+  // Manager filters by Counselor A; out-of-org counselor returns 403.
+  const mgrFilterA = await http.request(`/api/dashboard/summary?from=${today}&to=${today}&counselorId=${fixture.users.counselorA.id}`, { token: tokens.manager });
+  assert.equal(mgrFilterA.status, 200);
+  assert.equal(mgrFilterA.data.newLeads, 1);
+  assert.equal(mgrFilterA.data.counselorPerformance.length, 1);
+
+  const mgrBadFilter = await http.request(`/api/dashboard/summary?counselorId=${otherFixture.users.counselorA.id}`, { token: tokens.manager });
+  assert.equal(mgrBadFilter.status, 403);
+
+  // Counselor A sees only own lead/task metrics, while seeing org-wide class capacity.
+  const cARes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}&courseId=${course.id}`, { token: tokens.counselorA });
+  assert.equal(cARes.status, 200);
+  assert.equal(cARes.data.newLeads, 1);
+  assert.equal(cARes.data.activeEnrollments, 1);
+  assert.equal(cARes.data.counselorPerformance.length, 1);
+  assert.equal(cARes.data.counselorPerformance[0].id, fixture.users.counselorA.id);
+  assert.equal(cARes.data.classCapacity.length, 1);
+
+  // Counselor A cannot query Counselor B's metrics.
+  const cAForbidden = await http.request(`/api/dashboard/summary?counselorId=${fixture.users.counselorB.id}`, { token: tokens.counselorA });
+  assert.equal(cAForbidden.status, 403);
+
+  // Manager cancels registration -> dashboard activeEnrollments drops to 0 and remaining_seats becomes 10.
+  const cancelRes = await http.request(`/api/registrations/${registrationId}/cancel`, {
+    method: 'PATCH', token: tokens.manager, body: { reason: 'Testing dashboard sync' },
+  });
+  assert.equal(cancelRes.status, 200);
+
+  const afterCancel = await http.request(`/api/dashboard/summary?from=${today}&to=${today}&courseId=${course.id}`, { token: tokens.manager });
+  assert.equal(afterCancel.status, 200);
+  assert.equal(afterCancel.data.activeEnrollments, 0);
+  assert.equal(afterCancel.data.classCapacity[0].remaining_seats, 10);
+});
