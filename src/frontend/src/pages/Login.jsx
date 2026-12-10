@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 export default function Login() {
@@ -22,6 +22,7 @@ export default function Login() {
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
       {error && <p className="error">{error}</p>}
       <button type="submit">Sign in</button>
+      <p><Link to="/register">Register as Manager</Link></p>
     </form>
   );
 }

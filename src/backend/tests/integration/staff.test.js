@@ -9,6 +9,8 @@ import { pool } from '../../src/db/pool.js';
 import { runMigrations, migrationsDirectory } from '../../src/db/migration-runner.js';
 import { seedDemo } from '../../src/db/seed-service.js';
 import { assertTestDatabase } from '../helpers/guard.js';
+import { staffFixture } from '../helpers/fixtures.js';
+import { requestApp, loginFixture } from '../helpers/http.js';
 
 const schemas = [];
 const appliedMigrationIds = (await readdir(migrationsDirectory))
@@ -32,7 +34,7 @@ async function user(db, orgId, { email = `${randomUUID()}@example.test`, role = 
   return (await db.query('INSERT INTO users(org_id,email,password_hash,full_name,role,team_id) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
     [orgId, email, passwordHash, 'Synthetic Staff', role, team])).rows[0];
 }
-test.before(() => assertTestDatabase(pool));
+test.before(async () => { await assertTestDatabase(pool); await runMigrations(pool); });
 test.after(async () => {
   try { await assertTestDatabase(pool); for (const name of schemas) await pool.query(`DROP SCHEMA ${name} CASCADE`); }
   finally { await pool.end(); }
@@ -192,4 +194,129 @@ test('failed administrator insert rolls back organization and staff rows', async
     assert.equal((await db.query('SELECT count(*)::int count FROM organizations')).rows[0].count, 0);
     assert.equal((await db.query('SELECT count(*)::int count FROM users')).rows[0].count, 0);
   } finally { await db.end(); }
+});
+
+test('Admin retains staff and team management while Manager and Counselor writes are denied without changes', async () => {
+  const fixture = await staffFixture(pool);
+  let http;
+  try {
+    http = await requestApp();
+    const adminToken = await loginFixture(http, fixture, 'admin');
+    const managerToken = await loginFixture(http, fixture, 'manager');
+    const counselorToken = await loginFixture(http, fixture, 'counselorA');
+    const snapshot = async () => ({
+      users: (await pool.query('SELECT * FROM users WHERE org_id=$1 ORDER BY id', [fixture.orgId])).rows,
+      teams: (await pool.query('SELECT * FROM teams WHERE org_id=$1 ORDER BY id', [fixture.orgId])).rows,
+    });
+    const assertDeniedWithoutChanges = async (token, path, options = {}) => {
+      const before = await snapshot();
+      const response = await http.request(path, { ...options, token });
+      assert.equal(response.status, 403, `${options.method || 'GET'} ${path} should be forbidden`);
+      assert.deepEqual(await snapshot(), before, `${options.method || 'GET'} ${path} must not change organization data`);
+    };
+
+    const managedEmail = `admin-managed-${randomUUID()}@example.test`;
+    const createdUser = await http.request('/api/users', {
+      method: 'POST', token: adminToken,
+      body: { email: managedEmail, fullName: 'Admin Managed Counselor', password: fixture.password, role: 'counselor', teamId: fixture.teams[0] },
+    });
+    assert.equal(createdUser.status, 201);
+    assert.equal(createdUser.data.email, managedEmail);
+    assert.equal(createdUser.data.role, 'counselor');
+
+    const userPatch = await http.request(`/api/users/${fixture.users.counselorB.id}`, {
+      method: 'PATCH', token: adminToken, body: { fullName: 'Admin Updated Counselor', teamId: fixture.teams[0] },
+    });
+    assert.equal(userPatch.status, 200);
+    assert.equal(userPatch.data.full_name, 'Admin Updated Counselor');
+    assert.equal(userPatch.data.team_id, fixture.teams[0]);
+    for (const token of [managerToken, counselorToken]) {
+      await assertDeniedWithoutChanges(token, '/api/users', {
+        method: 'POST', body: { email: `denied-${randomUUID()}@example.test`, fullName: 'Denied User', password: fixture.password, role: 'counselor', teamId: fixture.teams[0] },
+      });
+      await assertDeniedWithoutChanges(token, `/api/users/${fixture.users.counselorB.id}`, {
+        method: 'PATCH', body: { fullName: 'Unauthorized Change', role: 'manager', teamId: fixture.teams[1] },
+      });
+    }
+
+    const createdTeam = await http.request('/api/teams', {
+      method: 'POST', token: adminToken, body: { name: 'Admin Managed Team' },
+    });
+    assert.equal(createdTeam.status, 201);
+    assert.equal(createdTeam.data.name, 'Admin Managed Team');
+    const teamId = createdTeam.data.id;
+
+    const teamPatch = await http.request(`/api/teams/${teamId}`, {
+      method: 'PATCH', token: adminToken, body: { name: 'Admin Updated Team' },
+    });
+    assert.equal(teamPatch.status, 200);
+    assert.equal(teamPatch.data.name, 'Admin Updated Team');
+    for (const token of [managerToken, counselorToken]) {
+      await assertDeniedWithoutChanges(token, '/api/teams', {
+        method: 'POST', body: { name: `Denied Team ${randomUUID()}` },
+      });
+      await assertDeniedWithoutChanges(token, `/api/teams/${teamId}`, {
+        method: 'PATCH', body: { name: 'Unauthorized Team Change' },
+      });
+      await assertDeniedWithoutChanges(token, `/api/teams/${teamId}`, { method: 'DELETE' });
+    }
+
+    const deletedTeam = await http.request(`/api/teams/${teamId}`, { method: 'DELETE', token: adminToken });
+    assert.equal(deletedTeam.status, 204);
+    assert.equal((await pool.query('SELECT count(*)::int count FROM teams WHERE org_id=$1 AND id=$2', [fixture.orgId, teamId])).rows[0].count, 0);
+  } finally {
+    if (http) await http.close();
+    await fixture.cleanup();
+  }
+});
+
+test('Admin cannot create or make a teamless inactive Counselor without membership history', async () => {
+  const fixture = await staffFixture(pool);
+  let http;
+  try {
+    http = await requestApp();
+    const adminToken = await loginFixture(http, fixture, 'admin');
+
+    const email = `teamless-counselor-${randomUUID()}@example.test`;
+    const created = await http.request('/api/users', {
+      method: 'POST', token: adminToken,
+      body: { email, fullName: 'Teamless Counselor', password: fixture.password, role: 'counselor' },
+    });
+    assert.equal(created.status, 409);
+    assert.equal((await pool.query('SELECT count(*)::int count FROM users WHERE org_id=$1 AND lower(btrim(email))=$2',
+      [fixture.orgId, email.toLowerCase()])).rows[0].count, 0);
+
+    const target = fixture.users.counselorB;
+    const before = (await pool.query('SELECT * FROM users WHERE id=$1', [target.id])).rows[0];
+    const madeTeamless = await http.request(`/api/users/${target.id}`, {
+      method: 'PATCH', token: adminToken, body: { isActive: false, teamId: null },
+    });
+    assert.equal(madeTeamless.status, 409);
+    assert.deepEqual((await pool.query('SELECT * FROM users WHERE id=$1', [target.id])).rows[0], before);
+
+    for (const status of ['pending', 'rejected', 'withdrawn', 'expired', 'approved']) {
+      const counselor = (await pool.query(`INSERT INTO users
+        (org_id,team_id,email,password_hash,full_name,role,is_active)
+        VALUES ($1,NULL,$2,$3,'Historical Counselor','counselor',false) RETURNING id`,
+      [fixture.orgId, `historical-${status}-${randomUUID()}@example.test`, hash])).rows[0];
+      const terminal = status !== 'pending';
+      await pool.query(`INSERT INTO team_membership_requests
+        (org_id,user_id,requested_team_id,status,decided_at,decided_by)
+        VALUES ($1,$2,$3,$4,CASE WHEN $5 THEN clock_timestamp() ELSE NULL END,
+          CASE WHEN $4 IN ('approved','rejected') THEN $6::uuid ELSE NULL END)`,
+      [fixture.orgId, counselor.id, fixture.teams[0], status, terminal, fixture.users.manager.id]);
+
+      const updated = await http.request(`/api/users/${counselor.id}`, {
+        method: 'PATCH', token: adminToken, body: { fullName: `Updated ${status} Counselor` },
+      });
+      assert.equal(updated.status, 200, `existing ${status} history should permit other Admin edits`);
+      assert.equal(updated.data.full_name, `Updated ${status} Counselor`);
+      assert.equal(updated.data.team_id, null);
+      assert.equal(updated.data.is_active, false);
+    }
+  } finally {
+    if (http) await http.close();
+    await pool.query('DELETE FROM team_membership_requests WHERE org_id=$1', [fixture.orgId]);
+    await fixture.cleanup();
+  }
 });

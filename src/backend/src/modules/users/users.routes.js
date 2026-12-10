@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
-import { query } from '../../db/pool.js';
+import { query, tx } from '../../db/pool.js';
 import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
 import { authorize } from '../../middleware/auth.js';
 import { auditable } from '../../middleware/audit.js';
@@ -23,6 +23,9 @@ const createSchema = z.object({
 
 usersRouter.post('/', authorize('admin'), auditable('user', 'create'), ah(async (req, res) => {
   const b = createSchema.parse(req.body);
+  if (b.role === 'counselor' && !b.teamId) {
+    throw new HttpError(409, 'Counselor without a team must have a membership request');
+  }
   const { rows: [u] } = await query(
     `INSERT INTO users(org_id,team_id,email,password_hash,full_name,role) VALUES ($1,$2,$3,$4,$5,$6) RETURNING ${COLS}`,
     [req.user.orgId, b.teamId ?? null, b.email.toLowerCase(), await bcrypt.hash(b.password, 10), b.fullName, b.role]);
@@ -35,13 +38,33 @@ usersRouter.patch('/:id', authorize('admin'), auditable('user', 'update'), ah(as
     fullName: z.string().min(2).optional(), role: z.enum(['admin', 'manager', 'counselor']).optional(),
     teamId: z.string().uuid().nullable().optional(), isActive: z.boolean().optional(), password: z.string().min(6).optional(),
   }).parse(req.body);
-  const { rows: [u] } = await query(
-    `UPDATE users SET full_name = COALESCE($1, full_name), role = COALESCE($2, role),
-       team_id = CASE WHEN $3::boolean THEN $4::uuid ELSE team_id END,
-       is_active = COALESCE($5, is_active), password_hash = COALESCE($6, password_hash), updated_at = now()
-     WHERE id = $7 AND org_id = $8 RETURNING ${COLS}`,
-    [b.fullName, b.role, 'teamId' in b, b.teamId ?? null, b.isActive, b.password ? await bcrypt.hash(b.password, 10) : null, req.params.id, req.user.orgId]);
-  if (!u) throw new HttpError(404, 'User not found');
+  const passwordHash = b.password ? await bcrypt.hash(b.password, 10) : null;
+  const u = await tx(async (client) => {
+    const { rows: [current] } = await client.query(
+      'SELECT id,role,team_id,is_active FROM users WHERE id=$1 AND org_id=$2 FOR UPDATE',
+      [req.params.id, req.user.orgId]);
+    if (!current) throw new HttpError(404, 'User not found');
+
+    const role = b.role ?? current.role;
+    const teamId = 'teamId' in b ? b.teamId : current.team_id;
+    const isActive = b.isActive ?? current.is_active;
+    if (role === 'counselor' && !isActive && teamId == null) {
+      const { rows: [history] } = await client.query(
+        'SELECT EXISTS (SELECT 1 FROM team_membership_requests WHERE org_id=$1 AND user_id=$2) AS has_history',
+        [req.user.orgId, current.id]);
+      if (!history.has_history) {
+        throw new HttpError(409, 'Counselor without a team must have a membership request');
+      }
+    }
+
+    const { rows: [updated] } = await client.query(
+      `UPDATE users SET full_name = COALESCE($1, full_name), role = COALESCE($2, role),
+         team_id = CASE WHEN $3::boolean THEN $4::uuid ELSE team_id END,
+         is_active = COALESCE($5, is_active), password_hash = COALESCE($6, password_hash), updated_at = now()
+       WHERE id = $7 AND org_id = $8 RETURNING ${COLS}`,
+      [b.fullName, b.role, 'teamId' in b, b.teamId ?? null, b.isActive, passwordHash, req.params.id, req.user.orgId]);
+    return updated;
+  });
   res.json(u);
 }));
 
