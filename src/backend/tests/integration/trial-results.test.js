@@ -50,6 +50,8 @@ const resultPath = (item, appt) => `/api/leads/${item.id}/appointments/${appt.id
 
 test('F04 result create/edit persists atomic lifecycle, timeline and optimistic version', async () => {
   const item = await lead('F04 result success'); const appt = await appointment(item);
+  const historyBefore = await http.request(`/api/leads/${item.id}`, { token: tokens.counselorA });
+  assert.equal(historyBefore.data.stage_history.length, 3);
   const saved = await http.request(resultPath(item, appt), { method: 'POST', token: tokens.counselorA, body: resultBody });
   assert.equal(saved.status, 201, JSON.stringify(saved.data)); assert.equal(saved.data.version, 1);
   const { rows: [state] } = await pool.query(`SELECT a.status AS appointment_status,tr.version,tr.score_value,tr.recommended_level,
@@ -59,6 +61,7 @@ test('F04 result create/edit persists atomic lifecycle, timeline and optimistic 
   assert.deepEqual(state, { appointment_status: 'completed', version: 1, score_value: '82.0000', recommended_level: 'B1', activities: 1, audits: 1 });
   const detail = await http.request(`/api/leads/${item.id}`, { token: tokens.counselorA });
   assert.equal(detail.data.trial_results.length, 1); assert.equal(detail.data.trial_results[0].recommended_level, 'B1');
+  assert.deepEqual(detail.data.stage_history, historyBefore.data.stage_history, 'saving a trial result must not append stage history');
   const edited = await http.request(resultPath(item, appt), { method: 'PATCH', token: tokens.counselorA, body: { ...resultBody, score_value: 90, recommended_level: 'B2', expected_version: 1 } });
   assert.equal(edited.status, 200, JSON.stringify(edited.data)); assert.equal(edited.data.version, 2);
   const stale = await http.request(resultPath(item, appt), { method: 'PATCH', token: tokens.counselorA, body: { ...resultBody, expected_version: 1 } });
@@ -68,6 +71,31 @@ test('F04 result create/edit persists atomic lifecycle, timeline and optimistic 
   assert.equal((await pool.query('SELECT score_value,version FROM trial_results WHERE org_id=$1 AND appointment_id=$2', [fixture.orgId,appt.id])).rows[0].score_value, '90.0000');
   const stage = await pool.query('SELECT status,version FROM leads WHERE org_id=$1 AND id=$2', [fixture.orgId,item.id]);
   assert.equal(stage.rows[0].status, 'consulting'); assert.equal(stage.rows[0].version, item.version);
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const response = await http.request(`/api/leads/${item.id}/stage-history`, { method, token: tokens.counselorA, body: {} });
+    assert.equal(response.status, 404, `${method} stage-history must not be a writable API`);
+  }
+  const historyAfterAttempts = await http.request(`/api/leads/${item.id}`, { token: tokens.counselorA });
+  assert.deepEqual(historyAfterAttempts.data.stage_history, historyBefore.data.stage_history);
+});
+
+test('F04 blocks Lost to Enrolled and direct Enrolled transitions without changing history', async () => {
+  const item = await lead('F04 lost cannot bypass registration');
+  const directEnrolled = await http.request(`/api/leads/${item.id}/stage`, { method: 'PATCH', token: tokens.counselorA,
+    body: { stage: 'enrolled', expected_version: item.version } });
+  assert.equal(directEnrolled.status, 409);
+  assert.equal(directEnrolled.data.code, 'CLASS_REGISTRATION_REQUIRED');
+  const lost = await http.request(`/api/leads/${item.id}/stage`, { method: 'PATCH', token: tokens.counselorA,
+    body: { stage: 'lost', expected_version: item.version, reason: 'No response' } });
+  assert.equal(lost.status, 200, JSON.stringify(lost.data));
+  const before = await http.request(`/api/leads/${item.id}`, { token: tokens.counselorA });
+  const lostToEnrolled = await http.request(`/api/leads/${item.id}/stage`, { method: 'PATCH', token: tokens.counselorA,
+    body: { stage: 'enrolled', expected_version: lost.data.version } });
+  assert.equal(lostToEnrolled.status, 409);
+  assert.equal(lostToEnrolled.data.code, 'STAGE_TRANSITION_CONFLICT');
+  const after = await http.request(`/api/leads/${item.id}`, { token: tokens.counselorA });
+  assert.equal(after.data.status, 'lost');
+  assert.deepEqual(after.data.stage_history, before.data.stage_history);
 });
 
 test('F04 result scope, eligibility and score validation leave DB unchanged', async () => {
