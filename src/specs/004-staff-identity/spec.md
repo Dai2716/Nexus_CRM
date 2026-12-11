@@ -4,6 +4,19 @@
 **Scope:** BE-07–10; depends on accepted BE-06. Sources: backend contract BE-07,
 approved DEC-01/02/08, and the BE-03 session contract. BE-11–17 remain future work.
 
+## Feature 012 policy reconciliation (2026-12-01)
+
+Earlier Feature 004 statements that staff registration was unavailable without public signup,
+or that the `register` route had been removed, are historical and are superseded for public
+staff registration within [Feature 012](../012-public-staff-registration/). The approved PA5
+DEC-13 and its 2026-12-01 Counselor addendum in
+`docs/management/PAs/PA5/Staff_Registration_Decision.md` govern that scope: public registration
+allows Manager and Counselor only; Manager activates immediately with an initial team, while
+Counselor submits a Team ID request and waits inactive for a same-team Manager's decision.
+This does not authorize public Admin registration. Feature 004's controlled Admin bootstrap
+and the remaining authentication, session, identity, Origin/CSRF, and Admin permission
+requirements below remain in force.
+
 ## User Scenarios & Testing
 
 ### US1 — Preserve and validate staff identity (P1)
@@ -18,16 +31,18 @@ Acceptance: existing refresh credentials retain their hashes/expiry/revocation w
 to sessions; a credential cannot link to another user's session. Credentials are never stored raw.
 BE-07 prepares storage; BE-08–10 implement issuance and enforcement below.
 
-### US3 — Bootstrap safely (P1)
-As the operator, I need to create the initial administrator deliberately, without public signup.
+### US3 — Bootstrap Admin safely (P1)
+As the operator, I need to create the initial administrator deliberately through controlled bootstrap.
 Acceptance: explicit opt-in and valid credentials create one Admin; a repeat preserves identity
 and password; conflicting/partial/multiple-organization states fail without creating rows.
-Synthetic demo/role fixtures remain repeatable and never overwrite real credentials.
+Synthetic demo/role fixtures remain repeatable and never overwrite real credentials. Public
+Manager/Counselor registration is governed separately by Feature 012 and cannot create Admin.
 
 ### US4 — Staff login and identity (P1, BE-08)
 Valid normalized email/password returns an allowlisted identity and access token plus refresh cookie;
 wrong/missing/inactive credentials have uniform 401, invalid fields 400, rate excess 429.
-Public registration is removed. Login creates session and hashed credential atomically.
+Public registration behavior is owned by Feature 012 under the approved PA5 decision; login here
+creates a session and hashed refresh credential atomically.
 
 ### US5 — Revocation and password change (P1, BE-09)
 Refresh rotates exactly once atomically within the same session; logout revokes that session,
@@ -59,7 +74,8 @@ existing staff without the requested Admin; demo seed alongside existing non-dem
 
 - **FR-006 (BE-08):** Strict normalized login and bounded password input; uniform credential errors,
   hashed-IP DB rate guard (10 attempts per 15 minutes including successes), allowlisted identity.
-- **FR-007 (BE-08):** Atomically issue session/refresh hash and JWT access; no public registration.
+- **FR-007 (BE-08):** Atomically issue session/refresh hash and JWT access. Public staff
+  registration follows Feature 012; this feature does not permit public Admin registration.
 - **FR-008 (BE-09):** Atomic single-use refresh; expiry/revocation/logout enforce session lifecycle,
   logout idempotent and isolated to its session; existing access remains valid only until session revoke.
 - **FR-009 (BE-09):** Strict `{oldPassword,newPassword}`; new password ≥12 chars/≤72 UTF-8 bytes;

@@ -1,3 +1,21 @@
+<!--
+Sync Impact Report
+Version change: 1.0.0 -> 2.0.0
+Modified sections: Product Constraints (public staff registration is now permitted)
+Added sections: None
+Removed sections: None
+Follow-up: Link PA5 DEC-13 and its approved BE task in the active requirements/contract index before planning.
+-->
+
+<!--
+Sync Impact Report
+Version change: 2.0.0 -> 2.0.1
+Modified sections: Product Constraints (align Counselor registration with the approved PA5 addendum)
+Added sections: None
+Removed sections: None
+Follow-up: The original index-linkage follow-up was superseded for Feature 012 by task-owner direction; no BE ID is assigned or inferred. DEC-13 and its 2026-12-01 Counselor addendum remain authoritative.
+-->
+
 # Edu CRM Constitution
 
 ## Core Principles
@@ -29,11 +47,16 @@ of code, responses and logs. Add complexity only when required by the current ta
 
 ## Product Constraints
 
-One education organization; preserve internal org_id boundaries. No public signup, student/
-guardian login, new tenant management, payment, LMS, auto-email, AI win probability or external
-calendar/mail integration. Timezone: Asia/Ho_Chi_Minh. AI drafts are edited/copied and sent
-manually; disabled/mock/live states remain explicit. Approved details: DEC-01–12 in
-../../../docs/backend/REQUIREMENTS.md (relative to this constitution).
+One education organization; preserve internal org_id boundaries. Public registration is allowed
+for Manager and Counselor roles only. A new Manager activates immediately and initializes a team.
+A Counselor selects an existing team by Team ID and submits a membership request; the account stays
+inactive until an active Manager in that team approves it, after which the Counselor signs in
+manually. Public registration MUST NOT create Administrator accounts. Administrator retains
+system-level staff/team management. No student/guardian login, new tenant management, payment,
+LMS, auto-email, AI win probability or external calendar/mail integration. Timezone:
+Asia/Ho_Chi_Minh. AI drafts are edited/copied and sent manually; disabled/mock/live states remain
+explicit. Approved details: DEC-01–12 in ../../../docs/backend/REQUIREMENTS.md, plus PA5
+registration decision DEC-13 and the 2026-12-01 Counselor addendum.
 
 ## Development Workflow
 
@@ -51,4 +74,4 @@ Review compliance before implementation and after design; document deviations wi
 Amend with semantic versioning: major for incompatible principles, minor for additions,
 patch for wording corrections. Keep decisions and historical worklog entries traceable.
 
-**Version**: 1.0.0 | **Ratified**: 2026-10-04 | **Last Amended**: 2026-10-04
+**Version**: 2.0.1 | **Ratified**: 2026-10-04 | **Last Amended**: 2026-12-11
