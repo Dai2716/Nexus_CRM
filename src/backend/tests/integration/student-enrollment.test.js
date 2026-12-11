@@ -105,6 +105,7 @@ test('F07/UC-001–003 convert lead, enroll in class intake with capacity/duplic
   assert.equal(preEnroll.data.code, 'STUDENT_CONVERSION_REQUIRED');
 
   // UC-001: Convert lead1 to student + primary guardian.
+  const preConversionDetail = await http.request(`/api/leads/${lead1.id}`, { token: counselor });
   const convert1 = await http.request(`/api/leads/${lead1.id}/convert`, {
     method: 'POST',
     token: counselor,
@@ -114,6 +115,11 @@ test('F07/UC-001–003 convert lead, enroll in class intake with capacity/duplic
     },
   });
   assert.equal(convert1.status, 201, JSON.stringify(convert1.data));
+  assert.equal(convert1.data.stage, 'consulting');
+  const postConversionDetail = await http.request(`/api/leads/${lead1.id}`, { token: counselor });
+  assert.equal(postConversionDetail.data.status, 'consulting');
+  assert.deepEqual(postConversionDetail.data.stage_history, preConversionDetail.data.stage_history,
+    'Lead to Student conversion must preserve stage and append no stage history');
   const student1Id = convert1.data.student.id;
 
   // Cannot convert the same lead twice.
@@ -134,6 +140,12 @@ test('F07/UC-001–003 convert lead, enroll in class intake with capacity/duplic
   assert.equal(enroll1.status, 201, JSON.stringify(enroll1.data));
   assert.equal(enroll1.data.intake.occupancy, 1);
   assert.equal(enroll1.data.lead.status, 'enrolled');
+  const postRegistrationDetail = await http.request(`/api/leads/${lead1.id}`, { token: counselor });
+  assert.equal(postRegistrationDetail.data.status, 'enrolled');
+  assert.equal(postRegistrationDetail.data.stage_history.length, preConversionDetail.data.stage_history.length + 1,
+    'successful class registration is the single operation that appends the Enrolled transition');
+  assert.equal(postRegistrationDetail.data.stage_history.at(-1).from_stage, 'consulting');
+  assert.equal(postRegistrationDetail.data.stage_history.at(-1).to_stage, 'enrolled');
   const registrationId = enroll1.data.registration.id;
 
   // Duplicate active registration check.

@@ -1,5 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 
 const STAGE_LABELS = {
   // These are the persisted database labels; always render their English equivalents.
@@ -12,8 +14,11 @@ const STAGE_LABELS = {
 };
 
 export default function Pipeline() {
+  const { user } = useAuth();
   const [stages, setStages] = useState([]);
-  const load = useCallback(() => api.get('/enrollments/board/all').then((r) => setStages(r.data.stages)), []);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const load = useCallback(() => { setLoading(true); setError(''); return api.get(user?.role === 'manager' ? '/leads?limit=100' : '/leads?limit=100').then((r) => { const leads = r.data.data || []; setStages(['new','contacted','consulting','trial','enrolled','lost'].map((name) => ({ id: name, name, items: leads.filter((lead) => lead.status === name) }))); }).catch((e) => setError(e.response?.data?.message || 'Unable to load data')).finally(() => setLoading(false)); }, [user]);
   useEffect(() => { load(); }, [load]);
 
   const move = async (id, stageId) => { await api.patch(`/enrollments/${id}/stage`, { stageId }); load(); };
@@ -21,23 +26,21 @@ export default function Pipeline() {
 
   return (
     <>
-      <h2>Admissions pipeline</h2>
-      <div className="board">
+      <h2>Lead pipeline</h2>
+      {error && <p className="error" role="alert">{error} <button type="button" onClick={load}>Retry</button></p>}
+      {loading ? <p>Loading…</p> : <div className="board">
         {stages.map((s) => (
           <div className="col" key={s.id}>
             <strong>{stageLabel(s.name)} ({s.items.length})</strong>
             {s.items.map((i) => (
               <div className="card" key={i.id}>
                 <div><b>{i.person_name}</b></div><div>{i.course_name}</div>
-                <select value={i.stage_id} onChange={(e) => move(i.id, e.target.value)}>
-                  {stages.map((x) => <option key={x.id} value={x.id}>{stageLabel(x.name)}</option>)}
-                </select>
+                {i.lead_id ? <Link to={`/leads/${i.lead_id}`}>View lead</Link> : <span>Student enrollment</span>}
               </div>
             ))}
           </div>
         ))}
-      </div>
-      {/* TODO: add drag-and-drop and enrollment creation form. */}
+      </div>}
     </>
   );
 }

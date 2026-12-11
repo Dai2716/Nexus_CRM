@@ -112,6 +112,12 @@ const translations = {
   'Notification:': 'Thông báo:', 'delivered': 'đã gửi', 'pending': 'đang chờ', 'failed': 'thất bại',
 };
 Object.assign(translations, {
+  'Lead pipeline': 'Quy trình khách hàng tiềm năng', 'Record Trial Result': 'Ghi nhận kết quả học thử',
+  'Edit Trial Result': 'Sửa kết quả học thử', 'Score': 'Điểm số', 'Score scale': 'Thang điểm',
+  'Maximum score': 'Điểm tối đa', 'Recommended level': 'Trình độ đề xuất',
+  'Instructor comments': 'Nhận xét của giáo viên', 'Admissions recommendation': 'Đề xuất tuyển sinh',
+  'Save Trial Result': 'Lưu kết quả học thử', 'Unable to save trial result. Please retry.': 'Không thể lưu kết quả. Vui lòng thử lại.',
+  'View lead': 'Xem khách hàng tiềm năng', 'Student enrollment': 'Ghi danh học viên',
   'English': 'Tiếng Anh', 'Sign out': 'Đăng xuất', 'Admissions pipeline': 'Quy trình tuyển sinh',
   'Intake': 'Tiếp nhận', 'Awaiting payment': 'Chờ thanh toán', 'Declined': 'Từ chối',
   'Email AI': 'Trợ lý email AI', 'Audit Log': 'Nhật ký kiểm tra', 'Archived ·': 'Đã lưu trữ ·',
