@@ -756,6 +756,10 @@ export function LeadDetail() {
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [appointmentOpen, setAppointmentOpen] = useState(false);
+  const [resultAppointment, setResultAppointment] = useState(null);
+  const [resultForm, setResultForm] = useState({ score_value: '', score_scale: '', score_max: '', recommended_level: '', instructor_comments: '', admissions_recommendation: '' });
+  const [resultSaving, setResultSaving] = useState(false);
+  const [resultError, setResultError] = useState('');
   const [loading, setLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
   const [interactions, setInteractions] = useState([]);
@@ -841,6 +845,25 @@ export function LeadDetail() {
     } catch (reason) {
       setActionError(reason.response?.data?.message || 'Unable to update the lead stage');
     } finally { setSavingAction(false); }
+  };
+
+  const openResult = (appointment) => {
+    const existing = lead.trial_results?.find((result) => result.appointment_id === appointment.id);
+    setResultAppointment(appointment);
+    setResultForm(existing ? { score_value: existing.score_value, score_scale: existing.score_scale || '', score_max: existing.score_max || '', recommended_level: existing.recommended_level, instructor_comments: existing.instructor_comments || '', admissions_recommendation: existing.admissions_recommendation || '' } : { score_value: '', score_scale: '', score_max: '', recommended_level: '', instructor_comments: '', admissions_recommendation: '' });
+    setResultError('');
+  };
+  const saveResult = async (event) => {
+    event.preventDefault();
+    setResultSaving(true); setResultError('');
+    const existing = lead.trial_results?.find((result) => result.appointment_id === resultAppointment.id);
+    const payload = { ...resultForm, score_value: Number(resultForm.score_value), score_scale: resultForm.score_scale || null, score_max: resultForm.score_max === '' ? null : Number(resultForm.score_max), instructor_comments: resultForm.instructor_comments || null, admissions_recommendation: resultForm.admissions_recommendation || null, ...(existing ? { expected_version: existing.version } : {}) };
+    try {
+      await api[existing ? 'patch' : 'post'](`/leads/${lead.id}/appointments/${resultAppointment.id}/result`, payload);
+      setResultAppointment(null);
+      await Promise.all([loadLead(), loadInteractions(), loadTasks()]);
+    } catch (reason) { setResultError(reason.response?.data?.message || 'Unable to save trial result. Please retry.'); }
+    finally { setResultSaving(false); }
   };
 
   const archive = async () => {
@@ -1070,8 +1093,20 @@ export function LeadDetail() {
             <span>{date(appointment.start_at)} – {date(appointment.end_at)} · {appointment.room} · {appointment.owner_name}</span>
             {appointment.course_name && <p>{appointment.course_name}</p>}
             {appointment.reminder_task_id && <p>Call reminder due before {date(appointment.reminder_due_at)}.</p>}
+            {actions.edit && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
+            {lead.trial_results?.filter((result) => result.appointment_id === appointment.id).map((result) => <div key={result.id}><strong>Result: {result.recommended_level}</strong><p>{result.score_value}{result.score_max ? ` / ${result.score_max}` : ''} {result.score_scale || ''}</p>{result.instructor_comments && <p>{result.instructor_comments}</p>}{result.admissions_recommendation && <p>{result.admissions_recommendation}</p>}</div>)}
           </li>)}
         </ol> : <p>No appointments scheduled.</p>}</section>
+      {resultAppointment && <div className="dialog-backdrop"><section className="dialog card" role="dialog" aria-modal="true" aria-labelledby="trial-result-heading"><h3 id="trial-result-heading">{lead.trial_results?.some((result) => result.appointment_id === resultAppointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</h3><form onSubmit={saveResult}>
+        <label className="field">Score<input type="number" min="0" step="any" required value={resultForm.score_value} onChange={(e) => setResultForm({ ...resultForm, score_value: e.target.value })} /></label>
+        <label className="field">Score scale<input maxLength="120" value={resultForm.score_scale} onChange={(e) => setResultForm({ ...resultForm, score_scale: e.target.value })} /></label>
+        <label className="field">Maximum score<input type="number" min="0.01" step="any" value={resultForm.score_max} onChange={(e) => setResultForm({ ...resultForm, score_max: e.target.value })} /></label>
+        <label className="field">Recommended level<input required maxLength="120" value={resultForm.recommended_level} onChange={(e) => setResultForm({ ...resultForm, recommended_level: e.target.value })} /></label>
+        <label className="field">Instructor comments<textarea maxLength="10000" value={resultForm.instructor_comments} onChange={(e) => setResultForm({ ...resultForm, instructor_comments: e.target.value })} /></label>
+        <label className="field">Admissions recommendation<textarea maxLength="10000" value={resultForm.admissions_recommendation} onChange={(e) => setResultForm({ ...resultForm, admissions_recommendation: e.target.value })} /></label>
+        {resultError && <p className="error" role="alert">{resultError}</p>}
+        <div className="form-actions"><button disabled={resultSaving} type="submit">{resultSaving ? 'Saving…' : 'Save Trial Result'}</button><button className="button-secondary" type="button" disabled={resultSaving} onClick={() => setResultAppointment(null)}>Cancel</button></div>
+      </form></section></div>}
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
