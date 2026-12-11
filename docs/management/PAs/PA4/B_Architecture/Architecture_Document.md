@@ -105,8 +105,8 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 |---|---|---|---|---|---|
 | **Web Server** | Vite 5.3 (`npm run dev`); `vite build` produces a static bundle in `dist/` | 5173 | HTTP; proxy `/api` → `http://localhost:4000` | Delivers the SPA. The proxy keeps the SPA and API on one origin, so the refresh cookie and the `CLIENT_ORIGIN` check (default `http://localhost:5173`) work. | `src/frontend/vite.config.js` |
 | **Single-Page Application** | React 18.3, React Router 6.24, Axios 1.7 | (browser) | Calls `/api/*`; adds `X-CSRF-Protection: 1` on `/auth/login`, `/auth/refresh`, `/auth/logout`; retries once after `/auth/refresh` on `401` | UI for leads, pipeline, interactions, follow-up tasks (overdue badges; create, reschedule and complete dialogs), students, enrollments, staff, audit log and AI drafts. Menus and routes are filtered by role. The access token is kept in memory; `localStorage` stores only the UI language. | `src/frontend/src/` (`api/client.js`, `App.jsx`, `components/Layout.jsx`, `pages/`) |
-| **API Application** | Node.js ≥ 22, Express 4.19, Helmet 7, CORS 2.8, cookie-parser, Zod 3.23, bcryptjs 2.4, jsonwebtoken 9, pg 8.12, @anthropic-ai/sdk 0.40 | 4000 (`PORT`) | REST/JSON: public `/api/health`, `/api/auth`; authenticated `/api/users`, `/teams`, `/leads`, `/pipeline-stages`, `/activities`, `/tasks`, `/courses`, `/class-intakes`, `/appointments`, `/students`, `/guardians`, `/registrations`, `/enrollments`, `/ai`, `/dashboard`, `/audit-logs` | Authentication (15-minute JWT access token, rotating 7-day HttpOnly refresh cookie, per-IP login limiter); role checks for Administrator, Manager and Counselor plus team/owner data scope; validation; transactional writes with audit logging; notification outbox worker. | `src/backend/src/` (`app.js`, `server.js`, `middleware/`, `modules/`) |
-| **Database** | PostgreSQL 16 (`postgres:16` image via Docker Compose) | 5432 | PostgreSQL wire protocol | System of record. Constraints, indexes and versioned migrations `0001`–`0011`. Follow-up tasks are stored in table `tasks`; migration `0010_follow_up_tasks.sql` adds `outcome`, `completed_at`, the `cancelled`/`closed` statuses and three indexes. | `src/backend/src/db/migrations/`, `docker-compose.yml` (volume `pgdata`) |
+| **API Application** | Node.js ≥ 22, Express 4.19, Helmet 7, CORS 2.8, cookie-parser, Zod 3.23, bcryptjs 2.4, jsonwebtoken 9, pg 8.12, @anthropic-ai/sdk 0.40 | 4000 (`PORT`) | REST/JSON: public `/api/health`, `/api/auth`; authenticated `/api/users`, `/teams`, `/leads` (including stage changes and nested appointment results), `/pipeline-stages`, `/activities`, `/tasks`, `/courses`, `/class-intakes`, `/appointments`, `/students`, `/guardians`, `/registrations`, `/enrollments`, `/ai`, `/dashboard`, `/audit-logs` | Authentication (15-minute JWT access token, rotating 7-day HttpOnly refresh cookie, per-IP login limiter); role checks for Administrator, Manager and Counselor plus team/owner data scope; validation; transactional writes with audit logging; notification outbox worker. `/api/pipeline-stages` and `/api/enrollments/*` are the legacy enrollment board, not F04 Lead stage routes. | `src/backend/src/` (`app.js`, `server.js`, `middleware/`, `modules/`) |
+| **Database** | PostgreSQL 16 (`postgres:16` image via Docker Compose) | 5432 | PostgreSQL wire protocol | System of record. Versioned migrations `0001`–`0013`. F04 uses `leads.status`, `leads.version`, append-only `lead_stage_history`, and `trial_results` linked to `appointments`; migration `0013_pipeline_trial_results.sql` adds one current result per appointment and its score/version/audit metadata. | `src/backend/src/db/migrations/`, `docker-compose.yml` (volume `pgdata`) |
 
 ### 3.2 Notes and boundaries
 Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edited by: Phan Le Thanh Nhan
@@ -313,6 +313,92 @@ Performed by: Tran Ngoc Truc Ly | Reviewed by: Le Duy Tai | Edited by: Tran Ngoc
 
 The F06 task and appointment views in Sections 4 and 4.2 provide the detailed workflow views behind the CRM component. Section 4.3 describes the calling Frontend SPA. Shared components and the outbox worker shown here belong to the same API process; the database is accessed through the existing `pg` pool. Runtime secrets come from configuration and are not included in the diagram.
 
+### 4.5 F04 Lead Pipeline and Placement / Trial Results
+Performed by: Architecture document maintainer | Source review updated 2026-12-11
+
+**Implementation status (2026-12-11):** F04 stage transitions, history, result persistence, and Lead detail UI are present in the current source and migrations. This document records a source/schema review; it does not claim a new test run. The separate [F04 verification record](../../../../../src/specs/012-pa5-pipeline-trial-results/verification.md) remains marked “Not run.”
+
+F04 Lead stages are separate from the older enrollment Kanban. The `/pipeline` frontend page and `/api/pipeline-stages`, `/api/enrollments/*` endpoints still manage enrollment records. F04 stage changes are made on a Lead from its detail view using `PATCH /api/leads/:id/stage`; `GET /api/leads/:id` returns the current Lead, `stage_history`, `trial_results`, appointments, and authorized actions.
+
+#### 4.5.1 Stage transition sequence
+
+```mermaid
+sequenceDiagram
+    actor Staff as Counselor or Manager
+    participant UI as LeadDetail UI
+    participant API as PATCH /api/leads/:id/stage
+    participant S as changeLeadStage
+    participant DB as PostgreSQL
+    Staff->>UI: Select stage, reason, expected_version
+    UI->>API: PATCH stage payload
+    API->>S: authorize counselor/manager; validate payload
+    S->>DB: BEGIN; SELECT scoped Lead FOR UPDATE
+    S->>S: Check version, transition policy, archive state
+    alt requested stage is enrolled
+        S-->>API: 409 CLASS_REGISTRATION_REQUIRED
+    else transition is valid
+        S->>DB: UPDATE leads.status, lost_reason, version
+        S->>DB: INSERT lead_stage_history
+        S->>DB: INSERT audit_logs (stage_change)
+        S->>DB: COMMIT
+        API-->>UI: 200 saved Lead
+        UI->>API: GET /api/leads/:id
+        API->>DB: Read Lead and ordered stage history
+        API-->>UI: Refreshed Lead detail
+    end
+```
+
+The canonical stages are `new`, `contacted`, `consulting`, `trial`, `enrolled`, and `lost`. The service locks the Lead row and enforces optimistic `expected_version`; loss and reopen transitions require a reason, and only a Manager can reopen `lost`. `enrolled` is reached through class registration, not a direct stage patch. The stage update, history event, and audit row share one transaction.
+
+#### 4.5.2 Placement / trial result sequence
+
+```mermaid
+sequenceDiagram
+    actor Staff as Counselor or Manager
+    participant UI as LeadDetail appointment panel
+    participant API as Nested appointment result route
+    participant S as trial-result.service
+    participant DB as PostgreSQL
+    Staff->>UI: Record result for eligible appointment
+    UI->>API: POST /api/leads/:leadId/appointments/:appointmentId/result
+    API->>S: authorize counselor/manager; validate fields
+    S->>DB: BEGIN; lock scoped Lead and appointment
+    S->>DB: Check appointment type, lifecycle, duplicate result
+    S->>DB: INSERT trial_results (version 1)
+    S->>DB: UPDATE appointments status to completed
+    S->>DB: INSERT activities timeline event
+    S->>DB: INSERT audit_logs (create trial_result)
+    S->>DB: COMMIT
+    API-->>UI: 201 result with completed appointment status
+    UI->>API: GET /api/leads/:id
+    API->>DB: Read appointments and trial_results
+    API-->>UI: Refreshed Lead detail
+    opt Edit existing result
+        Staff->>UI: Save changed result with expected_version
+        UI->>API: PATCH nested result route
+        API->>S: updateTrialResult
+        S->>DB: Lock result; compare version; update and audit
+        S->>DB: COMMIT
+        API-->>UI: Updated result; appointment remains completed
+    end
+```
+
+Only `placement_test` and `trial_class` appointments can receive a result. Cancelled or not-yet-started appointments are rejected; a completed appointment can only edit its existing result. Create writes the result, completes the appointment, adds the Lead timeline activity, and appends audit in one transaction. Edits use the result `version` and return `409 STALE_TRIAL_RESULT_VERSION` on stale writes. The single-row-per-appointment constraint is also enforced by the database.
+
+#### 4.5.3 F04 schema and route traceability
+
+| Concern | Current implementation |
+|---|---|
+| Stage update route | `PATCH /api/leads/:id/stage`, counselor/manager; `changeLeadStage` in `modules/crm/lead-stage.service.js`. |
+| Stage and history read | `GET /api/leads/:id`; `getLeadDetail` returns ordered `stage_history` and role/scope-aware `authorized_actions`. |
+| Result routes | `POST` and `PATCH /api/leads/:leadId/appointments/:appointmentId/result`; both require counselor/manager authorization. |
+| Lead stage fields | `leads.status`, `lost_reason`, `version`, `archived_at`; current stage enum constraint is introduced in migration `0004`. |
+| Stage history entity | `lead_stage_history`: `id`, `org_id`, `lead_id`, `from_stage`, `to_stage`, `actor_id`, `occurred_at`, `reason`, `request_id`; migration `0005` adds canonical-stage checks and time indexes. Events are appended, not updated. |
+| Assessment entity | `trial_results`: `score_value`, `score_scale`, `score_max`, `recommended_level`, `instructor_comments`, `admissions_recommendation`, `version`, `created_by/at`, `updated_by/at`; migration `0013` adds organization-safe Lead, appointment, and user foreign keys, one-result-per-appointment uniqueness, score checks, and a Lead/time index. |
+| Appointment integration | `appointments.appointment_type`, `ends_at`, `room`, `course_id`; result creation changes `status` to `completed`. These columns are added in `0011`; `tasks.appointment_id` and `activities.appointment_id` link reminders and timeline events. |
+| Assessment side effects | Result creation adds a `trial_class` activity and an audit row in the same transaction. F05 reads the latest completed assessment's `recommended_level` through `getLatestAssessedLevel`; recording a result does not implicitly change the Lead stage. |
+| Legacy enrollment board | `/pipeline` currently renders `pages/Pipeline.jsx` and calls `/enrollments/board/all` and `/enrollments/:id/stage`; `/api/pipeline-stages` CRUDs `pipeline_stages`. This is distinct from F04's Lead pipeline. |
+
 ---
 
 ## 5. Deployment Diagram
@@ -380,6 +466,10 @@ Performed by: Phan Le Thanh Nhan | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly
 | Appointment service | `src/backend/src/modules/crm/appointment.service.js` | F06/UC-003 scheduling and conflict checks | Scope, interval, same-team proctor, reminder, timeline and audit writes are transactional. |
 | Appointment routes/UI | `src/backend/src/modules/crm/crm.routes.js`, `src/frontend/src/pages/pages.jsx` | Schedule from Lead detail and view calendar | Counselor/Manager only; scheduling, pre-submit dialog cancellation and timezone display confirmed (Meeting 3, 2026-11-28). |
 | Appointment migration | `src/backend/src/db/migrations/0011_schedule_placement_trial.sql` | FR-034 schema extension | Version 0011 follows PA4 task migration 0010. |
+| F04 Lead stage service | `src/backend/src/modules/crm/lead-stage.service.js`, `lead-policy.js`, `lead-detail.service.js` | Stage policy, transition write, history read | `PATCH /api/leads/:id/stage`; scoped row lock, expected-version and transition checks; update + `lead_stage_history` + audit are atomic. |
+| F04 assessment service/routes | `src/backend/src/modules/crm/trial-result.service.js`, `crm.routes.js` | Placement/trial result create and edit | Nested POST returns 201 and completes eligible appointment; PATCH uses result version; timeline and audit are written transactionally. |
+| F04 schema migrations | `src/backend/src/db/migrations/0004_lead_lifecycle_courses.sql`, `0005_lead_stage_history.sql`, `0011_schedule_placement_trial.sql`, `0013_pipeline_trial_results.sql` | Canonical Lead stages, append-only history, assessment persistence | Migration 0013 creates `trial_results`, unique per appointment, with score bounds, optimistic version and same-organization foreign keys. |
+| F04 UI and result integration | `src/frontend/src/pages/pages.jsx`, `src/backend/src/modules/crm/lead-detail.service.js` | Stage history and appointment result forms in Lead detail | Lead detail displays stage history and result fields; this is the F04 Lead workflow. `/pipeline` remains the enrollment board. |
 | Local launcher | `quick-launch.bat` | Windows + WSL2 start-up | Starts PostgreSQL, runs migrations, starts API and web app. |
 
 ---
@@ -394,5 +484,7 @@ Performed by: Le Duy Tai, Phan Le Thanh Nhan, Nguyen Quang Huy, and Lam Tuan Kha
 - **Reviewed by:** Le Duy Tai, Tran Ngoc Truc Ly, and Nguyen Quang Huy.
 
 - **F06/UC-003 branch evidence (2026-11-27):** Focused API acceptance 2/2 and backend integration 43/43 passed on disposable PostgreSQL 16 before this merge; frontend build passed. See the [Weekly Report](../F_Reports/Weekly_Reports.md#integrated-build-verification) for merged-build test results.
+
+- **F04 source and migration review (2026-12-11):** Updated Sections 3, 4.5 and 6 against the current CRM routes, `lead-stage.service.js`, `lead-policy.js`, `lead-detail.service.js`, `trial-result.service.js`, F04 frontend result UI, and migrations `0004`, `0005`, `0011` and `0013`. The separate F04 verification record remains “Not run”; no test results are asserted here.
 
 **Session refresh finding (fixed 2026-11-28):** The automatic refresh call after an HTTP 401 omitted the `X-CSRF-Protection` header required by `cookieOrigin`, so the API returned `403` and users were signed out when the 15-minute access token expired. `src/frontend/src/api/client.js` now sends the header; verified against the running API (refresh without the header: `403`; with the header: `200`).
