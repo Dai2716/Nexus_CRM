@@ -5,7 +5,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [API contract](contracts/ai-email-api.md) and [quickstart.md](quickstart.md).
 
-**Status**: T002-T004 are implemented and verified within their stated scope. T001 requires an integrated migration/test-database resolution; other tasks remain open. Evidence and verification limits are in [verification.md](verification.md). Nguyen Quang Huy is the assigned reviewer.
+**Status**: T002-T004 are implemented and verified within their stated scope. T005 has a Lead context service, unit coverage and real-session integration cases; database execution and API wiring remain unverified, so its checkbox stays open. T001 requires an integrated migration/test-database resolution; other tasks remain open. Evidence and verification limits are in [verification.md](verification.md). Nguyen Quang Huy is the assigned reviewer.
 
 **Delivery constraints**: Inspect and reuse existing code, preserve historical data and keep changes within the agreed feature scope. Resolve unclear business rules before implementing them. Live-provider calls require explicit authorization. Historical BE IDs/dependencies provide traceability, not proof of prerequisite completion. Commits, pushes and external handoffs are controlled delivery actions.
 
@@ -72,6 +72,8 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
   **Dependencies**: T002-T004; database execution requires T001. **Acceptance**: AC-101, AC-103, AC-106, AC-205; F09-FR-001/002/004; BE-43.
 
   **Done when**: Active authenticated Manager/Counselor role and organization/current Lead scope are checked on every context/generation/rewrite request. Counselor ownership is current, not former-owner read-only access; Admin and foreign identities cannot cause a provider call. Managers follow current Lead policy, including its existing unassigned-Lead read scope. Archived Leads cannot generate. Select named fields rather than whole rows; inaccessible/missing Leads use scope-hiding 404 and forbidden roles use 403. Recheck identity/Lead scope at quota admission in T008/T009.
+
+  **Implementation / validation**: `loadEmailLeadContext` refreshes active session, organization, role and team inside the caller's transaction; `getEmailLeadContext` provides a read-only transaction wrapper. Current Lead scope uses `leadReadScopeClause`, without assignment-history access. Explicit projection separates the public Lead summary from request-local personalization names. Eleven unit cases pass; eleven real-session integration cases are present but NOT RUN because the isolated test DB is not configured and migration version 0012 is duplicated. Backend unit regression: 76/76 pass. The active API still uses legacy handlers; context/generation/rewrite integration and provider non-dispatch assertions require T009. See [verification.md](verification.md).
 
 - [ ] T006 [US1] Connect F05 suitable-course results and F06 appointment/recent consultation projection in `src/backend/src/modules/ai/email-context.service.js`, using `src/backend/src/modules/crm/course-suggestion.service.js`, and extend `src/backend/tests/integration/ai-email-drafts.test.js`.
 
