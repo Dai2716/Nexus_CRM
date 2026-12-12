@@ -1,132 +1,107 @@
-# Verification: AI Email Draft Assistant
+# Verification Report: AI Email Draft Assistant
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**Date**: 2026-12-12
+**Date**: 2026-12-13
 
-**Branch**: `trucly/pa5`; implementation started from commit `60f2f25` (`tạo task`). Results refer to the uncommitted T002 working tree, not a later published build. Human review completion is not inferred from the attribution.
+**Project / feature**: Nexus CRM, Group 07, F09/UC-002, project FR-019.
 
-**Current progress**: T002 and T003 are complete within their schema/internal-adapter scope. T003 started from user commit `cf50b74` (`email tiếp theo`). Earlier T002 results below are preserved as history; current T003 results are recorded in the final sections. New adapter mode enforcement is not yet wired into the legacy API.
+**Source reference**: Branch `trucly/pa5`, HEAD `c5cc90e`, with the working-tree provider response/deadline changes under verification. Reviewer attribution identifies the assigned reviewer.
 
-## Scope and Existing-Code Inspection
+## 1. Objectives and Scope
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Ly authorized T002 implementation and requested an existing-code check first. Searches of `src/backend/src` and `src/backend/tests` found the legacy inline validation in [ai.routes.js](../../backend/src/modules/ai/ai.routes.js), but no reusable F09 request/output schema module or F09 unit suite matching the new contract. Existing code uses Zod and Node's built-in test runner; both are reused without dependency changes.
+Verify the F09 backend foundation: strict input/output schemas, explicit disabled/mock/live modes, deterministic provider substitution, safe response extraction, deadline/cancellation behavior and confidential error handling. Run the complete backend unit suite as a regression check.
 
-T002 adds [email-draft.schema.js](../../backend/src/modules/ai/email-draft.schema.js) and [ai-email.test.js](../../backend/tests/unit/ai-email.test.js), and updates [tasks.md](tasks.md). The module is not yet imported by the API; current endpoint behavior is unchanged. The module imports only Zod and does not load the database, environment or provider SDK. The tests use existing error middleware for a public validation-error envelope check, with synthetic configuration.
+The verified components are [email-draft.schema.js](../../backend/src/modules/ai/email-draft.schema.js), [ai-provider.js](../../backend/src/modules/ai/ai-provider.js), [email-content.js](../../backend/src/modules/ai/email-content.js), configuration and [ai-email.test.js](../../backend/tests/unit/ai-email.test.js). The provider exposes raw Message access internally and `generateDraft` for validated subject/body/mode. These components are not yet connected to the active legacy API or browser drafting flow.
 
-The built-in quality checklist was inspected read-only: 21 checked items, zero unchecked. No extensions hook configuration exists. Bash/pointer-writing setup was not run; the feature directory is selected explicitly. Ignore rules already cover node_modules, local .env, dist, coverage and logs. The current active BACKEND_WORKLOG.md is absent; this feature verification records the work without modifying a historical source-snapshot worklog.
-
-## Implemented Validation and Coverage
+## 2. Environment and Method
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-| Contract behavior | Implemented/checks |
+| Component | Configuration |
 |---|---|
-| Options | All three operations, four purposes, vi/en and professional/friendly combinations; explicit disabled/mock/live mode enum; no silent defaults/coercion |
-| Identifiers/query | UUID strings for Lead/course/appointment; context query requires only one leadId and rejects array/repeated/unknown fields |
-| Appointment rules | Required for appointment confirmation/trial reminder; forbidden for consultation/follow-up |
-| Rewrite rules | Current subject/body required for rewrite; currentDraft/feedback forbidden for generate/regenerate, including explicitly undefined keys in direct JavaScript input |
-| Strict shape | Reject unknown root/nested fields, stored-row metadata, legacy studentId/notes and identity/context overrides |
-| Draft preservation | Preserve original subject/body whitespace and body line breaks; reject whitespace-only text and CR/LF anywhere in subject; parsing does not mutate manual draft/input |
-| Bounds | Exactly 200/8,000 UTF-16 units accepted, next unit rejected; supplementary Unicode boundaries covered; optional feedback trimmed and limited to 1,000 units without truncation |
-| Output shape | Strict nonblank bounded subject/body only; JSON extraction, provider stop reasons and content sanitization belong to later tasks |
-| Public errors | Existing error middleware returns fixed validation messages/field paths; synthetic submitted values and unknown property names do not appear in the response |
+| Host | Windows, PowerShell |
+| Runtime | Node.js v26.13.1; existing project dependencies |
+| Test runner | Node built-in test runner through existing backend scripts |
+| Data | Synthetic identities, prompts, text and credentials only |
+| Provider transport | Injected fake clients and actual Anthropic SDK with in-memory fetch/Response |
+| Database target for unit configuration | Unusable loopback unit-test URL; no shared database data queried or mutated |
+| Working directory | `D:/IntroSE/Nexus_CRM/src/backend` |
 
-These checks cover T002's AC-102/104/105/202/203 schema aspects and F09-FR-003/007/009 shape constraints. Schema acceptance does not prove current authorization, resource existence/associations, safe provider content or functional generation. Those remain T003 onward.
+Requirements and acceptance scenarios are taken from [spec.md](spec.md), [data-model.md](data-model.md) and the [API contract](contracts/ai-email-api.md). The method combines valid/invalid input partitions, exact-boundary checks, synthetic provider failures, controlled time budgets, payload/log inspection and backend regression. Production code retains the existing stack; no dependency installation or actual environment-file edit is included.
 
-## T002 - Exact Commands and Results
+The mode label `live` in an injected-transport unit test identifies the adapter branch under test. It does not indicate an external provider request. Mock responses are fixed labelled synthetic examples, not evidence of personalized email quality.
+
+## 3. Coverage
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Environment used: Windows PowerShell, Node.js `v26.13.1`, existing installed dependencies. Runtime version is recorded as observed, not selected as a new project requirement. Backend command working directory: `D:\IntroSE\Nexus_CRM\src\backend`.
+| Area | Cases | Validated behavior |
+|---|---:|---|
+| Request/output schemas | 18 | Operations, four purposes, vi/en, two tones, UUID shapes, appointment requirements, rewrite-only fields, strict nested objects and safe public error envelopes |
+| Provider modes/configuration | 11 | Disabled default, production mock rejection, missing key/model, lazy client reuse, immutable configuration, labelled mock, safe SDK errors and debug logging guards |
+| Response/deadline handling | 14 | Strict JSON/text extraction, output boundaries, token cap, no tools/stream/retry overrides, full response-body timeout, cancellation, shared absolute deadline and late-result isolation |
+| Other backend unit regression | 22 | Auth/configuration, course rules, date parsing, error details, test guard, health/readiness and runtime lifecycle |
 
-Focused command, before and after implementation:
+Subject/body validation preserves manual whitespace and body line breaks, rejects blank text and CR/LF in subject, and enforces 200/8,000 UTF-16-unit limits. Feedback is optional for rewrite, trimmed and limited to 1,000 units. Unknown identity/context fields, legacy payload fields and extra provider output fields are rejected. Shape validation does not establish current authorization or resource associations.
+
+Response extraction accepts a single JSON object assembled from text blocks, optionally enclosed by one JSON code fence. It rejects surrounding prose, multiple documents, unrequested block types, incomplete output, empty/oversized fields and more than 65,536 raw text units. Only validated subject/body and mode leave the draft-generation boundary.
+
+Deadline handling uses an absolute monotonic deadline capped at 19 seconds, zero SDK retries and an AbortController. `withAIDeadline` is available for the authorized service to cover context reads, quota admission and generation under the same budget. Tests use shortened controlled budgets to exercise expiration, stalled response-body consumption and non-cooperating promises without real provider waits. External abort listeners/timers are cleaned up, expired requests do not dispatch, and late completion cannot replace a rejected result or invalidate a separate request.
+
+Errors distinguish `503 AI_UNAVAILABLE`, `503 AI_INVALID_RESPONSE` and `504 PROVIDER_TIMEOUT`. Client cancellation yields a safe unavailable result unless the abort represents a deadline. Raw SDK exceptions, user payloads and credentials are not attached as causes or exposed in public errors. Configured/runtime SDK DEBUG=true blocks live dispatch.
+
+## 4. Execution Results
+Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
+
+Focused F09 command:
 
 ```powershell
 $env:NODE_ENV = 'test'; $env:DATABASE_URL = 'postgres://unit:synthetic@127.0.0.1:9/nexus_unit_test'; $env:JWT_SECRET = 'synthetic-test-secret-at-least-32-characters'; $env:ANTHROPIC_API_KEY = ''; node --test tests/unit/ai-email.test.js
 ```
 
-All values above are synthetic test configuration. The unusable loopback database target is intentional; F09 schema tests perform no database query. No live key is loaded for generation and no provider call occurs.
+| Date | Command | Result | Actual outcome |
+|---|---|---|---|
+| 2026-12-13 | Focused F09 command above | PASS | 43 tests, 43 pass, 0 fail/skipped/cancelled; exit 0 |
+| 2026-12-13 | `npm run test:unit` | PASS | 65 tests, 65 pass, 0 fail/skipped/cancelled; exit 0 |
+| 2026-12-13 | `node --check src/modules/ai/ai-provider.js` | PASS | JavaScript syntax valid |
+| 2026-12-13 | `node --check src/modules/ai/email-content.js` | PASS | JavaScript syntax valid |
+| 2026-12-13 | `node --check tests/unit/ai-email.test.js` | PASS | JavaScript syntax valid |
+| 2026-12-13 | `git diff --check` | PASS | No tracked diff whitespace errors; new files also inspected |
 
-| Command/check | Result | Evidence/limit |
-|---|---|---|
-| Focused F09 command before schema creation | Expected RED | Exit 1, ERR_MODULE_NOT_FOUND for email-draft.schema.js; the test file existed and the schema did not |
-| Same focused F09 command after implementation | PASS | Exit 0; 18 tests, 18 pass, 0 fail, 0 skipped/cancelled |
-| `npm run test:unit` | FAIL overall | Exit 1; 40 tests, 39 pass, 1 fail, 0 skipped/cancelled; all 18 F09 tests pass |
-| `node --check src/modules/ai/email-draft.schema.js` | PASS | Syntax check only |
-| `node --check tests/unit/ai-email.test.js` | PASS | Syntax check only |
-| `git diff --check` | PASS | Tracked diff whitespace check; new files are also checked before handoff |
+No assertion is skipped to obtain the current result. F09 has 43 automated unit cases, not 43 executed manual PA5 cases. The final manual suite and its content-accuracy review are separate acceptance evidence.
 
-The full-suite failure is `SIGTERM drains the actual server process and exits cleanly`, in [runtime.test.js](../../backend/tests/unit/runtime.test.js), declaration at line 85 and assertion at line 102: expected process exit 0, actual null. The [existing PA5 handoff](../../../docs/management/PAs/PA5/M1_M2_Ly_PR_Handoff.md) already records the same actual-process SIGTERM failure before this change. That file and the runtime implementation/test were not modified by T002. No passing full-suite result is claimed and no unrelated expectation is weakened.
-
-## T001 Prerequisite Status
+## 5. Defect Record
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**T001 remains blocked/uncompleted.** Read-only inspection found both `0012_course_catalog_intakes.sql` and `0012_public_staff_registration.sql`. [migration-runner.js](../../backend/src/db/migration-runner.js) rejects duplicate version prefixes. A dedicated marked test DB has not been verified; `TEST_DATABASE_URL` was absent from the inspected shell session. This is not proof that PostgreSQL is absent or unavailable elsewhere.
-
-Integration owners must resolve the migration sequence with knowledge of applied history, and a dedicated marked loopback test database must be verified before T008/T011/T019 database checks. No historical migration file, schema checksum, shared data or environment file is changed by this work. T002 has no database dependency and is complete within its bounded scope.
-
-## T002 - Checks Not Performed at That Checkpoint
-Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
-
-- Integration/migration execution: **NOT RUN**, T001 gate unresolved; no test fixtures or database writes.
-- Frontend build/browser/manual cases: **NOT RUN**, no frontend code changed and the new schema is not connected to the UI/API.
-- Mock-provider or live-provider acceptance: **NOT RUN**; provider mode selection/adapter begins with T003, and live calls require separate authorization.
-- Full F09 functional acceptance: **NOT COMPLETE**; only T002 is checked in tasks.md.
-- Commit/push/external handoff: **NOT PERFORMED**; Ly retains control of commits and sharing.
-
-At the T002 checkpoint the next task was T003, completed in the following record. T004 supplies full provider deadlines/response extraction, and T009 wires the schemas/adapter into actual endpoints. Preserve the distinction between implemented foundations and still-legacy API behavior during review.
-
-## T003 - Existing Code and Implementation Scope
-Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
-
-Ly explicitly requested continuing with T003 and asking when unresolved issues require a decision. The starting tree was clean on user commit `cf50b74`. Inspection found Claude construction/calling embedded in the legacy route, no provider adapter and no explicit AI mode setting. The T002 schema already exports the allowed mode list; that existing definition is reused rather than introducing another list.
-
-Added [ai-provider.js](../../backend/src/modules/ai/ai-provider.js), extended [settings.js](../../backend/src/config/settings.js) and the tracked [.env.example](../../backend/.env.example), and added eleven T003 cases to [ai-email.test.js](../../backend/tests/unit/ai-email.test.js). The real local .env, API route, app wiring, packages and database are unchanged. No before/after implementation hooks exist; the built-in quality checklist remains 21 checked, zero unchecked, without edits.
-
-The adapter exposes a frozen `{mode,available,assertAvailable,createMessage}` interface with a lazy SDK factory seam. `available` means configuration eligibility, not a network/provider-health probe. Its internal response is `{mode,message}`; Message parsing, stop-reason checks and the full outer response deadline are T004, not completed by this task. Wiring and public stateless subject/body responses remain T009. Do not treat AI_MODE as enforced on the still-legacy route merely because the new configuration exists.
-
-## T003 - Mode and Configuration Behavior
-Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
-
-| Behavior | Implemented evidence |
+| Field | BUG-RUNTIME-001 |
 |---|---|
-| Safe default | AI_MODE defaults to disabled even if an API key is configured; disabled adapter creates no client and returns no mock success |
-| Strict mode configuration | Unknown/blank/nonstring modes and production mock fail configuration with the field name AI_MODE only; disabled/live are permitted in production |
-| Missing credentials | Blank/absent live keys or unusable model keep the adapter unavailable with safe `503 AI_UNAVAILABLE`; missing live key itself does not fail core readEnv configuration |
-| Explicit synthetic mock | Dev/test only; deterministic fresh synthetic Message, labelled mode=mock, no SDK constructor/transport call and no copied user text; production guard also exists inside adapter |
-| Live factory boundary | Lazy client reused; key/model captured server-side, implicit alternate auth token disabled, nonstreaming calls, retries forced to zero and SDK request timeout capped at 19 seconds |
-| Debug logging | Configured SDK debug or runtime DEBUG=true blocks live before dispatch/client creation; checked with log capture and unchanged request count |
-| In-process injection | Tests can substitute a client factory; no public route, query flag or production backdoor enables a test provider |
-| Error confidentiality | Construction/request exceptions become a fixed safe error without raw cause, credentials or payload; adapter serialization excludes the key |
-| Configuration ownership | Captured mode/key/model cannot be changed by mutating a caller's config object after construction |
+| Description | Process shutdown test used a POSIX-style termination expectation on Windows |
+| Location | [runtime.test.js](../../backend/tests/unit/runtime.test.js) and its Windows-only [test preload](../../backend/tests/helpers/windows-shutdown-signal.js) |
+| Severity | Medium - unit-test portability; not evidence of failure of the application's shutdown function |
+| Reproduction | Start the server child on Windows with synthetic configuration, wait for server_started, then call child.kill('SIGTERM') while expecting graceful handler execution |
+| Expected | Registered shutdown handler closes resources, logs server_stopped and exits with code 0 |
+| Observed | Windows force-terminates the child; exit code is null and the expected shutdown log is absent |
+| Recorded failing runs | 2026-12-12 backend unit runs: 39/40 and 50/51 pass, with this same failing test |
+| Correction | On Windows, an explicit test-only IPC preload invokes the actual CLI's registered SIGTERM handler. POSIX retains real child.kill('SIGTERM'). The application source is unchanged. |
+| Retest | Runtime subset: 8/8 pass; backend unit suite: 65/65 pass on Windows |
+| Status | Verified on Windows, 2026-12-13; native POSIX execution not performed in this environment |
 
-The SDK timeout cap is not proof of the complete 20-second user-visible bound: stalled response bodies, outer cancellation and end-to-end request deadlines belong to T004/T009/T017. The static mock fixture is not personalized content or live-quality evidence. Production mock is intentionally rejected as invalid configuration; missing live credentials leave the core application configuration usable and make only the new adapter unavailable.
+Windows termination semantics are documented by [Node.js ChildProcess.kill](https://nodejs.org/api/child_process.html#subprocesskillsignal). The Windows test validates application-handler execution in a real server process; it does not claim native POSIX SIGTERM delivery on Windows. Exit-code, signal-state and server_stopped assertions remain active.
 
-## T003 - Exact Commands and Results
+Invalid provider responses, timeout and cancellation cases in the F09 unit suite are intentional negative tests with expected error outcomes. Their passing assertions do not indicate successful email generation. No live-provider content defect assessment is claimed.
+
+## 6. Integration Prerequisites and Verification Limits
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Date/environment: 2026-12-12, Windows PowerShell, Node.js v26.13.1; working directory `D:\IntroSE\Nexus_CRM\src\backend`. The focused command uses only synthetic configuration:
+| Verification scope | Status / condition |
+|---|---|
+| Unit schemas/provider/response/deadline | PASS within the automated synthetic scope above |
+| Database migrations and integration | NOT RUN; migration files contain duplicate version 0012 and a dedicated marked test DB has not been verified |
+| Authorized Lead/course/appointment context | API integration acceptance not performed |
+| Quota persistence/concurrency | Integration acceptance not performed; no new quota migration or database write in this change |
+| Frontend build/browser/manual acceptance | NOT RUN for this backend-only change |
+| External live-provider quality/latency | NOT RUN; all SDK transport examples are synthetic/in-memory |
+| Full F09 product acceptance | Not established by these unit results |
 
-```powershell
-$env:NODE_ENV = 'test'; $env:DATABASE_URL = 'postgres://unit:synthetic@127.0.0.1:9/nexus_unit_test'; $env:JWT_SECRET = 'synthetic-test-secret-at-least-32-characters'; $env:ANTHROPIC_API_KEY = ''; node --test tests/unit/ai-email.test.js
-```
+The duplicate migrations are `0012_course_catalog_intakes.sql` and `0012_public_staff_registration.sql`; [migration-runner.js](../../backend/src/db/migration-runner.js) rejects duplicate version prefixes. A history-safe integration resolution and an isolated marked loopback test DB are required for database acceptance. Historical migrations, shared records, stored drafts, source snapshots and local secrets are preserved.
 
-| Command/check | Result | Evidence/limit |
-|---|---|---|
-| Focused command after adding T003 tests, before adapter creation | Expected RED | Exit 1, ERR_MODULE_NOT_FOUND for ai-provider.js; existing tests could not load the new dependency |
-| Same focused command after implementation | PASS | Exit 0; 29 tests, 29 pass, 0 fail/skipped/cancelled; eighteen T002 and eleven T003 cases |
-| `npm run test:unit` | FAIL overall | Exit 1; 51 tests, 50 pass, 1 fail, 0 skipped/cancelled; all 29 F09 tests pass |
-| `node --check src/config/settings.js` | PASS | Syntax only |
-| `node --check src/modules/ai/ai-provider.js` | PASS | Syntax only |
-| `node --check tests/unit/ai-email.test.js` | PASS | Syntax only |
-| `git diff --check` | PASS | Tracked diff whitespace check; new adapter also checked before handoff |
-
-One test constructs the actual installed Anthropic SDK with a custom in-memory fetch returning a synthetic Response. It verifies request serialization and parsing without calling an external service. After DEBUG=true is set, a later call is rejected without another transport invocation or SDK debug log. Other live-branch tests use fake clients and synthetic keys. The mode label `live` in those unit results does not establish a real provider call.
-
-The only full-suite failure remains the unchanged actual-process SIGTERM test at runtime.test.js:85/102 (actual null exit code, expected 0), already documented above. No runtime code/test was changed and no full-suite Pass is claimed. This result is retained rather than modifying an unrelated test to hide the failure.
-
-## T003 - Remaining Work and Limits
-Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
-
-T001's database gate is still unresolved; integration/migrations and database writes are NOT RUN. Frontend build/browser acceptance and external live AI acceptance are NOT RUN. The API still uses its legacy implementation until T009; T003 completes the internal adapter/configuration task only. No local secrets, dependencies, historical data or source snapshots were edited, and no automatic commit/push was performed.
-
-Next task is T004: strict provider response extraction/validation, full response-body deadline and cancellation/error classification. It can use deterministic in-memory transport and needs no real provider key or database. Only T002 and T003 are marked complete in tasks.md.
+The public API must use the shared deadline around context/quota work and pass the same deadlineAt/signal to `generateDraft`. Unit coverage of the helper does not certify the final API/browser 20-second outcome. Context minimization, factual checks, per-user quota, transient browser disposal and manual/live content validation require their respective acceptance checks. [tasks.md](tasks.md) tracks those implementation and delivery criteria.

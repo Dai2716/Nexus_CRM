@@ -1,9 +1,61 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { HttpError } from '../../utils/errors.js';
 import { aiModeSchema } from './email-draft.schema.js';
+import { parseEmailDraftMessage } from './email-content.js';
 
 const SDK_TIMEOUT_MS = 19000;
 const unavailable = () => new HttpError(503, 'AI service is unavailable', { code: 'AI_UNAVAILABLE' });
+const timedOut = () => new HttpError(504, 'AI generation timed out', { code: 'PROVIDER_TIMEOUT' });
+
+// The API orchestration can wrap context reads, quota admission and generation in
+// the same absolute, monotonic deadline. Downstream calls must retain deadlineAt.
+export async function withAIDeadline(work, { timeout = SDK_TIMEOUT_MS, deadlineAt, signal } = {}) {
+  if (!Number.isFinite(timeout) || timeout < 0 || (deadlineAt !== undefined && !Number.isFinite(deadlineAt))
+    || (signal != null && !(signal instanceof AbortSignal))) throw unavailable();
+  const expiresAt = Math.min(performance.now() + Math.min(timeout, SDK_TIMEOUT_MS), deadlineAt ?? Infinity);
+  const controller = new AbortController();
+  let failure;
+  let rejectInterrupt;
+  const interrupt = new Promise((_, reject) => { rejectInterrupt = reject; });
+  // Pre-aborted/expired requests can reject before the race is attached.
+  interrupt.catch(() => {});
+  const fail = (error) => {
+    if (failure) return;
+    failure = error;
+    controller.abort(error);
+    rejectInterrupt(error);
+  };
+  const onAbort = () => {
+    const reason = signal?.reason;
+    const deadlineAbort = (reason instanceof DOMException && reason.name === 'TimeoutError')
+      || (reason instanceof HttpError && reason.details?.code === 'PROVIDER_TIMEOUT');
+    fail(deadlineAbort || performance.now() >= expiresAt ? timedOut() : unavailable());
+  };
+  const scope = Object.freeze({
+    signal: controller.signal,
+    deadlineAt: expiresAt,
+    remainingMs: () => Math.max(0, Math.ceil(expiresAt - performance.now())),
+    assertActive() {
+      if (!failure && signal?.aborted) onAbort();
+      if (!failure && performance.now() >= expiresAt) fail(timedOut());
+      if (failure) throw failure;
+    },
+  });
+  signal?.addEventListener('abort', onAbort, { once: true });
+  const timer = setTimeout(() => fail(timedOut()), Math.max(0, expiresAt - performance.now()));
+  try {
+    scope.assertActive();
+    return await Promise.race([interrupt, Promise.resolve().then(async () => {
+      scope.assertActive();
+      const result = await work(scope);
+      scope.assertActive();
+      return result;
+    })]);
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', onAbort);
+  }
+}
 
 // A fixed synthetic fixture, not generated/personalized customer communication.
 // A new object is returned every time so caller edits cannot corrupt later fixtures.
@@ -14,8 +66,8 @@ const mockMessage = () => ({
   stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 0, output_tokens: 0 },
 });
 
-// This internal seam returns { mode, message }; T004 adds complete response parsing
-// and the outer deadline, and T009 wires it into authorized stateless API requests.
+// Raw Message access is internal. generateDraft exposes validated subject/body/mode
+// for the authorized API service, without retaining provider response metadata.
 // No environment, DB or client initialization occurs merely by importing this file.
 export function createAIProvider(config = {}, { createClient = (options) => new Anthropic(options) } = {}) {
   const parsedMode = aiModeSchema.safeParse(config.aiMode === undefined ? 'disabled' : config.aiMode);
@@ -35,27 +87,39 @@ export function createAIProvider(config = {}, { createClient = (options) => new 
   };
   const assertAvailable = () => { if (!isAvailable()) throw unavailable(); };
 
+  const execute = async (params, options, validate) => {
+    assertAvailable();
+    return withAIDeadline(async (scope) => {
+      let message;
+      if (mode === 'mock') message = mockMessage();
+      else {
+        try {
+          client ||= createClient({ apiKey: key, authToken: null, maxRetries: 0, timeout: SDK_TIMEOUT_MS });
+          const tokens = Number.isInteger(params?.max_tokens) && params.max_tokens > 0
+            ? Math.min(params.max_tokens, 2500) : 2500;
+          const request = { model, max_tokens: tokens, stream: false, messages: params?.messages,
+            ...(params?.system !== undefined ? { system: params.system } : {}) };
+          scope.assertActive();
+          assertAvailable();
+          message = await client.messages.create(request,
+            { maxRetries: 0, timeout: Math.max(1, scope.remainingMs()), signal: scope.signal });
+        } catch (error) {
+          scope.assertActive();
+          if (error instanceof Anthropic.APIConnectionTimeoutError) throw timedOut();
+          throw unavailable();
+        }
+      }
+      scope.assertActive();
+      return validate ? { ...parseEmailDraftMessage(message), mode } : { mode, message };
+    }, options);
+  };
+
   return Object.freeze({
     mode,
     // Configuration eligibility only; this does not probe the provider's network health.
     get available() { return isAvailable(); },
     assertAvailable,
-    async createMessage(params, options = {}) {
-      assertAvailable();
-      if (mode === 'mock') return { mode, message: mockMessage() };
-
-      try {
-        client ||= createClient({ apiKey: key, authToken: null, maxRetries: 0, timeout: SDK_TIMEOUT_MS });
-        const timeout = Number.isFinite(options.timeout) && options.timeout > 0
-          ? Math.min(options.timeout, SDK_TIMEOUT_MS) : SDK_TIMEOUT_MS;
-        const message = await client.messages.create({ max_tokens: 2500, ...params, model, stream: false },
-          { ...options, maxRetries: 0, timeout });
-        return { mode, message };
-      } catch {
-        // Never expose SDK exceptions, which may include credentials or request/response data.
-        // T004 distinguishes deadline/unusable-output outcomes within this safe boundary.
-        throw unavailable();
-      }
-    },
+    createMessage: (params, options = {}) => execute(params, options, false),
+    generateDraft: (params, options = {}) => execute(params, options, true),
   });
 }

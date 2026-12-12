@@ -4,7 +4,8 @@ import { aiModeSchema, emailDraftContextQuerySchema, emailDraftRequestSchema,
   emailDraftTextSchema } from '../../src/modules/ai/email-draft.schema.js';
 import { errorHandler } from '../../src/middleware/error.js';
 import { readEnv } from '../../src/config/settings.js';
-import { createAIProvider } from '../../src/modules/ai/ai-provider.js';
+import { createAIProvider, withAIDeadline } from '../../src/modules/ai/ai-provider.js';
+import { parseEmailDraftMessage } from '../../src/modules/ai/email-content.js';
 import Anthropic from '@anthropic-ai/sdk';
 
 const LEAD = '00000000-0000-4000-8000-000000000101';
@@ -326,9 +327,9 @@ test('F09 T003: live client is lazy, reused and bound to server model/nonstreami
   assert.equal(calls.length, 2);
   assert.equal(calls[0].params.model, 'synthetic-model');
   assert.equal(calls[0].params.stream, false);
-  assert.equal(calls[0].requestOptions.timeout, 50);
+  assert.ok(calls[0].requestOptions.timeout > 0 && calls[0].requestOptions.timeout <= 50);
   assert.equal(calls[0].requestOptions.maxRetries, 0);
-  assert.equal(calls[1].requestOptions.timeout, 19000);
+  assert.ok(calls[1].requestOptions.timeout > 0 && calls[1].requestOptions.timeout <= 19000);
   assert.ok(!JSON.stringify(provider).includes('synthetic-key'));
 });
 
@@ -397,4 +398,216 @@ test('F09 T003: caller config mutation cannot enable a disabled provider', async
   assert.equal(provider.mode, 'disabled');
   await assert.rejects(provider.createMessage(preparedMessage()), unavailable);
   assert.equal(initialized, 0);
+});
+
+const invalidResponse = (error) => {
+  assert.equal(error.status, 503);
+  assert.deepEqual(error.details, { code: 'AI_INVALID_RESPONSE' });
+  return true;
+};
+const timedOut = (error) => {
+  assert.equal(error.status, 504);
+  assert.deepEqual(error.details, { code: 'PROVIDER_TIMEOUT' });
+  return true;
+};
+const messageWithText = (text, extra = {}) => ({ ...syntheticMessage(), content: [{ type: 'text', text }], ...extra });
+const debugContexts = new WeakSet();
+function controlledProvider(t, create) {
+  if (!debugContexts.has(t)) {
+    debugContexts.add(t);
+    const previousDebug = process.env.DEBUG;
+    process.env.DEBUG = 'false';
+    t.after(() => { if (previousDebug === undefined) delete process.env.DEBUG; else process.env.DEBUG = previousDebug; });
+  }
+  return createAIProvider(aiSettings({ AI_MODE: 'live', ANTHROPIC_API_KEY: 'synthetic-key' }), {
+    createClient: () => ({ messages: { create } }),
+  });
+}
+
+test('F09 T004: parses one JSON object or surrounding JSON fence and preserves text', () => {
+  const text = { subject: ' Subject ', body: ' Dear Guardian,\n\n Details. ' };
+  const json = JSON.stringify(text);
+  for (const value of [json, ` \n${json}\n `, `\x60\x60\x60json\n${json}\n\x60\x60\x60`,
+    `\x60\x60\x60\r\n${json}\r\n\x60\x60\x60`]) {
+    assert.deepEqual(parseEmailDraftMessage(messageWithText(value)), text);
+  }
+  assert.deepEqual(parseEmailDraftMessage({ ...syntheticMessage(), content: [
+    { type: 'text', text: json.slice(0, 12) }, { type: 'text', text: json.slice(12) },
+  ] }), text);
+});
+
+test('F09 T004: refuses malformed, empty, truncated, tool-use and non-message responses', () => {
+  for (const value of [null, [], {}, { ...syntheticMessage(), type: 'other' }, { ...syntheticMessage(), role: 'user' },
+    { ...syntheticMessage(), content: [] }, { ...syntheticMessage(), content: [{ type: 'text', text: null }] },
+    { ...syntheticMessage(), content: [{ type: 'tool_use', name: 'send_email' }] },
+    { ...syntheticMessage(), content: [{ type: 'thinking', thinking: 'unrequested' }] },
+    ...['max_tokens', 'tool_use', 'stop_sequence', null, undefined].map((stop_reason) => ({ ...syntheticMessage(), stop_reason }))]) {
+    assert.throws(() => parseEmailDraftMessage(value), invalidResponse);
+  }
+});
+
+test('F09 T004: rejects prose, multiple documents, invalid text fields and oversized JSON', () => {
+  for (const text of ['', 'not JSON', `Here is the email: ${JSON.stringify(draft())}`,
+    `${JSON.stringify(draft())}\n${JSON.stringify(draft())}`, 'null', '[]', '42',
+    JSON.stringify({ ...draft(), mode: 'live' }), JSON.stringify({ subject: '', body: 'Body' }),
+    JSON.stringify({ subject: 'Subject\r\nInjected', body: 'Body' }), JSON.stringify({ subject: 'a'.repeat(201), body: 'Body' }),
+    JSON.stringify({ subject: 'Subject', body: 'a'.repeat(8001) }),
+    `${' '.repeat(65537)}${JSON.stringify(draft())}`, `\x60\x60\x60js\n${JSON.stringify(draft())}\n\x60\x60\x60`]) {
+    assert.throws(() => parseEmailDraftMessage(messageWithText(text)), invalidResponse);
+  }
+  const escaped = { subject: '\t'.repeat(199) + 'S', body: '\t'.repeat(7999) + 'B' };
+  assert.deepEqual(parseEmailDraftMessage(messageWithText(JSON.stringify(escaped))), escaped);
+});
+
+test('F09 T004: validated generation returns only subject/body/mode in live and mock branches', async (t) => {
+  const provider = controlledProvider(t, async () => syntheticMessage());
+  assert.deepEqual(await provider.generateDraft(preparedMessage()), { ...draft(), mode: 'live' });
+  const mock = createAIProvider(aiSettings({ AI_MODE: 'mock' }));
+  const result = await mock.generateDraft(preparedMessage());
+  assert.deepEqual(Object.keys(result).sort(), ['body', 'mode', 'subject']);
+  assert.equal(result.mode, 'mock');
+  assert.match(result.subject, /mock/i);
+  await assert.rejects(createAIProvider(aiSettings()).generateDraft(preparedMessage()), unavailable);
+});
+
+test('F09 T004: provider calls cap tokens and forbid caller tools, streaming, headers or retry overrides', async (t) => {
+  let call;
+  const provider = controlledProvider(t, async (params, options) => { call = { params, options }; return syntheticMessage(); });
+  await provider.generateDraft({ ...preparedMessage(), max_tokens: 999999, stream: true,
+    tools: [{ name: 'send_email' }], tool_choice: { type: 'any' }, model: 'override' },
+  { headers: { 'x-api-key': 'forged' }, maxRetries: 10 });
+  assert.equal(call.params.max_tokens, 2500);
+  assert.equal(call.params.stream, false);
+  assert.equal(call.params.model, 'synthetic-model');
+  assert.ok(!Object.hasOwn(call.params, 'tools'));
+  assert.ok(!Object.hasOwn(call.params, 'tool_choice'));
+  assert.ok(!Object.hasOwn(call.options, 'headers'));
+  assert.equal(call.options.maxRetries, 0);
+  assert.ok(call.options.signal instanceof AbortSignal);
+});
+
+test('F09 T004: invalid output has a safe error and never exposes provider content', async (t) => {
+  const provider = controlledProvider(t, async () => messageWithText('synthetic-private-response'));
+  await assert.rejects(provider.generateDraft(preparedMessage()), (error) => {
+    invalidResponse(error);
+    assert.ok(!JSON.stringify(publicError(error)).includes('synthetic-private-response'));
+    assert.equal(error.cause, undefined);
+    return true;
+  });
+});
+
+test('F09 T004: outer deadline stops non-cooperating provider work without automatic retries', { timeout: 1500 }, async (t) => {
+  let calls = 0; let signal;
+  const provider = controlledProvider(t, async (_params, options) => {
+    calls += 1; signal = options.signal; return new Promise(() => {});
+  });
+  await assert.rejects(provider.generateDraft(preparedMessage(), { timeout: 30 }), timedOut);
+  assert.equal(calls, 1);
+  assert.equal(signal.aborted, true);
+});
+
+test('F09 T004: expired deadlines and pre-aborted requests do not initialize a client', async () => {
+  let initialized = 0;
+  const provider = createAIProvider(aiSettings({ AI_MODE: 'live', ANTHROPIC_API_KEY: 'synthetic-key' }), {
+    createClient() { initialized += 1; },
+  });
+  for (const options of [{ timeout: 0 }, { deadlineAt: performance.now() - 1 }]) {
+    await assert.rejects(provider.generateDraft(preparedMessage(), options), timedOut);
+  }
+  const controller = new AbortController(); controller.abort(new Error('synthetic-private-reason'));
+  await assert.rejects(provider.generateDraft(preparedMessage(), { signal: controller.signal }), unavailable);
+  const timeout = new AbortController(); timeout.abort(new DOMException('synthetic-private-reason', 'TimeoutError'));
+  await assert.rejects(provider.generateDraft(preparedMessage(), { signal: timeout.signal }), timedOut);
+  assert.equal(initialized, 0);
+});
+
+test('F09 T004: caller cancellation aborts SDK work and removes the external listener', { timeout: 1500 }, async (t) => {
+  const controller = new AbortController();
+  const added = t.mock.method(controller.signal, 'addEventListener');
+  const removed = t.mock.method(controller.signal, 'removeEventListener');
+  let notifyStarted; const started = new Promise((resolve) => { notifyStarted = resolve; });
+  let internalSignal;
+  const provider = controlledProvider(t, async (_params, options) => {
+    internalSignal = options.signal; notifyStarted(); return new Promise(() => {});
+  });
+  const pending = provider.generateDraft(preparedMessage(), { signal: controller.signal });
+  await started;
+  controller.abort(new Error('synthetic-private-reason'));
+  await assert.rejects(pending, unavailable);
+  assert.equal(internalSignal.aborted, true);
+  assert.equal(added.mock.callCount(), 1);
+  assert.equal(removed.mock.callCount(), 1);
+});
+
+test('F09 T004: successful and invalid responses remove external abort listeners', async (t) => {
+  for (const valid of [true, false]) {
+    const controller = new AbortController();
+    const added = t.mock.method(controller.signal, 'addEventListener');
+    const removed = t.mock.method(controller.signal, 'removeEventListener');
+    const provider = controlledProvider(t, async () => valid ? syntheticMessage() : messageWithText('invalid JSON'));
+    const operation = provider.generateDraft(preparedMessage(), { signal: controller.signal });
+    if (valid) assert.deepEqual(await operation, { ...draft(), mode: 'live' });
+    else await assert.rejects(operation, invalidResponse);
+    assert.equal(added.mock.callCount(), 1);
+    assert.equal(removed.mock.callCount(), 1);
+  }
+});
+
+test('F09 T004: deadline covers SDK JSON-body consumption after fetch has already resolved', { timeout: 1500 }, async (t) => {
+  const previousDebug = process.env.DEBUG; process.env.DEBUG = 'false';
+  t.after(() => { if (previousDebug === undefined) delete process.env.DEBUG; else process.env.DEBUG = previousDebug; });
+  let calls = 0; let stream; let signal;
+  const provider = createAIProvider(aiSettings({ AI_MODE: 'live', ANTHROPIC_API_KEY: 'synthetic-key' }), {
+    createClient: (options) => new Anthropic({ ...options, fetch: async (_url, init) => {
+      calls += 1; signal = init.signal;
+      return new Response(new ReadableStream({ start(controller) {
+        stream = controller; controller.enqueue(new TextEncoder().encode('{"id":'));
+      } }), { headers: { 'content-type': 'application/json' } });
+    } }),
+  });
+  try {
+    await assert.rejects(provider.generateDraft(preparedMessage(), { timeout: 50 }), timedOut);
+    assert.equal(calls, 1);
+    assert.equal(signal.aborted, true);
+  } finally { stream?.error(new Error('Synthetic stream cleanup')); }
+});
+
+test('F09 T004: shared deadline includes context work and prevents dispatch after expiry', { timeout: 1500 }, async (t) => {
+  let release; let calls = 0;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const provider = controlledProvider(t, async () => { calls += 1; return syntheticMessage(); });
+  await assert.rejects(withAIDeadline(async (scope) => {
+    await gate; scope.assertActive();
+    return provider.generateDraft(preparedMessage(), { deadlineAt: scope.deadlineAt, signal: scope.signal });
+  }, { timeout: 30 }), timedOut);
+  release(); await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 0);
+});
+
+test('F09 T004: SDK timeout, unavailable provider and upstream rate limit map to safe distinct outcomes', async (t) => {
+  for (const [error, expected] of [
+    [new Anthropic.APIConnectionTimeoutError({ message: 'synthetic-private-timeout' }), timedOut],
+    [new Anthropic.RateLimitError(429, { message: 'synthetic-private-upstream' }, '', {}), unavailable],
+    [new Anthropic.APIUserAbortError({ message: 'synthetic-private-abort' }), unavailable],
+  ]) {
+    let calls = 0;
+    const provider = controlledProvider(t, async () => { calls += 1; throw error; });
+    await assert.rejects(provider.generateDraft(preparedMessage()), (result) => {
+      expected(result); assert.ok(!JSON.stringify(publicError(result)).includes('synthetic-private')); return true;
+    });
+    assert.equal(calls, 1);
+  }
+});
+
+test('F09 T004: late completion cannot change a timeout result or poison the next request', { timeout: 1500 }, async (t) => {
+  let resolveFirst; let calls = 0;
+  const provider = controlledProvider(t, async () => {
+    calls += 1;
+    return calls === 1 ? new Promise((resolve) => { resolveFirst = resolve; }) : syntheticMessage();
+  });
+  await assert.rejects(provider.generateDraft(preparedMessage(), { timeout: 30 }), timedOut);
+  assert.deepEqual(await provider.generateDraft(preparedMessage()), { ...draft(), mode: 'live' });
+  resolveFirst(messageWithText('late invalid output'));
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls, 2);
 });

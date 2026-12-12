@@ -5,9 +5,9 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [API contract](contracts/ai-email-api.md) and [quickstart.md](quickstart.md).
 
-**Status**: Twenty tasks, preserving the T001-T020 outline approved by Ly. T002 and T003 are implemented and verified within their stated scope; T001 remains blocked and the other tasks are uncompleted. Exact evidence and limits are in [verification.md](verification.md). Nguyen Quang Huy is the assigned reviewer; their completed review is not claimed.
+**Status**: T002-T004 are implemented and verified within their stated scope. T001 requires an integrated migration/test-database resolution; other tasks remain open. Evidence and verification limits are in [verification.md](verification.md). Nguyen Quang Huy is the assigned reviewer.
 
-**Authorization**: Original task creation was limited to this file. Ly subsequently authorized T002 and T003 after checking for existing code and directed the agent to proceed with clear, agreed work and ask when issues require a decision. Live-provider calls remain separately authorized actions. Historical BE IDs/dependencies are retained as traceability, not used to infer prerequisite completion. No automatic commit, push or external message is authorized by a task entry.
+**Delivery constraints**: Inspect and reuse existing code, preserve historical data and keep changes within the agreed feature scope. Resolve unclear business rules before implementing them. Live-provider calls require explicit authorization. Historical BE IDs/dependencies provide traceability, not proof of prerequisite completion. Commits, pushes and external handoffs are controlled delivery actions.
 
 ## Format and Execution Rules
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -40,7 +40,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
   **Done when**: Exact-boundary and over-limit inputs, unsupported enums, wrong operation/field combinations, invalid UUIDs, CR/LF subject and extra response fields have meaningful unit checks. Errors expose field names without submitted values. Schemas do not authorize a resource merely because its UUID is valid.
 
-  **Execution 2026-12-12**: Complete for this task's schema/unit scope: 18/18 F09 unit tests pass, including public error-envelope checks through existing middleware. Full backend unit run: 39/40 pass; the already documented actual-process SIGTERM test still fails. No route wiring, database access, provider call or manual/live acceptance is claimed. See [verification.md](verification.md).
+  **Validation**: Eighteen schema tests pass, including public error-envelope checks through existing middleware. The current full backend regression passes 65/65 tests. Authorization, data associations and API/UI behavior require their own acceptance checks; schema validation does not establish them. See [verification.md](verification.md).
 
 - [x] T003 Implement disabled/mock/live provider selection in `src/backend/src/modules/ai/ai-provider.js`, extend `src/backend/src/config/settings.js` and `src/backend/.env.example`, and add mode/configuration checks to `src/backend/tests/unit/ai-email.test.js`.
 
@@ -48,13 +48,15 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
   **Done when**: `AI_MODE` defaults to disabled; live mode retains Anthropic, uses only the server-side configured key/model and reports missing credentials as AI unavailable without stopping ordinary CRM use. Mock is explicitly labelled, limited to synthetic dev/test use and rejected in production. Live F09 rejects unsafe SDK `DEBUG=true` logging. The adapter supports injected deterministic test behavior without a public bypass endpoint or hidden production test flag. No live request is made by default or by unit tests.
 
-  **Execution 2026-12-12**: Complete for mode/configuration/internal-adapter scope. Eleven new T003 cases plus eighteen T002 cases pass (29/29). An actual SDK client is exercised only with injected in-memory fetch; no external AI call is made. Full backend unit run: 50/51 pass, with the same pre-existing SIGTERM failure. The adapter returns a labelled internal Message for later T004 parsing; existing API routes do not yet use it. See [verification.md](verification.md).
+  **Validation**: Eleven provider-mode/configuration tests pass. The actual SDK is exercised with injected in-memory fetch, without an external AI call. The adapter offers internal Message access and validated draft generation; current API routes do not yet use it. See [verification.md](verification.md).
 
-- [ ] T004 Add complete generation deadlines, abort and safe provider-error mapping in `src/backend/src/modules/ai/ai-provider.js`, with response-validation helpers in `src/backend/src/modules/ai/email-content.js` and focused failure tests in `src/backend/tests/unit/ai-email.test.js`.
+- [x] T004 Add complete generation deadlines, abort and safe provider-error mapping in `src/backend/src/modules/ai/ai-provider.js`, with response-validation helpers in `src/backend/src/modules/ai/email-content.js` and focused failure tests in `src/backend/tests/unit/ai-email.test.js`.
 
   **Dependencies**: T003. **Acceptance**: AC-301, AC-302, AC-307; F09-FR-007/015/017; BE-42/44.
 
   **Done when**: Disable SDK retries with `maxRetries: 0`, cap initial output at `max_tokens=2500`, accept only a strict subject/body JSON object (optionally one surrounding JSON fence), and reject blank, oversized, extra-field, truncated or tool-use output. Enforce a 19-second server lifecycle budget, including context/quota waits and full response parsing, under an AbortController; bound individual waits by remaining time. Tests include stalled response bodies, unavailability, upstream rate limiting, malformed output and captured logs without keys/draft/feedback. The orchestration deadline is wired in T009; this task alone does not prove the full API timing target. Map unusable output to `503 AI_INVALID_RESPONSE`, unavailable provider to `503 AI_UNAVAILABLE` and elapsed deadline to `504 PROVIDER_TIMEOUT`.
+
+  **Validation**: Fourteen response/deadline tests pass; total F09 coverage is 43/43 tests and full backend regression is 65/65. Tests cover stalled SDK response-body consumption, non-cooperating work, shared absolute deadlines, cancellation/listener cleanup, expired requests without dispatch and late-result isolation. API orchestration must use withAIDeadline around context/quota work and pass the same deadlineAt/signal into generateDraft. Factual-context filtering, database integration and live-provider acceptance are separate scope. See [verification.md](verification.md).
 
 **Foundation checkpoint**: T002-T004 provide strict shared types and deterministic failure seams. No stored-row or mock-as-live success is introduced. App, scope and quota acceptance still requires the story work below.
 
@@ -224,7 +226,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 There is no automatic parallel-agent execution implied. Ly can work sequentially throughout.
 
-The initial MVP demonstration is the US1 checkpoint with a controlled provider. It must stay an internal increment until US2/US3 complete: FR-019 disposal, error recovery and manual sending boundaries are release requirements, not optional polish. Subsequent increments add direct copy/rewrite control, then full navigation/auth safety, then integrated evidence. Follow Ly's latest session authorization: inspect existing code first, proceed with clear agreed work, and ask when unresolved issues require a decision; do not silently extend scope.
+The initial MVP demonstration is the US1 checkpoint with a controlled provider. It must stay an internal increment until US2/US3 complete: FR-019 disposal, error recovery and manual sending boundaries are release requirements, not optional polish. Delivery increments add direct copy/rewrite control, complete navigation/auth safety and integrated evidence. Review scope or business-rule changes explicitly and preserve actual verification outcomes.
 
 ## Coverage Map
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -278,6 +280,6 @@ All acceptance/requirement rows are design coverage assignments, not passing res
 ## Task Counts and Workflow Record
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Twenty tasks: setup 1 (T001), shared foundation 3 (T002-T004), US1 8 (T005-T012), US2 2 (T013-T014), US3 3 (T015-T017), final evidence/handoff 3 (T018-T020). `[P]` marks T007, T008 and T018 only. No task was pre-completed at creation. Current state: T002 and T003 complete, eighteen unchecked; T001's database gate is blocked.
+Twenty tasks: setup 1 (T001), shared foundation 3 (T002-T004), US1 8 (T005-T012), US2 2 (T013-T014), US3 3 (T015-T017), final evidence/handoff 3 (T018-T020). `[P]` marks T007, T008 and T018 only. Current state: T002-T004 complete, seventeen open; the integrated database prerequisites remain unresolved.
 
-The local Spec Kit tasks template was used directly. Setup-script/pointer mutation was omitted to honor the original approved single-file scope; Bash unavailability and explicit feature-selection guidance were already recorded in research R08. No `src/.specify/extensions.yml` exists, so there are no before/after tasks hooks to execute. Select `specs/013-pa5-ai-email-draft` explicitly in later steps rather than deriving it from the branch name. The original document-generation step ran only static checks. Subsequent T002/T003 implementation and test evidence are recorded separately in verification.md; no fixture/migration change, external provider call or Git mutation is included in those implementation steps.
+The feature uses the repository's Spec Kit templates and active constitution: specification, clarification, design, task definition, consistency review, implementation and verification. Select `specs/013-pa5-ai-email-draft` explicitly rather than deriving it from the Git branch name. No extension hooks are configured. Record unit, integration, browser and live-provider results separately in verification.md; task completion requires evidence appropriate to its acceptance criteria.
