@@ -5,14 +5,14 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Project / feature**: Nexus CRM, Group 07, F09/UC-002, project FR-019.
 
-**Source reference**: Branch `trucly/pa5`, HEAD `eeeef14`, with the working-tree Lead context authorization changes under verification. Reviewer attribution identifies the assigned reviewer.
+**Source reference**: Branch `trucly/pa5`, HEAD `12ed853`, with the working-tree course/appointment/consultation context changes under verification. Reviewer attribution identifies the assigned reviewer.
 
 ## 1. Objectives and Scope
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Verify the F09 backend foundation: strict input/output schemas, explicit disabled/mock/live modes, deterministic provider substitution, safe response extraction, deadline/cancellation behavior, confidential error handling and Lead context authorization logic. Run the complete backend unit suite as a regression check.
+Verify the F09 backend foundation: strict input/output schemas, explicit disabled/mock/live modes, deterministic provider substitution, safe response extraction, deadline/cancellation behavior, confidential error handling, Lead context authorization and course/appointment/consultation selection logic. Run the complete backend unit suite as a regression check.
 
-The components under verification are [email-draft.schema.js](../../backend/src/modules/ai/email-draft.schema.js), [ai-provider.js](../../backend/src/modules/ai/ai-provider.js), [email-content.js](../../backend/src/modules/ai/email-content.js), [email-context.service.js](../../backend/src/modules/ai/email-context.service.js), configuration, [ai-email.test.js](../../backend/tests/unit/ai-email.test.js) and [ai-email-context.test.js](../../backend/tests/unit/ai-email-context.test.js). The provider exposes raw Message access internally and `generateDraft` for validated subject/body/mode. These components are not yet connected to the active legacy API or browser drafting flow.
+The components under verification are [email-draft.schema.js](../../backend/src/modules/ai/email-draft.schema.js), [ai-provider.js](../../backend/src/modules/ai/ai-provider.js), [email-content.js](../../backend/src/modules/ai/email-content.js), [email-context.service.js](../../backend/src/modules/ai/email-context.service.js), the shared read primitive in [course-suggestion.service.js](../../backend/src/modules/crm/course-suggestion.service.js), configuration, [ai-email.test.js](../../backend/tests/unit/ai-email.test.js) and [ai-email-context.test.js](../../backend/tests/unit/ai-email-context.test.js). The provider exposes raw Message access internally and `generateDraft` for validated subject/body/mode. These components are not yet connected to the active legacy API or browser drafting flow.
 
 ## 2. Environment and Method
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -40,6 +40,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 | Provider modes/configuration | 11 | Disabled default, production mock rejection, missing key/model, lazy client reuse, immutable configuration, labelled mock, safe SDK errors and debug logging guards |
 | Response/deadline handling | 14 | Strict JSON/text extraction, output boundaries, token cap, no tools/stream/retry overrides, full response-body timeout, cancellation, shared absolute deadline and late-result isolation |
 | Lead authorization/projection logic | 11 | Invalid trusted identity, active-session query boundary, refreshed role/team, current-owner policy, Manager unassigned policy, scope-hiding 404, archived conflict, named projection, absent guardian and DB failure propagation; synthetic query results only |
+| Course/appointment/consultation context logic | 18 | F05 compatibility, seven missing-profile combinations, stable course deduplication, zero tuition/full capacity, public/private projection, bounded consultation text, purpose-specific appointment selection, stale choices, dependency failures and shared selection for all operations; synthetic query results only |
 | Other backend unit regression | 22 | Auth/configuration, course rules, date parsing, error details, test guard, health/readiness and runtime lifecycle |
 
 Subject/body validation preserves manual whitespace and body line breaks, rejects blank text and CR/LF in subject, and enforces 200/8,000 UTF-16-unit limits. Feedback is optional for rewrite, trimmed and limited to 1,000 units. Unknown identity/context fields, legacy payload fields and extra provider output fields are rejected. Shape validation does not establish current authorization or resource associations.
@@ -54,6 +55,14 @@ Lead context reads bind the current active user to the authenticated organizatio
 
 The unit tests use scripted query results; they do not establish actual SQL filtering or session behavior in PostgreSQL. Eleven cases in [ai-email-drafts.test.js](../../backend/tests/integration/ai-email-drafts.test.js) use real production login/session middleware and the context service, without adding a test route to the application. They cover current ownership, Manager scope, foreign/missing Leads, Admin, assignment history, archived scope hiding, revoked/expired sessions, disabled accounts, refreshed role/team and organization binding. These integration cases have not executed. Public-route authorization and zero-provider-dispatch assertions remain part of API orchestration verification.
 
+Course context reuses `loadCourseSuggestions` within the authorized read-only transaction, preserving F05 profile validation, normalized/legacy course-interest handling, ranking, result shape and full-capacity candidates. The existing public F05 wrapper retains validation/role checks before opening its transaction. Courses are deduplicated in ranked order; an internal `hasAvailableIntake` flag records whether any suggested intake has remaining seats and does not reserve or promise availability. Missing profile returns `COURSE_PROFILE_INCOMPLETE`; empty suggestions return `NO_SUITABLE_COURSE`. Dependency failures propagate instead of appearing as empty matches.
+
+Appointment reads require the current organization, Lead and a suitable course, future database-clock start, scheduled status, positive interval, placement/trial type and nonblank bounded room. They do not restrict appointments to the current caller as owner. Selected context also checks course, future start and purpose: confirmation permits placement/trial; a trial reminder permits trial only. With no eligible required appointment, selection returns `422 AI_CONTEXT_UNAVAILABLE`; an ID absent from otherwise eligible choices returns `409 AI_CONTEXT_CHANGED`. Consultation/follow-up require no appointment. Public options exclude private names, contacts, consultation summaries, tuition, intake availability and provider payloads.
+
+Recent context reads only the three latest permitted call/meeting/note activities ordered by occurred_at DESC and id DESC. SQL bounds each summary to 500 characters; local projection further limits it to 500 UTF-16 units, removes control characters and avoids a dangling high surrogate. These summaries remain untrusted internal text. Contact/name/credential filtering, safe placeholders and prompt/fact validation belong to the content boundary and are not established by this projection.
+
+Seven additional service integration cases cover F05 equivalence/deduplication, missing/empty profile context, appointment scope/eligibility, changed associations, consultation ordering/bounds, full-context authorization and read-only CRM/draft/audit snapshots. The file now contains 18 integration cases, all NOT RUN. Positive-path context fixtures inject a synthetic B2 result through the existing server-only resolver seam; real login and scope checks remain active. The production [F04 resolver](../../backend/src/modules/crm/assessed-level.js) currently returns null. No suitable-course generation is established against actual F04 storage, and no assessed level is inferred or added by this change.
+
 ## 4. Execution Results
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
@@ -65,18 +74,19 @@ $env:NODE_ENV = 'test'; $env:DATABASE_URL = 'postgres://unit:synthetic@127.0.0.1
 
 | Date | Command | Result | Actual outcome |
 |---|---|---|---|
-| 2026-12-13 | Focused F09 command above | PASS | 54 tests, 54 pass, 0 fail/skipped/cancelled; exit 0 |
-| 2026-12-13 | `npm run test:unit` | PASS | 76 tests, 76 pass, 0 fail/skipped/cancelled; exit 0 |
+| 2026-12-13 | Focused F09 command above | PASS | 72 tests, 72 pass, 0 fail/skipped/cancelled; exit 0 |
+| 2026-12-13 | `npm run test:unit` | PASS | 94 tests, 94 pass, 0 fail/skipped/cancelled; exit 0 |
 | 2026-12-13 | `node --check src/modules/ai/ai-provider.js` | PASS | JavaScript syntax valid |
 | 2026-12-13 | `node --check src/modules/ai/email-content.js` | PASS | JavaScript syntax valid |
 | 2026-12-13 | `node --check tests/unit/ai-email.test.js` | PASS | JavaScript syntax valid |
 | 2026-12-13 | `node --check src/modules/ai/email-context.service.js` | PASS | JavaScript syntax valid |
+| 2026-12-13 | `node --check src/modules/crm/course-suggestion.service.js` | PASS | JavaScript syntax valid |
 | 2026-12-13 | `node --check tests/unit/ai-email-context.test.js` | PASS | JavaScript syntax valid |
 | 2026-12-13 | `node --check tests/integration/ai-email-drafts.test.js` | PASS | JavaScript syntax valid; database behavior not executed |
 | 2026-12-13 | `npm run test:integration` | BLOCKED | Exit 1 at environment guard: TEST_DATABASE_URL absent; no test cases or fixture mutations executed |
 | 2026-12-13 | `git diff --check` | PASS | No tracked diff whitespace errors; new files also inspected |
 
-No assertion is skipped to obtain the current unit result. F09 has 54 automated unit cases; these are distinct from executed manual PA5 cases. The final manual suite and its content-accuracy review are separate acceptance evidence.
+No assertion is skipped to obtain the current unit result. F09 has 72 automated unit cases; these are distinct from executed manual PA5 cases. The final manual suite and its content-accuracy review are separate acceptance evidence.
 
 ## 5. Defect Record
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -91,7 +101,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 | Observed | Windows force-terminates the child; exit code is null and the expected shutdown log is absent |
 | Recorded failing runs | 2026-12-12 backend unit runs: 39/40 and 50/51 pass, with this same failing test |
 | Correction | On Windows, an explicit test-only IPC preload invokes the actual CLI's registered SIGTERM handler. POSIX retains real child.kill('SIGTERM'). The application source is unchanged. |
-| Retest | Runtime subset: 8/8 pass; current backend unit suite: 76/76 pass on Windows |
+| Retest | Runtime subset: 8/8 pass; current backend unit suite: 94/94 pass on Windows |
 | Status | Verified on Windows, 2026-12-13; native POSIX execution not performed in this environment |
 
 Windows termination semantics are documented by [Node.js ChildProcess.kill](https://nodejs.org/api/child_process.html#subprocesskillsignal). The Windows test validates application-handler execution in a real server process; it does not claim native POSIX SIGTERM delivery on Windows. Exit-code, signal-state and server_stopped assertions remain active.
@@ -106,7 +116,8 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 | Unit schemas/provider/response/deadline/Lead context logic | PASS within the automated synthetic scope above |
 | Database migrations and integration | NOT RUN; migration files contain duplicate version 0012 and a dedicated marked test DB has not been verified |
 | Authorized Lead context | Eleven real-session service integration cases present, NOT RUN; production API integration acceptance not performed |
-| Course/appointment context | Not implemented in the new context service; integration acceptance not performed |
+| Course/appointment/consultation context | Eighteen unit cases PASS; seven additional real-session integration cases NOT RUN; production API integration acceptance not performed |
+| Actual assessed-level dependency | F04 resolver returns null; positive context fixtures use synthetic B2; production incomplete-profile behavior retained |
 | Quota persistence/concurrency | Integration acceptance not performed; no new quota migration or database write in this change |
 | Frontend build/browser/manual acceptance | NOT RUN for this backend-only change |
 | External live-provider quality/latency | NOT RUN; all SDK transport examples are synthetic/in-memory |
