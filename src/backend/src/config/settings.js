@@ -1,3 +1,5 @@
+import { AI_MODES } from '../modules/ai/email-draft.schema.js';
+
 export function readEnv(values) {
   const invalid = new Set();
   const integer = (name, fallback, min, max) => {
@@ -8,6 +10,8 @@ export function readEnv(values) {
   };
   const nodeEnv = values.NODE_ENV || 'development';
   if (!['development', 'test', 'production'].includes(nodeEnv)) invalid.add('NODE_ENV');
+  const aiMode = values.AI_MODE === undefined ? 'disabled' : values.AI_MODE;
+  if (!AI_MODES.includes(aiMode) || (nodeEnv === 'production' && aiMode === 'mock')) invalid.add('AI_MODE');
   let database;
   try {
     database = new URL(values.DATABASE_URL);
@@ -24,7 +28,8 @@ export function readEnv(values) {
   const config = {
     nodeEnv, port: integer('PORT', 4000, 1, 65535), databaseUrl: values.DATABASE_URL,
     jwtSecret, clientOrigin, accessTtl: '15m', refreshTtlDays: 7,
-    anthropicKey: values.ANTHROPIC_API_KEY || undefined,
+    aiMode, aiDebugEnabled: values.DEBUG === 'true',
+    anthropicKey: typeof values.ANTHROPIC_API_KEY === 'string' ? values.ANTHROPIC_API_KEY.trim() || undefined : undefined,
     aiModel: values.AI_MODEL || 'claude-sonnet-4-6',
     poolMax: integer('DB_POOL_MAX', 10, 1, 100),
     dbTimeoutMs: integer('DB_TIMEOUT_MS', 2000, 100, 30000),

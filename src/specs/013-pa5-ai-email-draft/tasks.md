@@ -5,9 +5,9 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [API contract](contracts/ai-email-api.md) and [quickstart.md](quickstart.md).
 
-**Status**: Twenty tasks, preserving the T001-T020 outline approved by Ly. T002 is implemented and verified; T001 remains blocked and the other tasks are uncompleted. Exact evidence and limits are in [verification.md](verification.md). Nguyen Quang Huy is the assigned reviewer; their completed review is not claimed.
+**Status**: Twenty tasks, preserving the T001-T020 outline approved by Ly. T002 and T003 are implemented and verified within their stated scope; T001 remains blocked and the other tasks are uncompleted. Exact evidence and limits are in [verification.md](verification.md). Nguyen Quang Huy is the assigned reviewer; their completed review is not claimed.
 
-**Authorization**: Original task creation was limited to this file. Ly subsequently authorized T002 implementation after checking for existing code and directed the agent to proceed with clear, agreed work and ask when issues require a decision. Live-provider calls remain separately authorized actions. Historical BE IDs/dependencies are retained as traceability, not used to infer prerequisite completion. No automatic commit, push or external message is authorized by a task entry.
+**Authorization**: Original task creation was limited to this file. Ly subsequently authorized T002 and T003 after checking for existing code and directed the agent to proceed with clear, agreed work and ask when issues require a decision. Live-provider calls remain separately authorized actions. Historical BE IDs/dependencies are retained as traceability, not used to infer prerequisite completion. No automatic commit, push or external message is authorized by a task entry.
 
 ## Format and Execution Rules
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -42,11 +42,13 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
   **Execution 2026-12-12**: Complete for this task's schema/unit scope: 18/18 F09 unit tests pass, including public error-envelope checks through existing middleware. Full backend unit run: 39/40 pass; the already documented actual-process SIGTERM test still fails. No route wiring, database access, provider call or manual/live acceptance is claimed. See [verification.md](verification.md).
 
-- [ ] T003 Implement disabled/mock/live provider selection in `src/backend/src/modules/ai/ai-provider.js`, extend `src/backend/src/config/settings.js` and `src/backend/.env.example`, and add mode/configuration checks to `src/backend/tests/unit/ai-email.test.js`.
+- [x] T003 Implement disabled/mock/live provider selection in `src/backend/src/modules/ai/ai-provider.js`, extend `src/backend/src/config/settings.js` and `src/backend/.env.example`, and add mode/configuration checks to `src/backend/tests/unit/ai-email.test.js`.
 
   **Dependencies**: T002. **Acceptance**: AC-104, AC-307; F09-FR-007/017; BE-42.
 
   **Done when**: `AI_MODE` defaults to disabled; live mode retains Anthropic, uses only the server-side configured key/model and reports missing credentials as AI unavailable without stopping ordinary CRM use. Mock is explicitly labelled, limited to synthetic dev/test use and rejected in production. Live F09 rejects unsafe SDK `DEBUG=true` logging. The adapter supports injected deterministic test behavior without a public bypass endpoint or hidden production test flag. No live request is made by default or by unit tests.
+
+  **Execution 2026-12-12**: Complete for mode/configuration/internal-adapter scope. Eleven new T003 cases plus eighteen T002 cases pass (29/29). An actual SDK client is exercised only with injected in-memory fetch; no external AI call is made. Full backend unit run: 50/51 pass, with the same pre-existing SIGTERM failure. The adapter returns a labelled internal Message for later T004 parsing; existing API routes do not yet use it. See [verification.md](verification.md).
 
 - [ ] T004 Add complete generation deadlines, abort and safe provider-error mapping in `src/backend/src/modules/ai/ai-provider.js`, with response-validation helpers in `src/backend/src/modules/ai/email-content.js` and focused failure tests in `src/backend/tests/unit/ai-email.test.js`.
 
@@ -276,6 +278,6 @@ All acceptance/requirement rows are design coverage assignments, not passing res
 ## Task Counts and Workflow Record
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Twenty tasks: setup 1 (T001), shared foundation 3 (T002-T004), US1 8 (T005-T012), US2 2 (T013-T014), US3 3 (T015-T017), final evidence/handoff 3 (T018-T020). `[P]` marks T007, T008 and T018 only. No task was pre-completed at creation. Current state: T002 complete, nineteen unchecked; T001's database gate is blocked.
+Twenty tasks: setup 1 (T001), shared foundation 3 (T002-T004), US1 8 (T005-T012), US2 2 (T013-T014), US3 3 (T015-T017), final evidence/handoff 3 (T018-T020). `[P]` marks T007, T008 and T018 only. No task was pre-completed at creation. Current state: T002 and T003 complete, eighteen unchecked; T001's database gate is blocked.
 
-The local Spec Kit tasks template was used directly. Setup-script/pointer mutation was omitted to honor the original approved single-file scope; Bash unavailability and explicit feature-selection guidance were already recorded in research R08. No `src/.specify/extensions.yml` exists, so there are no before/after tasks hooks to execute. Select `specs/013-pa5-ai-email-draft` explicitly in later steps rather than deriving it from the branch name. The original document-generation step ran only static checks. Subsequent T002 implementation and test evidence are recorded separately in verification.md; no fixture, migration, provider or Git mutation is included in that step.
+The local Spec Kit tasks template was used directly. Setup-script/pointer mutation was omitted to honor the original approved single-file scope; Bash unavailability and explicit feature-selection guidance were already recorded in research R08. No `src/.specify/extensions.yml` exists, so there are no before/after tasks hooks to execute. Select `specs/013-pa5-ai-email-draft` explicitly in later steps rather than deriving it from the branch name. The original document-generation step ran only static checks. Subsequent T002/T003 implementation and test evidence are recorded separately in verification.md; no fixture/migration change, external provider call or Git mutation is included in those implementation steps.
