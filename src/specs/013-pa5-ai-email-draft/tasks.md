@@ -5,9 +5,9 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md), [data-model.md](data-model.md), [API contract](contracts/ai-email-api.md) and [quickstart.md](quickstart.md).
 
-**Status**: Twenty planned tasks, preserving the T001-T020 outline approved by Ly. All tasks are initially unchecked. This document does not claim implementation, executed tests or completed human review. Nguyen Quang Huy is the assigned reviewer.
+**Status**: Twenty tasks, preserving the T001-T020 outline approved by Ly. T002 is implemented and verified; T001 remains blocked and the other tasks are uncompleted. Exact evidence and limits are in [verification.md](verification.md). Nguyen Quang Huy is the assigned reviewer; their completed review is not claimed.
 
-**Authorization**: This step creates only this file. Implementation, changes to other files and any live-provider call require Ly's prior approval. Historical BE IDs/dependencies are retained as traceability, not used to infer prerequisite completion. No automatic commit, push or external message is authorized by a task entry.
+**Authorization**: Original task creation was limited to this file. Ly subsequently authorized T002 implementation after checking for existing code and directed the agent to proceed with clear, agreed work and ask when issues require a decision. Live-provider calls remain separately authorized actions. Historical BE IDs/dependencies are retained as traceability, not used to infer prerequisite completion. No automatic commit, push or external message is authorized by a task entry.
 
 ## Format and Execution Rules
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -32,13 +32,15 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Goal**: Establish bounded schemas and a provider adapter testable with synthetic inputs before publishing the new F09 routes. These tasks can use unit fixtures while the database gate is blocked; database acceptance still requires T001.
 
-- [ ] T002 Define strict request/output schemas in `src/backend/src/modules/ai/email-draft.schema.js` and focused boundary checks in `src/backend/tests/unit/ai-email.test.js` using the constraints in `src/specs/013-pa5-ai-email-draft/data-model.md` and `src/specs/013-pa5-ai-email-draft/contracts/ai-email-api.md`.
+- [x] T002 Define strict request/output schemas in `src/backend/src/modules/ai/email-draft.schema.js` and focused boundary checks in `src/backend/tests/unit/ai-email.test.js` using the constraints in `src/specs/013-pa5-ai-email-draft/data-model.md` and `src/specs/013-pa5-ai-email-draft/contracts/ai-email-api.md`.
 
   **Dependencies**: Approved design documents. **Acceptance**: AC-102, AC-104, AC-105, AC-202, AC-203; F09-FR-003/007/009.
 
   **Constraints**: `operation`: "`generate`, `regenerate`, `rewrite`"; `leadId`, `courseId`: "Required UUIDs, server-side association checked"; `purpose`: "`consultation`, `follow_up`, `appointment_confirmation`, `trial_reminder`"; `language`: "`vi`, `en`"; `tone`: "`professional`, `friendly`"; `appointmentId`: "Required UUID for appointment-based purposes; omitted for others". `currentDraft.subject`: "Required only for rewrite; nonblank, at most 200 length units; no embedded CR/LF"; `currentDraft.body`: "Required only for rewrite; nonblank, at most 8,000 length units"; `feedback`: "Optional only for rewrite; trim, at most 1,000 length units". Provider subject/body: "Same nonblank field limits; exactly these two output fields". Use JavaScript/Zod UTF-16 length consistently; forbid currentDraft/feedback on generate/regenerate, unknown nested fields and client actor/org/context overrides. Reject rather than silently truncate user text.
 
   **Done when**: Exact-boundary and over-limit inputs, unsupported enums, wrong operation/field combinations, invalid UUIDs, CR/LF subject and extra response fields have meaningful unit checks. Errors expose field names without submitted values. Schemas do not authorize a resource merely because its UUID is valid.
+
+  **Execution 2026-12-12**: Complete for this task's schema/unit scope: 18/18 F09 unit tests pass, including public error-envelope checks through existing middleware. Full backend unit run: 39/40 pass; the already documented actual-process SIGTERM test still fails. No route wiring, database access, provider call or manual/live acceptance is claimed. See [verification.md](verification.md).
 
 - [ ] T003 Implement disabled/mock/live provider selection in `src/backend/src/modules/ai/ai-provider.js`, extend `src/backend/src/config/settings.js` and `src/backend/.env.example`, and add mode/configuration checks to `src/backend/tests/unit/ai-email.test.js`.
 
@@ -220,7 +222,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 There is no automatic parallel-agent execution implied. Ly can work sequentially throughout.
 
-The initial MVP demonstration is the US1 checkpoint with a controlled provider. It must stay an internal increment until US2/US3 complete: FR-019 disposal, error recovery and manual sending boundaries are release requirements, not optional polish. Subsequent increments add direct copy/rewrite control, then full navigation/auth safety, then integrated evidence. Pause before each newly proposed file-change batch to obtain Ly's approval under her current instruction.
+The initial MVP demonstration is the US1 checkpoint with a controlled provider. It must stay an internal increment until US2/US3 complete: FR-019 disposal, error recovery and manual sending boundaries are release requirements, not optional polish. Subsequent increments add direct copy/rewrite control, then full navigation/auth safety, then integrated evidence. Follow Ly's latest session authorization: inspect existing code first, proceed with clear agreed work, and ask when unresolved issues require a decision; do not silently extend scope.
 
 ## Coverage Map
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -274,6 +276,6 @@ All acceptance/requirement rows are design coverage assignments, not passing res
 ## Task Counts and Workflow Record
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Twenty tasks: setup 1 (T001), shared foundation 3 (T002-T004), US1 8 (T005-T012), US2 2 (T013-T014), US3 3 (T015-T017), final evidence/handoff 3 (T018-T020). `[P]` marks T007, T008 and T018 only. No task is pre-completed.
+Twenty tasks: setup 1 (T001), shared foundation 3 (T002-T004), US1 8 (T005-T012), US2 2 (T013-T014), US3 3 (T015-T017), final evidence/handoff 3 (T018-T020). `[P]` marks T007, T008 and T018 only. No task was pre-completed at creation. Current state: T002 complete, nineteen unchecked; T001's database gate is blocked.
 
-The local Spec Kit tasks template was used directly. Setup-script/pointer mutation was omitted to honor the approved single-file scope; Bash unavailability and explicit feature-selection guidance were already recorded in research R08. No `src/.specify/extensions.yml` exists, so there are no before/after tasks hooks to execute. Select `specs/013-pa5-ai-email-draft` explicitly in later steps rather than deriving it from the branch name. This document-generation step runs only static format/link/reference checks; it performs no application implementation, fixture changes, tests, migration, provider call or Git mutation.
+The local Spec Kit tasks template was used directly. Setup-script/pointer mutation was omitted to honor the original approved single-file scope; Bash unavailability and explicit feature-selection guidance were already recorded in research R08. No `src/.specify/extensions.yml` exists, so there are no before/after tasks hooks to execute. Select `specs/013-pa5-ai-email-draft` explicitly in later steps rather than deriving it from the branch name. The original document-generation step ran only static checks. Subsequent T002 implementation and test evidence are recorded separately in verification.md; no fixture, migration, provider or Git mutation is included in that step.
