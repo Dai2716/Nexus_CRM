@@ -7,6 +7,7 @@ import { authenticate } from '../../src/middleware/auth.js';
 import { getEmailLeadContext, getEmailContext, emailContextOptions, selectEmailDraftContext }
   from '../../src/modules/ai/email-context.service.js';
 import { suggestCourses } from '../../src/modules/crm/course-suggestion.service.js';
+import { prepareEmailDraftContent } from '../../src/modules/ai/email-content.js';
 import { HttpError } from '../../src/utils/errors.js';
 import { assertTestDatabase } from '../helpers/guard.js';
 import { staffFixture } from '../helpers/fixtures.js';
@@ -55,7 +56,9 @@ test('F09 T005: real Counselor session reads only permitted Lead projection', as
   assert.deepEqual(result.lead, { id: leadId, displayName: 'Synthetic Learner' });
   assert.deepEqual(result.personalization, { learnerName: 'Synthetic Learner', guardianName: 'Synthetic Guardian',
     senderName: 'Synthetic counselorA' });
-  assert.doesNotMatch(JSON.stringify(result), /example\.test|0900000000|password_hash/);
+  assert.ok(result.privateContacts.emails.includes('synthetic@example.test'));
+  assert.deepEqual(result.privateContacts.phones, ['0900000000']);
+  assert.doesNotMatch(JSON.stringify(result.lead), /example\.test|0900000000|password_hash/);
   await assert.rejects(readContext(undefined, leadId), status(401));
 }));
 
@@ -145,7 +148,7 @@ const assessedB2 = { resolveLevel: async () => 'B2' };
 const generateInput = (leadId, courseId, extra = {}) => ({ operation: 'generate', leadId, courseId,
   purpose: 'consultation', language: 'vi', tone: 'professional', ...extra });
 async function createCourse(f) {
-  const code = `SYN-${randomUUID().slice(0, 8)}`;
+  const code = `SYN-${randomUUID().slice(0, 8).replace(/\d/g, (digit) => String.fromCharCode(65 + Number(digit)))}`;
   return (await pool.query(`INSERT INTO courses(org_id,code,name,program,curriculum,level,duration_weeks,tuition,status)
     VALUES ($1,$2,$2,'Synthetic Program','Synthetic Curriculum','B2',12,0,'open') RETURNING id`, [f.orgId, code])).rows[0].id;
 }
@@ -277,7 +280,17 @@ test('F09 T006: context reads leave CRM rows, stored drafts and audit unchanged'
   };
   const before = await snapshot();
   const context = await getEmailContext(actor, leadId, assessedB2);
-  selectEmailDraftContext(context, generateInput(leadId, courseId));
+  const input = generateInput(leadId, courseId, { operation: 'rewrite',
+    currentDraft: { subject: 'Synthetic course', body: 'Synthetic Guardian: synthetic@example.test or 0900000000.' },
+    feedback: 'Ask Synthetic Learner to reply.',
+  });
+  const selected = selectEmailDraftContext(context, input);
+  const prepared = prepareEmailDraftContent(selected, input);
+  try {
+    const payload = JSON.stringify(prepared.providerRequest);
+    assert.doesNotMatch(payload, /synthetic@example\.test|0900000000|Synthetic Guardian|Synthetic Learner/);
+    assert.ok(!payload.includes(leadId)); assert.ok(!payload.includes(actor.id));
+  } finally { prepared.dispose(); }
   emailContextOptions(context);
   assert.deepEqual(await snapshot(), before);
 }));

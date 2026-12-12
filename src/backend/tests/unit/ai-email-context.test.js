@@ -83,8 +83,10 @@ test('F09 T005: named projection excludes unrelated DB fields and keeps personal
     lead({ email: 'synthetic-recipient@example.test', phone: '0900000000', dob: '2000-01-01', learning_needs: 'Synthetic private note' }));
   const result = await loadEmailLeadContext(client, identity, LEAD);
   assert.deepEqual(result, { actor: identity, lead: { id: LEAD, displayName: 'Synthetic Learner' },
-    personalization: { learnerName: 'Synthetic Learner', guardianName: 'Synthetic Guardian', senderName: 'Synthetic Sender' } });
-  assert.doesNotMatch(JSON.stringify(result), /example\.test|0900000000|2000-01-01|synthetic-hash|private note/);
+    personalization: { learnerName: 'Synthetic Learner', guardianName: 'Synthetic Guardian', senderName: 'Synthetic Sender' },
+    privateContacts: { emails: ['synthetic-recipient@example.test', 'synthetic-sender@example.test'], phones: ['0900000000'] } });
+  assert.doesNotMatch(JSON.stringify(result), /2000-01-01|synthetic-hash|private note/);
+  assert.deepEqual(result.lead, { id: LEAD, displayName: 'Synthetic Learner' });
   for (const call of client.calls) assert.doesNotMatch(call.text, /SELECT\s+(?:\w+\.)?\*/i);
 });
 test('F09 T005: absent guardian is represented explicitly without guessing', async () => {

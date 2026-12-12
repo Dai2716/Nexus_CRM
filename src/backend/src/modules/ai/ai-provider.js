@@ -62,7 +62,7 @@ export async function withAIDeadline(work, { timeout = SDK_TIMEOUT_MS, deadlineA
 const mockMessage = () => ({
   id: 'synthetic-mock-message', type: 'message', role: 'assistant', model: 'synthetic-mock',
   content: [{ type: 'text', text: JSON.stringify({ subject: '[Mock] Synthetic email example',
-    body: 'Dear Guardian,\n\nThis is synthetic development content. Review and edit it before copying.\n\nAdmissions Team' }) }],
+    body: 'Dear [[RECIPIENT_NAME]],\n\n[Mock] This is synthetic development content for [[COURSE_NAME]].\n[[APPOINTMENT_DETAILS]]\nReview and edit it before copying.\n\n[[SENDER_NAME]]' }) }],
   stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 0, output_tokens: 0 },
 });
 
