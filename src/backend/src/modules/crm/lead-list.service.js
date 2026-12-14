@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { HttpError } from '../../utils/errors.js';
-import { LEAD_STAGES, leadReadScopeClause } from './lead-policy.js';
+import { LEAD_STAGES, leadTeamReadScopeClause } from './lead-policy.js';
 
 const SOURCES = ['Walk-in','Referral','Facebook','Website','Phone Call','Other'];
 const uuid = z.string().uuid();
@@ -70,7 +70,7 @@ function appendFilter(filters, params, sql, value) {
 function buildLeadListWhere(user, filters) {
   const params = [user.orgId];
   const clauses = ['l.org_id=$1', 'l.archived_at IS NULL'];
-  const scope = leadReadScopeClause(user, 'l.owner_id', params.length + 1);
+  const scope = leadTeamReadScopeClause(user, 'l.owner_id', 'l.team_id', params.length + 1);
   if (scope.clause) {
     clauses.push(scope.clause);
     params.push(...scope.params);

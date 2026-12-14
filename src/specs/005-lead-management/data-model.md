@@ -10,8 +10,8 @@ Represents a prospective learner and admissions record.
 |---|---|
 | id | Stable UUID identity. |
 | org_id | Organization boundary; sourced from trusted server identity, never client-writable. |
-| team_id | Owning team, independent of owner; same organization; Manager scope key. |
-| owner_id | Assigned active Counselor, nullable only if the approved Manager flow allows an unassigned lead. A Counselor-created lead is assigned to that Counselor. |
+| team_id | Required team association for every new Lead, independent of owner; same organization; Manager scope key. A retained legacy Lead may remain unresolved (`NULL`) and is quarantined from team-scoped CRM operations; disbandment clears the value. |
+| owner_id | Assigned active Counselor, nullable when a Manager creates an ownerless Lead. A Counselor-created lead is assigned to that Counselor. Null owner never removes the required team association or changes Manager team scope; a non-NULL owner does not make a NULL-team Lead accessible. |
 | full_name | Required, trimmed, nonblank learner name. |
 | phone / phone_normalized | Display contact and normalized valid Vietnamese phone (+84) used for duplicate detection; original display form is preserved. |
 | email / email_normalized | Trimmed display contact and case-normalized comparison value. |
@@ -22,6 +22,33 @@ Represents a prospective learner and admissions record.
 | archived_at / archived_by | Nullable soft-delete metadata. Archived records remain retained and are omitted from default active queries/search. |
 | created_by / created_at / updated_at | Trusted actor and timestamps. |
 | converted_student_id / converted_at | Legacy conversion linkage retained until BE-25 conversion workflow; no clearing or remapping in this feature. |
+
+### PA5 F03 alignment
+
+`team_id` is the Lead's organization-matched team association and Manager authorization key; it is
+independent of `owner_id`, which identifies the responsible Counselor and governs Counselor
+ownership access. On creation, the trusted Manager's team supplies `team_id`; a Counselor-created
+Lead uses the Counselor's current active team and the Counselor is its owner. A Manager may create
+an ownerless Lead, but it still receives the Manager's active team. `owner_id = NULL` is not an
+exception to team scope. Manager assignment/handover
+may change `owner_id` only to an active Counselor on that Manager's team; it does not implicitly
+change `team_id`. A staff membership change does not implicitly move existing Leads. Preserve the
+approved team scope for ownerless Leads; the earlier PA3 organization-wide unassigned-Lead rule is
+superseded by this PA5 decision. F02/
+Feature 004 disbandment clears `team_id` while preserving `owner_id` and Lead history. The
+implementation-facing PA3/F03 spec is [Feature 006](../006-pa3-lead-management/); its data model
+is the coordination source for this target model. Feature 006 tasks own the Lead team-field
+persistence and rollout status; this document records logical behavior, not implementation
+completion.
+
+Under the approved 2026-12-13 decision, the seven unresolved legacy Leads retain `team_id = NULL`;
+do not delete them, change `owner_id`, or infer their team from owner, creator, or current
+membership. Exclude NULL-team Leads from every team-scoped Manager/Counselor operation, including
+list/detail/search, duplicate candidates, counts, dashboard/report, AI context, assignment, and
+mutation. Full F03 team scope may activate after this quarantine is implemented and tested.
+Backfill is optional per Lead and requires direct historical evidence plus row-level approval; it
+is not a scope gate. Never assign an unknown Lead to a default team. New Lead creation must require
+an active team derived server-side from the authenticated actor's validated scope.
 
 At least one usable learner phone or email is required. There is deliberately no unique constraint on learner phone/email because the approved flow permits a user to confirm a duplicate. Contact normalization and candidate checks do not disclose inaccessible records.
 
@@ -52,7 +79,7 @@ Derived from active leads in the same organization whose normalized learner phon
 
 ## State and Integrity Rules
 
-- Lead scope: Admin organization-wide; Manager by `team_id`; Counselor by own `owner_id`. The current approved user-facing feature primarily covers Manager and Counselor.
+- Lead scope: Admin remains denied by the current approved Lead Management policy; Manager by non-NULL Lead `team_id` regardless of whether `owner_id` is null; Counselor by own `owner_id` only when Lead `team_id` is non-NULL. Every team-scoped CRM function excludes NULL-team Leads. The earlier PA3 organization-wide ownerless-Lead exception is superseded for F03 by PA5. See Feature 006 F03 for the implementation-facing role and scope contract.
 - Archived leads are excluded by default and cannot be transitioned or edited unless a future explicit restore workflow is approved.
 - Allowed stage progression: New → Contacted → Consulting → Trial → Enrolled; Consulting → Enrolled may skip Trial; pre-Enrolled → Lost requires a reason; Manager-only Lost → New requires a reason; Enrolled is terminal.
 - Existing status values are preserved until a reviewed mapping is approved. No SQL check constraint may make a legacy row invalid before that reviewed conversion is safely complete.

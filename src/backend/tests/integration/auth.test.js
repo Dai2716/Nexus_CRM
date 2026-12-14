@@ -409,6 +409,456 @@ test('Counselor reapplication reuses the same inactive account after each unsucc
   });
 });
 
+test('F02 cancellation collaborator transaction preserves history and permits reapplication until same-team approval (not end-to-end disbandment)', async () => {
+  await usingStaff(async (f, http) => {
+    const record = await createCounselorRequest(f, f.teams[0], 'DisbandCancellation', 'rejected');
+    let managerB;
+    try {
+      const pending = (await pool.query(`INSERT INTO team_membership_requests
+        (org_id,user_id,requested_team_id,status,expires_at)
+        VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days') RETURNING id`,
+      [f.orgId, record.counselor.id, f.teams[0]])).rows[0];
+      const historyBefore = (await pool.query(`SELECT id,org_id,user_id,requested_team_id,status,created_at,expires_at,
+        decided_at,decided_by,cancellation_reason FROM team_membership_requests WHERE user_id=$1 ORDER BY created_at,id`,
+      [record.counselor.id])).rows;
+
+      // This isolates the T017 collaborator inside the transaction boundary; it does not exercise
+      // Feature 004's not-yet-implemented end-to-end disbandment orchestration.
+      const { cancelPendingRequestsForDisband } = await import('../../src/modules/auth/auth.service.js');
+      assert.equal(typeof cancelPendingRequestsForDisband, 'function');
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query('SELECT id FROM teams WHERE org_id=$1 AND id=$2 FOR UPDATE', [f.orgId, f.teams[0]]);
+        await cancelPendingRequestsForDisband(client, f.orgId, f.teams[0]);
+        await client.query(`UPDATE users SET is_active=false,team_id=NULL,updated_at=clock_timestamp()
+          WHERE org_id=$1 AND team_id=$2 AND role='counselor'`, [f.orgId, f.teams[0]]);
+        await client.query('UPDATE teams SET is_active=false WHERE org_id=$1 AND id=$2', [f.orgId, f.teams[0]]);
+        await client.query('ROLLBACK');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally { client.release(); }
+
+      assert.equal((await pool.query('SELECT is_active FROM teams WHERE org_id=$1 AND id=$2',
+        [f.orgId, f.teams[0]])).rows[0].is_active, true,
+      'the simulated F02 team change must roll back with cancellation');
+      assert.deepEqual((await pool.query(`SELECT status,cancellation_reason,decided_at,decided_by
+        FROM team_membership_requests WHERE id=$1`, [pending.id])).rows[0], {
+        status: 'pending', cancellation_reason: null, decided_at: null, decided_by: null,
+      }, 'rollback must not leave a partially canceled request');
+
+      const commitClient = await pool.connect();
+      try {
+        await commitClient.query('BEGIN');
+        await commitClient.query('SELECT id FROM teams WHERE org_id=$1 AND id=$2 FOR UPDATE', [f.orgId, f.teams[0]]);
+        await cancelPendingRequestsForDisband(commitClient, f.orgId, f.teams[0]);
+        await commitClient.query(`UPDATE users SET is_active=false,team_id=NULL,updated_at=clock_timestamp()
+          WHERE org_id=$1 AND team_id=$2 AND role='counselor'`, [f.orgId, f.teams[0]]);
+        await commitClient.query('UPDATE teams SET is_active=false WHERE org_id=$1 AND id=$2', [f.orgId, f.teams[0]]);
+        await commitClient.query('COMMIT');
+      } catch (error) {
+        await commitClient.query('ROLLBACK');
+        throw error;
+      } finally { commitClient.release(); }
+
+      const cancelled = (await pool.query(`SELECT status,cancellation_reason,decided_at,decided_by
+        FROM team_membership_requests WHERE id=$1`, [pending.id])).rows[0];
+      assert.deepEqual(cancelled, {
+        status: 'cancelled', cancellation_reason: 'team_disbanded', decided_by: null,
+        decided_at: cancelled.decided_at,
+      });
+      assert.ok(cancelled.decided_at instanceof Date);
+      const historyAfterCancellation = (await pool.query(`SELECT id,org_id,user_id,requested_team_id,status,created_at,expires_at,
+        decided_at,decided_by,cancellation_reason FROM team_membership_requests WHERE user_id=$1 ORDER BY created_at,id`,
+      [record.counselor.id])).rows;
+      assert.equal(historyAfterCancellation.length, historyBefore.length);
+      assert.deepEqual(historyAfterCancellation.find(({ id }) => id === record.request.id),
+        historyBefore.find(({ id }) => id === record.request.id),
+        'the pre-existing terminal request must remain unchanged');
+      assert.deepEqual((await pool.query('SELECT team_id,is_active FROM users WHERE id=$1', [record.counselor.id])).rows[0], {
+        team_id: null, is_active: false,
+      });
+
+      const reapply = await post(http, 'registration/counselor-requests/reapply', { body: {
+        email: record.counselor.email, password: f.password, teamId: f.teams[1],
+      } });
+      assert.equal(reapply.status, 202);
+      assert.equal(reapply.headers.get('set-cookie'), null);
+      assert.deepEqual(reapply.data.status, 'pending');
+      const newRequest = (await pool.query(`SELECT id,requested_team_id,status FROM team_membership_requests
+        WHERE user_id=$1 AND status='pending'`, [record.counselor.id])).rows[0];
+      assert.ok(newRequest);
+      assert.equal(newRequest.id, reapply.data.requestId);
+      assert.equal(newRequest.requested_team_id, f.teams[1]);
+      assert.deepEqual((await pool.query('SELECT team_id,is_active FROM users WHERE id=$1', [record.counselor.id])).rows[0], {
+        team_id: null, is_active: false,
+      }, 'the Counselor must remain inactive and teamless while the new request is pending');
+      assert.equal((await pool.query('SELECT count(*)::int count FROM users WHERE lower(btrim(email))=$1',
+        [record.counselor.email])).rows[0].count, 1, 'reapplication must retain the existing account');
+      assert.equal((await post(http, 'login', { body: {
+        email: record.counselor.email, password: f.password,
+      } })).status, 401, 'the Counselor must not be able to sign in before approval');
+      assert.equal((await http.request('/api/leads')).status, 401,
+        'the Counselor must not gain CRM access before approval');
+
+      const managerHash = await bcrypt.hash(f.password, 10);
+      managerB = (await pool.query(`INSERT INTO users(org_id,team_id,email,password_hash,full_name,role,is_active)
+        VALUES ($1,$2,$3,$4,'Synthetic Manager B','manager',true) RETURNING id,email,role`,
+      [f.orgId, f.teams[1], `manager-b-${randomUUID()}@example.test`, managerHash])).rows[0];
+      const teamBFixture = { ...f, users: { ...f.users, managerB } };
+      const managerALogin = await login(http, f, 'manager');
+      assert.equal(managerALogin.status, 200);
+      const wrongTeamApproval = await post(http, `team-membership-requests/${newRequest.id}/decision`, {
+        token: managerALogin.data.accessToken, body: { decision: 'approve' },
+      });
+      assert.equal(wrongTeamApproval.status, 404, 'only a Manager of the requested team may approve');
+      const managerLogin = await login(http, teamBFixture, 'managerB');
+      assert.equal(managerLogin.status, 200);
+      const approval = await post(http, `team-membership-requests/${newRequest.id}/decision`, {
+        token: managerLogin.data.accessToken, body: { decision: 'approve' },
+      });
+      assert.equal(approval.status, 200);
+      assert.deepEqual((await pool.query('SELECT team_id,is_active FROM users WHERE id=$1', [record.counselor.id])).rows[0], {
+        team_id: f.teams[1], is_active: true,
+      });
+      assert.deepEqual((await pool.query('SELECT status,decided_by FROM team_membership_requests WHERE id=$1',
+        [newRequest.id])).rows[0], { status: 'approved', decided_by: managerB.id });
+      assert.equal((await pool.query('SELECT count(*)::int count FROM team_membership_requests WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, historyBefore.length + 1,
+      'cancellation and prior request history must remain after approval');
+    } finally {
+      await cleanupCounselorRequest(record);
+      if (managerB) await pool.query('DELETE FROM users WHERE id=$1', [managerB.id]);
+    }
+  });
+});
+
+test('snapshot membership alone authorizes a former Counselor to reapply; unproven history and a disbanded destination do not', async () => {
+  await usingStaff(async (f, http) => {
+    const teamId = randomUUID();
+    const teamName = `Disbanded Synthetic Team ${randomUUID()}`;
+    let formerCounselor;
+    let unmappedCounselor;
+    let managerB;
+    try {
+      const team = (await pool.query(`INSERT INTO teams(id,org_id,name)
+        VALUES ($1,$2,$3) RETURNING id`, [teamId, f.orgId, teamName])).rows[0];
+      formerCounselor = (await pool.query(`INSERT INTO users(org_id,team_id,email,password_hash,full_name,role,is_active)
+        VALUES ($1,$2,$3,$4,'Former Synthetic Counselor','counselor',true) RETURNING id,email,team_id,is_active`,
+      [f.orgId, team.id, `former-${randomUUID()}@example.test`, await bcrypt.hash(f.password, 10)])).rows[0];
+      unmappedCounselor = (await pool.query(`INSERT INTO users(org_id,team_id,email,password_hash,full_name,role,is_active)
+        VALUES ($1,NULL,$2,$3,'Unmapped Synthetic Counselor','counselor',false) RETURNING id,email,team_id,is_active`,
+      [f.orgId, `unmapped-${randomUUID()}@example.test`, await bcrypt.hash(f.password, 10)])).rows[0];
+
+      // A Lead's current owner/creator fields are intentionally present without a retained F02 roster row.
+      await pool.query(`INSERT INTO leads(org_id,full_name,owner_id,created_by)
+        VALUES ($1,'Synthetic Lead Without Team Evidence',$2,$2)`, [f.orgId, unmappedCounselor.id]);
+      await pool.query(`INSERT INTO team_disbandment_snapshots(org_id,team_id,captured_at,payload)
+        VALUES ($1,$2,clock_timestamp(),$3::jsonb)`, [f.orgId, team.id, JSON.stringify({
+        counselors: [{ counselorId: formerCounselor.id, activeLeads: 0, openTasks: 0, overdueTasks: 0 }],
+        teamTotals: { activeLeads: 0, openTasks: 0, overdueTasks: 0 },
+      })]);
+      await pool.query('UPDATE users SET is_active=false,team_id=NULL,updated_at=clock_timestamp() WHERE id=$1', [formerCounselor.id]);
+      await pool.query('UPDATE teams SET is_active=false WHERE org_id=$1 AND id=$2', [f.orgId, team.id]);
+
+      const unproven = await post(http, 'registration/counselor-requests/reapply', { body: {
+        email: unmappedCounselor.email, password: f.password, teamId: f.teams[1],
+      } });
+      assert.equal(unproven.status, 409,
+        'teamless state and current Lead owner/creator values must not establish former team membership');
+      assert.equal((await pool.query('SELECT count(*)::int count FROM team_membership_requests WHERE user_id=$1',
+        [unmappedCounselor.id])).rows[0].count, 0);
+
+      const disbandedDestination = await post(http, 'registration/counselor-requests/reapply', { body: {
+        email: formerCounselor.email, password: f.password, teamId: team.id,
+      } });
+      assert.equal(disbandedDestination.status, 400, 'a disbanded team cannot receive a new request');
+      assert.equal((await pool.query('SELECT count(*)::int count FROM team_membership_requests WHERE user_id=$1',
+        [formerCounselor.id])).rows[0].count, 0);
+
+      const reapply = await post(http, 'registration/counselor-requests/reapply', { body: {
+        email: formerCounselor.email, password: f.password, teamId: f.teams[1],
+      } });
+      assert.equal(reapply.status, 202);
+      assert.equal(reapply.headers.get('set-cookie'), null);
+      const pending = (await pool.query(`SELECT id,status,requested_team_id FROM team_membership_requests
+        WHERE user_id=$1 AND status='pending'`, [formerCounselor.id])).rows[0];
+      assert.ok(pending);
+      assert.equal(pending.id, reapply.data.requestId);
+      assert.equal(pending.requested_team_id, f.teams[1]);
+      assert.deepEqual((await pool.query('SELECT team_id,is_active FROM users WHERE id=$1', [formerCounselor.id])).rows[0], {
+        team_id: null, is_active: false,
+      });
+      assert.equal((await post(http, 'login', { body: {
+        email: formerCounselor.email, password: f.password,
+      } })).status, 401, 'snapshot-proven reapplication does not activate or sign in the Counselor');
+
+      managerB = (await pool.query(`INSERT INTO users(org_id,team_id,email,password_hash,full_name,role,is_active)
+        VALUES ($1,$2,$3,$4,'Synthetic Manager B','manager',true) RETURNING id,email,role`,
+      [f.orgId, f.teams[1], `manager-b-${randomUUID()}@example.test`, await bcrypt.hash(f.password, 10)])).rows[0];
+      const managerAAuth = await login(http, f, 'manager');
+      const outsideManagerDecision = await post(http, `team-membership-requests/${pending.id}/decision`, {
+        token: managerAAuth.data.accessToken, body: { decision: 'approve' },
+      });
+      assert.equal(outsideManagerDecision.status, 404);
+      assert.equal((await pool.query('SELECT status FROM team_membership_requests WHERE id=$1', [pending.id])).rows[0].status, 'pending');
+
+      const managerBAuth = await login(http, { ...f, users: { ...f.users, managerB } }, 'managerB');
+      const approved = await post(http, `team-membership-requests/${pending.id}/decision`, {
+        token: managerBAuth.data.accessToken, body: { decision: 'approve' },
+      });
+      assert.equal(approved.status, 200);
+      assert.deepEqual((await pool.query('SELECT team_id,is_active FROM users WHERE id=$1', [formerCounselor.id])).rows[0], {
+        team_id: f.teams[1], is_active: true,
+      });
+      assert.deepEqual((await pool.query('SELECT status,decided_by FROM team_membership_requests WHERE id=$1',
+        [pending.id])).rows[0], { status: 'approved', decided_by: managerB.id });
+    } finally {
+      if (formerCounselor) {
+        await pool.query('DELETE FROM team_membership_requests WHERE user_id=$1', [formerCounselor.id]);
+        await pool.query('DELETE FROM users WHERE id=$1', [formerCounselor.id]);
+      }
+      if (unmappedCounselor) {
+        await pool.query('DELETE FROM leads WHERE created_by=$1 OR owner_id=$1', [unmappedCounselor.id]);
+        await pool.query('DELETE FROM team_membership_requests WHERE user_id=$1', [unmappedCounselor.id]);
+        await pool.query('DELETE FROM users WHERE id=$1', [unmappedCounselor.id]);
+      }
+      await pool.query('DELETE FROM team_disbandment_snapshots WHERE team_id=$1', [teamId]);
+      await pool.query('DELETE FROM teams WHERE id=$1', [teamId]);
+      if (managerB) await pool.query('DELETE FROM users WHERE id=$1', [managerB.id]);
+    }
+  });
+});
+
+test('F02 collaborator transaction racing approval leaves one terminal request outcome (not end-to-end disbandment)', async () => {
+  await usingStaff(async (f, http) => {
+    const record = await createCounselorRequest(f, f.teams[0], 'ApprovalDisbandRace');
+    const managerLogin = await login(http, f, 'manager');
+    assert.equal(managerLogin.status, 200);
+    const { cancelPendingRequestsForDisband } = await import('../../src/modules/auth/auth.service.js');
+    let signalTeamLocked;
+    let releaseDisband;
+    const teamLocked = new Promise((resolve) => { signalTeamLocked = resolve; });
+    const holdDisband = new Promise((resolve) => { releaseDisband = resolve; });
+    const client = await pool.connect();
+    const disbandTransaction = (async () => {
+      try {
+        await client.query('BEGIN');
+        await client.query('SELECT id FROM teams WHERE org_id=$1 AND id=$2 FOR UPDATE', [f.orgId, f.teams[0]]);
+        signalTeamLocked();
+        await holdDisband;
+        await cancelPendingRequestsForDisband(client, f.orgId, f.teams[0]);
+        await client.query(`UPDATE users SET is_active=false,team_id=NULL,updated_at=clock_timestamp()
+          WHERE org_id=$1 AND team_id=$2 AND role='counselor'`, [f.orgId, f.teams[0]]);
+        await client.query('UPDATE teams SET is_active=false WHERE org_id=$1 AND id=$2', [f.orgId, f.teams[0]]);
+        await client.query('COMMIT');
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally { client.release(); }
+    })();
+
+    try {
+      await teamLocked;
+      const approvalPromise = post(http, `team-membership-requests/${record.request.id}/decision`, {
+        token: managerLogin.data.accessToken, body: { decision: 'approve' },
+      });
+      let approvalWaitedOnTeam = false;
+      const deadline = Date.now() + 3000;
+      while (Date.now() < deadline) {
+        const { rows: [waiting] } = await pool.query(`SELECT count(*)::int AS count FROM pg_stat_activity
+          WHERE datname=current_database() AND wait_event_type='Lock' AND state='active'
+            AND query ILIKE '%FROM teams%' AND query ILIKE '%FOR SHARE%'`);
+        if (waiting.count > 0) { approvalWaitedOnTeam = true; break; }
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      releaseDisband();
+      await disbandTransaction;
+      const approval = await approvalPromise;
+      assert.ok(approvalWaitedOnTeam, 'approval must contend on the team lock held by disbandment');
+      assert.ok([200, 409].includes(approval.status));
+
+      const finalRequest = (await pool.query(`SELECT status,decided_at,decided_by,cancellation_reason
+        FROM team_membership_requests WHERE id=$1`, [record.request.id])).rows[0];
+      assert.ok(['approved', 'cancelled'].includes(finalRequest.status));
+      assert.ok(finalRequest.decided_at instanceof Date);
+      assert.equal((await pool.query(`SELECT count(*)::int count FROM team_membership_requests
+        WHERE user_id=$1 AND status='pending'`, [record.counselor.id])).rows[0].count, 0,
+      'approval/disbandment must not leave a pending request after the race');
+      if (finalRequest.status === 'cancelled') {
+        assert.equal(finalRequest.cancellation_reason, 'team_disbanded');
+        assert.equal(finalRequest.decided_by, null);
+      } else {
+        assert.equal(finalRequest.decided_by, f.users.manager.id);
+        assert.equal(finalRequest.cancellation_reason, null);
+      }
+      assert.deepEqual((await pool.query('SELECT team_id,is_active FROM users WHERE id=$1', [record.counselor.id])).rows[0], {
+        team_id: null, is_active: false,
+      });
+    } finally {
+      releaseDisband();
+      await disbandTransaction;
+      await cleanupCounselorRequest(record);
+    }
+  });
+});
+
+test('T022 status lookup returns only the latest request for the credential owner', async () => {
+  await usingStaff(async (f, http) => {
+    const record = await createCounselorRequest(f, f.teams[0], 'StatusLatest', 'rejected');
+    try {
+      await pool.query(`UPDATE team_membership_requests SET created_at=clock_timestamp()-interval '2 days'
+        WHERE id=$1`, [record.request.id]);
+      await pool.query(`INSERT INTO team_membership_requests(org_id,user_id,requested_team_id,status,expires_at)
+        VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days')`, [f.orgId, record.counselor.id, f.teams[1]]);
+      const historyBefore = (await pool.query(`SELECT id,requested_team_id,status,created_at,expires_at,decided_at,decided_by,cancellation_reason
+        FROM team_membership_requests WHERE user_id=$1 ORDER BY created_at DESC,id DESC`, [record.counselor.id])).rows;
+      assert.equal(historyBefore.length, 2);
+      assert.equal(historyBefore[0].status, 'pending');
+
+      // The route is added in T023; this regression coverage is intentionally not run yet.
+      const response = await post(http, 'registration/counselor-requests/status', { body: {
+        email: record.counselor.email, password: f.password,
+      } });
+      assert.equal(response.status, 200);
+      assert.deepEqual(response.data, { status: 'pending' });
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.equal(response.headers.get('set-cookie'), null);
+      assert.equal((await pool.query('SELECT count(*)::int count FROM auth_sessions WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, 0);
+      assert.equal((await pool.query('SELECT count(*)::int count FROM refresh_tokens WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, 0);
+      assert.deepEqual((await pool.query(`SELECT id,requested_team_id,status,created_at,expires_at,decided_at,decided_by,cancellation_reason
+        FROM team_membership_requests WHERE user_id=$1 ORDER BY created_at DESC,id DESC`, [record.counselor.id])).rows,
+      historyBefore, 'status lookup must not change request history');
+    } finally { await cleanupCounselorRequest(record); }
+  });
+});
+
+test('T022 status lookup returns only cancellation reason for a cancelled latest request', async () => {
+  await usingStaff(async (f, http) => {
+    const record = await createCounselorRequest(f, f.teams[0], 'StatusCancelled', 'rejected');
+    try {
+      await pool.query(`UPDATE team_membership_requests SET created_at=clock_timestamp()-interval '2 days'
+        WHERE id=$1`, [record.request.id]);
+      const cancelled = (await pool.query(`INSERT INTO team_membership_requests
+        (org_id,user_id,requested_team_id,status,expires_at)
+        VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days') RETURNING id`,
+      [f.orgId, record.counselor.id, f.teams[0]])).rows[0];
+      await pool.query(`UPDATE team_membership_requests
+        SET status='cancelled',cancellation_reason='team_disbanded',decided_at=clock_timestamp(),decided_by=NULL
+        WHERE id=$1`, [cancelled.id]);
+      const historyBefore = (await pool.query(`SELECT id,org_id,user_id,requested_team_id,status,created_at,expires_at,
+        decided_at,decided_by,cancellation_reason FROM team_membership_requests WHERE user_id=$1 ORDER BY created_at DESC,id DESC`,
+      [record.counselor.id])).rows;
+      assert.equal(historyBefore[0].id, cancelled.id);
+
+      const response = await post(http, 'registration/counselor-requests/status', { body: {
+        email: record.counselor.email, password: f.password,
+      } });
+      assert.equal(response.status, 200);
+      assert.deepEqual(response.data, { status: 'cancelled', cancellationReason: 'team_disbanded' });
+      assert.deepEqual(Object.keys(response.data).sort(), ['cancellationReason','status']);
+      assert.equal(JSON.stringify(response.data).includes(record.counselor.email), false);
+      assert.equal(JSON.stringify(response.data).includes(record.counselor.full_name), false);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.equal(response.headers.get('set-cookie'), null);
+      assert.equal((await pool.query('SELECT count(*)::int count FROM auth_sessions WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, 0);
+      assert.deepEqual((await pool.query(`SELECT id,org_id,user_id,requested_team_id,status,created_at,expires_at,
+        decided_at,decided_by,cancellation_reason FROM team_membership_requests WHERE user_id=$1 ORDER BY created_at DESC,id DESC`,
+      [record.counselor.id])).rows, historyBefore, 'status lookup must preserve all request history');
+    } finally { await cleanupCounselorRequest(record); }
+  });
+});
+
+test('T022 status lookup reports an elapsed pending request as expired without database changes', async () => {
+  await usingStaff(async (f, http) => {
+    const record = await createCounselorRequest(f, f.teams[0], 'StatusElapsed', 'elapsed-pending');
+    try {
+      const requestBefore = (await pool.query(`SELECT id,status,cancellation_reason,created_at,expires_at,decided_at,decided_by
+        FROM team_membership_requests WHERE id=$1`, [record.request.id])).rows[0];
+      const accountBefore = (await pool.query('SELECT id,team_id,is_active,updated_at FROM users WHERE id=$1',
+        [record.counselor.id])).rows[0];
+      const response = await post(http, 'registration/counselor-requests/status', { body: {
+        email: record.counselor.email, password: f.password,
+      } });
+
+      assert.equal(response.status, 200);
+      assert.deepEqual(response.data, { status: 'expired' });
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      assert.equal(response.headers.get('set-cookie'), null);
+      assert.deepEqual((await pool.query(`SELECT id,status,cancellation_reason,created_at,expires_at,decided_at,decided_by
+        FROM team_membership_requests WHERE id=$1`, [record.request.id])).rows[0], requestBefore);
+      assert.deepEqual((await pool.query('SELECT id,team_id,is_active,updated_at FROM users WHERE id=$1',
+        [record.counselor.id])).rows[0], accountBefore);
+      assert.equal((await pool.query('SELECT count(*)::int count FROM auth_sessions WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, 0);
+      assert.equal((await pool.query('SELECT count(*)::int count FROM refresh_tokens WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, 0);
+    } finally { await cleanupCounselorRequest(record); }
+  });
+});
+
+test('T022 status lookup does not distinguish invalid credentials, missing accounts, or non-Counselors', async () => {
+  await usingStaff(async (f, http) => {
+    const record = await createCounselorRequest(f, f.teams[0], 'StatusAuth', 'rejected');
+    try {
+      const responses = await Promise.all([
+        post(http, 'registration/counselor-requests/status', { body: {
+          email: record.counselor.email, password: 'wrong-synthetic-password',
+        } }),
+        post(http, 'registration/counselor-requests/status', { body: {
+          email: `missing-${randomUUID()}@example.test`, password: f.password,
+        } }),
+        post(http, 'registration/counselor-requests/status', { body: {
+          email: f.users.manager.email, password: f.password,
+        } }),
+      ]);
+      assert.deepEqual(responses.map(({ status }) => status), [401,401,401]);
+      assert.deepEqual(responses[1].data, responses[0].data);
+      assert.deepEqual(responses[2].data, responses[0].data);
+      for (const response of responses) {
+        assert.equal(response.headers.get('set-cookie'), null);
+        assert.equal(response.headers.get('cache-control'), 'no-store');
+      }
+      assert.equal((await pool.query('SELECT count(*)::int count FROM auth_sessions WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, 0);
+      assert.equal((await pool.query('SELECT count(*)::int count FROM auth_sessions WHERE user_id=$1',
+        [f.users.manager.id])).rows[0].count, 0);
+    } finally { await cleanupCounselorRequest(record); }
+  });
+});
+
+test('T022 status lookup enforces Origin/CSRF and the public-auth rate limit', async () => {
+  await usingStaff(async (f, http) => {
+    const record = await createCounselorRequest(f, f.teams[0], 'StatusGuards');
+    try {
+      const body = { email: record.counselor.email, password: f.password };
+      for (const headers of [{}, { Origin: cookieHeaders.Origin },
+        { ...cookieHeaders, Origin: 'https://untrusted.example.test' },
+        { ...cookieHeaders, 'X-CSRF-Protection': '0' }]) {
+        const blocked = await post(http, 'registration/counselor-requests/status', { headers, body });
+        assert.equal(blocked.status, 403);
+        assert.equal(blocked.headers.get('set-cookie'), null);
+      }
+
+      for (let attempt = 0; attempt < 10; attempt++) {
+        const allowed = await post(http, 'registration/counselor-requests/status', { body });
+        assert.equal(allowed.status, 200);
+        assert.equal(allowed.headers.get('set-cookie'), null);
+      }
+      const limited = await post(http, 'registration/counselor-requests/status', { body });
+      assert.equal(limited.status, 429);
+      assert.equal(limited.data.code, 'RATE_LIMITED');
+      assert.ok(Number(limited.headers.get('retry-after')) > 0);
+      assert.equal((await pool.query('SELECT count(*)::int count FROM auth_sessions WHERE user_id=$1',
+        [record.counselor.id])).rows[0].count, 0);
+    } finally { await cleanupCounselorRequest(record); }
+  });
+});
+
 test('concurrent reapplications leave at most one pending request for the existing account', async () => {
   await usingStaff(async (f, http) => {
     const record = await createCounselorRequest(f, f.teams[0], 'ConcurrentReapply', 'rejected');

@@ -65,6 +65,17 @@
 - Existing scope helper is `src/backend/src/utils/scope.js`; authenticated current identity is loaded by `src/backend/src/middleware/auth.js`.
 - PostgreSQL transaction callback is `tx` in `src/backend/src/db/pool.js`. Existing audit middleware writes on response completion and is not suitable for the new atomic transition unless BE-14 provides a transaction collaborator.
 - Frontend shell is `src/frontend/src/components/Layout.jsx`; current `Pipeline.jsx` operates on enrollments, not lead stages.
+
+### PA5 F03 target-model update (2026-12-12)
+
+- Each new Lead receives the authenticated actor's active team server-side, whether `owner_id` is
+  populated or null. Manager scope follows Lead `team_id`; the PA3 global ownerless-Lead exception
+  is superseded by the PA5 decision. Counselor access remains owner-based.
+- Backfill only from reliable historical evidence. Current owner/creator team is not proof because
+  the existing model has no staff-team history or Lead team snapshot. Preserve unresolved legacy
+  rows as unmapped until an authorized mapping is approved before full F03 scope. No default team.
+- F02 disbandment clears only Lead `team_id`, preserving `owner_id` and Lead history. Feature 006
+  owns the implementation-facing scope contract; see its [spec](../../006-pa3-lead-management/spec.md).
 - API conventions and lead operations are defined in `src/specs/002-backend-api-contract/contracts/api.md`.
 
 ## Dependency and Gate Findings

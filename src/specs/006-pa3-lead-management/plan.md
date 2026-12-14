@@ -6,7 +6,7 @@
 
 Implement the eight PA3 Lead Management use cases (UC-LM-01–08) and F06/UC-003 appointment scheduling under FR-034/DEC-09 inside the existing Nexus CRM Express, PostgreSQL, and React application. Deliver the workflows and their persistence as the Part E functional group, then capture end-to-end evidence and a demo.
 
-Implementation and focused acceptance tasks T048–T052 are complete. The design decisions below are resolved and recorded, and no dependent schema/API design gate remains open. The backend integration suite passed 43/43; the separate unit shutdown failure and outstanding browser UI checks are recorded in `verification.md`. T047 remains deferred until submission preparation by user direction.
+Implementation and focused acceptance tasks T048–T052 are complete for the original PA3/F06 scope. The design decisions for that scope are recorded. The PA5 F03 `leads.team_id` alignment below is a new target contract with its plan recorded; NULL-team quarantine across all CRM access paths is the implementation/release gate. The 2026-12-13 decision makes T055 historical backfill optional, not a prerequisite for team-scope activation. The backend integration suite passed 43/43; the separate unit shutdown failure and outstanding browser UI checks are recorded in `verification.md`. T047 remains deferred until submission preparation by user direction.
 
 ## Current project constraints
 
@@ -26,8 +26,8 @@ Implementation and focused acceptance tasks T048–T052 are complete. The design
 - Transition policy follows UC-LM-05: New→Contacted/Lost; Contacted→Consulting/Lost; Consulting→Trial/Enrolled/Lost; Trial→Enrolled/Lost; Lost→New for Managers only. Require reasons entering Lost and reopening Lost.
 - Required audit events share the business transaction. Audit persistence failure rolls back the mutation and required history.
 - Duplicate continuation uses a single-use, five-minute token bound to actor, organization, operation, and normalized contacts. Normalize phone to Vietnamese E.164 and email to lowercase/trimmed form; include archived leads and shared-guardian contacts in checks while excluding the edited lead itself.
-- Counselors create leads assigned to themselves. Managers may leave a lead unassigned or choose an active Counselor on their team. All Managers in the organization can view and assign unassigned leads; assignment targets remain limited to the acting Manager’s team.
-- Only Managers may assign or reassign. All Managers in the organization can view and assign unassigned leads, but each may select Counselors only from their own team; Counselors cannot assign/reassign. Admin has no access to Lead Management.
+- Counselors create Leads assigned to themselves. Managers may leave `owner_id` null or choose an active Counselor on their team, but the Lead always receives the Manager's active team.
+- Only Managers may assign or reassign within Lead `team_id` scope, including ownerless Leads; assignment targets remain limited to active Counselors in the acting Manager's team. The earlier PA3 organization-wide ownerless-Lead exception is superseded by PA5. Counselors cannot assign/reassign. Admin has no access to Lead Management.
 - UC-LM-08 includes bulk assignment up to 50, workload display, handover history/note, open-task and appointment transfer, and in-app notifications.
 - Workload counts active leads in New, Contacted, Consulting, and Trial. Retry post-commit notification intents through an outbox. Enrolled/Lost reassignment requires a note of at least 10 characters.
 - F06/UC-003 decisions: Counselor may select self or an active same-team Counselor and defaults to self; Manager must explicitly select an active same-team Counselor for every appointment. The reminder task is assigned to the selected Counselor and is due at the appointment start. Conflict checks cover overlapping scheduled intervals for that staff member or the linked Student; an unconverted lead is the student identity until conversion. Timestamps are stored as instants and entered/rendered in `Asia/Ho_Chi_Minh`.
@@ -156,3 +156,68 @@ The endpoints are `POST /api/leads/:id/appointments` and `GET /api/appointments`
 ## Complexity tracking
 
 No constitution exception proposed. Remaining design gates are listed above and in [attention.md](attention.md); they are explicit prerequisites, not waived by this plan.
+
+## PA5 F03 team-association and legacy quarantine (2026-12-13)
+
+The [F03 spec](spec.md), [data model](data-model.md), and [Lead API contract](contracts/lead-api.md)
+record the approved separation of Lead `team_id` from Counselor `owner_id`, Manager team scope for
+all Leads even when ownerless, quarantine for unresolved NULL-team Leads, and the F02 disband handoff that
+clears only `team_id`. The earlier PA3 organization-wide ownerless-Lead visibility rule is
+superseded for this F03 scope. Feature 004 owns team lifecycle/orchestration. T054 tracks the
+nullable `leads.team_id` schema work, while the F03 authorization/quarantine rollout remains
+unimplemented; these PA5 requirements are not part of completed T001–T052.
+
+F02 separately deactivates former team Counselors and clears their user `team_id` atomically;
+Feature 012 owns the new membership request and Manager approval before reactivation. Active
+Managers remain attached to a disbanded team for read-only history and snapshot access. This does
+not change the F03 Lead owner/team distinction.
+
+The PA5/DEC-08 business rules for Lead team assignment, owner assignment, and handover are resolved
+and recorded in Feature 005/006: initial `team_id` comes from the authenticated creator's current
+team; owner handover remains within the Manager's team, transfers approved open work/history, and
+does not change `team_id`; staff membership changes do not implicitly move Leads. No general team
+reassignment workflow is introduced. Seven existing Leads were inventoried read-only on
+2026-12-13 and have no proven team mapping. Keep them unchanged with `team_id = NULL`; do not
+delete them, modify `owner_id`, or infer team from owner, creator, or current membership. T055 is
+optional per-Lead backfill only when direct historical evidence is later approved. No BE task ID
+or implementation task ID is assigned by this clarification; this note does not authorize code.
+
+### PA5 F03 implementation sequence
+
+1. **Additive persistence and legacy quarantine**: introduce nullable `leads.team_id` with a
+   same-organization relationship and lookup index. Keep the seven unresolved legacy rows and
+   their `owner_id` unchanged with `team_id = NULL`. Do not infer historical team ownership from a
+   Counselor's current `users.team_id`, owner, or creator. T055 backfill is optional and limited to
+   individually proven, approved rows; no default team is assigned.
+2. **Server-derived team association**: on Lead creation derive a required active `team_id` from
+   the authenticated Manager's or Counselor's validated current team, including when a Manager
+   leaves `owner_id` null. Ignore/reject client-supplied `team_id`. Managers are scoped to that
+   Lead team regardless of owner state; restrict assignment targets to active Counselors in the
+   acting Manager's team.
+3. **Scope and handover**: apply `team_id` to Lead list/detail/search, duplicate candidates,
+   counts, assignment and mutation authorization. Exclude NULL-team Leads from all Manager/Counselor
+   team-scoped CRM paths, including dashboard/report aggregates and AI context; Counselor owner
+   access also requires a non-NULL Lead `team_id`. Handover changes only `owner_id`, transfers
+   approved open work/history, and records audit/history atomically; it does not change the Lead's
+   team. Membership changes do not implicitly move Leads.
+4. **F02 coordination**: expose transaction-aware Lead persistence so Feature 004 can clear
+   `team_id` during disbandment while preserving `owner_id` and historical records in the same
+   transaction as the final snapshot and other disband effects.
+5. **Verification**: use the PA5 scenarios in [quickstart.md](quickstart.md) for creator-team
+   derivation, cross-team denial, independent owner/team behavior, handover, and F02 disband
+   coordination. Record evidence only when implementation is authorized and executed.
+
+This plan records the 2026-12-13 legacy handling decision: the seven unresolved rows remain
+unchanged and quarantined while `team_id = NULL`. Full team scope may activate after NULL-team
+exclusion is implemented across all required paths and verified. Row-level backfill remains
+optional, requires direct historical evidence and approval, and is not a scope gate. Task
+decomposition is recorded in `tasks.md`; no BE ID is assigned and this plan does not authorize
+implementation.
+
+**Coordinated migration sequence**: `0014_lead_team_scope.sql` adds the nullable field and
+same-organization reference without guessed data; Feature 012 owns
+`0015_team_membership_request_cancellation.sql`; Feature 004 owns
+`0016_f02_team_lifecycle_schema.sql`; `0017_lead_team_approved_backfill.sql` is optional and only
+for individually approved proven mappings. It is not required for full F03 scope once NULL-team
+quarantine is verified. This ordering avoids duplicate migration versions across feature branches;
+previously applied migrations remain unchanged.

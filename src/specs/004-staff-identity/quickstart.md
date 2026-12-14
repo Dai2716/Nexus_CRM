@@ -51,3 +51,138 @@ User authorized pushing BE-07–10. Re-ran root `bash src/backend/scripts/test-d
 13/13 unit, 30/30 integration, 30/30 repeated integration; exit0, test containers removed.
 No code change since this run. Diff/feature/dependency/ignore checks PASS. Actual pushed SHA and
 branch are recorded in the root worklog after remote confirmation; full-stack/FE review pending.
+
+## PA5 F02 verification scenarios
+
+These scenarios validate the PA5 F02 extension after its implementation is authorized. They are
+not part of the historical BE-07–10 results above. The dated record below verifies only the
+automated CRUD and authorization subset; snapshot and disbandment scenarios remain unverified.
+
+**Disbandment gate**: Do not make disbandment available until all team-scoped CRM paths exclude
+Leads with `team_id = NULL`, that isolation is tested, and the snapshot caveat is persisted and
+shown in the UI. The 2026-12-13 approved decision keeps the seven unresolved legacy Leads
+unchanged; mapping/backfill is optional and is not required to pass this gate.
+
+1. **Create and stable ID**: as Admin, create a team with a valid name and optional description.
+   Confirm the system generates a unique Team ID, displays it, and rejects a client attempt to set
+   or replace that ID. Confirm duplicate team names follow the approved case-insensitive unique
+   rule across active and disbanded teams.
+2. **Role and organization boundary**: confirm Admin can list and manage teams only in the
+   Admin's organization. Confirm a Manager can view only the current team's details/history and
+   cannot create, edit, or disband; confirm a Counselor cannot administer teams.
+3. **Edit and retained history**: edit permitted team fields and verify Team ID is unchanged.
+   Confirm disbanded teams cannot be edited or reactivated and their identity/history remains
+   readable within the authorized Manager scope.
+4. **Final snapshot**: prepare known Active Lead, Open Task, and Overdue Task counts per Counselor
+   and for the team, including an ownerless Lead associated with that team and active Leads whose
+   `team_id` is NULL. Disband as Admin and reconcile the single persisted snapshot row, timestamp,
+   per-Counselor metrics, and team totals with the pre-mutation values. Confirm the organization
+   aggregate `unscopedActiveLeads` counts active, non-archived NULL-team Leads, with
+   `teamMetricsExcludeUnscopedLeads: true`; verify none of those Leads is allocated to any team or
+   Counselor. Confirm the UI shows the count and warning, and that a second snapshot is not created.
+5. **Atomic lifecycle effects**: verify active Managers remain attached and active for read-only
+   history, Counselors become inactive with `team_id = NULL` while their accounts and membership
+   history remain, Lead `team_id` is cleared while `owner_id` and historical records remain, open
+   tasks close, future appointments are cancelled with the
+   approved reason, pending requests become `cancelled`/`team_disbanded` with null decision actor,
+   and an audit event is committed. Confirm all NULL-team Leads remain unchanged and inaccessible
+   through team-scoped list/detail/search/duplicate/count/dashboard/report/AI/assignment/mutation
+   paths before, during, and after the disband transaction.
+6. **Failure and race behavior**: force an isolated persistence failure at each required stage
+   and confirm the transaction leaves no partial effects. Race Manager approval against
+   disbandment and confirm exactly one request terminal outcome. Use only a dedicated isolated
+   database; never shared or production data.
+
+## PA5 F02 automated verification — 2026-12-13
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5`.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 138 tests passed, 0 failed.
+- **Integration, run 2:** 138 tests passed, 0 failed.
+- Both integration runs included the five CRUD and team-authorization tests in
+  `src/backend/tests/integration/team-management.test.js`. This confirms automated coverage for
+  team creation/ID handling, organization scope, case-insensitive duplicate names, Manager scope,
+  and Manager/Counselor mutation denial, including read-only handling of an inactive team.
+- This result does **not** verify snapshot metrics, disband orchestration, rollback/race behavior,
+  or manual cases `TC-F02-08` and `TC-F02-09`.
+- **T025 remains incomplete** while T022–T024 (snapshot, disband orchestration, and retained
+  history access) remain outstanding.
+- The legacy Lead mapping remains unapproved. Do not infer it from owner, creator, or current team
+  membership; this verification does not change that gate.
+
+## PA5 F02 automated verification — 2026-12-14
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5`.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 155 tests passed, 0 failed.
+- **Integration, run 2:** 155 tests passed, 0 failed.
+- Both integration runs included `T022 captures one isolated pre-disband snapshot with team metrics
+  and NULL-team caveat`. The test verifies team/Counselor Lead metrics, task metrics, and persistence
+  of the unscoped Lead count and exclusion flag.
+- T022 snapshot coverage passed; this does **not** verify disband orchestration, rollback/race
+  behavior, or manual cases `TC-F02-08` and `TC-F02-09`.
+- The legacy Lead mapping remains unapproved. Do not infer it from owner, creator, or current team
+  membership; this verification does not change that gate.
+
+## PA5 F02 automated verification — 2026-12-14 (T024 backend/API)
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5`.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 156 tests passed, 0 failed.
+- **Integration, run 2:** 156 tests passed, 0 failed.
+- Both integration runs passed `T024 Managers can read only their disbanded team snapshot and
+  NULL-team caveat`. This confirms the read-only backend API and coverage for Manager authorization,
+  team/organization scope, active teams without snapshots, and the persisted unscoped count and
+  exclusion warning.
+- The Manager UI is implemented to display the snapshot and `unscopedActiveLeads` exclusion warning,
+  but it has not been verified by manual checks or frontend tests. The harness result above confirms
+  only the backend API; it does not confirm UI behavior. T023 disband orchestration and T025 remain
+  incomplete, so this does not establish disbandment readiness or enable disbandment.
+
+## PA5 F02 automated verification — 2026-12-14 (T023 service happy path)
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5`.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 157 tests passed, 0 failed.
+- **Integration, run 2:** 157 tests passed, 0 failed.
+- Both integration runs passed `T022 captures one isolated pre-disband snapshot with team metrics
+  and NULL-team caveat`, `T024 Managers can read only their disbanded team snapshot and NULL-team
+  caveat`, and `T025 service disbands an isolated team atomically with snapshot and all lifecycle
+  effects`.
+- The T025 test confirms the successful service flow only. Failure rollback and approval/disband
+  race behavior remain unverified. The T024 harness evidence confirms the backend API; the Manager
+  UI has not been manually or frontend-test verified.
+- T025 remains incomplete. The orchestration service is not connected to a route; team disbandment
+  is not enabled or established as ready.
+
+## PA5 F02 automated verification — 2026-12-14 (T025 rollback)
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5`.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 158 tests passed, 0 failed.
+- **Integration, run 2:** 158 tests passed, 0 failed.
+- Both integration runs passed the T025 successful team-disband flow and
+  `T025 rolls back all disband effects when the team audit insert fails`.
+- Approval/disband race behavior has not been tested; T025 remains incomplete pending that
+  coverage. The disband orchestration remains unconnected to a route and is not enabled.
+
+## PA5 F02 automated verification — 2026-12-14 (T025 race)
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5`.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, initial run:** 158 of 159 tests passed; the T025 race test failed an assertion.
+- **Integration, run 1 after the test fix:** 159 tests passed, 0 failed.
+- **Integration, run 2 after the test fix:** 159 tests passed, 0 failed.
+- Both post-fix integration runs passed `T025 service disbands an isolated team atomically with
+  snapshot and all lifecycle effects`, `T025 rolls back all disband effects when the team audit
+  insert fails`, and `T025 approval and team disband serialize without conflicting request or
+  membership effects`.
+- The initial 158/159 run is retained as a failure record; it is not a passing run. Approval/disband
+  race coverage passed after the lock-probe fix. Disbandment remains disabled pending Feature 006
+  T060 isolation gates and verification of the UI/caveat presentation.

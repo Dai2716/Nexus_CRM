@@ -33,3 +33,7 @@
 
 - Feature decision recorded: matching learner phone/email warns; proceeding requires explicit confirmation. The approved contract's learner contact normalization and guardian warning rules remain in force.
 - Requirements-quality review passed; ready for `$speckit-plan`.
+- [x] PA5 target model requires `team_id` for every new Lead, including ownerless Leads, and makes Manager scope independent of owner state.
+- [x] Legacy Lead backfill is evidence-based; unresolved rows remain unmapped until authorized mapping before full F03 team scope, with no default-team assignment.
+- [x] F02 disbandment clears Lead `team_id` while preserving `owner_id` and history; Feature 006 owns implementation.
+- [x] PA5 F03 target-model decision is cross-referenced from plan, API contract, research, and quickstart without changing BE task ownership.

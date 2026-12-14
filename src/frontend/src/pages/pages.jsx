@@ -1351,6 +1351,269 @@ export function StudentDetail() {
     </section>
   );
 }
+function TeamManagement() {
+  const { user } = useAuth();
+  const { language } = useLanguage();
+  const isAdmin = user?.role === 'admin';
+  const canReadTeams = isAdmin || user?.role === 'manager';
+  const [teams, setTeams] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [selectedTeam, setSelectedTeam] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [teamHistory, setTeamHistory] = useState(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [mode, setMode] = useState('view');
+  const [form, setForm] = useState({ name: '', description: '' });
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const historySnapshot = teamHistory?.snapshot;
+  const historyTeamTotals = historySnapshot?.teamTotals || {};
+  const counselorRoster = Array.isArray(historySnapshot?.counselors) ? historySnapshot.counselors : [];
+
+  const loadTeams = useCallback(async (preferredId) => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await api.get('/teams');
+      const rows = Array.isArray(response.data.data) ? response.data.data : [];
+      setTeams(rows);
+      const nextId = rows.some((team) => team.id === preferredId) ? preferredId : rows[0]?.id || '';
+      setSelectedId(nextId);
+      if (!nextId) setSelectedTeam(null);
+    } catch (reason) {
+      setTeams([]);
+      setSelectedId('');
+      setSelectedTeam(null);
+      setError(reason.response?.status === 403
+        ? 'You do not have permission to view teams.' : 'Unable to load teams.');
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => {
+    if (canReadTeams) loadTeams();
+  }, [canReadTeams, loadTeams]);
+
+  useEffect(() => {
+    if (!selectedId || mode === 'create') return undefined;
+    let active = true;
+    setDetailLoading(true);
+    setError('');
+    api.get(`/teams/${encodeURIComponent(selectedId)}`)
+      .then(({ data }) => {
+        if (!active) return;
+        setSelectedTeam(data);
+        if (mode !== 'edit') setMode('view');
+      })
+      .catch((reason) => {
+        if (!active) return;
+        setSelectedTeam(null);
+        setError(reason.response?.status === 403
+          ? 'You do not have permission to view teams.'
+          : reason.response?.status === 404 ? 'Team not found.' : 'Unable to load team details.');
+      })
+      .finally(() => { if (active) setDetailLoading(false); });
+    return () => { active = false; };
+  }, [selectedId, mode]);
+
+  useEffect(() => {
+    if (user?.role !== 'manager' || selectedTeam?.is_active !== false) {
+      setTeamHistory(null);
+      setHistoryError('');
+      setHistoryLoading(false);
+      return undefined;
+    }
+    let active = true;
+    setTeamHistory(null);
+    setHistoryLoading(true);
+    setHistoryError('');
+    api.get(`/teams/${encodeURIComponent(selectedTeam.id)}/history`)
+      .then(({ data }) => { if (active) setTeamHistory(data); })
+      .catch((reason) => {
+        if (!active) return;
+        setTeamHistory(null);
+        setHistoryError(reason.response?.status === 404
+          ? 'Team history is not available.' : 'Unable to load team history.');
+      })
+      .finally(() => { if (active) setHistoryLoading(false); });
+    return () => { active = false; };
+  }, [selectedTeam?.id, selectedTeam?.is_active, user?.role]);
+
+  if (!canReadTeams) return null;
+
+  const beginCreate = () => {
+    setMode('create');
+    setSelectedTeam(null);
+    setTeamHistory(null);
+    setHistoryError('');
+    setForm({ name: '', description: '' });
+    setError('');
+    setNotice('');
+  };
+
+  const beginEdit = () => {
+    if (!isAdmin || !selectedTeam?.is_active) return;
+    setMode('edit');
+    setForm({ name: selectedTeam.name, description: selectedTeam.description || '' });
+    setError('');
+    setNotice('');
+  };
+
+  const cancelForm = () => {
+    setMode('view');
+    setError('');
+    if (selectedId) setSelectedTeam(teams.find((team) => team.id === selectedId) || null);
+  };
+
+  const saveTeam = async (event) => {
+    event.preventDefault();
+    setError('');
+    setNotice('');
+    const name = form.name.trim();
+    const description = form.description.trim();
+    if (Array.from(name).length < 2 || Array.from(name).length > 100) {
+      setError('Team name must be between 2 and 100 characters.');
+      return;
+    }
+    if (Array.from(description).length > 500) {
+      setError('Description must be 500 characters or fewer.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const body = { name, description: description || null };
+      const response = mode === 'create'
+        ? await api.post('/teams', body)
+        : await api.patch(`/teams/${encodeURIComponent(selectedId)}`, body);
+      const saved = response.data;
+      setTeams((current) => mode === 'create'
+        ? [...current, saved].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+        : current.map((team) => team.id === saved.id ? saved : team));
+      setSelectedId(saved.id);
+      setSelectedTeam(saved);
+      setMode('view');
+      setNotice(mode === 'create' ? 'Team created.' : 'Team changes saved.');
+    } catch (reason) {
+      const status = reason.response?.status;
+      setError(status === 403 ? 'You do not have permission to manage teams.'
+        : status === 409 ? 'A team with this name already exists in the organization.'
+          : status === 400 ? 'Check the team name and description, then try again.'
+            : status === 404 ? 'Team not found.' : 'Unable to save the team. Please try again.');
+    } finally { setSaving(false); }
+  };
+
+  return (
+    <section className="card">
+      <div className="page-heading">
+        <h2>Teams</h2>
+        {isAdmin && <button type="button" onClick={beginCreate}>Create team</button>}
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      {notice && <p role="status">{notice}</p>}
+      {loading ? <p>Loading teams…</p> : (
+        <div className="team-management-layout">
+          <section aria-label="Team list">
+            <h3>Team list</h3>
+            {teams.length ? <ul className="history-list">
+              {teams.map((team) => (
+                <li key={team.id}>
+                  <button type="button" className="button-secondary" onClick={() => {
+                    setSelectedId(team.id);
+                    setMode('view');
+                    setTeamHistory(null);
+                    setHistoryError('');
+                    setError('');
+                    setNotice('');
+                  }}>{team.name}</button>
+                  {!team.is_active && <span> · Disbanded</span>}
+                </li>
+              ))}
+            </ul> : <p>{isAdmin ? 'No teams have been created.' : 'No team is assigned to your account.'}</p>}
+          </section>
+          <section>
+            <h3>{mode === 'create' ? 'Create team' : mode === 'edit' ? 'Edit team' : 'Team details'}</h3>
+            {mode === 'create' || mode === 'edit' ? (
+              <form className="lead-filters" onSubmit={saveTeam}>
+                {mode === 'edit' && selectedTeam && <p><strong>Team ID:</strong> <code>{selectedTeam.id}</code></p>}
+                <label className="field">Team name
+                  <input required value={form.name}
+                    onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
+                </label>
+                <label className="field">Description (optional)
+                  <textarea value={form.description}
+                    onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))} />
+                </label>
+                <p className="form-hint">Team ID is generated by the system and cannot be changed.</p>
+                <div className="filter-actions">
+                  <button type="submit" disabled={saving}>{saving ? 'Saving…' : mode === 'create' ? 'Create team' : 'Save changes'}</button>
+                  <button type="button" className="button-secondary" disabled={saving} onClick={cancelForm}>Cancel</button>
+                </div>
+              </form>
+            ) : detailLoading ? <p>Loading team details…</p> : selectedTeam ? (
+              <div>
+                <dl>
+                  <dt>Team ID</dt><dd><code>{selectedTeam.id}</code></dd>
+                  <dt>Team name</dt><dd>{selectedTeam.name}</dd>
+                  <dt>Description</dt><dd>{selectedTeam.description || 'No description provided.'}</dd>
+                  <dt>Status</dt><dd>{selectedTeam.is_active ? 'Active' : 'Disbanded'}</dd>
+                </dl>
+                {isAdmin && selectedTeam.is_active && (
+                  <button type="button" onClick={beginEdit}>Edit team</button>
+                )}
+                {!selectedTeam.is_active && <p role="status">This disbanded team is read-only.</p>}
+                {user?.role === 'manager' && !selectedTeam.is_active && (
+                  <section aria-label="Disbandment history">
+                    <h4>Final team snapshot</h4>
+                    {historyLoading ? <p>Loading team history…</p>
+                      : historyError ? <p role={historyError === 'Team history is not available.' ? 'status' : 'alert'}>{historyError}</p>
+                        : historySnapshot ? (
+                          <div>
+                            <p><strong>Snapshot captured:</strong> {formatHoChiMinh(historySnapshot.captured_at, language)}</p>
+                            <section>
+                              <h5>Team totals</h5>
+                              <dl>
+                                <dt>Active Leads</dt><dd>{historyTeamTotals.activeLeads ?? 0}</dd>
+                                <dt>Open tasks</dt><dd>{historyTeamTotals.openTasks ?? 0}</dd>
+                                <dt>Overdue tasks</dt><dd>{historyTeamTotals.overdueTasks ?? 0}</dd>
+                              </dl>
+                              <p><strong>Unscoped active Leads:</strong> {historySnapshot.unscopedActiveLeads ?? 0}</p>
+                              {historySnapshot.teamMetricsExcludeUnscopedLeads && (
+                                <p className="form-hint" role="alert">
+                                  {historySnapshot.warning || 'Team metrics exclude Leads with team_id = NULL.'}
+                                </p>
+                              )}
+                            </section>
+                            <h5>Counselor roster</h5>
+                            {counselorRoster.length ? (
+                              <ul className="history-list">
+                                {counselorRoster.map((counselor) => (
+                                  <li key={counselor.counselorId}>
+                                    <strong>Counselor ID:</strong> <code>{counselor.counselorId}</code>
+                                    <dl>
+                                      <dt>Active Leads</dt><dd>{counselor.activeLeads ?? 0}</dd>
+                                      <dt>Open tasks</dt><dd>{counselor.openTasks ?? 0}</dd>
+                                      <dt>Overdue tasks</dt><dd>{counselor.overdueTasks ?? 0}</dd>
+                                    </dl>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : <p>No Counselors were recorded in this snapshot.</p>}
+                          </div>
+                        ) : null}
+                  </section>
+                )}
+              </div>
+            ) : null}
+          </section>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
 // F06/UC-002 task queue: the API derives is_overdue (status 'todo' and due_at < now); it is shown, never stored.
 export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[
@@ -1387,5 +1650,10 @@ export function Appointments() {
 }
 export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
 export const EmailDrafts = () => <GenericPage title="Email drafts" endpoint="/ai/email-drafts" columns={[{ key: 'subject', label: 'Subject' }, { key: 'purpose', label: 'Purpose' }, { key: 'status', label: 'Status' }]} />;
-export const Users = () => <GenericPage title="Users" endpoint="/users" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />;
+export function Users() {
+  return <>
+    <GenericPage title="Users" endpoint="/users" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />
+    <TeamManagement />
+  </>;
+}
 export const AuditLog = () => <GenericPage title="Audit log" endpoint="/audit-logs" columns={[{ key: 'entity_type', label: 'Entity' }, { key: 'action', label: 'Action' }, { key: 'created_at', label: 'Time' }]} />;

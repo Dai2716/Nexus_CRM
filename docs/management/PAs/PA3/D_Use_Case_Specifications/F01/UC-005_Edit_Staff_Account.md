@@ -187,3 +187,17 @@ Performed by: Le Duy Tai | Reviewed by: Le Duy Tai and Tran Ngoc Truc Ly | Edite
 | Which fields may a Manager change on a Counselor account? | Only role/access permissions, team membership, and account status. Personal profile details are edited by the account holder. Confirmed by the team. |
 | Who can create an account and select its initial role? | Public registration is allowed; the registrant selects the initial role. Manager-created account creation is removed from scope. Confirmed by the team. |
 | Which account statuses may a Manager change? | Managers may deactivate/reactivate Counselor accounts. Manager accounts cannot be deactivated. Confirmed by Vision F01 and the team. |
+
+## PA5 F02 lifecycle addendum — 2026-12-12
+
+The PA5 team-disbandment decision supplements this historical use case for the F02 lifecycle
+transition. When an Administrator disbands a team, F02 sets each Counselor assigned to that team
+to `is_active = false` and `team_id = NULL` in the same atomic operation. The account and
+membership history are retained. This system-triggered transition does not permit an active
+Counselor without a team and does not alter the ordinary Manager account-edit rules above.
+
+A deactivated Counselor may use the existing account and credential-verified membership-request
+flow to request an active team. The account stays inactive and teamless until an active Manager
+of the requested team approves; approval assigns the team and reactivates the account. A Manager
+assigned to the disbanded team remains active and attached to that team for read-only history and
+snapshot access.

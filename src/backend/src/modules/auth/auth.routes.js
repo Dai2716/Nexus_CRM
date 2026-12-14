@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { asyncHandler as ah } from '../../utils/errors.js';
+import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
 import { authenticate, authorize } from '../../middleware/auth.js';
 import { cookieOptions, cookieOrigin, limitLogin } from './auth.security.js';
 import * as svc from './auth.service.js';
@@ -61,6 +61,25 @@ r.post('/registration/counselor-requests/reapply', cookieOrigin, ah(async (req, 
   const body = reapplicationBody.parse(req.body);
   await limitLogin(req, res);
   res.status(202).json(await svc.reapplyCounselor(body));
+}));
+
+r.post('/registration/counselor-requests/status', cookieOrigin, ah(async (req, res) => {
+  const body = z.object({
+    email: z.string().trim().toLowerCase().email().max(254),
+    password: password(1),
+  }).strict().parse(req.body);
+  await limitLogin(req, res);
+  try {
+    res.json(await svc.getCounselorRequestStatus(body));
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 401) {
+      return res.status(401).json({
+        code: 'UNAUTHENTICATED',
+        message: 'Sign-in required or session is invalid',
+      });
+    }
+    throw error;
+  }
 }));
 
 r.post('/registration/counselor-requests/withdraw', cookieOrigin, ah(async (req, res) => {

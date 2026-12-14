@@ -4,7 +4,7 @@ import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { appendLeadAssignmentHistory } from './lead-history.js';
-import { assertAssignmentNote, assertExpectedVersion, requireEligibleCounselor, leadAssignmentScopeClause } from './lead-policy.js';
+import { assertAssignmentNote, assertExpectedVersion, requireEligibleCounselor, leadTeamReadScopeClause } from './lead-policy.js';
 import { enqueueAssignmentNotification, processNotificationOutbox } from './notification-outbox.service.js';
 
 const uuid = z.string().uuid();
@@ -46,13 +46,19 @@ async function notificationStates(ids) {
   }
 }
 
+export async function clearLeadTeamForDisband(client, orgId, teamId) {
+  const { rowCount } = await client.query(`UPDATE leads SET team_id=NULL
+    WHERE org_id=$1 AND team_id=$2`, [orgId, teamId]);
+  return rowCount;
+}
+
 export async function getAssignmentWorkload(actor) {
   assertAssignmentActor(actor);
   const { rows } = await tx((client) => client.query(`SELECT u.id,u.full_name,u.team_id,
       count(l.id)::int AS active_lead_count
     FROM users u
     LEFT JOIN leads l ON l.org_id=u.org_id AND l.owner_id=u.id AND l.archived_at IS NULL
-      AND l.status IN ('new','contacted','consulting','trial')
+      AND l.status IN ('new','contacted','consulting','trial') AND l.team_id=$2
     WHERE u.org_id=$1 AND u.role='counselor' AND u.is_active
       AND u.team_id=$2
     GROUP BY u.id,u.full_name,u.team_id
@@ -65,9 +71,9 @@ export async function assignLead(actor, leadId, rawInput, { requestId, ip } = {}
   const validLeadId = uuid.parse(leadId);
   const input = singleSchema.parse(rawInput);
   const committed = await tx(async (client) => {
-    const scope = leadAssignmentScopeClause(actor, 'l.owner_id', 3);
+    const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.* FROM leads l
-      WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
+      WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL AND ${scope.clause} FOR UPDATE`,
     [validLeadId, actor.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
     assertExpectedVersion(input.expected_version, lead.version);
@@ -104,10 +110,10 @@ export async function bulkAssignLeads(actor, rawInput, { requestId, ip } = {}) {
   const expectedVersions = new Map(input.leads.map(({ id, expected_version }) => [id, expected_version]));
   const ids = [...expectedVersions.keys()].sort();
   const committed = await tx(async (client) => {
-    const scope = leadAssignmentScopeClause(actor, 'l.owner_id', 3);
+    const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: leads } = await client.query(`SELECT l.* FROM leads l
       WHERE l.org_id=$1 AND l.id=ANY($2::uuid[]) AND l.archived_at IS NULL
-        ${scope.clause ? `AND ${scope.clause}` : ''}
+        AND ${scope.clause}
       ORDER BY l.id FOR UPDATE`, [actor.orgId, ids, ...scope.params]);
     if (leads.length !== ids.length) throw new HttpError(404, 'One or more leads are not available');
 

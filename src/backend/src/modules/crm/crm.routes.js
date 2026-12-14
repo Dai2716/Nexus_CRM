@@ -19,7 +19,7 @@ import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClas
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
 import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask, cancelFollowUpTask } from './task.service.js';
 import { createLeadInteraction, listLeadInteractions } from './lead-interaction.service.js';
-import { leadReadScopeClause } from './lead-policy.js';
+import { leadReadScopeClause, leadTeamReadScopeClause } from './lead-policy.js';
 import { listAppointments, scheduleLeadAppointment } from './appointment.service.js';
 import { saveTrialResult, updateTrialResult } from './trial-result.service.js';
 
@@ -246,9 +246,9 @@ leadsRouter.post('/:id/convert', ah(async (req, res) => {
     });
   }
   const result = await tx(async (c) => {
-    const scope = scopeClause(req.user, 'l.owner_id', 3);
+    const scope = leadTeamReadScopeClause(req.user, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await c.query(`SELECT l.* FROM leads l
-      WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
+      WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL AND ${scope.clause} FOR UPDATE`,
     [req.params.id, req.user.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
     if (lead.converted_student_id) throw new HttpError(409, 'This Lead has already been converted to a Student', { code: 'LEAD_ALREADY_CONVERTED' });
