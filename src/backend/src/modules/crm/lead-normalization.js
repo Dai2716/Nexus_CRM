@@ -55,7 +55,7 @@ export async function hasLeadContactMatch(client, orgId, contacts, excludeLeadId
         ${legacyPhone('guardian_phone')} AS guardian_phone,
         lower(btrim(guardian_email)) AS guardian_email
       FROM leads
-      WHERE org_id=$1 AND ($6::uuid IS NULL OR id <> $6)
+      WHERE org_id=$1 AND team_id IS NOT NULL AND ($6::uuid IS NULL OR id <> $6)
     )
     SELECT EXISTS (
       SELECT 1 FROM existing e

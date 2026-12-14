@@ -261,9 +261,13 @@ test('Admin retains staff and team management while Manager and Counselor writes
       await assertDeniedWithoutChanges(token, `/api/teams/${teamId}`, { method: 'DELETE' });
     }
 
-    const deletedTeam = await http.request(`/api/teams/${teamId}`, { method: 'DELETE', token: adminToken });
-    assert.equal(deletedTeam.status, 204);
-    assert.equal((await pool.query('SELECT count(*)::int count FROM teams WHERE org_id=$1 AND id=$2', [fixture.orgId, teamId])).rows[0].count, 0);
+    const teamsBeforeDelete = (await pool.query('SELECT * FROM teams WHERE org_id=$1 ORDER BY id', [fixture.orgId])).rows;
+    const deleteTeam = await http.request(`/api/teams/${teamId}`, { method: 'DELETE', token: adminToken });
+    assert.equal(deleteTeam.status, 405);
+    assert.equal(deleteTeam.data.code, 'METHOD_NOT_ALLOWED');
+    assert.equal(deleteTeam.data.message, 'Method not allowed');
+    assert.deepEqual((await pool.query('SELECT * FROM teams WHERE org_id=$1 ORDER BY id', [fixture.orgId])).rows,
+      teamsBeforeDelete, 'Admin DELETE must leave all teams unchanged until disbandment is implemented');
   } finally {
     if (http) await http.close();
     await fixture.cleanup();

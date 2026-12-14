@@ -23,3 +23,27 @@
   protects IP values. Keep proxy trust off rather than accepting untrusted forwarded headers.
 - Password change body oldPassword/newPassword; new password matches bootstrap12/72-byte limits.
 - Secure cookie policy uses runtime mode/client origin; no request-header inference or new provider.
+
+## PA5 F02 team-management decisions — 2026-12-12
+
+- Extend this existing staff/team feature for F02; retain its completed BE-07–10 history and do
+  not assign a BE task ID to the PA5 extension. Feature 012 owns registration/request state; F03
+  Feature 006 owns Lead `team_id` and Lead scope.
+- Only Admin directly manages teams within the Admin's organization. Manager team reads stay in
+  the Manager's authorized team; Manager/Counselor team mutations are denied. A public Manager's
+  initial team is the narrow system-created Feature 012 registration exception.
+- Team ID is the system-generated stable `teams.id` and is never user-editable. Names are unique
+  case-insensitively across active and disbanded teams; no join code is used for membership.
+- Persist the final F02/UC-004 workload snapshot in exactly one `team_disbandment_snapshots` row
+  per team: organization/team keys, `captured_at`, and JSONB per-Counselor metric rows plus team
+  totals. Capture immediately before disband processing; do not retain a snapshot time series.
+- Keep a pending membership request in the existing Feature 012 table when F02 disbands its team;
+  mark it `cancelled`, reason `team_disbanded`, set its existing `decided_at`, and leave
+  `decided_by` null for the system-triggered transition. F02 triggers the state change in its
+  transaction; Feature 012 owns the request state and reapplication contract.
+- `tx(client => ...)` and `appendAudit(client, ...)` are the existing transaction/audit
+  collaborators. F02 must call transaction-aware Lead and request operations using that same
+  client; no row/side effect is allowed to commit independently.
+- No external research, new package, or new persistence technology is required. Physical
+  snapshot and request storage choices are settled above. Implementation still requires an
+  additive migration and coordinated F03/Feature 012 work; no migration is created or run here.

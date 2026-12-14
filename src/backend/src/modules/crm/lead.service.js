@@ -2,13 +2,12 @@ import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
-import { scopeClause } from '../../utils/scope.js';
 import { appendLeadStageHistory } from './lead-history.js';
 import {
   consumeDuplicateConfirmation, hasLeadContactMatch, issueDuplicateConfirmation,
   lockLeadContactKeys, normalizeEmail, normalizeVietnamesePhone,
 } from './lead-normalization.js';
-import { assertExpectedVersion, resolveCreateOwner } from './lead-policy.js';
+import { assertExpectedVersion, leadTeamReadScopeClause, resolveCreateOwner } from './lead-policy.js';
 import { availabilitySchema } from './course-constants.js';
 
 const optionalText = (max) => z.preprocess(
@@ -113,6 +112,20 @@ async function assertCoursesBelongToOrg(client, orgId, courseIds) {
   if (rowCount !== courseIds.length) throw new HttpError(400, 'One or more courses are unavailable', { fieldErrors: { course_ids: ['Select valid courses'] } });
 }
 
+async function requireActiveActorTeam(client, actor) {
+  if (!['manager', 'counselor'].includes(actor.role)) {
+    throw new HttpError(403, 'Lead creation is not permitted');
+  }
+  const { rows: [identity] } = await client.query(`SELECT u.team_id
+    FROM users u
+    JOIN teams t ON t.id=u.team_id AND t.org_id=u.org_id
+    WHERE u.id=$1 AND u.org_id=$2 AND u.role=$3
+      AND u.is_active=true AND t.is_active=true
+    FOR SHARE OF u,t`, [actor.id, actor.orgId, actor.role]);
+  if (!identity?.team_id) throw new HttpError(403, 'An active team is required to create leads');
+  return identity.team_id;
+}
+
 export async function createLead(actor, rawInput, { requestId, ip } = {}) {
   const input = normalizedInput(createLeadSchema.parse(rawInput));
   const contacts = {
@@ -123,8 +136,10 @@ export async function createLead(actor, rawInput, { requestId, ip } = {}) {
   };
 
   return tx(async (client) => {
+    const teamId = await requireActiveActorTeam(client, actor);
+    const scopedActor = { ...actor, teamId };
     await lockLeadContactKeys(client, actor.orgId, contacts);
-    const ownerId = await resolveCreateOwner(client, actor, input.owner_id);
+    const ownerId = await resolveCreateOwner(client, scopedActor, input.owner_id);
     await assertCoursesBelongToOrg(client, actor.orgId, input.course_ids);
 
     if (input.duplicate_confirmation_token) {
@@ -140,10 +155,10 @@ export async function createLead(actor, rawInput, { requestId, ip } = {}) {
     }
 
     const { rows: [lead] } = await client.query(`INSERT INTO leads
-      (org_id,full_name,dob,phone,email,guardian_name,guardian_phone,guardian_email,source,
+      (org_id,team_id,full_name,dob,phone,email,guardian_name,guardian_phone,guardian_email,source,
        learning_needs,notes,interested_course_id,owner_id,created_by,availability_slots,status)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'new') RETURNING *`,
-    [actor.orgId, input.full_name, input.dob ?? null, contacts.phone, contacts.email,
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,'new') RETURNING *`,
+    [actor.orgId, teamId, input.full_name, input.dob ?? null, contacts.phone, contacts.email,
       input.guardian_name ?? null, contacts.guardian_phone, contacts.guardian_email, input.source,
       input.learning_needs ?? null, input.notes ?? null, input.course_ids[0] ?? null, ownerId, actor.id,
       input.availability_slots ?? null]);
@@ -157,8 +172,8 @@ export async function createLead(actor, rawInput, { requestId, ip } = {}) {
     });
     await appendAudit(client, {
       orgId: actor.orgId, actorId: actor.id, action: 'create', entityType: 'lead', entityId: lead.id, ip,
-      changes: { fields: ['full_name','dob','phone','email','guardian_name','guardian_phone','guardian_email','source','learning_needs','notes','availability_slots'],
-        courseCount: input.course_ids.length, ownerId, initialStage: 'new' },
+      changes: { fields: ['team_id','full_name','dob','phone','email','guardian_name','guardian_phone','guardian_email','source','learning_needs','notes','availability_slots'],
+        courseCount: input.course_ids.length, teamId, ownerId, initialStage: 'new' },
     });
     return { duplicateConfirmationRequired: false, lead, courseIds: input.course_ids };
   });
@@ -173,9 +188,9 @@ export async function updateLead(actor, leadId, rawInput, { requestId, ip } = {}
   if (!provided.size) throw new HttpError(400, 'No editable fields were provided');
 
   return tx(async (client) => {
-    const scope = scopeClause(actor, 'l.owner_id', 3);
+    const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.* FROM leads l
-      WHERE l.id=$1 AND l.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
+      WHERE l.id=$1 AND l.org_id=$2 AND ${scope.clause} FOR UPDATE`,
     [leadId, actor.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
     if (lead.archived_at) throw new HttpError(409, 'Archived leads cannot be edited', { code: 'ARCHIVED_LEAD' });

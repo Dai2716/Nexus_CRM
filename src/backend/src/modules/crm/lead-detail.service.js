@@ -1,21 +1,13 @@
 import { tx } from '../../db/pool.js';
 import { HttpError } from '../../utils/errors.js';
-import { allowedStageTargets, leadReadScopeClause } from './lead-policy.js';
+import { allowedStageTargets, leadTeamReadScopeClause } from './lead-policy.js';
 
 export async function getLeadDetail(actor, leadId) {
   return tx(async (client) => {
-    const scope = leadReadScopeClause(actor, 'l.owner_id', 3);
-    const formerOwnerClause = actor.role === 'counselor'
-      ? ` OR EXISTS (SELECT 1 FROM lead_assignment_history h
-          WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${3 + scope.params.length})`
-      : '';
+    const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const accessParams = [leadId, actor.orgId, ...scope.params];
-    accessParams.push(actor.id);
-    const { rows: [accessible] } = await client.query(`SELECT l.id,l.owner_id,
-        EXISTS (SELECT 1 FROM lead_assignment_history h
-          WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${3 + scope.params.length}) AS former_owner
-      FROM leads l WHERE l.id=$1 AND l.org_id=$2
-        AND (${scope.clause}${formerOwnerClause})`, accessParams);
+    const { rows: [accessible] } = await client.query(`SELECT l.id
+      FROM leads l WHERE l.id=$1 AND l.org_id=$2 AND ${scope.clause}`, accessParams);
     if (!accessible) throw new HttpError(404, 'Lead not found');
 
     const { rows: [lead] } = await client.query(`SELECT l.*,
@@ -44,8 +36,7 @@ export async function getLeadDetail(actor, leadId) {
       LEFT JOIN users actor ON actor.id=h.actor_id AND actor.org_id=h.org_id
       WHERE h.org_id=$1 AND h.lead_id=$2 ORDER BY h.occurred_at,h.id`, [actor.orgId, leadId]);
 
-    const isReadOnlyFormerOwner = actor.role === 'counselor' && accessible.former_owner && accessible.owner_id !== actor.id;
-    const { rows: appointments } = isReadOnlyFormerOwner ? { rows: [] } : await client.query(`SELECT a.id,a.appointment_type,
+    const { rows: appointments } = await client.query(`SELECT a.id,a.appointment_type,
         a.title,a.scheduled_at AS start_at,a.ends_at AS end_at,a.room,a.status,a.owner_id,u.full_name AS owner_name,
         c.name AS course_name,t.id AS reminder_task_id,t.due_at AS reminder_due_at,act.occurred_at AS timeline_at
       FROM appointments a
@@ -59,8 +50,8 @@ export async function getLeadDetail(actor, leadId) {
       ? courseRows.map((course) => course.id)
       : (lead.interested_course_id ? [lead.interested_course_id] : []);
     const managerHasOwnedLead = actor.role !== 'manager' || lead.owner_id !== null;
-    const canEdit = !lead.archived_at && ['counselor','manager'].includes(actor.role) && managerHasOwnedLead && !isReadOnlyFormerOwner;
-    const roleCanManageStages = ['counselor','manager'].includes(actor.role) && managerHasOwnedLead && !isReadOnlyFormerOwner;
+    const canEdit = !lead.archived_at && ['counselor','manager'].includes(actor.role) && managerHasOwnedLead;
+    const roleCanManageStages = ['counselor','manager'].includes(actor.role) && managerHasOwnedLead;
     const allowedTargets = !lead.archived_at && roleCanManageStages
       ? allowedStageTargets(lead.status, actor.role)
       : [];
@@ -78,10 +69,10 @@ export async function getLeadDetail(actor, leadId) {
         stage_transitions: stageTransitions,
         convert: allowedTargets.includes('enrolled') && !lead.converted_student_id,
         register_class: !lead.archived_at && Boolean(lead.converted_student_id) && managerHasOwnedLead
-          && !isReadOnlyFormerOwner && (lead.status === 'enrolled' || allowedTargets.includes('enrolled')),
+          && (lead.status === 'enrolled' || allowedTargets.includes('enrolled')),
         archive: actor.role === 'manager' && managerHasOwnedLead && !lead.archived_at && lead.status !== 'enrolled',
         assign: actor.role === 'manager' && !lead.archived_at,
-        schedule_appointment: !lead.archived_at && !isReadOnlyFormerOwner && ['counselor','manager'].includes(actor.role)
+        schedule_appointment: !lead.archived_at && ['counselor','manager'].includes(actor.role)
           && ['consulting','trial'].includes(lead.status) && (actor.role === 'manager' || lead.owner_id === actor.id),
       },
     };

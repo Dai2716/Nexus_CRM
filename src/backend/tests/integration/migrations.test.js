@@ -238,3 +238,86 @@ test('registration migration preserves existing rows and applied migration ledge
     FROM ${name}.users WHERE id=$1`, [manager.id])).rows[0], userBefore);
   assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.teams WHERE id=$1 AND org_id=$2`, [team.id, org.id])).rows[0].count, 1);
 });
+
+test('0015 cancellation migration follows 0014 and preserves schema/data history and pending uniqueness', async () => {
+  const migrationNames = (await readdir(migrationsDirectory))
+    .filter((file) => /^\d{4}_.+\.sql$/.test(file)).sort();
+  const leadScopeIndex = migrationNames.indexOf('0014_lead_team_scope.sql');
+  assert.notEqual(leadScopeIndex, -1, 'Feature 006 migration 0014 must exist');
+  assert.equal(migrationNames[leadScopeIndex + 1], '0015_team_membership_request_cancellation.sql',
+    'membership cancellation must be the next additive migration after Lead team scope');
+  assert.equal(new Set(migrationNames.map((file) => file.slice(0, 4))).size, migrationNames.length,
+    'migration versions must remain unique');
+
+  const name = await schema();
+  const dir = await directory();
+  const priorMigrations = migrationNames.filter((file) => file <= '0014_lead_team_scope.sql');
+  for (const file of priorMigrations.filter((file) => file !== '0001_legacy_baseline.sql')) {
+    await writeFile(dir + '/' + file, await readFile(new URL(file, migrationsDirectory), 'utf8'));
+  }
+  const options = { schema: name, directory: pathToFileURL(dir + '/') };
+  const priorIds = priorMigrations.map((file) => file.slice(0, 4));
+  assert.deepEqual(await runMigrations(pool, options), priorIds);
+
+  const org = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Cancellation Migration') RETURNING id`)).rows[0];
+  const team = (await pool.query(`INSERT INTO ${name}.teams(org_id,name) VALUES ($1,'Synthetic Cancellation Team') RETURNING id`, [org.id])).rows[0];
+  const counselor = (await pool.query(`INSERT INTO ${name}.users(org_id,team_id,email,password_hash,full_name,role,is_active)
+    VALUES ($1,NULL,'cancel.migration@example.test',$2,'Cancellation Migration Counselor','counselor',false) RETURNING id`,
+  [org.id, await bcrypt.hash('synthetic-cancellation-migration-password', 10)])).rows[0];
+  const rejected = (await pool.query(`INSERT INTO ${name}.team_membership_requests
+    (org_id,user_id,requested_team_id,status,decided_at,decided_by)
+    VALUES ($1,$2,$3,'rejected',clock_timestamp(),$4) RETURNING *`, [org.id, counselor.id, team.id,
+    (await pool.query(`INSERT INTO ${name}.users(org_id,team_id,email,password_hash,full_name,role)
+      VALUES ($1,$2,'cancel.migration.manager@example.test',$3,'Cancellation Migration Manager','manager') RETURNING id`,
+    [org.id, team.id, await bcrypt.hash('synthetic-cancellation-manager-password', 10)])).rows[0].id])).rows[0];
+  const pending = (await pool.query(`INSERT INTO ${name}.team_membership_requests
+    (org_id,user_id,requested_team_id,status,expires_at)
+    VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days') RETURNING *`, [org.id, counselor.id, team.id])).rows[0];
+  const ledgerBefore = (await pool.query(`SELECT version,name,checksum,applied_at FROM ${name}.schema_migrations ORDER BY version`)).rows;
+  const historyBefore = (await pool.query(`SELECT id,org_id,user_id,requested_team_id,status,created_at,expires_at,decided_at,decided_by
+    FROM ${name}.team_membership_requests WHERE user_id=$1 ORDER BY created_at,id`,
+    [counselor.id])).rows;
+  const userBefore = (await pool.query(`SELECT id,org_id,team_id,email,password_hash,full_name,role,is_active,created_at,updated_at
+    FROM ${name}.users WHERE id=$1`, [counselor.id])).rows[0];
+
+  const cancellationFile = '0015_team_membership_request_cancellation.sql';
+  const cancellationSql = await readFile(new URL(cancellationFile, migrationsDirectory), 'utf8');
+  await writeFile(dir + '/' + cancellationFile, cancellationSql);
+  assert.deepEqual(await runMigrations(pool, options), ['0015']);
+  assert.deepEqual((await pool.query(`SELECT version,name,checksum,applied_at FROM ${name}.schema_migrations
+    WHERE version < '0015' ORDER BY version`)).rows, ledgerBefore,
+  'existing migration ledger entries must remain unchanged');
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.schema_migrations`)).rows[0].count,
+    ledgerBefore.length + 1);
+  assert.deepEqual((await pool.query(`SELECT id,org_id,user_id,requested_team_id,status,created_at,expires_at,decided_at,decided_by
+    FROM ${name}.team_membership_requests WHERE user_id=$1 ORDER BY created_at,id`,
+    [counselor.id])).rows, historyBefore, 'existing request history must be preserved unchanged');
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.team_membership_requests
+    WHERE user_id=$1 AND cancellation_reason IS NOT NULL`, [counselor.id])).rows[0].count, 0,
+  'the additive cancellation column must not rewrite historical rows');
+  assert.deepEqual((await pool.query(`SELECT id,org_id,team_id,email,password_hash,full_name,role,is_active,created_at,updated_at
+    FROM ${name}.users WHERE id=$1`, [counselor.id])).rows[0], userBefore,
+  'the existing Counselor account must be preserved unchanged');
+
+  await pool.query(`UPDATE ${name}.team_membership_requests SET status='cancelled',cancellation_reason='team_disbanded',
+    decided_at=clock_timestamp(),decided_by=NULL WHERE id=$1`, [pending.id]);
+  const cancelled = (await pool.query(`SELECT status,cancellation_reason,decided_at,decided_by
+    FROM ${name}.team_membership_requests WHERE id=$1`, [pending.id])).rows[0];
+  assert.deepEqual(cancelled, {
+    status: 'cancelled', cancellation_reason: 'team_disbanded', decided_by: null,
+    decided_at: cancelled.decided_at,
+  });
+  assert.ok(cancelled.decided_at instanceof Date);
+  assert.deepEqual((await pool.query(`SELECT status,decided_at,decided_by FROM ${name}.team_membership_requests WHERE id=$1`,
+    [rejected.id])).rows[0], { status: 'rejected', decided_at: rejected.decided_at, decided_by: rejected.decided_by });
+
+  await pool.query(`INSERT INTO ${name}.team_membership_requests
+    (org_id,user_id,requested_team_id,status,expires_at)
+    VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days')`, [org.id, counselor.id, team.id]);
+  await assert.rejects(pool.query(`INSERT INTO ${name}.team_membership_requests
+    (org_id,user_id,requested_team_id,status,expires_at)
+    VALUES ($1,$2,$3,'pending',clock_timestamp()+interval '7 days')`, [org.id, counselor.id, team.id]), { code: '23505' });
+  assert.equal((await pool.query(`SELECT count(*)::int count FROM ${name}.team_membership_requests
+    WHERE user_id=$1 AND status='pending'`, [counselor.id])).rows[0].count, 1,
+  'the partial unique pending-request constraint must remain effective');
+});

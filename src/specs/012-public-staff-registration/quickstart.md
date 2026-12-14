@@ -1,12 +1,12 @@
 # Quickstart: Public Staff Registration and Team Initialization
 
-Implementation status: Implemented (T001–T013); validation is incomplete. The verification record
-below reflects only the commands run on 2026-12-01; no scenario is claimed as passed unless listed.
+Implementation status: Implemented (T001–T013); validation is incomplete. Verification records
+below are dated individually; no scenario is claimed as passed unless listed.
 
 ## Prerequisites
 
 - Use an isolated synthetic PostgreSQL test database satisfying the existing integration-test guard.
-- Use the current approved migration chain, including additive migration 0012; do not edit or reapply migrations 0001–0011.
+- Use the current approved migration chain, including additive migration 0013; do not edit or reapply migrations 0001–0012.
 - Provision exactly one organization and an active Administrator using the existing bootstrap workflow.
 - Configure the frontend origin and send the exact `Origin` and `X-CSRF-Protection: 1` marker for browser mutations.
 - Use synthetic emails and passwords only.
@@ -20,7 +20,7 @@ below reflects only the commands run on 2026-12-01; no scenario is claimed as pa
 5. **Manager rejection**: The request becomes rejected; the Counselor remains inactive and teamless.
 6. **Withdrawal**: Counselor supplies the existing account credentials for a pending request. Expect withdrawn status, inactive/teamless account, and no session.
 7. **Expiry**: An undecided request reaches seven days. Expect expired status and continued inactive/teamless account. Approval after the deadline is denied.
-8. **Reapplication**: After rejection, withdrawal, or expiry, the Counselor reauthenticates with the existing email/password and submits a Team ID. Expect a new pending request for the same account, preserving prior history and preventing duplicate users. Reapplication while a request is pending is rejected.
+8. **Reapplication**: After rejection, withdrawal, expiry, or F02 cancellation, the Counselor reauthenticates with the existing email/password and submits a Team ID. Also exercise a former active Counselor whose team was disbanded: confirm F02 history proves eligibility. Expect a new pending request for the same account, preserving prior history and preventing duplicate users. The account stays inactive/teamless and cannot access CRM until an active Manager in the requested team approves; only then does approval assign the new team and activate that same account. Reapplication while a request is pending is rejected.
 9. **Schema boundary**: A pending or terminal unsuccessful Counselor with null `team_id` is allowed by the revised constraint; an active Counselor with null team is rejected; cross-organization team assignment is rejected.
 10. **Role and field tampering**: Submit `role=admin`, `orgId`, `team_id`, `is_active`, or forged request/user IDs. Expect rejection and no mutation.
 11. **Duplicate/race and rollback**: Concurrent duplicate Manager emails create at most one account/team. Concurrent requests for one Counselor create at most one pending request. Injected DB failures leave no partial account/team/request state. Concurrent terminal transitions have one winner.
@@ -92,3 +92,29 @@ The two integration failures were incorrect assertions: withdrawal correctly rec
 - **PASS — Unit tests**: 13 passed, 0 failed.
 - **PASS — Integration tests**: both runs passed; the final run reported 74 passed, 0 failed.
 - **NOT RUN — Frontend build**: not run during this validation.
+
+## T014 validation record — latest integration result, 2026-12-12
+
+- **PASS — Integration tests**: the latest supplied harness output reports 133 passed, 0 failed.
+- **NOT CONFIRMED — Unit tests**: the supplied output does not confirm the unit-suite result for this run.
+- **NOT CONFIRMED — First integration run**: the supplied output does not confirm the result of the first integration run for this harness execution.
+- **NOT RECORDED — Harness exit and cleanup**: no supplied result confirms the overall script exit code or container cleanup for this run.
+
+## PA5 F02 disband-cancellation handoff — planned, NOT RUN
+
+This scenario covers the newly approved cross-feature storage decision and is not included in the
+historical T014 results above.
+
+1. Create or identify an inactive Counselor with a pending request for an active Team ID. Disband
+   that team through Feature 004 using its shared transaction.
+2. Confirm the existing request row is retained with terminal status `cancelled`, reason
+   `team_disbanded`, `decided_at` populated, and `decided_by` null because the system performed the
+   cancellation. Confirm the Counselor remains inactive/teamless and no login session is issued.
+3. Confirm the cancelled history is not overwritten, cannot be approved afterward, and the same
+   Counselor can credential-verify and submit a fresh request for a different active Team ID.
+4. Race a Manager approval with team disbandment in an isolated database; confirm one terminal
+   outcome and no partial user/team/request state. Verify rollback when a required F02 transaction
+   step fails.
+
+The current migration and implementation do not support this scenario yet. Its schema/service
+work is planned as an additive change; do not interpret these steps as executed evidence.

@@ -6,13 +6,61 @@ Proposed logical design; offline schema/vocabulary review is complete in `attent
 
 ### Lead (`leads`)
 
-Current record includes organization, learner contacts, optional guardian contacts, source, one interested course, legacy `status`, lost reason, owner, conversion reference/time, and timestamps. The create-support migration adds `created_by`, `learning_needs`, `notes`, and an optimistic `version`. Reuse `leads.status` for canonical lowercase stage slugs (`new`, `contacted`, `consulting`, `trial`, `enrolled`, `lost`); display title-case labels in the UI. Do not create a parallel canonical stage column. Backfill `qualified`→`consulting`, `trial_scheduled`→`trial`, and `converted`→`enrolled`; existing `new`, `contacted`, and `lost` remain unchanged. The offline schema review covers every status permitted by the baseline constraint; it does not assert live row counts. Add a lead-course relation for multiple interests. Existing converted leads retain their student link. Lead-to-Student conversion creates and links the Student without changing the Lead stage. Class registration creates the registration, updates occupancy, changes the Lead to `enrolled`, and appends stage history and required audit in one transaction. Enrolled is terminal.
+The pre-PA5 persisted record includes organization, learner contacts, optional guardian contacts,
+source, one interested course, legacy `status`, lost reason, owner, conversion reference/time, and
+timestamps; it did not define the PA5 team association. The approved PA5 target adds nullable,
+same-organization Lead `team_id` independent from `owner_id`; the field alone does not activate
+safe team scope. Implementation must not infer team association from current Counselor ownership.
+The create-support migration adds `created_by`, `learning_needs`, `notes`, and an optimistic
+`version`. Reuse `leads.status` for canonical lowercase stage slugs (`new`, `contacted`,
+`consulting`, `trial`, `enrolled`, `lost`); display title-case labels in the UI. Do not create a
+parallel canonical stage column. Backfill `qualified`→`consulting`, `trial_scheduled`→`trial`, and
+`converted`→`enrolled`; existing `new`, `contacted`, and `lost` remain unchanged. The offline
+schema review covers every status permitted by the baseline constraint; it does not assert live
+row counts. Add a lead-course relation for multiple interests. Existing converted leads retain
+their student link. Lead-to-Student conversion creates and links the Student without changing the
+Lead stage. Class registration creates the registration, updates occupancy, changes the Lead to
+`enrolled`, and appends stage history and required audit in one transaction. Enrolled is terminal.
 
 Allowed transitions: New→Contacted or Lost; Contacted→Consulting or Lost; Consulting→Trial, Enrolled, or Lost; Trial→Enrolled or Lost; Lost→New by Managers only. Entering Lost and reopening Lost require a reason. Enrolled has no outgoing transitions.
 
 ### Staff (`users`) and Team (`teams`)
 
-Existing organization-scoped identity and role/team membership. Use current active database identity. Assignees must be active and same-organization. Managers may assign owned leads within their own team. All Managers in an organization can view and assign unassigned leads, but each Manager may assign them only to an active Counselor on that Manager’s team. Admin is not authorized to access Lead Management. Manager-created leads may remain unassigned; Counselor-created leads belong to that Counselor.
+Existing organization-scoped identity and role/team membership. Use current active database identity. Assignees must be active and same-organization. Managers may assign Leads within their own team. Managers see only Leads in their authorized team, including Leads whose `owner_id` is null. Admin is not authorized to access Lead Management. Manager-created Leads may remain ownerless but still belong to the Manager's active team; Counselor-created Leads belong to the Counselor's active team and are owned by that Counselor.
+
+## PA5 Lead team association
+
+| Attribute | Meaning and rules |
+|---|---|
+| `team_id` | Nullable same-organization team association and Manager authorization key, independent of `owner_id`; when set, it references a team in the same organization. A NULL value on a retained legacy Lead means its team is unresolved and the Lead is quarantined from every team-scoped CRM operation. |
+| `owner_id` | Counselor responsible for the lead; determines Counselor ownership access only when the Lead also has a non-NULL, authorized `team_id`. Changing the owner does not implicitly change the Lead's `team_id`. |
+
+The earlier PA3 rule that made ownerless Leads organization-wide visible is superseded for F03 by the PA5 decision. Manager scope is always checked against non-NULL Lead `team_id`, regardless of `owner_id`; an `owner_id` filter may only narrow the Manager's team-scoped results. Counselor access requires both a non-NULL `team_id` and the approved own-lead/owner scope. A NULL-team Lead is excluded even if its `owner_id` points to a current Counselor.
+
+New Leads require an active same-organization `team_id` derived server-side from the authenticated
+actor's validated team scope. An ownerless Lead still has a `team_id` and stays within that team.
+The approved 2026-12-13 decision retains the seven currently unresolved legacy Leads with
+`team_id = NULL`; do not delete them, alter `owner_id`, or infer a team from owner, creator, or
+current membership. Full F03 team scope is allowed after NULL-team Leads are excluded from every
+team-scoped CRM access path and that isolation is tested. T055 backfill is optional and may apply
+only to an individual Lead when direct historical evidence is later approved; it is not required
+for scope activation. Never assign a default team. F02 clears `team_id` on disbandment while
+preserving `owner_id` and Lead history.
+
+For Manager/Counselor CRM operations, NULL-team Leads are excluded from list, detail, search,
+duplicate candidate checks, filters/counts, dashboard/report aggregates, AI context, assignment and
+all mutations. Duplicate checks must not surface or be affected by those Leads. Cross-feature
+queries that derive CRM data from Leads apply the same quarantine before returning data or counts.
+
+On F02 disbandment, clear `leads.team_id` and preserve `owner_id`, Lead records, and history. The F02 transaction and retained-team/snapshot behavior are specified in [Feature 004](../004-staff-identity/contracts/team-management.md); this F03 model owns the Lead field and scope semantics. F02 also deactivates affected Counselors and clears their user `team_id`; Feature 012 owns their request/reapproval flow. F02 must not physically delete the Lead or rewrite its owner.
+
+Creation follows the approved Lead decision in Feature 005/DEC-08: a Manager-created Lead receives
+the Manager's current trusted `team_id`; a Counselor-created Lead receives the Counselor's current
+team and is owned by that Counselor. Manager assignment/handover changes only `owner_id`, targets
+an active same-team Counselor, and transfers approved open work and handover history; it does not
+change `team_id`. Staff membership changes do not implicitly move Leads. F02 disbandment is the
+approved operation that clears the association. Never accept client-supplied `team_id` as an
+authorization override.
 
 ### Activity and Audit (`activities`, `audit_logs`)
 
@@ -35,6 +83,7 @@ Existing event concepts. Define audit coverage and transaction boundaries for ev
 ## Invariants
 
 - Lead and related events stay within one organization.
+- Lead `team_id` (when present) and `owner_id` are independent same-organization relationships; Manager authorization uses team association, Counselor authorization uses owner scope, and F02 disbandment clears only `team_id`.
 - Generic edit cannot mutate owner, stage, archive state, creator, or history.
 - Every committed lead mutation has its required audit record in the same transaction; successful stage/owner changes also commit their required history together. Audit persistence failure rolls back the business mutation and required history. Failed/stale/denied operations leave no partial state.
 - Archived leads are excluded from active views/search but participate in duplicate checks. No restore flow or specialized history view is in scope.

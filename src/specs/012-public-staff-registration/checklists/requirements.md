@@ -14,7 +14,7 @@
 ## Requirement Completeness
 
 - [x] No [NEEDS CLARIFICATION] markers remain
-- [x] Requirements are testable and unambiguous for the Team ID request, approval, rejection, withdrawal, expiry, and reapplication flow
+- [x] Requirements are testable and unambiguous for the Team ID request, approval, rejection, withdrawal, expiry, F02 disband cancellation, and reapplication flow
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic
 - [x] Acceptance scenarios are defined
@@ -36,3 +36,8 @@
 - Per task-owner direction, use the supplied [PA5 task distribution](/Users/duytai/Documents/ChatGPT/Nexus_CRM/PA5_Task_Distribution.md) as the source of scope and owner, and disregard the missing `docs/backend/REQUIREMENTS.md` index for this feature plan.
 - No BE ID was assigned by the PA5 task distribution; the BE ID remains unset and must not be invented. The link checklist item remains open because no approved BE mapping exists. Per task-owner direction, this did not block implementation and the PA5 distribution remains the scope/owner source.
 - Feature implementation is complete for the scope in `tasks.md`. Backend unit tests, both integration-test runs, and the frontend build passed; see [quickstart.md](../quickstart.md). This checklist records readiness evidence and does not imply owner acceptance.
+- F02-triggered request cancellation is an approved cross-feature requirement, not part of the completed task-list scope. The additive schema/service path is tracked in T015–T019 and the status lookup/UI follow-up in T020–T023; implementation readiness remains pending until those tasks are implemented. This checklist does not assert database migration application.
+- The credential-verified latest-request status lookup is now defined in `contracts/registration-api.md`; T022/T023 own its integration coverage and backend implementation, and T020 depends on it. The endpoint is planned, not claimed implemented; it returns no request history or personal data and uses indistinguishable generic authentication failures for invalid and nonexistent accounts.
+- [x] PA5 storage decision uses the existing request table, terminal `cancelled`/`team_disbanded`, `decided_at`, and null `decided_by` for system cancellation; the plan records additive schema/service work still pending.
+- [x] PA5 cancellation plan preserves existing request rows and uses an additive migration; service reapplication and lock-order tasks are linked to F02/F03 dependencies.
+- [x] F02 deactivates former team Counselors and clears `team_id` without relaxing the active-team constraint; retained membership/disband history enables credential-verified reapplication, with activation only after approval by a Manager of the requested active team.

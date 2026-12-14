@@ -87,3 +87,17 @@ src/frontend/src/
 ## Complexity Tracking
 
 No constitution violations. The explicit lead service is required because the shared CRUD helper allows physical deletion and lacks the required transition, confirmation, and team-scoping semantics.
+
+## PA5 F03 target-model implementation gate
+
+Every new Lead must receive an active `team_id` from the authenticated actor's server-validated
+scope, even when the Manager leaves `owner_id` null. Manager authorization uses `team_id` for all
+Leads; the PA3 ownerless organization-wide exception is superseded by the PA5 decision. Counselor
+authorization remains based on `owner_id`. Feature 006 owns the implementation-facing contract;
+this feature retains the aligned target model.
+
+For legacy data, add the nullable same-organization team reference without forcing an inferred
+backfill. Populate only mappings supported by reliable historical evidence. Keep unresolved rows
+unmapped during transition and gate full F03 Manager scope on an authorized mapping; do not infer
+from current owner/creator, assign a default team, or make the field globally `NOT NULL` because
+F02 disbandment intentionally clears it. Feature 006 coordinates the migration and F02 handoff.

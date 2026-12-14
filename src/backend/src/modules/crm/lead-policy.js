@@ -16,6 +16,18 @@ export function leadAssignmentScopeClause(actor, column, startIdx) {
   return leadReadScopeClause(actor, column, startIdx);
 }
 
+export function leadTeamReadScopeClause(actor, ownerColumn, teamColumn, startIdx) {
+  if (!['manager','counselor'].includes(actor.role)) throw new HttpError(403, 'Lead Management is not permitted');
+  if (actor.role === 'manager') {
+    if (actor.teamId == null) return { clause: 'FALSE', params: [] };
+    return { clause: `${teamColumn}=$${startIdx}`, params: [actor.teamId] };
+  }
+  return {
+    clause: `${teamColumn} IS NOT NULL AND ${ownerColumn}=$${startIdx}`,
+    params: [actor.id],
+  };
+}
+
 export const LEAD_STAGES = Object.freeze(['new','contacted','consulting','trial','enrolled','lost']);
 const TRANSITIONS = Object.freeze({
   new: ['contacted','lost'],

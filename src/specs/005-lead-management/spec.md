@@ -7,6 +7,18 @@
 
 **Scope traceability**: BE-21–24 (lead creation, scoped list/detail/edit/archive, assignment, pipeline and stage history), extending the approved lead-admissions roadmap. Quick search is included as a lead-discovery journey. Dependencies remain BE-11–14 and BE-18–20; this specification does not authorize implementation ahead of those dependencies or combine their work into one implementation task.
 
+## PA5 F03 target-model decision (2026-12-12)
+
+This dated target-model addendum supersedes the earlier PA3 organization-wide visibility exception
+for ownerless Leads. Every new Lead, including one with no Counselor owner, has a team association
+derived from the authenticated actor's active team. Manager scope always follows Lead `team_id`;
+`owner_id = NULL` does not bypass it. Counselor access remains owner-scoped. Only reliable
+historical evidence may be used to backfill legacy team associations; do not infer from current
+owner or creator. Unresolved legacy rows stay unmapped until an authorized mapping is approved
+before full F03 team scope is enabled. No default-team assignment is allowed. F02 clears
+`team_id` on disbandment while preserving `owner_id` and Lead history. Feature 006 owns the
+implementation-facing F03 contract.
+
 ## User Scenarios & Testing
 
 ### User Story 1 - Create and maintain leads (Priority: P1)

@@ -5,7 +5,7 @@ import { query, tx } from '../../db/pool.js';
 import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
 import { authorize } from '../../middleware/auth.js';
 import { auditable } from '../../middleware/audit.js';
-import { makeCrud, crudRouter } from '../../utils/crud.js';
+import { listTeams, getTeam, getTeamDisbandmentHistory, createTeam, updateTeam } from './teams.service.js';
 
 export const usersRouter = Router();
 const COLS = 'id, team_id, email, full_name, role, is_active, created_at';
@@ -68,6 +68,47 @@ usersRouter.patch('/:id', authorize('admin'), auditable('user', 'update'), ah(as
   res.json(u);
 }));
 
-export const teamsRouter = crudRouter(
-  makeCrud({ table: 'teams', fields: ['name'], searchCols: ['name'] }),
-  { entity: 'team', write: ['admin'], remove: ['admin'] });
+export const teamsRouter = Router();
+
+const teamName = z.string().trim().refine((value) => [...value].length >= 2 && [...value].length <= 100);
+const teamDescription = z.string().trim().refine((value) => [...value].length <= 500);
+const teamId = z.string().uuid();
+const createTeamSchema = z.object({
+  name: teamName,
+  description: teamDescription.nullable().optional(),
+}).strict();
+const updateTeamSchema = z.object({
+  name: teamName.optional(),
+  description: teamDescription.nullable().optional(),
+}).strict().refine((body) => Object.keys(body).length > 0, 'At least one team field must be provided');
+
+teamsRouter.get('/', ah(async (req, res) => {
+  res.json(await listTeams(req.user, req.query));
+}));
+
+teamsRouter.get('/:id/history', authorize('manager'), ah(async (req, res) => {
+  res.json(await getTeamDisbandmentHistory(req.user, teamId.parse(req.params.id)));
+}));
+
+teamsRouter.get('/:id', ah(async (req, res) => {
+  res.json(await getTeam(req.user, teamId.parse(req.params.id)));
+}));
+
+teamsRouter.post('/', authorize('admin'), auditable('team', 'create'), ah(async (req, res) => {
+  const input = createTeamSchema.parse(req.body);
+  const team = await createTeam(req.user, input);
+  res.locals.entityId = team.id;
+  res.status(201).json(team);
+}));
+
+teamsRouter.patch('/:id', authorize('admin'), auditable('team', 'update'), ah(async (req, res) => {
+  const input = updateTeamSchema.parse(req.body);
+  const team = await updateTeam(req.user, teamId.parse(req.params.id), input);
+  res.locals.entityId = team.id;
+  res.json(team);
+}));
+
+// Team deletion/disbandment is deliberately not exposed by this router.
+teamsRouter.delete('/:id', authorize('admin'), ah(async () => {
+  throw new HttpError(405, 'Team deletion/disbandment is not available');
+}));
