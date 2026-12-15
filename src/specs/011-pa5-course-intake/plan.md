@@ -15,7 +15,7 @@ Stack: existing JavaScript ESM, Express, PostgreSQL, Zod and React. No new depen
 | `backend/src/modules/crm/course.service.js` | Catalog and search |
 | `backend/src/modules/crm/course-suggestion.js` | Pure scoring and ordering |
 | `backend/src/modules/crm/course-suggestion.service.js` | Scoped read and missing-input check |
-| `backend/src/modules/crm/assessed-level.js` | F04 boundary; returns null until M3 integrates |
+| `backend/src/modules/crm/assessed-level.js` | F04 boundary; normalizes M3's latest result to A1–C2 or null |
 | `backend/src/modules/crm/class-intake.service.js` | Slots, status listing and stale error code |
 | `backend/src/modules/crm/crm.routes.js` | Replace generic course routes and add suggestion route |
 | `backend/src/modules/crm/lead.service.js`, `lead-detail.service.js` | Availability |

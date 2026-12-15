@@ -4,12 +4,12 @@ import { HttpError } from '../../utils/errors.js';
 import { resolveAssessedLevel } from './assessed-level.js';
 import { CEFR_LEVELS } from './course-constants.js';
 import { rankSuggestions } from './course-suggestion.js';
-import { leadReadScopeClause } from './lead-policy.js';
+import { leadTeamReadScopeClause } from './lead-policy.js';
 
 // `resolveLevel` is injectable so F05 can be tested independently of F04 storage.
 export async function suggestCourses(actor, leadId, { resolveLevel = resolveAssessedLevel } = {}) {
   const id = z.string().uuid().parse(leadId);
-  const scope = leadReadScopeClause(actor, 'l.owner_id', 3);
+  const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
   return tx(async (client) => {
     const { rows: [lead] } = await client.query(`SELECT l.id,l.learning_needs,l.availability_slots,l.interested_course_id
       FROM leads l WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL AND ${scope.clause}`,
