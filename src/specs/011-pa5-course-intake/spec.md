@@ -88,4 +88,4 @@ Enrollment changes, seat holds, waitlists, predictive AI, recording placement re
 
 ## Dependency
 
-F04 (M3) supplies the latest completed placement level. Until it does, production suggestions report `assessed_level` as missing.
+F04 (M3) supplies the level through `getLatestAssessedLevel`: the `recommended_level` of the result on the Lead's most recent completed placement-test or trial-class appointment. F05 ignores case and surrounding spaces and accepts only A1 to C2. Any other text, such as `IELTS 6.5`, is reported as a missing `assessed_level`. An older CEFR result is not used in its place.
