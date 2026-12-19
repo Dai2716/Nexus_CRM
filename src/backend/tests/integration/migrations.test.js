@@ -54,6 +54,33 @@ test('concurrent migrators apply a version exactly once', async () => {
   const results = await Promise.all([runMigrations(pool, options), runMigrations(pool, options)]);
   assert.equal(results.flat().length, appliedMigrationIds.length);
 });
+
+test('F09 quota migration stores metadata only and enforces same-organization user identity', async () => {
+  const name = await schema();
+  await runMigrations(pool, { schema: name });
+  const { rows: columns } = await pool.query(`SELECT column_name FROM information_schema.columns
+    WHERE table_schema=$1 AND table_name='ai_generation_attempts' ORDER BY ordinal_position`, [name]);
+  assert.deepEqual(columns.map((item) => item.column_name), ['id', 'org_id', 'user_id', 'accepted_at']);
+  const org = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Quota') RETURNING id`)).rows[0];
+  const other = (await pool.query(`INSERT INTO ${name}.organizations(name) VALUES ('Synthetic Other') RETURNING id`)).rows[0];
+  const user = (await pool.query(`INSERT INTO ${name}.users(org_id,email,password_hash,full_name,role)
+    VALUES ($1,'quota@example.test',$2,'Synthetic Admin','admin') RETURNING id`,
+  [org.id, await bcrypt.hash('synthetic-quota-password', 10)])).rows[0];
+  await assert.rejects(pool.query(`INSERT INTO ${name}.ai_generation_attempts(org_id,user_id) VALUES ($1,$2)`,
+    [other.id, user.id]), { code: '23503' });
+  const attempt = (await pool.query(`INSERT INTO ${name}.ai_generation_attempts(org_id,user_id)
+    VALUES ($1,$2) RETURNING *`, [org.id, user.id])).rows[0];
+  assert.ok(attempt.id);
+  assert.ok(attempt.accepted_at instanceof Date);
+  assert.deepEqual(await runMigrations(pool, { schema: name }), []);
+  assert.equal((await pool.query(`SELECT count(*)::int AS count FROM ${name}.ai_generation_attempts`)).rows[0].count, 1);
+  const indexes = (await pool.query('SELECT indexname FROM pg_indexes WHERE schemaname=$1 AND tablename=$2',
+    [name, 'ai_generation_attempts'])).rows.map((item) => item.indexname);
+  assert.ok(indexes.includes('idx_ai_generation_attempts_user_time'));
+  assert.ok(indexes.includes('idx_ai_generation_attempts_expiry'));
+  await pool.query(`DELETE FROM ${name}.users WHERE id=$1 AND org_id=$2`, [user.id, org.id]);
+  assert.equal((await pool.query(`SELECT count(*)::int AS count FROM ${name}.ai_generation_attempts`)).rows[0].count, 0);
+});
 test('failed migration rolls back DDL/ledger then recovers', async () => {
   const name = await schema(); const dir = await directory(); const options = { schema: name, directory: pathToFileURL(dir + '/') };
   await runMigrations(pool, options);

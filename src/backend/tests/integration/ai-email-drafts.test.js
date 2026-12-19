@@ -36,9 +36,10 @@ async function withStaff(run) {
   }
 }
 const createLead = async (f, ownerId = f.users.counselorA.id, extra = {}) => (await pool.query(`INSERT INTO leads
-  (org_id,full_name,guardian_name,email,phone,owner_id,archived_at,archived_by)
-  VALUES ($1,'Synthetic Learner','Synthetic Guardian','synthetic@example.test','0900000000',$2,$3,$4) RETURNING id`,
-[f.orgId, ownerId, extra.archivedAt ?? null, extra.archivedAt ? f.users.manager.id : null])).rows[0].id;
+  (org_id,full_name,guardian_name,email,phone,owner_id,archived_at,archived_by,team_id)
+  VALUES ($1,'Synthetic Learner','Synthetic Guardian','synthetic@example.test','0900000000',$2,$3,$4,$5) RETURNING id`,
+[f.orgId, ownerId, extra.archivedAt ?? null, extra.archivedAt ? f.users.manager.id : null,
+  ownerId === f.users.counselorB.id ? f.teams[1] : f.teams[0]])).rows[0].id;
 function authenticatedActor(token) {
   const req = { headers: token ? { authorization: `Bearer ${token}` } : {} };
   return new Promise((resolve, reject) => {
@@ -62,7 +63,7 @@ test('F09 T005: real Counselor session reads only permitted Lead projection', as
   await assert.rejects(readContext(undefined, leadId), status(401));
 }));
 
-test('F09 T005: Manager can read own, team and unassigned Leads but not another team', async () => withStaff(async (f) => {
+test('F09 T005: Manager can read own, team and unassigned team Leads but not another team', async () => withStaff(async (f) => {
   const token = await loginFixture(http, f, 'manager');
   for (const owner of [f.users.manager.id, f.users.counselorA.id, null]) {
     const leadId = await createLead(f, owner);
@@ -142,8 +143,8 @@ test('F09 T005: service binds refreshed identity to authenticated organization',
   await assert.rejects(getEmailLeadContext({ ...actor, orgId: randomUUID() }, leadId), status(401));
 }));
 
-// F04 has no result storage yet. This server-only test dependency supplies a
-// synthetic assessed level; it does not bypass login or Lead/course scope.
+// These service-isolation cases supply a synthetic assessed level. Public-route
+// coverage in ai-email-context.test.js instead reads persisted F04 results.
 const assessedB2 = { resolveLevel: async () => 'B2' };
 const generateInput = (leadId, courseId, extra = {}) => ({ operation: 'generate', leadId, courseId,
   purpose: 'consultation', language: 'vi', tone: 'professional', ...extra });

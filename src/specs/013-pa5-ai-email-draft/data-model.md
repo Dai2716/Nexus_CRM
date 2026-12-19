@@ -1,7 +1,7 @@
 # Data Model: AI Email Draft Assistant
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**Status**: Proposed entities and lifecycle for [spec.md](spec.md). No database migration has been created or applied.
+**Status (2026-12-19)**: Quota metadata schema is implemented in `0018_ai_generation_quota.sql` and exercised only on an isolated test database in this increment. GET context reads the rolling quota without writes. Quota admission/maintenance and the transient drafting lifecycle remain design requirements; the legacy POST has not yet been replaced.
 
 ## Entity Boundaries and Retention
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -103,7 +103,7 @@ Lengths use JavaScript/Zod string length (UTF-16 code units), consistently on cl
 ## Quota Storage and Atomic Admission
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Proposed table: `ai_generation_attempts`, added by a new migration whose free version is confirmed after the existing `0012` collision is resolved.
+Table: `ai_generation_attempts`, added by the new migration `0018_ai_generation_quota.sql`. The integrated checkout already resolves the historical version collision with course catalog at 0012 and public staff registration at 0013; prior migration files are unchanged in this increment.
 
 | Column | Constraint/purpose |
 |---|---|

@@ -58,16 +58,17 @@ test('F09 T005: Counselor uses current ownership without former-owner history', 
   const result = await loadEmailLeadContext(client, { ...identity, role: 'admin' }, LEAD);
   assert.equal(result.actor.role, 'counselor');
   assert.deepEqual(client.calls[1].params, [LEAD, ORG, USER]);
-  assert.match(client.calls[1].text, /l\.owner_id = \$3/);
-  assert.doesNotMatch(client.calls[1].text, /lead_assignment_history|IS NULL/);
+  assert.match(client.calls[1].text, /l\.owner_id\s*=\s*\$3/);
+  assert.match(client.calls[1].text, /l\.team_id IS NOT NULL/);
+  assert.doesNotMatch(client.calls[1].text, /lead_assignment_history/);
 });
-test('F09 T005: Manager uses refreshed team and existing unassigned-Lead policy', async () => {
-  const client = clientFor(user({ role: 'manager', team_id: null }));
+test('F09 T005: Manager uses refreshed Lead team scope including unassigned team Leads', async () => {
+  const client = clientFor(user({ role: 'manager' }));
   const result = await loadEmailLeadContext(client, identity, LEAD);
-  assert.equal(result.actor.teamId, null);
+  assert.equal(result.actor.teamId, TEAM);
   assert.equal(result.actor.role, 'manager');
-  assert.deepEqual(client.calls[1].params, [LEAD, ORG, null, USER]);
-  assert.match(client.calls[1].text, /OR l\.owner_id IS NULL/);
+  assert.deepEqual(client.calls[1].params, [LEAD, ORG, TEAM]);
+  assert.match(client.calls[1].text, /l\.team_id=\$3/);
 });
 test('F09 T005: absent and inaccessible Leads share a scope-hiding 404', async () => {
   const client = clientFor(user(), null);
@@ -114,7 +115,7 @@ const appointment = (extra = {}) => ({ id: APPOINTMENT, course_id: COURSE, appoi
   scheduled_at: new Date(NOW + 3600000), ends_at: new Date(NOW + 7200000), room: 'Synthetic Room', ...extra });
 const draftRequest = (extra = {}) => ({ operation: 'generate', leadId: LEAD, courseId: COURSE,
   purpose: 'consultation', language: 'vi', tone: 'professional', ...extra });
-function contextClient({ profile = profileLead(), interests = [], candidates = [candidate()], appointments = [], consultations = [] } = {}) {
+function contextClient({ profile = profileLead(), interests = [], candidates = [candidate()], appointments = [], consultations = [], results = [] } = {}) {
   const calls = [];
   return { calls, async query(text, params) {
     calls.push({ text, params });
@@ -123,6 +124,7 @@ function contextClient({ profile = profileLead(), interests = [], candidates = [
     else if (text.includes('l.full_name')) rows = [lead()];
     else if (text.includes('l.learning_needs')) rows = profile ? [profile] : [];
     else if (text.includes('FROM lead_courses')) rows = interests;
+    else if (text.includes('FROM trial_results')) rows = results;
     else if (text.includes('FROM class_intakes')) rows = candidates;
     else if (text.includes('FROM appointments')) rows = appointments;
     else if (text.includes('FROM activities')) rows = consultations;
@@ -160,7 +162,7 @@ test('F09 T006: shared F05 primitive preserves forbidden-role and absent-Lead er
   await assert.rejects(suggestCourses({ ...identity, role: 'admin' }, LEAD), status(403));
   await assert.rejects(suggestCourses(identity, 'bad'), (error) => error.name === 'ZodError');
 });
-test('F09 T006: current F04 placeholder remains a missing-profile issue, never an inferred level', async () => {
+test('F09 T006: no completed F04 result remains a missing-profile issue, never an inferred level', async () => {
   const client = contextClient();
   const context = await loadEmailContext(client, identity, LEAD);
   assert.deepEqual(context.courses, []);
@@ -168,6 +170,12 @@ test('F09 T006: current F04 placeholder remains a missing-profile issue, never a
   assert.deepEqual(context.contextIssues, ['COURSE_PROFILE_INCOMPLETE']);
   assert.ok(!client.calls.some(({ text }) => text.includes('FROM appointments')));
   assert.throws(() => selectEmailDraftContext(context, draftRequest()), status(422, 'AI_CONTEXT_UNAVAILABLE'));
+});
+
+test('F09 T006: production F04 resolver supplies the current normalized assessed level', async () => {
+  const context = await loadEmailContext(contextClient({ results: [{ recommended_level: ' b2 ' }] }), identity, LEAD);
+  assert.deepEqual(context.contextIssues, []);
+  assert.deepEqual(context.courses.map((course) => course.id), [COURSE]);
 });
 test('F09 T006: all missing F05 input combinations retain 422 for F05 and safe issues for F09', async () => {
   for (let mask = 1; mask <= 7; mask += 1) {

@@ -1,21 +1,21 @@
 # Quickstart and Validation Guide: AI Email Draft Assistant
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**Status**: Future validation guide for [plan.md](plan.md). F09 implementation is not delivered by this planning step. None of the application commands below was executed as acceptance evidence for these documents.
+**Status (2026-12-19)**: GET context and its metadata-only quota schema/read are implemented. POST generation/rewrite and the browser workflow remain future work. Actual executed checks are recorded in [verification.md](verification.md), separately from the walkthrough below.
 
-## 1. Prerequisites and Current Blocker
+## 1. Prerequisites and Migration Status
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
 - Use the agreed integrated checkout, Node.js 22 or later, installed package-lock dependencies, and PostgreSQL compatible with the project's PostgreSQL 16 test environment.
-- Complete the F09 implementation and the reviewed quota migration first. `AI_MODE`, the new context response, stateless output and F09-specific tests are planned interfaces; the current code does not implement them yet.
-- **Resolve the migration conflict before running migration/integration setup**: `src/backend/src/db/migrations/0012_course_catalog_intakes.sql` and `0012_public_staff_registration.sql` currently share a version, and the runner rejects duplicate versions. Coordinate with integration owners and preserve applied histories/checksums. This guide does not authorize renumbering, resetting or deleting shared data.
+- For GET context, apply the integrated migrations through `0018_ai_generation_quota.sql` on the intended development database. `AI_MODE` and the context response are implemented; stateless output and quota admission are not yet implemented.
+- The integrated checkout has unique migration versions: course catalog is 0012 and public staff registration is 0013. Preserve applied histories/checksums; no renumbering or reset is needed for this increment. Migration replay is verified on a separate disposable database.
 - Prepare synthetic fixtures with a current owning Counselor, same-team Manager, another Counselor/team/organization and an Admin. Include a non-archived Lead with sufficient F05 profile/assessment, a suitable course and a future scheduled matching trial/placement appointment. Generate future appointment times relative to execution time, not the fixed examples in the contract.
 - Use [data-model.md](data-model.md) for content/retention limits and [API contract](contracts/ai-email-api.md) for exact request fields, enums and expected errors.
 
 ## 2. Development Configuration After Implementation
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Keep existing local database/JWT/origin values in `src/backend/.env`; do not overwrite an existing environment file or commit secrets. Set the following locally after implementing the new mode setting:
+Keep existing local database/JWT/origin values in `src/backend/.env`; do not overwrite an existing environment file or commit secrets. The following setting is available for the new provider adapter:
 
 ```dotenv
 AI_MODE=mock
@@ -23,7 +23,7 @@ AI_MODE=mock
 
 Mock mode is for synthetic development/test data only. It must be visible as `mode: mock` and is rejected in production. An absent `AI_MODE` defaults to disabled, not mock. `AI_MODE=live` uses the existing server-only `ANTHROPIC_API_KEY` and `AI_MODEL`; missing credentials return AI unavailable while other CRM functions remain usable. Keep SDK `DEBUG` unset/false. No real key is needed to author or review the documents.
 
-After integration owners resolve the migration issue, on the intended local development database only:
+On the intended local development database only:
 
 ```powershell
 npm --prefix src/backend run db:migrate
@@ -41,6 +41,8 @@ npm --prefix src/frontend run dev
 
 Open the configured frontend origin (normally `http://localhost:5173`) and sign in through F01. Use existing synthetic fixture/seed instructions from the backend; this guide does not require a seed reset, shared database change or new credentials.
 
+To inspect the implemented GET from the signed-in frontend, call the existing Axios client with `api.get('/ai/email-drafts/context', { params: { leadId } })`. Its base URL is already `/api`. Use an accessible Lead with a non-null team. A suitable course requires F05 profile inputs and a completed F04 assessment with a CEFR level. An incomplete profile returns 200 with `COURSE_PROFILE_INCOMPLETE` rather than invented course choices. This GET reports mode/quota without calling AI; changing AI_MODE does not yet convert the legacy POST to the new adapter.
+
 ## 3. Automated Verification After Implementation
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
@@ -51,7 +53,7 @@ npm --prefix src/backend run test:unit
 npm --prefix src/frontend run build
 ```
 
-These commands are already defined, but F09-specific coverage must be added before they prove the new behavior. Unit cases should inject a synthetic provider/clock and cover request/output schemas, sanitization, placeholder restoration, disabled/mock/live behavior, no hidden retries, timeout including stalled response-body consumption, and logs without draft/feedback/key data.
+Existing automated coverage verifies backend components and GET context; additional generation/browser coverage is still needed for full F09 acceptance. Unit cases use synthetic providers/clocks and cover request/output schemas, sanitization, placeholder restoration, disabled/mock/live behavior, no hidden retries, timeout including stalled response-body consumption, and logs without draft/feedback/key data.
 
 For integration, first provision a **dedicated loopback PostgreSQL database whose name ends in `_test`**, with database comment `nexus-crm:isolated-test:v1`. Use an established isolated harness or a separately prepared local test database; never mark an application/shared database just to satisfy the guard. Set `TEST_DATABASE_URL` locally without printing credentials. The runner requires `DATABASE_URL` to be absent from the shell or identical to `TEST_DATABASE_URL`.
 

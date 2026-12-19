@@ -91,7 +91,7 @@ export function createAIProvider(config = {}, { createClient = (options) => new 
     assertAvailable();
     return withAIDeadline(async (scope) => {
       let message;
-      if (mode === 'mock') message = mockMessage();
+      if (mode === 'mock') { scope.assertActive(); options.onDispatch?.(); message = mockMessage(); }
       else {
         try {
           client ||= createClient({ apiKey: key, authToken: null, maxRetries: 0, timeout: SDK_TIMEOUT_MS });
@@ -101,6 +101,7 @@ export function createAIProvider(config = {}, { createClient = (options) => new 
             ...(params?.system !== undefined ? { system: params.system } : {}) };
           scope.assertActive();
           assertAvailable();
+          options.onDispatch?.();
           message = await client.messages.create(request,
             { maxRetries: 0, timeout: Math.max(1, scope.remainingMs()), signal: scope.signal });
         } catch (error) {

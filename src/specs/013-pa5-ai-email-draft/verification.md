@@ -3,6 +3,8 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Date**: 2026-12-13
 
+**Latest update: 2026-12-19.** Sections 1-6 below preserve the earlier component-verification record. Section 7 supersedes their migration/F04 blockers and records the implemented GET context endpoint, current test results and remaining work. This increment does not replace the legacy POST generation flow.
+
 **Project / feature**: Nexus CRM, Group 07, F09/UC-002, project FR-019.
 
 **Source reference**: Branch `trucly/pa5`, HEAD `0f32078`, with the working-tree content minimization/prompt/output-validation changes under verification. Reviewer attribution identifies the assigned reviewer.
@@ -117,7 +119,7 @@ Windows termination semantics are documented by [Node.js ChildProcess.kill](http
 
 Invalid provider responses, timeout and cancellation cases in the F09 unit suite are intentional negative tests with expected error outcomes. Their passing assertions do not indicate successful email generation. No live-provider content defect assessment is claimed.
 
-## 6. Integration Prerequisites and Verification Limits
+## 6. Historical Integration Prerequisites and Verification Limits (2026-12-13)
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
 | Verification scope | Status / condition |
@@ -136,3 +138,48 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 The duplicate migrations are `0012_course_catalog_intakes.sql` and `0012_public_staff_registration.sql`; [migration-runner.js](../../backend/src/db/migration-runner.js) rejects duplicate version prefixes. A history-safe integration resolution and an isolated marked loopback test DB are required for database acceptance. Historical migrations, shared records, stored drafts, source snapshots and local secrets are preserved.
 
 The public API must use the shared deadline around context/quota work, pass only `providerRequest` and the same deadlineAt/signal to `generateDraft`, remove mode metadata before passing subject/body to `finalizeDraft`, and call `dispose` in finally. Unit coverage of these helpers does not certify the final API/browser 20-second outcome. Public API minimization/validation, per-user quota, transient browser disposal and manual/live content validation require their respective acceptance checks. [tasks.md](tasks.md) tracks those implementation and delivery criteria.
+
+## 7. GET Context Integration — 2026-12-19
+Performed by: Tran Ngoc Truc Ly (user direction) | Reviewer: Nguyen Quang Huy (assigned; review pending) | Edited by: Codex
+
+**Checkout:** `trucly/pa5`, base `d1bd74d` plus the working-tree changes documented here. No commit, push or external handoff was performed.
+
+Implemented `GET /api/ai/email-drafts/context?leadId=...` through `getEmailDraftOptions` in [email-draft.service.js](../../backend/src/modules/ai/email-draft.service.js). It validates exactly one UUID query field, refreshes session/role and current Lead scope, loads F04/F05/F06 context and returns only public choices, configured mode and quota. Authentication, validation and domain errors use the existing error envelope. A middleware mounted before the JSON parser/authentication sets `Cache-Control: no-store` for AI responses, including errors.
+
+Resolved committed merge markers in `course-suggestion.service.js` by preserving the transaction-aware `loadCourseSuggestions` extraction and main's `leadTeamReadScopeClause`. F09 uses that same current Lead team policy: Managers read their team's Leads (including unassigned Leads within that team), Counselors require current ownership and a non-null Lead team. No team is inferred for legacy rows. The production F04 resolver now reads completed assessment storage; GET tests create an assessment through the real F04 API instead of injecting a level. The earlier default-resolver unit fixture was updated to model the actual query, with an additional normalized-B2 case.
+
+The checkout already has unique versions 0012 (course catalog) and 0013 (public staff registration). No prior migration was changed. Added [0018_ai_generation_quota.sql](../../backend/src/db/migrations/0018_ai_generation_quota.sql) with only UUID ID, organization, user and database-generated accepted time, same-organization FK and user/expiry indexes. [readAIQuota](../../backend/src/modules/ai/ai-quota.service.js) counts this actor's attempts newer than the rolling 60-minute cutoff and returns limit 10, nonnegative remaining and earliest expiry. GET does not insert, prune or charge attempts. Missing schema/database failures are not replaced with a fictitious empty quota.
+
+### Environment and Commands
+
+Windows host Node.js and installed backend dependencies; a newly created Docker `postgres:16` container using tmpfs and a random loopback host port. Database `nexus_f09_test` was explicitly marked `nexus-crm:isolated-test:v1`. Both database URLs referred only to that database. `NODE_ENV=test`, `AI_MODE=disabled`, an empty provider key and synthetic JWT credentials were set only in the test process. Test guards verified identity before fixture operations. Each container was removed in a finally block; the application database and local environment files were not modified.
+
+Commands below ran from `src/backend` after provisioning that isolated environment:
+
+```powershell
+npm run test:unit
+node --test --test-concurrency=1 tests/integration/ai-email-context.test.js tests/integration/ai-email-drafts.test.js tests/integration/course-suggestions.test.js tests/integration/migrations.test.js
+npm run test:integration
+```
+
+| Check | Latest result |
+|---|---|
+| Full backend unit suite | PASS: 121/121, zero failures/skipped/cancelled |
+| Focused F09/F05/migration integration suite | PASS: 57/57, zero failures/skipped/cancelled |
+| Seven new public GET HTTP cases | PASS within the focused and full integration runs |
+| Full integration suite | FAIL: 186/188, two failures listed below, zero skipped/cancelled |
+| New JavaScript syntax checks and `git diff --check` | PASS |
+| Frontend build/browser/manual and external live AI | NOT RUN; outside this GET-only increment |
+
+The first focused integration run had 56/57 passing: the new quota migration test's synthetic user password did not satisfy the existing bcrypt constraint. Corrected that fixture to use bcrypt, retaining all constraints/assertions; the subsequent full run passes that case and the final focused run passes 57/57. Raw local outputs are in ignored `src/backend/f09-context-test.log` and `f09-integration-test.log`; this document is the tracked result record.
+
+### Coverage and Remaining Failures
+
+The GET tests use real login/session middleware and persisted assessment data. They cover authorized courses/eligible appointments, private-field exclusion and unchanged CRM/draft/audit/quota snapshots; repeated reads; strict missing/unknown/repeated/nested queries; no-store on errors; Guest/Admin/current-owner/team/foreign/missing/archived/revoked-session behavior; distinct incomplete-profile/no-match issues; and per-user/organization quota isolation, expiry, exhaustion and no writes. Migration coverage checks exact metadata columns, same-organization constraints, defaults, indexes, replay preservation and user-cascade cleanup.
+
+Full-suite failures are outside the new GET path and were not changed or resolved in this increment:
+
+- `auth.test.js:1000`, BE-09 password change/concurrent refresh: actual HTTP 500 versus expected 204. Request log reports PostgreSQL code `23514`; the cause has not been diagnosed here.
+- `dashboard.test.js:44`, F08 summary: intake creation at line 70 returns HTTP 400 versus expected 201. The fixture omits required `schedule_slots`, matching the earlier F05 verification record.
+
+**Remaining F09 work:** T008 atomic quota admission, known-nondispatch release and maintenance; T009 stateless POST orchestration/deadline/cancellation; T010 legacy-route retirement; frontend and manual acceptance. Mode in GET is configuration information, not provider health or completed generation. Legacy POST still persists drafts and is not governed by the new quota reader. No live provider call or email delivery occurred, and no complete F09 product acceptance is claimed.
