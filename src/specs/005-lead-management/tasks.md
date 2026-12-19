@@ -119,3 +119,11 @@ Every task uses `- [ ] T### [P?] [US#?] Description with exact file path(s)`. `[
 2. Add stage transitions and history (US3; BE-24).
 3. Add duplicate confirmation (US4; integrated with BE-21/22 create/update).
 4. Update handoff/evidence and preserve a separate record for browser and performance validation.
+
+## PA5 F03 target-model alignment (documentation complete; implementation owned by Feature 006)
+
+- [x] T020 [US1] Align the target Lead entity in `src/specs/005-lead-management/data-model.md` so every new Lead has a server-derived active `team_id`, including when `owner_id` is null; record evidence-only backfill and the no-default rule.
+- [x] T021 [US2] Synchronize PA5 team scope, unresolved legacy mapping gate, and F02 disband cross-references across `src/specs/005-lead-management/spec.md`, `plan.md`, `research.md`, `contracts/lead-api.md`, `quickstart.md`, and `checklists/requirements.md`; leave implementation ownership with Feature 006 and do not assign a BE task ID.
+
+These T020–T021 items record completed target-model documentation only. Feature 006 owns the
+implementation tasks for the Lead team field and authorization. No BE task ID is assigned here.

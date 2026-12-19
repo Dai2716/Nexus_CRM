@@ -1,6 +1,8 @@
 # Tasks: BE-07 staff identity foundation
 
-T001–009 map to accepted BE-07. T010–018 map to authorized BE-08–10; BE-11–17 remain out of scope.
+T001–009 map to accepted BE-07. T010–018 map to authorized BE-08–10. The separately approved
+PA5 F02 extension is decomposed below as generic Spec Kit tasks; no BE task ID has been assigned.
+See [plan.md](plan.md#pa5-f02-planning-boundary-clarified-2026-12-12) for its implementation gate.
 
 ## Setup and foundation
 - [x] T001 Review constitution/spec/plan and establish guarded test cases in `src/backend/tests/integration/staff.test.js` (FR-001–005).
@@ -48,3 +50,47 @@ reviewed independently after code settles. MVP is US1; this turn completes all t
 
 Extension dependencies: T010/T013/T015 tests → T011 → T012 → T014 → T016/T017 → T018.
 No parallel mutation of shared auth modules; US4 real login is required for US5/US6 checks.
+
+## PA5 F02 extension status
+
+Existing T001–T018 track only the completed staff identity/auth work above. The following generic
+Spec Kit task IDs decompose the PA5 F02 plan; they are not BE task IDs and implementation remains
+pending.
+
+## PA5 F02 team administration and disbandment
+
+### User Story 7 — Administer organization teams
+
+**Independent Test**: Admin can create/view/edit only same-organization teams; Team ID is system
+generated and immutable; Manager/Counselor mutations are denied; Manager reads stay in authorized
+scope. Team names are case-insensitively unique across active and disbanded records.
+
+- [ ] T019 [US7] Preflight legacy team-name collisions, then add migration `src/backend/src/db/migrations/0016_f02_team_lifecycle_schema.sql` after migrations 0014/0015 for optional description, case-insensitive organization-wide team-name uniqueness, and one-per-team `team_disbandment_snapshots` storage; do not relax `users_staff_team_required`, which already permits inactive teamless Counselors.
+- [ ] T020 [US7] Replace generic team CRUD with explicit organization-scoped Admin create/list/detail/edit operations in `src/backend/src/modules/users/teams.service.js` and `src/backend/src/modules/users/users.routes.js`; generate Team ID server-side, reject Team ID mutation, and deny Manager/Counselor mutations while preserving scoped Manager reads.
+- [ ] T021 [US7] Update team management in `src/frontend/src/pages/pages.jsx` to display stable Team ID, permitted description, validation/access errors, and read-only disbanded state; do not expose Team ID edit or disbanded-team reactivation.
+
+### User Story 8 — Preserve team history and final workload
+
+**Independent Test**: For a synthetic team with known metrics, disband atomically; reconcile one pre-processing snapshot and every expected related row/state. Injected failures and approval/disband races leave no partial state and one request terminal outcome.
+
+- [x] T022 [US8] Implement transaction-aware final snapshot aggregation/storage in `src/backend/src/modules/users/team-disbandment.service.js`: record exactly one row per team immediately before effects; include each Counselor's stable user ID and metrics; count team Active Leads only where active `leads.team_id` matches the team (including ownerless Leads), and per-Counselor Leads only where both `team_id` matches and `owner_id` is that Counselor; store Open Tasks/Overdue Tasks and timestamp; also store organization-level `unscopedActiveLeads` (active, non-archived Leads where `team_id IS NULL`) and `teamMetricsExcludeUnscopedLeads: true`. Never allocate unscoped Leads to a team or Counselor. Implementation and isolated integration coverage passed in both 2026-12-14 harness integration runs (155/155 each); see `quickstart.md`.
+- [x] T023 [US8] Implement Admin-only team disband orchestration in `src/backend/src/modules/users/team-disbandment.service.js` using one transaction/client for team state, Counselor/Manager membership handling, Feature 006's Lead-team clearing collaborator, task closure, future appointment cancellation, Feature 012's pending-request cancellation collaborator, and audit; set affected Counselors inactive with `team_id = NULL` while preserving their accounts and membership history; align lock order with request approval and roll back all effects on failure. The successful service path passed in both 2026-12-14 harness integration runs (157/157 each). The service is not connected to a route and disbandment remains disabled; do not expose/enable it until Feature 006 NULL-team isolation and the T022 caveat/UI gate are satisfied.
+- [x] T024 [US8] Implement authorized Manager read-only access to retained disbanded team history and its final snapshot in `src/backend/src/modules/users/teams.service.js`, `src/backend/src/modules/users/users.routes.js`, and `src/frontend/src/pages/pages.jsx`; deny edits/reactivation and cross-team history reads; display `unscopedActiveLeads` and a clear warning that team metrics exclude NULL-team Leads. The backend/API and read-only Manager UI are implemented. The backend API passed both 2026-12-14 integration runs (156/156 each), including Manager scope, cross-team/organization denial, active team without snapshot, and caveat response coverage; the UI has not been manually or frontend-test verified. T025 coverage is complete, but this does not establish disbandment readiness or enable disbandment.
+- [x] T025 [US8] Add isolated integration coverage in `src/backend/tests/integration/team-management.test.js` for Admin/Manager/Counselor and organization scope, immutable ID, duplicate names, snapshot metrics, all disband effects, failure rollback, and cancellation/approval concurrency; do not run tests in this Spec Kit task. T025 success, rollback after a forced audit insert failure, and approval/disband race coverage passed in both 2026-12-14 post-fix integration runs (159/159 each). The initial run was 158/159 with an assertion failure in the race test; it is retained in `quickstart.md` as a failed run. T025 is complete. Team disbandment remains disabled because Feature 006 T060 isolation work and UI/caveat verification gates remain open; no route is enabled.
+- [ ] T026 [US7, US8] Keep PA5 verification scenarios and evidence-status guidance current in `src/specs/004-staff-identity/quickstart.md`; record only outcomes actually observed after implementation is authorized.
+
+### Cross-feature dependencies
+
+1. Merged migration order: Feature 006 T054 `0014_lead_team_scope.sql` → Feature 012 T016 `0015_team_membership_request_cancellation.sql` → T019 `0016_f02_team_lifecycle_schema.sql`. Feature 006 T055 `0017_lead_team_approved_backfill.sql` is optional and only for separately approved proven rows.
+2. T022/T023 require Feature 006 T054/T059 and Feature 012 T016–T019, all using the same checked-out transaction client. T055 backfill is optional and is not a prerequisite. Disbandment cannot be enabled until Feature 006 has implemented NULL-team quarantine across team CRM paths and the corresponding isolation cases in T060 pass; T022's unscoped aggregate/caveat must also be persisted and shown by T024; and T025's disband transaction, rollback, and race tests pass.
+3. T023 deactivates affected Counselors and clears `team_id` atomically, preserving account and membership/disband history for Feature 012 reapplication. The existing active-Counselor team constraint remains unchanged. No BE task ID is assigned; the plan does not authorize implementation.
+
+### Parallel opportunities
+
+- After T019 fixes the schema/API contract, T020 (backend Admin operations) and T021 (team UI)
+  may proceed in parallel against `contracts/team-management.md`; reconcile integration at T020/T021
+  completion.
+- T022 must precede T023 because the disband transaction invokes the snapshot operation. T024
+  depends on the persisted snapshot/read contract. T025 follows the implemented flows.
+- T026 is documentation-only and can be prepared alongside implementation, but observed outcomes
+  must be added only after the corresponding behavior is actually verified.

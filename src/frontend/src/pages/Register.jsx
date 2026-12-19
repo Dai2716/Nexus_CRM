@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import api from '../api/client';
@@ -21,11 +21,8 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [teamId, setTeamId] = useState('');
-  const [teams, setTeams] = useState([]);
-  const [teamsLoading, setTeamsLoading] = useState(false);
-  const [teamsError, setTeamsError] = useState(false);
-  const [teamsAttempt, setTeamsAttempt] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
   const [withdrawing, setWithdrawing] = useState(false);
   const [error, setError] = useState('');
   const [registered, setRegistered] = useState(false);
@@ -34,31 +31,15 @@ export default function Register() {
   const [withdrawPassword, setWithdrawPassword] = useState('');
   const [withdrawError, setWithdrawError] = useState('');
   const [withdrawn, setWithdrawn] = useState(false);
-
-  useEffect(() => {
-    if (role !== 'counselor') return undefined;
-    let active = true;
-    setTeamsLoading(true);
-    setTeamsError(false);
-    api.get('/auth/registration/teams')
-      .then(({ data }) => {
-        if (!active) return;
-        setTeams(Array.isArray(data.data) ? data.data : []);
-      })
-      .catch(() => {
-        if (active) setTeamsError(true);
-      })
-      .finally(() => {
-        if (active) setTeamsLoading(false);
-      });
-    return () => { active = false; };
-  }, [role, teamsAttempt]);
+  const [requestStatus, setRequestStatus] = useState(null);
+  const [statusError, setStatusError] = useState('');
 
   if (user) return <Navigate to="/" replace />;
 
   const submit = async (event) => {
     event.preventDefault();
     setError('');
+    setStatusError('');
     setSubmitting(true);
     try {
       if (role === 'manager') {
@@ -68,9 +49,18 @@ export default function Register() {
         return;
       }
 
+      if (counselorFlow === 'status') {
+        setCheckingStatus(true);
+        const response = await api.post('/auth/registration/counselor-requests/status', {
+          email, password,
+        }, { headers: csrfHeaders });
+        setRequestStatus(response.data);
+        return;
+      }
+
       const response = counselorFlow === 'register'
-        ? await api.post('/auth/register', { fullName, email, password, role: 'counselor', teamId }, { headers: csrfHeaders })
-        : await api.post('/auth/registration/counselor-requests/reapply', { email, password, teamId }, { headers: csrfHeaders });
+        ? await api.post('/auth/register', { fullName, email, password, role: 'counselor', teamId: teamId.trim() }, { headers: csrfHeaders })
+        : await api.post('/auth/registration/counselor-requests/reapply', { email, password, teamId: teamId.trim() }, { headers: csrfHeaders });
       setPassword('');
       setPendingRequestId(response.data.requestId);
       setFullName('');
@@ -79,11 +69,17 @@ export default function Register() {
       setWithdrawPassword('');
     } catch (requestError) {
       const status = requestError.response?.status;
-      setError(counselorFlow === 'reapply' && status === 401 ? 'The email or password is incorrect.'
+      if (counselorFlow === 'status') {
+        setStatusError(status === 401 ? 'Credentials could not be verified. Check them and try again.'
+          : status === 404 ? 'No membership request was found.'
+            : status === 429 ? 'Too many registration attempts. Please try again later.'
+              : 'Request status could not be checked. Please try again.');
+      } else setError(counselorFlow === 'reapply' && status === 401 ? 'Credentials could not be verified. Check them and try again.'
         : counselorFlow === 'reapply' && status === 409 ? 'Unable to reapply. Check the details and try again.'
           : registrationError(requestError, 'Unable to submit the request. Please try again.'));
     } finally {
       if (role === 'counselor') setPassword('');
+      setCheckingStatus(false);
       setSubmitting(false);
     }
   };
@@ -120,7 +116,27 @@ export default function Register() {
     setEmail('');
     setPassword('');
     setTeamId('');
+    setRequestStatus(null);
+    setStatusError('');
   };
+
+  const startReapplication = () => {
+    setCounselorFlow('reapply');
+    setPassword('');
+    setTeamId('');
+    setError('');
+  };
+
+  const requestStatusLabel = {
+    pending: 'Pending',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    withdrawn: 'Withdrawn',
+    expired: 'Expired',
+    cancelled: 'Cancelled',
+  }[requestStatus?.status] || 'Unknown';
+  const canReapply = ['rejected', 'withdrawn', 'expired'].includes(requestStatus?.status)
+    || (requestStatus?.status === 'cancelled' && requestStatus.cancellationReason === 'team_disbanded');
 
   return (
     <section className="card login">
@@ -133,7 +149,8 @@ export default function Register() {
       ) : pendingRequestId ? (
         <div>
           <h2>Counselor request submitted</h2>
-          <p role="status">Your request is pending Manager review. You cannot sign in or access the CRM while it is pending.</p>
+          <p role="status">Your new request is pending review by an active Manager of the selected team. You are not signed in or activated.</p>
+          <p>Only an active Manager of the selected team can approve the request. Team ID identifies the team but does not grant team access.</p>
           <form onSubmit={withdraw}>
             <h3>Withdraw your request</h3>
             <input
@@ -170,7 +187,15 @@ export default function Register() {
           <h2>{role === 'manager' ? 'Manager registration' : 'Counselor registration'}</h2>
           <label>
             Role
-            <select value={role} onChange={(event) => { setRole(event.target.value); setError(''); }}>
+            <select value={role} onChange={(event) => {
+              setRole(event.target.value);
+              setPassword('');
+              setTeamId('');
+              setRequestStatus(null);
+              setStatusError('');
+              setError('');
+              if (event.target.value === 'counselor') setCounselorFlow('register');
+            }}>
               <option value="manager">Manager</option>
               <option value="counselor">Counselor</option>
             </select>
@@ -178,27 +203,22 @@ export default function Register() {
           {role === 'counselor' && (
             <label>
               Registration type
-              <select value={counselorFlow} onChange={(event) => { setCounselorFlow(event.target.value); setError(''); }}>
+              <select value={counselorFlow} onChange={(event) => {
+                setCounselorFlow(event.target.value);
+                setPassword('');
+                setTeamId('');
+                setRequestStatus(null);
+                setStatusError('');
+                setError('');
+              }}>
                 <option value="register">Request to join a team</option>
                 <option value="reapply">Reapply with an existing account</option>
+                <option value="status">Check request status</option>
               </select>
             </label>
           )}
-          {teamsLoading && role === 'counselor' && <p role="status">Loading teams…</p>}
-          {teamsError && role === 'counselor' && (
-            <div role="alert">
-              <p className="error">Unable to load teams.</p>
-              <button type="button" onClick={() => setTeamsAttempt((attempt) => attempt + 1)}>Retry</button>
-            </div>
-          )}
-          {!teamsLoading && !teamsError && role === 'counselor' && teams.length === 0 && (
-            <div>
-              <p role="status">No active teams are available. Please try again later.</p>
-              <button type="button" onClick={() => setTeamsAttempt((attempt) => attempt + 1)}>Retry</button>
-            </div>
-          )}
           <form onSubmit={submit}>
-            {role === 'manager' || counselorFlow === 'register' ? (
+            {role === 'manager' || (role === 'counselor' && counselorFlow === 'register') ? (
               <input
                 autoComplete="name"
                 maxLength={200}
@@ -214,38 +234,69 @@ export default function Register() {
               maxLength={254}
               required
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                setRequestStatus(null);
+                setStatusError('');
+              }}
               placeholder="Email"
             />
             <input
-              autoComplete={counselorFlow === 'reapply' && role === 'counselor' ? 'current-password' : 'new-password'}
+              autoComplete={role === 'counselor' && counselorFlow !== 'register' ? 'current-password' : 'new-password'}
               type="password"
-              minLength={role === 'manager' || counselorFlow === 'register' ? 12 : undefined}
+              minLength={role === 'manager' || (role === 'counselor' && counselorFlow === 'register') ? 12 : undefined}
               required
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setRequestStatus(null);
+                setStatusError('');
+              }}
               placeholder="Password"
             />
-            {(role === 'manager' || counselorFlow === 'register') && <p>At least 12 characters.</p>}
-            {role === 'counselor' && (
-              <label>
-                Team
-                <select
-                  required
-                  value={teamId}
-                  onChange={(event) => setTeamId(event.target.value)}
-                  disabled={teamsLoading || teamsError || teams.length === 0}
-                >
-                  <option value="">Select a team</option>
-                  {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
-                </select>
-              </label>
+            {(role === 'manager' || (role === 'counselor' && counselorFlow === 'register')) && <p>At least 12 characters.</p>}
+            {role === 'counselor' && counselorFlow !== 'status' && (
+              <>
+                <label>
+                  Team ID
+                  <input
+                    autoComplete="off"
+                    maxLength={36}
+                    required
+                    value={teamId}
+                    onChange={(event) => setTeamId(event.target.value)}
+                    placeholder="Enter the Team ID provided by your organization"
+                  />
+                </label>
+                <p className="form-hint">A Team ID only identifies a team. It does not grant access; an active Manager of that team must approve your request.</p>
+              </>
+            )}
+            {role === 'counselor' && counselorFlow === 'status' && (
+              <>
+                <p>Check the request status with your existing email and password.</p>
+                {statusError && <p className="error" role="alert">{statusError}</p>}
+                {requestStatus && (
+                  <div role="status">
+                    <p><span>Latest request status:</span> <span>{requestStatusLabel}</span></p>
+                    {requestStatus.status === 'cancelled' && requestStatus.cancellationReason === 'team_disbanded' && (
+                      <>
+                        <p>Your previous request ended because the team was disbanded.</p>
+                        <p>You can reapply using this account and select an active team.</p>
+                        <p>Only an active Manager of the selected team can approve the request. Team ID identifies the team but does not grant team access.</p>
+                      </>
+                    )}
+                    {canReapply && (
+                      <button type="button" onClick={startReapplication}>Reapply using this account</button>
+                    )}
+                  </div>
+                )}
+              </>
             )}
             {error && <p className="error" role="alert">{error}</p>}
-            <button type="submit" disabled={submitting || (role === 'counselor' && (teamsLoading || teamsError || teams.length === 0))}>
+            <button type="submit" disabled={submitting || checkingStatus}>
               {submitting
-                ? role === 'manager' ? 'Creating account…' : counselorFlow === 'register' ? 'Submitting request…' : 'Reapplying…'
-                : role === 'manager' ? 'Create Manager account' : counselorFlow === 'register' ? 'Request to join a team' : 'Reapply for a team'}
+                ? role === 'manager' ? 'Creating account…' : counselorFlow === 'status' ? 'Checking status…' : counselorFlow === 'register' ? 'Submitting request…' : 'Reapplying…'
+                : role === 'manager' ? 'Create Manager account' : counselorFlow === 'register' ? 'Request to join a team' : counselorFlow === 'status' ? 'Check status' : 'Reapply for a team'}
             </button>
           </form>
           <p><Link to="/login">Sign in</Link></p>

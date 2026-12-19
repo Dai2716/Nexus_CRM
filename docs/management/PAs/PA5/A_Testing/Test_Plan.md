@@ -13,7 +13,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 ## 1. Objectives and Scope
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Quang Huy
 
-This Test Plan defines the testing strategy, scope, environment, schedule, responsibilities, and acceptance criteria for **PA5** of Nexus CRM. The goal is to verify that all nine functional groups (`F01–F09`) work end-to-end on the integrated build, enforce server-side role-based access control (`Manager` vs `Counselor`), and satisfy the course requirement of **at least 50 documented test cases** across at least five core use cases.
+This Test Plan defines the testing strategy, scope, environment, schedule, responsibilities, and acceptance criteria for **PA5** of Nexus CRM. The goal is to verify that all nine functional groups (`F01–F09`) work end-to-end on the integrated build, enforce server-side role-based access control and team-scope isolation for **Guest, Administrator, Manager, and Counselor** workflows, and satisfy the course requirement of **at least 50 documented test cases** across at least five core use cases.
 
 ### 1.1 In-Scope Functional Groups
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Quang Huy
@@ -36,7 +36,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Quang Huy
 
 1. **Automated Unit & Integration Testing:** Executed via `node --test` (`npm test`, `npm run test:integration`) against an isolated PostgreSQL 16 test database (`*_test`) to verify database transactions, row locking, RBAC (`403`/`404`), and API contracts.
-2. **Manual End-to-End Functional Testing:** Executed through the React web UI (`1280×720` and `1920×1080` viewports) against seeded demo data (`npm run db:seed:reset`) to verify UI flows, validation messages, and persistence.
+2. **Manual End-to-End Functional Testing:** Executed through the React web UI (`1280×720` and `1920×1080` viewports) against synthetic demo data in a disposable local development database. Apply migrations before seeding. From `src/backend`, run `npm run db:seed:reset` only with `ALLOW_DEMO_SEED=true` and `ALLOW_DEMO_SEED_IN_EXISTING_ORG=true`, and only on that disposable development database. The reset removes verified demo fixture leads and their stage/assignment history; related child records may also be removed by database cascade rules, while demo accounts are preserved. Never run seed/reset against production or a shared database. Keep automated integration tests on a separately provisioned, explicitly marked `*_test` database or the isolated Docker test harness; never point them at the Compose development database.
 3. **Regression Testing:** Re-verify `F03`, `F06`, and `F07` core flows after final branch integration (`D9`) and after every bug fix.
 
 ## 3. Test Environment and Tools
@@ -57,10 +57,10 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 | Member | Primary Test Ownership | Reviewer | Minimum Cases | Target Milestone |
 |---|---|---|---:|---|
 | **Le Duy Tai** | `F02/UC-001` — Manage Counseling Teams + `F03` regression | Tran Ngoc Truc Ly | 10 | Design D7 / Execute D12 |
-| **Phan Le Thanh Nhan (M1)** / **Nguyen Quang Huy (M1)** | Test Plan, Templates, Consolidated Results + `F08/UC-001` Admissions Dashboard | Le Duy Tai | 10 | Plan D3 / Design D7 / Execute D12 |
-| **M2** | `F05/UC-004` — Rule-Based Course Suggestions + `F07` regression | M3 | 10 | Design D7 / Execute D12 |
-| **M3** | `F04/UC-002` — Record Placement / Trial Results + `F06` appointment integration | M2 | 10 | Design D7 / Execute D12 |
-| **Tran Ngoc Truc Ly** | `F09/UC-002` — Generate AI Email Draft + `F06` regression | M1 | 10 | Design D7 / Execute D12 |
+| **Nguyen Quang Huy (M1)** | Test Plan, Templates, Consolidated Results + `F08/UC-001` Admissions Dashboard | Le Duy Tai | 10 | Plan D3 / Design D7 / Execute D12 |
+| **Phan Le Thanh Nhan (M2)** | `F05/UC-004` — Rule-Based Course Suggestions + `F07` regression | Khanh (M3) | 10 | Design D7 / Execute D12 |
+| **Khanh (M3)** | `F04/UC-002` — Record Placement / Trial Results + `F06` appointment integration | Phan Le Thanh Nhan (M2) | 10 | Design D7 / Execute D12 |
+| **Tran Ngoc Truc Ly** | `F09/UC-002` — Generate AI Email Draft + `F06` regression | Nguyen Quang Huy (M1) | 10 | Design D7 / Execute D12 |
 
 ## 5. Entry and Exit Criteria
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Quang Huy

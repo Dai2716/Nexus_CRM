@@ -17,7 +17,7 @@
 **Purpose**: Add storage for pending Counselor requests while preserving already-applied migrations.
 
 - [x] T001 Add migration regression cases for the pending Counselor state, one pending request per account, same-organization request/team integrity, and preservation of existing migration history in `src/backend/tests/integration/migrations.test.js`.
-- [x] T002 Add additive migration `src/backend/src/db/migrations/0012_public_staff_registration.sql`: create `team_membership_requests` with terminal history and seven-day expiry fields; revise `users_staff_team_required` to allow inactive Counselor accounts with `team_id = NULL` while still requiring teams for Managers and active Counselors; preserve `users_team_same_org`; do not edit migrations `0001`–`0011`. Depends on T001.
+- [x] T002 Add additive migration `src/backend/src/db/migrations/0013_public_staff_registration.sql`: create `team_membership_requests` with terminal history and seven-day expiry fields; revise `users_staff_team_required` to allow inactive Counselor accounts with `team_id = NULL` while still requiring teams for Managers and active Counselors; preserve `users_team_same_org`; do not edit migrations `0001`–`0012`. Depends on T001.
 
 **Checkpoint**: The database can represent an inactive, teamless Counselor and a separate pending request without modifying old migration files.
 
@@ -94,17 +94,61 @@ Role escalation and forged-field cases are covered by T003; wrong-team decisions
 ### User story dependencies
 
 - **US1 (P1)**: Depends on T002 for deployment sequencing, then implements Manager registration and its team-scoped queue view. The independent test seeds a pending request fixture rather than depending on US2 Counselor signup.
-- **US2 (P1)**: Depends on US1's public auth route conventions and the additive request schema; does not implement general F02 team administration.
+- **US2 (P1)**: Depends on US1's public auth route conventions and the additive request schema; does not implement general F02 team administration. The status API test/implementation is T022/T023, and status-aware UI T020 waits for T023.
 - **US3 (P1)**: Applies only public-registration role/field protections and the required feature-004/test conflict reconciliation. It does not implement F03 or feature 011 data isolation.
 
 ### Parallel opportunities
 
 - T001, T002, and T003 are strictly sequential: migration tests precede the additive migration, which precedes auth integration tests that rely on the new schema.
-- T012 can run in parallel with backend tasks that do not edit `src/backend/tests/integration/staff.test.js`. After T009, T010 and T011 can proceed in parallel because the route/navigation integration is already assigned to T006 and they edit separate page components.
+- T012 can run in parallel with backend tasks that do not edit `src/backend/tests/integration/staff.test.js`. After T009, T010 and T011 can proceed in parallel because the route/navigation integration is already assigned to T006 and they edit separate page components. T021 and T022 both edit `src/backend/tests/integration/auth.test.js` and must run sequentially; T022 precedes T023, and T020 depends on T018/T023.
 
 ## Out of Scope
 
-- Full F02 staff/team CRUD, team dissolution/snapshots, workload, or other team lifecycle functions.
+- F02 team CRUD, disbandment orchestration, snapshot capture/storage, workload views, and other team lifecycle functions. The sole cross-feature boundary is the request-state cancellation contract recorded below.
 - F03 Lead ownership, assignment, workload, or team authorization changes.
 - Feature 011 team data isolation.
 - Full F02/F03 implementation, feature 011 changes, and assigning an unapproved BE task ID remain outside this feature scope.
+
+## Approved F02 request-state handoff (not in completed tasks)
+
+Feature 012 owns the request status `cancelled`, cancellation reason `team_disbanded`, the
+inactive/teamless account invariant, and credential-verified reapplication after that outcome.
+Feature 004 F02 owns triggering this transition within atomic team disbandment. The handoff is
+specified in `spec.md`, `data-model.md`, and `contracts/registration-api.md`, and planned in
+`plan.md`, but the current schema and completed T001–T014 do not implement it. The following
+T015+ Spec Kit tasks decompose the handoff; they are not BE task IDs.
+
+## PA5 F02 cancellation extension — User Story 2
+
+**Goal**: Preserve every request row, transition pending requests to terminal `cancelled` with
+reason `team_disbanded`, use `decided_at` and null `decided_by` for system cancellation, and allow
+credential-verified reapplication to an active Team ID using the same inactive account.
+
+**Independent Test**: With isolated synthetic data after authorized implementation, race approval,
+withdrawal, expiry, and F02 team disbandment; verify one terminal outcome, retained request
+history, no Counselor activation/session from cancellation, and successful new request creation
+only for an active team. This is a planned criterion, not a test result.
+
+- [ ] T015 [US2] Add migration and auth integration regression cases for system cancellation, terminal-state checks, retained history, reapplication after cancellation, and a single pending request in `src/backend/tests/integration/migrations.test.js` and `src/backend/tests/integration/auth.test.js`; do not run them in this planning task.
+- [ ] T016 [US2] Add additive migration `src/backend/src/db/migrations/0015_team_membership_request_cancellation.sql` after `0014_lead_team_scope.sql`: permit status `cancelled`, add nullable `cancellation_reason`, and update CHECK constraints so cancellation requires reason `team_disbanded`, non-null `decided_at`, and `decided_by IS NULL`; preserve all existing rows and migration files, and retain the partial unique pending-request index.
+- [ ] T017 [US2] Add a transaction-aware `cancelPendingRequestsForDisband(client, orgId, teamId)` operation in `src/backend/src/modules/auth/auth.service.js` that changes only pending requests for the disbanded team, records `cancelled`/`team_disbanded`/`decided_at`, leaves `decided_by = NULL`, and never starts or commits a nested transaction.
+- [ ] T018 [US2] Permit a credential-verified reapplication from either an eligible unsuccessful terminal request (including `cancelled`) or a former active Counselor whose membership was ended by F02 and is proven by retained membership/disband history; preserve all prior history and insert a new pending row only after validating the submitted active Team ID and confirming no pending request exists. Keep the existing account inactive/teamless until an active Manager of the requested team approves.
+- [ ] T019 [US2] Align approval/disband locking in `src/backend/src/modules/auth/auth.service.js`: resolve the requested team and acquire its shared lock before locking the Counselor/request rows, so Feature 004 can take the team lock before cancellation without a team/request lock cycle; maintain one terminal winner with withdrawal/expiry races.
+- [ ] T020 [US2] Update the Counselor registration/status UI in `src/frontend/src/pages/Register.jsx` with a credential-based latest-status check using T023; present disband cancellation as terminal with an available reapplication path, and explain that only an active Manager of the selected team can approve and Team ID grants no access. Add translated strings in `src/frontend/src/i18n.jsx`; issue no session and preserve old request history. Depends on T022/T023; do not add a public cancellation endpoint.
+- [ ] T021 [US2] Add integration coverage in `src/backend/tests/integration/auth.test.js` for F02 cancellation using the shared transaction client, canceled request history, null decision actor, account inactive/teamless state, reapplication by both a cancelled requester and a former active Counselor proven by F02 history, rejection of a disbanded team, no CRM access before approval, activation only after same-team Manager approval, and approval/disband race; these tests remain unrun.
+- [ ] T022 [US2] Add isolated auth integration regression cases in `src/backend/tests/integration/auth.test.js` for `POST /api/auth/registration/counselor-requests/status`: latest-request-only responses, effective `expired` status for an elapsed pending row without writes, status-only allowlist and `team_disbanded` reason, no session/cookie or writes, identical generic `401` behavior for wrong credentials/nonexistent/non-Counselor accounts, Origin/CSRF enforcement, and public rate limiting. Depends on T016; do not run tests.
+- [ ] T023 [US2] Implement `POST /api/auth/registration/counselor-requests/status` in `src/backend/src/modules/auth/auth.routes.js` and `src/backend/src/modules/auth/auth.service.js` using the existing credential verification, dummy-hash, Origin/CSRF, no-store, and bounded public IP rate-limit conventions. Return only the authenticated Counselor's latest status and include `cancellationReason` only for `cancelled`; create no session/cookie, expose no history or personal data, and perform no write. Depends on T016 and T022.
+
+### Dependencies and sequencing
+
+1. Feature 006 T054 owns migration `0014_lead_team_scope.sql`; T016 uses the next coordinated migration `0015_team_membership_request_cancellation.sql`. Feature 004's lifecycle/snapshot migration is planned as `0016_f02_team_lifecycle_schema.sql`.
+2. T015 precedes T016. T017–T019 depend on T016; T021 depends on T016–T019; T022 depends on T016/T021 and tests the status API; T023 implements it after T022; T020 UI depends on T018/T023. No BE task ID is assigned.
+3. Feature 004 atomic disbandment depends on T016–T019 and Feature 006 T054/T059. All work uses additive schema and shared transactions; no BE task ID is assigned.
+
+### Parallel opportunities
+
+- T017–T019 share `auth.service.js` and request locking; keep them sequential and resolve their
+  transaction contract before Feature 004 integrates cancellation.
+- T021 and T022 both edit `auth.test.js`; keep them sequential. T022 precedes T023, and T020 must
+  wait for the status endpoint before implementing status-aware UI. T020 also owns its translation
+  keys so cancellation, approval, and Team ID access messages are not hardcoded.

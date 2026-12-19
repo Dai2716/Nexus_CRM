@@ -2,9 +2,8 @@ import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
-import { scopeClause } from '../../utils/scope.js';
 import { appendLeadStageHistory } from './lead-history.js';
-import { assertExpectedVersion, assertStageTransition, LEAD_STAGES } from './lead-policy.js';
+import { assertExpectedVersion, assertStageTransition, leadTeamReadScopeClause, LEAD_STAGES } from './lead-policy.js';
 
 const stageChangeSchema = z.object({
   stage: z.enum(LEAD_STAGES),
@@ -15,9 +14,9 @@ const stageChangeSchema = z.object({
 export async function changeLeadStage(actor, leadId, rawInput, { requestId, ip } = {}) {
   const input = stageChangeSchema.parse(rawInput);
   return tx(async (client) => {
-    const scope = scopeClause(actor, 'l.owner_id', 3);
+    const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.* FROM leads l
-      WHERE l.id=$1 AND l.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
+      WHERE l.id=$1 AND l.org_id=$2 AND ${scope.clause} FOR UPDATE`,
     [leadId, actor.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
     if (lead.archived_at) throw new HttpError(409, 'Archived leads cannot change stage', { code: 'ARCHIVED_LEAD' });

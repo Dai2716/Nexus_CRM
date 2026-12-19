@@ -54,11 +54,11 @@ export function errorHandler(err, req, res, next) {
   else if (err.code === '23503' || err.code === '22P02') status = 400;
   const codes = { 400: 'VALIDATION_ERROR', 401: 'UNAUTHENTICATED', 403: 'FORBIDDEN',
     404: 'NOT_FOUND', 409: 'CONFLICT', 413: 'PAYLOAD_TOO_LARGE', 422: 'UNPROCESSABLE', 429: 'RATE_LIMITED',
-    500: 'INTERNAL_ERROR', 503: 'UNAVAILABLE', 504: 'PROVIDER_TIMEOUT' };
+    405: 'METHOD_NOT_ALLOWED', 500: 'INTERNAL_ERROR', 503: 'UNAVAILABLE', 504: 'PROVIDER_TIMEOUT' };
   if (!codes[status]) status = 500;
   const messages = { 400: 'Invalid request data', 401: 'Sign-in required or session is invalid',
     403: 'You do not have permission to perform this action', 404: 'Not found', 409: 'Data or state conflict',
-    413: 'Request payload is too large', 422: 'The request cannot be processed with the current data', 429: 'Too many requests', 500: 'An unexpected error occurred',
+    405: 'Method not allowed', 413: 'Request payload is too large', 422: 'The request cannot be processed with the current data', 429: 'Too many requests', 500: 'An unexpected error occurred',
     503: 'Service unavailable', 504: 'The request timed out' };
   const message = databaseConnectionError
     ? 'Unable to connect to PostgreSQL. Start the database service and check that port 5432 is available.'

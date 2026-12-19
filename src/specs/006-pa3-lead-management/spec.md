@@ -2,13 +2,41 @@
 
 **Feature Branch**: `006-pa3-lead-management`  
 **Created**: 2026-11-05  
-**Status**: Implemented; focused F06/UC-003 API acceptance and the backend integration suite (43/43) passed. The unrelated unit shutdown failure and outstanding browser UI checks are recorded in [verification.md](verification.md).
+**Status**: Original PA3/F06 scope implemented; focused F06/UC-003 API acceptance and backend integration suite (43/43) passed. PA5 F03 `leads.team_id` alignment is specified and planned but not implemented. Per the 2026-12-13 approved decision, unresolved legacy Leads remain `team_id = NULL` and are quarantined from all team-scoped CRM paths; T055 backfill is optional, not a full-scope release gate. The unrelated unit shutdown failure and outstanding browser UI checks are recorded in [verification.md](verification.md).
 
 ## Scope and source of truth
 
 This feature covers the eight PA3 Lead Management use cases UC-LM-01 through UC-LM-08 and F06/UC-003 appointment scheduling under FR-034/DEC-09. Lead intake is performed through the manual Create Lead form. A Manager may leave a manually created Lead unassigned and later assign it through UC-LM-08. PA3 materials define the journeys; current `src/` establishes existing implementation only.
 
 PA3 defines Manager and Counselor as the only actors for lead management. Admin is not authorized to access Lead Management. Existing authentication, organization boundaries, and Manager team scope remain mandatory.
+
+### PA5 F03 team-association and legacy quarantine (clarified 2026-12-13)
+
+F03 owns the Lead `team_id` data model and Lead authorization rules. `team_id` is independent
+from Counselor `owner_id`: team determines Manager scope, while owner determines Counselor
+responsibility/access. The approved PA5 model uses a nullable, same-organization `leads.team_id`;
+the field alone does not implement safe scope or authorize release. Every Lead,
+including one with `owner_id = NULL`, must have a team association when its team is known; an
+unassigned owner is not an exception to Manager team scope. New Leads receive the active team
+from the authenticated actor's server-derived scope. The seven existing Leads with unresolved team
+association remain unchanged with `team_id = NULL`. All team-scoped Manager/Counselor operations
+must exclude NULL-team Leads, including list, detail, search, duplicate checks, counts, dashboard,
+reports, AI context, assignment, and mutation. Full F03 team scope may be enabled after this
+quarantine is implemented across those paths and tested; T055 is optional per-Lead backfill only
+when direct historical evidence is later approved. Never infer a historical team from owner,
+creator, or current membership. F02/Feature 004 owns
+team lifecycle and disbandment; disbandment clears Lead `team_id` while preserving `owner_id` and
+history. The earlier PA3 organization-wide unassigned-Lead visibility rule is superseded for F03
+by this PA5 decision. See the [F02 team-management contract](../004-staff-identity/contracts/team-management.md)
+and [target lead model](../005-lead-management/data-model.md).
+
+Per the approved Lead-management decision recorded in Feature 005/DEC-08, a Manager-created Lead
+uses the Manager's trusted team as `team_id`; a Counselor-created Lead uses the Counselor's current
+team and is owned by that Counselor. Manager assignment/handover may change `owner_id` only to an
+active Counselor on that Manager's team; it leaves `team_id` unchanged and transfers the approved
+open work and handover history. A staff membership change does not implicitly move Leads. Client
+input cannot select a team to widen authorization. F02 disbandment is the separate lifecycle action
+that clears `team_id` while retaining `owner_id`.
 
 ## Clarifications
 
@@ -31,7 +59,7 @@ Counselors and Managers create leads and correct learner and admissions informat
 **Independent Test**: Create and edit an in-scope lead with valid and invalid contacts, duplicate matches, and authorized/unauthorized identities; verify saved values and safe outcomes.
 
 **Acceptance Scenarios**:
-1. **Given** an eligible user and valid name, one contact method, and allowed source, **When** they create a lead, **Then** it is saved in the initial stage with creator, owner (if selected), timestamps, and initial stage history. Counselors are assigned as owner; Managers may leave the lead unassigned or select an active Counselor in their team. Every Manager in the organization can view and assign unassigned leads, but may assign them only to an active Counselor on their own team.
+1. **Given** an eligible user and valid name, one contact method, and allowed source, **When** they create a lead, **Then** it is saved in the initial stage with its authenticated actor's active team, creator, optional owner, timestamps, and initial stage history. Counselors are assigned as owner; Managers may leave the owner empty or select an active Counselor in their team. An ownerless Lead remains scoped to its associated team.
 2. **Given** invalid required fields or contact formatting, **When** the user submits, **Then** field errors appear and entered values remain available for correction.
 3. **Given** a matching learner or shared guardian contact, **When** create or contact edit is submitted, **Then** a privacy-safe warning requires explicit confirmation and reveals no matching identity or contact information.
 4. **Given** a failed save, **When** the request fails, **Then** no partial lead/history change is committed and the form can be retried.
@@ -45,7 +73,7 @@ Staff review a scoped, paginated list, combine filters, search quickly, and open
 **Independent Test**: Use Counselor and Manager identities against in-scope and out-of-scope leads; combine keyword, stage, owner, date, and source criteria, then open a result.
 
 **Acceptance Scenarios**:
-1. **Given** active leads in multiple ownership scopes, **When** a Counselor opens the list, **Then** only their assigned active leads appear; a Manager sees their team's active leads and all unassigned active leads in the organization.
+1. **Given** active leads in multiple team and owner scopes, **When** a Counselor opens the list, **Then** only their assigned active leads appear; a Manager sees only active leads associated with the Manager's authorized team, including ownerless leads in that team.
 2. **Given** list criteria, **When** a user applies keyword, stage, Manager-only counselor, inclusive date range, or source filters, **Then** criteria combine with AND semantics without widening access scope.
 3. **Given** a lead result, **When** an authorized user opens it, **Then** full details are shown; inaccessible and nonexistent identifiers disclose no protected record details.
 4. **Given** a quick-search query, **When** a user searches, **Then** only accessible active leads matching supported fields are returned; no-match and empty states are clear.
@@ -73,7 +101,7 @@ Managers allocate leads to eligible Counselors within their authority, preservin
 **Independent Test**: Assign/reassign leads to active/inactive, same-team/cross-team staff; simulate stale selection and verify authorization and atomicity.
 
 **Acceptance Scenarios**:
-1. **Given** an authorized Manager with a Lead in scope and an eligible active Counselor on the Manager's team, **When** assignment is confirmed, **Then** owner changes are atomic and attributable handover events are recorded. Any Manager may assign unassigned organization leads, but only to Counselors on their own team.
+1. **Given** an authorized Manager with a Lead in the Manager's team and an eligible active Counselor on that team, **When** assignment is confirmed, **Then** owner changes are atomic and attributable handover events are recorded. Ownerless Leads remain in their existing team scope and can only be assigned by a Manager authorized for that team.
 2. **Given** an inactive or out-of-team assignee, out-of-scope lead, or Counselor attempting reassignment, **When** submitted, **Then** it is rejected without partial change.
 3. **Given** selected leads changed since selection was loaded, **When** assignment is confirmed, **Then** a conflict is returned and current ownership is preserved.
 4. **Given** open tasks or appointments attached to reassigned leads, **When** reassignment commits, **Then** their ownership transfers to the new owner and completed interaction history remains unchanged; in-app notifications are sent after commit.
@@ -104,10 +132,10 @@ An authorized Counselor or Manager schedules an appointment for an accessible Co
 
 ### Functional Requirements
 
-- **FR-001**: Create leads for authenticated Counselors/Managers with nonblank name, at least one of phone/email, allowed source, optional admissions context, and an optional owner. Counselors own leads they create; Managers may leave a lead unassigned or select an active same-team Counselor. All Managers in the organization can view and assign unassigned leads, while assignment targets remain limited to Counselors on the acting Manager’s team. Support multiple courses of interest.
+- **FR-001**: Create leads for authenticated Counselors/Managers with nonblank name, at least one of phone/email, allowed source, optional admissions context, and an optional Counselor owner. The Lead MUST receive the authenticated actor's active, server-derived team regardless of whether an owner is selected. Counselors own leads they create; Managers may leave the owner empty or select an active same-team Counselor. Ownerless leads remain within that team's scope. Support multiple courses of interest.
 - **FR-002**: Normalize phone/email consistently and check all organization leads, including archived records, for contact matches before create or contact-changing edit.
 - **FR-003**: Duplicate warnings are privacy-safe and require explicit confirmation; reveal no identities/contacts, including for shared guardian matches.
-- **FR-004**: Enforce Counselor assigned-lead scope and Manager team-lead scope, with organization-wide visibility and an `unassigned` list filter for Managers, read-only Lead record access for a former Counselor after reassignment, organization isolation, and server-side authorization. Former Counselors cannot access related tasks or appointments. Deny Admin access to Lead Management.
+- **FR-004**: Enforce Counselor assigned-lead scope and Manager team-lead scope for every Lead regardless of owner state, plus an `unassigned` owner filter that narrows only the Manager's team results; provide read-only Lead record access for a former Counselor after reassignment, organization isolation, and server-side authorization. Former Counselors cannot access related tasks or appointments. Deny Admin access to Lead Management.
 - **FR-005**: Provide paginated active leads, newest first by default, with masked contact values in list results.
 - **FR-006**: Support name/contact keyword, stage, Manager-only Counselor and Unassigned filters, inclusive creation-date range, and source filters composed conjunctively within scope.
 - **FR-007**: Provide quick search over supported lead fields, returning accessible active leads only.
@@ -116,16 +144,31 @@ An authorized Counselor or Manager schedules an appointment for an accessible Co
 - **FR-010**: Enforce an approved stage vocabulary/transition policy, including Lost reason and conversion consistency.
 - **FR-011**: Atomically append immutable from/to stage history with actor, timestamp, and applicable reason on every successful transition.
 - **FR-012**: Permit authorized Managers to soft-archive eligible non-Enrolled leads; retain records/history, include archived leads in duplicate checks, and exclude them from active views/search. Restore and specialized history views are out of scope.
-- **FR-013**: Support single and bulk assignment (up to 50) with active-assignee validation, Manager same-team limits, organization-wide visibility of unassigned leads, concurrency protection, and atomic owner updates.
+- **FR-013**: Support single and bulk assignment (up to 50) with active-assignee validation, Manager same-team Lead scope and assignment limits, concurrency protection, and atomic owner updates. An ownerless Lead still requires the Manager to be authorized for its `team_id`.
 - **FR-014**: Record assignment handover with actor, prior/new owner, time, and note; completed interaction history is unchanged.
 - **FR-015**: Assignment displays Counselor workload, transfers open tasks and appointments, and sends in-app notifications after commit; only Managers may assign, and each Manager may select Counselors only from their own team.
 - **FR-016**: Audit records every committed lead mutation in scope (create, profile edit, stage change, archive, and assignment) in the same transaction; if audit persistence fails, the business mutation and required history are rolled back.
 - **FR-017**: Errors distinguish validation, authorization, not-found, conflict, and operational failure without leaking protected data.
 - **FR-034 (PA3 Vision)**: Authorized Counselors and Managers can schedule placement tests and trial classes for active, accessible Consulting/Trial leads. Counselors may select self or an active same-team Counselor and default to self; Managers explicitly select an active same-team Counselor for every appointment. End must be after start. Scheduled appointments cannot overlap for the assigned Counselor or linked Student. A successful save creates the appointment, Counselor call-before task due at appointment start, Lead timeline event and audit record atomically; conflict returns 409 and failures leave no partial data. Appointment timestamps are recorded as instants and entered/displayed in `Asia/Ho_Chi_Minh` per DEC-09.
+- **FR-035 (PA5 F03)**: A Lead's `team_id` MUST be stored independently from its `owner_id`, remain within the same organization, and serve as the team association used for Manager authorization even when `owner_id` is null. A Manager-created Lead uses the Manager's current active team; a Counselor-created Lead uses the Counselor's current active team and is owned by that Counselor. Counselor access continues to use the Counselor's Lead ownership rules, additionally requiring a non-NULL Lead `team_id`. `owner_id = NULL` MUST NOT bypass team scope; `team_id = NULL` MUST exclude the Lead from all team-scoped Manager/Counselor CRM operations.
+- **FR-036 (PA5 F03/F02 handoff)**: Lead create, read, list, search, duplicate candidate checks, counts, dashboard/report/AI context, assignment, and mutation authorization MUST use the trusted persisted Lead team association and current staff scope; NULL-team Leads MUST be retained unchanged but excluded from those team-scoped operations. A client-supplied team identifier MUST NOT widen scope. Manager assignment/handover MUST target an active Counselor on the Manager's team, preserve `team_id`, and transfer approved open work and handover history. Owner reassignment or staff membership changes MUST NOT implicitly change `team_id`.
+- **FR-037 (PA5 F02 integration)**: On successful F02 team disbandment, the Lead's `team_id` MUST be cleared while its `owner_id` and Lead history remain unchanged. This transition participates in F02's atomic disband transaction; Feature 006 owns the Lead field and authorization semantics, and Feature 004 owns orchestration.
+
+F02 snapshot team metrics MUST count only active Leads with `team_id` equal to the snapshot team;
+per-Counselor counts MUST also require that team match and use `owner_id`. The snapshot MUST capture
+organization-level `unscopedActiveLeads` for active, non-archived Leads with `team_id = NULL` and a
+warning flag that team metrics exclude them. Neither the aggregate nor any NULL-team Lead may be
+attributed to a team or Counselor. Disbandment stays unavailable until NULL-team quarantine, the
+snapshot caveat/UI, and their tests are complete.
+
+F02 also deactivates Counselors formerly assigned to the disbanded team and clears their
+`users.team_id`; they remain inactive/teamless until a Manager approves a request to an active
+team. This membership lifecycle belongs to Feature 004/Feature 012, not Lead ownership. Active
+Managers remain attached to the disbanded team for read-only history/snapshot access.
 
 ### Key Entities
 
-- **Lead**: Organization-owned prospective learner, contacts/admissions details, multiple course interests, source, optional owner, stage, lifecycle state, and timestamps. Unassigned leads are visible to all Managers in the organization and may be assigned only to a Counselor on the acting Manager’s team.
+- **Lead**: Organization-owned prospective learner, contacts/admissions details, multiple course interests, source, required team association for new/mapped Leads, optional owner, stage, lifecycle state, and timestamps. Ownerless Leads are visible only to Managers authorized for their team and may be assigned only to a Counselor on that team.
 - **Lead Stage History**: Append-only transition event: lead, previous/next stage, actor, timestamp, optional reason.
 - **Lead Assignment/Handover**: Ownership change event: prior/new owner, actor, timestamp, note/reason, and bulk operation ID.
 - **Staff/Team**: Existing active user, role, organization, team; basis for authorization and scope.
@@ -140,11 +183,12 @@ An authorized Counselor or Manager schedules an appointment for an accessible Co
 - **SC-004**: Every committed stage/assignment change has immutable history/audit; failures leave no partial state.
 - **SC-005**: Bulk assignment of up to 50 leads completes within 1 second under agreed load conditions.
 - **SC-006**: Every accepted appointment has one assigned Counselor, one linked call-before task and one timeline event; no overlapping scheduled appointment for the same Counselor or Student is accepted.
+- **SC-009 (PA5 F03)**: Lead authorization distinguishes team association from owner; Manager scope cannot be widened by client input, Counselor owner scope is preserved, and F02 disbandment clears only the Lead's team association while retaining its owner.
 
 ## Assumptions and PA3 Deliverable Alignment
 
 - Reuse current session/authentication; add no public signup or tenant system.
-- Lead intake is manual through the Create Lead form; a Manager may leave a created Lead unassigned.
+- Lead intake is manual through the Create Lead form; a Manager may leave the owner empty, but the Lead still receives the Manager's active team.
 - Canonical stages and initial stage are New; legacy status mapping is `new`→New, `contacted`→Contacted, `qualified`→Consulting, `trial_scheduled`→Trial, `converted`→Enrolled, `lost`→Lost. Enrolled is terminal and preserves the student conversion link. Review legacy row counts/exceptional values before migration.
 - Part C inventory, diagram, and coverage table map the eight active Lead Management use cases to Vision requirements. Part D has PNG prototype evidence for the documented journeys.
 - Part E source, end-to-end evidence, and demo are deliverables; these artifacts provide planning only. Parts A/B/F and submission evidence remain separate and must use verified team content; no placeholders or evidence are fabricated here.

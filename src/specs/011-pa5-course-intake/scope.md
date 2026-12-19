@@ -36,7 +36,7 @@ Baseline: commit `7680e1a`, 2026-12-01. Gaps come from code inspection against t
 | Intake | `schedule_slots text[]` beside the display-only `schedule` text | M2 |
 | Lead availability | `availability_slots text[]`, non-empty when provided | M2, coordinated with Tai (F03) |
 | Slot values | `weekday_morning`, `weekday_afternoon`, `weekday_evening`, `weekend_morning`, `weekend_afternoon`, `weekend_evening` | M2 |
-| Assessed level | Latest completed placement result for the Lead, exposed by one query owned by F04 | M3; storage pending |
+| Assessed level | Latest completed placement result for the Lead, exposed by one query owned by F04 | M3; `getLatestAssessedLevel` in `trial-result.service.js` |
 
 ## Proposed rules for step 2
 
@@ -52,7 +52,7 @@ Baseline: commit `7680e1a`, 2026-12-01. Gaps come from code inspection against t
 - Migration numbers: request `0012` for F05. Confirm with all owners before any branch merges.
 - Shared files with conflict risk: `pages.jsx`, `crm.routes.js`, `lead.service.js`, `seed-service.js`.
 - New F05 UI goes in its own page files to limit conflicts.
-- Until M3 delivers the assessed-level query, F05 tests use synthetic fixtures. The production path reports the level as missing rather than inventing one.
+- F05 scoring tests inject synthetic levels. The T021 integration test uses real F04 result rows. A level outside A1 to C2 is reported as missing rather than mapped.
 
 ## F07 items to verify in step 5
 

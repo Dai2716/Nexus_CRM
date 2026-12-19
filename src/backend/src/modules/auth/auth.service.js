@@ -83,12 +83,45 @@ async function requireActiveTeam(client, orgId, teamId) {
   return team;
 }
 
-async function verifyCounselorCredentials(client, email, password) {
-  const { rows: [user] } = await client.query(
-    'SELECT * FROM users WHERE lower(btrim(email))=$1 FOR UPDATE', [email]);
+async function lockMembershipTeam(client, orgId, teamId) {
+  const { rows: [team] } = await client.query(
+    'SELECT id,is_active FROM teams WHERE id=$1 AND org_id=$2 FOR SHARE', [teamId, orgId]);
+  if (!team) throw new HttpError(404, 'Membership request not found');
+  return team;
+}
+
+async function verifyCounselorCredentials(client, email, password, { lock = true, userId } = {}) {
+  const lockClause = lock ? ' FOR UPDATE' : '';
+  const { rows: [user] } = userId
+    ? await client.query(`SELECT * FROM users WHERE id=$1${lockClause}`, [userId])
+    : await client.query(`SELECT * FROM users WHERE lower(btrim(email))=$1${lockClause}`, [email]);
   const matches = await bcrypt.compare(password, user?.password_hash || dummyHash);
-  if (!user || user.role !== 'counselor' || !matches) throw denied();
+  if (!user || user.role !== 'counselor' || !matches || user.email.trim().toLowerCase() !== email) throw denied();
   return user;
+}
+
+export async function getCounselorRequestStatus(rawInput) {
+  const input = z.object({
+    email: z.string().trim().toLowerCase().email().max(254),
+    password: z.string().min(1).refine((value) => Buffer.byteLength(value, 'utf8') <= 72),
+  }).strict().parse(rawInput);
+
+  return withAuthTransaction(async (client) => {
+    const counselor = await verifyCounselorCredentials(client, input.email, input.password, { lock: false });
+    const { rows: [request] } = await client.query(`SELECT
+        CASE WHEN status='pending' AND expires_at<=clock_timestamp() THEN 'expired' ELSE status END AS effective_status,
+        cancellation_reason
+      FROM team_membership_requests
+      WHERE org_id=$1 AND user_id=$2
+      ORDER BY created_at DESC,id DESC
+      LIMIT 1`, [counselor.org_id, counselor.id]);
+    if (!request) throw new HttpError(404, 'Membership request not found');
+
+    const status = request.effective_status;
+    return status === 'cancelled'
+      ? { status, cancellationReason: request.cancellation_reason }
+      : { status };
+  }, { readOnly: true });
 }
 
 async function expireLockedRequest(client, request, counselorId) {
@@ -100,6 +133,32 @@ async function expireLockedRequest(client, request, counselorId) {
   await client.query(`UPDATE users SET team_id=NULL,is_active=false,updated_at=clock_timestamp()
     WHERE id=$1 AND role='counselor'`, [counselorId]);
   return true;
+}
+
+async function hasDisbandSnapshotMembership(client, orgId, counselorId) {
+  const { rows: [membership] } = await client.query(`SELECT 1
+    FROM team_disbandment_snapshots snapshot
+    JOIN teams disbanded_team
+      ON disbanded_team.org_id=snapshot.org_id AND disbanded_team.id=snapshot.team_id
+    WHERE snapshot.org_id=$1 AND disbanded_team.is_active=false
+      AND snapshot.payload->'counselors' @> jsonb_build_array(jsonb_build_object('counselorId',$2::text))
+    LIMIT 1`, [orgId, counselorId]);
+  return Boolean(membership);
+}
+
+function hasEligibleTerminalRequest(requests) {
+  const latest = requests[0];
+  return Boolean(latest && (
+    ['rejected', 'withdrawn', 'expired'].includes(latest.status)
+    || (latest.status === 'cancelled' && latest.cancellation_reason === 'team_disbanded')
+  ));
+}
+
+export async function cancelPendingRequestsForDisband(client, orgId, teamId) {
+  const { rowCount } = await client.query(`UPDATE team_membership_requests
+    SET status='cancelled',cancellation_reason='team_disbanded',decided_at=clock_timestamp(),decided_by=NULL
+    WHERE org_id=$1 AND requested_team_id=$2 AND status='pending'`, [orgId, teamId]);
+  return rowCount;
 }
 
 export async function registerManager(rawInput) {
@@ -162,15 +221,53 @@ export async function reapplyCounselor(rawInput) {
   const input = counselorReapplicationSchema.parse(rawInput);
 
   return withAuthTransaction(async (client) => {
-    const counselor = await verifyCounselorCredentials(client, input.email, input.password);
+    const authenticated = await verifyCounselorCredentials(client, input.email, input.password, { lock: false });
+    if (authenticated.is_active || authenticated.team_id !== null) {
+      throw new HttpError(409, 'Counselor account is not eligible to reapply');
+    }
+
+    const { rows: requestPreflight } = await client.query(`SELECT id,requested_team_id,status,expires_at,cancellation_reason,
+        expires_at > clock_timestamp() AS is_unexpired
+      FROM team_membership_requests WHERE org_id=$1 AND user_id=$2
+      ORDER BY created_at DESC,id DESC`, [authenticated.org_id, authenticated.id]);
+    if (requestPreflight.some(({ status, is_unexpired }) => status === 'pending' && is_unexpired)) {
+      throw new HttpError(409, 'A membership request is already pending');
+    }
+    const snapshotMembership = await hasDisbandSnapshotMembership(client, authenticated.org_id, authenticated.id);
+    const preflightLatest = requestPreflight[0];
+    const preflightEligible = hasEligibleTerminalRequest(requestPreflight)
+      || Boolean(preflightLatest?.status === 'pending' && !preflightLatest.is_unexpired);
+    if (!preflightEligible && !snapshotMembership) {
+      throw new HttpError(409, 'Counselor account is not eligible to reapply');
+    }
+
+    const pendingTeamIds = requestPreflight
+      .filter(({ status }) => status === 'pending')
+      .map(({ requested_team_id }) => requested_team_id);
+    const teamIdsToLock = [...new Set([input.teamId, ...pendingTeamIds])].sort();
+    for (const teamId of teamIdsToLock) {
+      if (teamId === input.teamId) await requireActiveTeam(client, authenticated.org_id, teamId);
+      else await lockMembershipTeam(client, authenticated.org_id, teamId);
+    }
+
+    const counselor = await verifyCounselorCredentials(client, input.email, input.password, { userId: authenticated.id });
     if (counselor.is_active || counselor.team_id !== null) {
       throw new HttpError(409, 'Counselor account is not eligible to reapply');
     }
 
-    const { rows: requests } = await client.query(`SELECT id,status,expires_at
+    // A concurrent reapplication may have inserted a pending request after the pre-lock lookup.
+    // Detect a newly referenced team without locking its request row; otherwise we could hold the
+    // Counselor row while waiting on a team lock held by F02.
+    const { rows: currentPendingReferences } = await client.query(`SELECT requested_team_id
+      FROM team_membership_requests WHERE org_id=$1 AND user_id=$2 AND status='pending'`,
+    [counselor.org_id, counselor.id]);
+    if (currentPendingReferences.some(({ requested_team_id }) => !teamIdsToLock.includes(requested_team_id))) {
+      throw new HttpError(409, 'A membership request is already pending');
+    }
+
+    const { rows: requests } = await client.query(`SELECT id,status,expires_at,cancellation_reason
       FROM team_membership_requests WHERE user_id=$1
       ORDER BY created_at DESC,id DESC FOR UPDATE`, [counselor.id]);
-    if (!requests.length) throw new HttpError(409, 'Counselor account has no prior membership request');
 
     for (const request of requests) {
       if (request.status !== 'pending') continue;
@@ -180,10 +277,10 @@ export async function reapplyCounselor(rawInput) {
       request.status = 'expired';
     }
 
-    if (!['rejected', 'withdrawn', 'expired'].includes(requests[0].status)) {
+    const formerMember = await hasDisbandSnapshotMembership(client, counselor.org_id, counselor.id);
+    if (!hasEligibleTerminalRequest(requests) && !formerMember) {
       throw new HttpError(409, 'Counselor account is not eligible to reapply');
     }
-    await requireActiveTeam(client, counselor.org_id, input.teamId);
     const { rows: [request] } = await client.query(`INSERT INTO team_membership_requests(org_id,user_id,requested_team_id,status)
       VALUES ($1,$2,$3,'pending') RETURNING id`, [counselor.org_id, counselor.id, input.teamId]);
     return { requestId: request.id, status: 'pending' };
@@ -193,12 +290,26 @@ export async function reapplyCounselor(rawInput) {
 export async function withdrawCounselorRequest(rawInput) {
   const input = counselorWithdrawalSchema.parse(rawInput);
   const result = await withAuthTransaction(async (client) => {
-    const counselor = await verifyCounselorCredentials(client, input.email, input.password);
+    const authenticated = await verifyCounselorCredentials(client, input.email, input.password, { lock: false });
+    if (authenticated.is_active || authenticated.team_id !== null) {
+      throw new HttpError(409, 'Counselor account is not pending team approval');
+    }
+
+    const { rows: [reference] } = await client.query(`SELECT id,org_id,user_id,requested_team_id
+      FROM team_membership_requests WHERE id=$1`, [input.requestId]);
+    if (!reference || reference.user_id !== authenticated.id || reference.org_id !== authenticated.org_id) {
+      throw new HttpError(404, 'Membership request not found');
+    }
+
+    await lockMembershipTeam(client, reference.org_id, reference.requested_team_id);
+    const counselor = await verifyCounselorCredentials(client, input.email, input.password, { userId: authenticated.id });
     if (counselor.is_active || counselor.team_id !== null) {
       throw new HttpError(409, 'Counselor account is not pending team approval');
     }
+
     const { rows: [request] } = await client.query(`SELECT id,user_id,status,expires_at
-      FROM team_membership_requests WHERE id=$1 AND user_id=$2 FOR UPDATE`, [input.requestId, counselor.id]);
+      FROM team_membership_requests WHERE id=$1 AND org_id=$2 AND requested_team_id=$3 AND user_id=$4 FOR UPDATE`,
+    [input.requestId, reference.org_id, reference.requested_team_id, counselor.id]);
     if (!request) throw new HttpError(404, 'Membership request not found');
     if (request.status !== 'pending') throw new HttpError(409, 'Membership request is no longer pending');
 
@@ -226,36 +337,49 @@ export async function decideTeamMembershipRequest(identity, requestId, rawDecisi
   if (!identity?.id) throw new HttpError(403, 'Active Manager access is required');
   const result = await withAuthTransaction(async (client) => {
     const { rows: [manager] } = await client.query(`SELECT id,org_id,team_id,role,is_active
-      FROM users WHERE id=$1 FOR SHARE`, [identity?.id]);
+      FROM users WHERE id=$1`, [identity?.id]);
     if (!manager || manager.role !== 'manager' || !manager.is_active || !manager.team_id) {
       throw new HttpError(403, 'Active Manager access is required');
     }
 
     const { rows: [reference] } = await client.query(`SELECT id,user_id,org_id,requested_team_id
       FROM team_membership_requests
-      WHERE id=$1 AND org_id=$2 AND requested_team_id=$3`, [id, manager.org_id, manager.team_id]);
-    if (!reference) throw new HttpError(404, 'Membership request not found');
+      WHERE id=$1 AND org_id=$2`, [id, manager.org_id]);
+    if (!reference || reference.requested_team_id !== manager.team_id) {
+      throw new HttpError(404, 'Membership request not found');
+    }
+
+    const team = await lockMembershipTeam(client, reference.org_id, reference.requested_team_id);
+    const { rows: [lockedManager] } = await client.query(`SELECT id,org_id,team_id,role,is_active
+      FROM users WHERE id=$1 FOR SHARE`, [identity.id]);
+    if (!lockedManager || lockedManager.role !== 'manager' || !lockedManager.is_active || !lockedManager.team_id) {
+      throw new HttpError(403, 'Active Manager access is required');
+    }
+    if (lockedManager.org_id !== reference.org_id || lockedManager.team_id !== reference.requested_team_id) {
+      throw new HttpError(404, 'Membership request not found');
+    }
 
     const { rows: [counselor] } = await client.query(`SELECT id,org_id,team_id,role,is_active
       FROM users WHERE id=$1 AND org_id=$2 FOR UPDATE`, [reference.user_id, reference.org_id]);
     if (!counselor) throw new HttpError(404, 'Membership request not found');
     const { rows: [request] } = await client.query(`SELECT id,user_id,org_id,requested_team_id,status,expires_at
       FROM team_membership_requests WHERE id=$1 AND org_id=$2 AND requested_team_id=$3 FOR UPDATE`,
-    [reference.id, manager.org_id, manager.team_id]);
+    [reference.id, lockedManager.org_id, lockedManager.team_id]);
     if (!request) throw new HttpError(404, 'Membership request not found');
-    if (request.status !== 'pending') throw new HttpError(409, 'Membership request is no longer pending');
+    if (!team.is_active || request.status !== 'pending') {
+      throw new HttpError(409, 'Membership request is no longer pending');
+    }
     if (counselor.role !== 'counselor' || counselor.is_active || counselor.team_id !== null) {
       throw new HttpError(409, 'Counselor account is not pending team approval');
     }
 
-    await client.query('SELECT id FROM teams WHERE id=$1 AND org_id=$2 FOR SHARE', [request.requested_team_id, request.org_id]);
     if (await expireLockedRequest(client, request, counselor.id)) return { expired: true };
 
     const status = decision === 'approve' ? 'approved' : 'rejected';
     const { rows: [decided] } = await client.query(`UPDATE team_membership_requests
       SET status=$1,decided_at=clock_timestamp(),decided_by=$2
       WHERE id=$3 AND status='pending' AND expires_at>clock_timestamp()
-      RETURNING status`, [status, manager.id, request.id]);
+      RETURNING status`, [status, lockedManager.id, request.id]);
     if (!decided) {
       if (await expireLockedRequest(client, request, counselor.id)) return { expired: true };
       throw new HttpError(409, 'Membership request is no longer pending');

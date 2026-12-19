@@ -34,3 +34,24 @@
 - [ ] CHK014 Prototype evidence covers basic/alternate flows and screenshot requirement.
 - [ ] CHK015 Part E implementation, acceptance, and demo evidence exists before completion claims.
 - [ ] CHK016 Verifies report placeholders, weekly/Jira evidence, AI declaration, Git log, and PDFs before packaging.
+
+## PA5 F03 team-association alignment (2026-12-12)
+
+- [x] Lead team association is distinct from Counselor ownership; Manager scope and F02 disband
+  handoff are cross-referenced to Feature 004.
+- [x] Feature 005 target model and Feature 006 implementation-facing model require team scope
+  independently of owner state; `owner_id = NULL` does not bypass Manager team scope.
+- [x] New Lead team association is derived from the authenticated actor's active team; no client
+  team override or default-team assignment is permitted.
+- [x] Use the approved creator-team, same-team owner assignment/handover, no implicit membership
+  move, and F02 disband-clears-team/preserves-owner rules.
+- [x] Define safe additive schema and selected legacy-row policy: only reliable historical evidence
+  supports backfill; unresolved legacy rows stay unmapped until authorized mapping before full F03
+  scope; the current database does not yet persist `leads.team_id`.
+- [ ] Review and approve actual row-level legacy mappings before enabling full F03 team scope.
+- [x] Coordinate the implementation contract with the atomic F02 disbandment operation; actual
+  cross-feature implementation remains pending.
+- [x] Confirm F02 owns Counselor deactivation/team clearing while this feature only clears Lead
+  `team_id`; active Managers remain attached to the disbanded team for read-only history.
+- [x] PA5 F03 implementation sequence records additive persistence, server-derived association,
+  scope/handover behavior, and F02 coordination without assigning a BE task ID.

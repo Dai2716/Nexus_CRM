@@ -1,7 +1,7 @@
 import { query } from '../../db/pool.js';
 import { HttpError } from '../../utils/errors.js';
 import { maskLeadEmail, maskLeadPhone } from './lead-list.service.js';
-import { leadReadScopeClause } from './lead-policy.js';
+import { leadTeamReadScopeClause } from './lead-policy.js';
 
 const escapeLike = (value) => value.replace(/[\\%_]/g, '\\$&');
 
@@ -12,7 +12,7 @@ export async function quickSearchLeads(user, rawQuery = {}) {
   if (q.length < 2 || q.length > 100) throw new HttpError(400, 'Search query must contain 2–100 characters');
 
   const params = [user.orgId];
-  const scope = leadReadScopeClause(user, 'l.owner_id', params.length + 1);
+  const scope = leadTeamReadScopeClause(user, 'l.owner_id', 'l.team_id', params.length + 1);
   const clauses = ['l.org_id=$1','l.archived_at IS NULL'];
   if (scope.clause) {
     clauses.push(scope.clause);

@@ -137,7 +137,7 @@ test('AC-402 every missing input is identified over HTTP', async () => {
   await expectMissing({}, ['course_interest', 'assessed_level', 'availability_slots']);
   await expectMissing({ course_ids: [ids.ielts] }, ['assessed_level', 'availability_slots']);
   await expectMissing({ availability_slots: EVENING }, ['course_interest', 'assessed_level']);
-  await expectMissing(undefined, ['assessed_level']); // F04 storage not integrated yet
+  await expectMissing(undefined, ['assessed_level']); // no completed F04 result
 });
 test('AC-402 each single missing input, and an unknown level, blocks suggestions', async () => {
   const missing = async (extra, resolveLevel) => {
@@ -185,6 +185,47 @@ test('AC-401 scope: owner and team Manager allowed; others and archived Leads ar
   await pool.query('UPDATE leads SET owner_id=$1,archived_at=now(),archived_by=$2 WHERE id=$3',
     [fixture.users.counselorA.id, fixture.users.manager.id, item.id]);
   await assert.rejects(suggestCourses(actors.counselorA, item.id, B2), { status: 404 });
+});
+test('AC-401 scope follows the Lead team: a Lead without a team is refused', async () => {
+  const item = await lead();
+  await pool.query('UPDATE leads SET team_id=NULL WHERE id=$1', [item.id]);
+  for (const key of ['counselorA', 'manager']) await assert.rejects(suggestCourses(actors[key], item.id, B2), { status: 404 });
+});
+test('T021 suggestions use the latest completed F04 result and accept only a CEFR level', async () => {
+  const item = await lead();
+  const path = `/api/leads/${item.id}/course-suggestions`;
+  let hoursAgo = 100;
+  const appointment = async (status = 'scheduled', type = 'placement_test') => (await pool.query(`INSERT INTO appointments
+      (org_id,lead_id,owner_id,title,scheduled_at,ends_at,status,created_by,appointment_type)
+    VALUES ($1,$2,$3,'Synthetic assessment',now()-make_interval(hours=>$4::int),now()-make_interval(hours=>$4::int-1),$5,$3,$6) RETURNING id`,
+  [fixture.orgId, item.id, fixture.users.counselorA.id, hoursAgo -= 10, status, type])).rows[0].id;
+  const result = (appointmentId, level) => pool.query(`INSERT INTO trial_results
+      (org_id,lead_id,appointment_id,score_value,recommended_level,created_by,updated_by) VALUES ($1,$2,$3,50,$4,$5,$5)`,
+  [fixture.orgId, item.id, appointmentId, level, fixture.users.counselorA.id]);
+  const expectLevel = async (level) => {
+    const response = await call(path);
+    if (level === null) {
+      assert.deepEqual([response.status, response.data.details], [422, { missing: ['assessed_level'] }]);
+      return;
+    }
+    assert.equal(response.status, 200, JSON.stringify(response.data));
+    assert.equal(response.data.profile.assessed_level, level);
+    assert.deepEqual(response.data.data.map((row) => [row.intake_code, row.score, row.matches.level]).slice(0, 2),
+      level === 'B2' ? [['I-EVE', 3, true], ['I-FULL', 3, true]] : [['I-EVE', 2, false], ['I-FULL', 2, false]]);
+  };
+
+  await expectLevel(null);
+  const recorded = await call(`/api/leads/${item.id}/appointments/${await appointment()}/result`, 'counselorA',
+    { method: 'POST', body: { score_value: 80, recommended_level: ' b2 ' } });
+  assert.equal(recorded.status, 201, JSON.stringify(recorded.data));
+  await expectLevel('B2');
+  await appointment(); // a later scheduled appointment without a result changes nothing
+  await result(await appointment('cancelled'), 'A1');
+  await expectLevel('B2');
+  await result(await appointment('completed', 'trial_class'), 'C1');
+  await expectLevel('C1');
+  await result(await appointment('completed'), 'IELTS 6.5');
+  await expectLevel(null); // the latest result is not CEFR; the older C1 is not reused
 });
 test('AC-409 suggestions change no row in any affected table', async () => {
   const item = await lead();
