@@ -93,17 +93,25 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
   assert.equal(enroll.status, 201);
   const registrationId = enroll.data.registration.id;
 
-  // Counselor B creates a lead and marks it lost with reason.
+  // Counselor A creates a second lead in Team A and marks it lost with reason.
+  const leadA2Res = await http.request('/api/leads', {
+    method: 'POST',
+    token: tokens.counselorA,
+    body: { full_name: 'Dash Lead A2', phone: phone(), email: `${randomUUID()}@example.test`, source: 'Facebook', course_ids: [course.id] },
+  });
+  assert.equal(leadA2Res.status, 201);
+  const lostRes = await http.request(`/api/leads/${leadA2Res.data.id}/stage`, {
+    method: 'PATCH', token: tokens.counselorA, body: { stage: 'lost', expected_version: leadA2Res.data.version, reason: 'Tuition budget' },
+  });
+  assert.equal(lostRes.status, 200);
+
+  // Counselor B (Team B) creates a lead — must NOT be counted in Team A Manager's dashboard.
   const leadBRes = await http.request('/api/leads', {
     method: 'POST',
     token: tokens.counselorB,
     body: { full_name: 'Dash Lead B', phone: phone(), email: `${randomUUID()}@example.test`, source: 'Facebook', course_ids: [course.id] },
   });
   assert.equal(leadBRes.status, 201);
-  const lostRes = await http.request(`/api/leads/${leadBRes.data.id}/stage`, {
-    method: 'PATCH', token: tokens.counselorB, body: { stage: 'lost', expected_version: leadBRes.data.version, reason: 'Tuition budget' },
-  });
-  assert.equal(lostRes.status, 200);
 
   // Create one done task and one overdue task for Counselor A.
   await pool.query(
@@ -131,7 +139,7 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
   // Manager filters by Counselor A; out-of-org counselor returns 403.
   const mgrFilterA = await http.request(`/api/dashboard/summary?from=${today}&to=${today}&counselorId=${fixture.users.counselorA.id}`, { token: tokens.manager });
   assert.equal(mgrFilterA.status, 200);
-  assert.equal(mgrFilterA.data.newLeads, 1);
+  assert.equal(mgrFilterA.data.newLeads, 2);
   assert.equal(mgrFilterA.data.counselorPerformance.length, 1);
 
   const mgrBadFilter = await http.request(`/api/dashboard/summary?counselorId=${otherFixture.users.counselorA.id}`, { token: tokens.manager });
@@ -140,7 +148,7 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
   // Counselor A sees only own lead/task metrics, while seeing org-wide class capacity.
   const cARes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}&courseId=${course.id}`, { token: tokens.counselorA });
   assert.equal(cARes.status, 200);
-  assert.equal(cARes.data.newLeads, 1);
+  assert.equal(cARes.data.newLeads, 2);
   assert.equal(cARes.data.activeEnrollments, 1);
   assert.equal(cARes.data.counselorPerformance.length, 1);
   assert.equal(cARes.data.counselorPerformance[0].id, fixture.users.counselorA.id);
@@ -160,4 +168,22 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
   assert.equal(afterCancel.status, 200);
   assert.equal(afterCancel.data.activeEnrollments, 0);
   assert.equal(afterCancel.data.classCapacity[0].remaining_seats, 10);
+
+  // Team scope check: unassigned lead in Manager's team (teams[0]) is counted;
+  // unassigned leads with team_id = NULL or in another team (teams[1]) are excluded.
+  await pool.query(
+    `INSERT INTO leads(org_id,team_id,owner_id,full_name,phone,email,source,status)
+     VALUES ($1,$2,NULL,'Unassigned Team A Lead',$4,$5,'Website','new'),
+            ($1,NULL,NULL,'Unassigned No-Team Lead',$6,$7,'Website','new'),
+            ($1,$3,NULL,'Unassigned Team B Lead',$8,$9,'Website','new')`,
+    [
+      fixture.orgId, fixture.teams[0], fixture.teams[1],
+      phone(), `${randomUUID()}@example.test`,
+      phone(), `${randomUUID()}@example.test`,
+      phone(), `${randomUUID()}@example.test`,
+    ],
+  );
+  const teamScopeRes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}`, { token: tokens.manager });
+  assert.equal(teamScopeRes.status, 200);
+  assert.equal(teamScopeRes.data.newLeads, 3);
 });

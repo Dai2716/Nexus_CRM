@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
+import { leadTeamReadScopeClause } from '../crm/lead-policy.js';
 
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD date format').refine((value) => {
   const parsed = new Date(`${value}T00:00:00.000Z`);
@@ -18,11 +19,22 @@ const querySchema = z.object({
 
 const STAGES = ['new', 'contacted', 'consulting', 'trial', 'enrolled', 'lost'];
 
-function buildLeadScope(actor, counselorId, col, startIdx) {
-  if (counselorId) {
-    return { clause: `${col} = $${startIdx}`, params: [counselorId] };
+function buildLeadScope(actor, counselorId, ownerCol, startIdx, teamCol = null) {
+  if (teamCol && actor.role !== 'admin') {
+    const base = leadTeamReadScopeClause(actor, ownerCol, teamCol, startIdx);
+    if (counselorId) {
+      const nextIdx = startIdx + base.params.length;
+      return {
+        clause: `(${base.clause}) AND ${ownerCol} = $${nextIdx}`,
+        params: [...base.params, counselorId],
+      };
+    }
+    return base;
   }
-  return scopeClause(actor, col, startIdx);
+  if (counselorId) {
+    return { clause: `${ownerCol} = $${startIdx}`, params: [counselorId] };
+  }
+  return scopeClause(actor, ownerCol, startIdx);
 }
 
 export async function getDashboardSummary(actor, rawQuery = {}) {
@@ -62,7 +74,7 @@ export async function getDashboardSummary(actor, rawQuery = {}) {
       }
     }
 
-    const ls = buildLeadScope(actor, counselorId, 'l.owner_id', 4);
+    const ls = buildLeadScope(actor, counselorId, 'l.owner_id', 4, 'l.team_id');
     const leadScopeSql = ls.clause ? `AND ${ls.clause}` : '';
 
     const { rows: [leadStats] } = await client.query(
@@ -84,7 +96,7 @@ export async function getDashboardSummary(actor, rawQuery = {}) {
       [actor.orgId, from, to, ...ls.params],
     );
 
-    const snapScope = buildLeadScope(actor, counselorId, 'l.owner_id', 2);
+    const snapScope = buildLeadScope(actor, counselorId, 'l.owner_id', 2, 'l.team_id');
     const { rows: stageRows } = await client.query(
       `SELECT l.status AS stage, count(*)::int AS count
        FROM leads l
@@ -151,10 +163,10 @@ export async function getDashboardSummary(actor, rawQuery = {}) {
               count(DISTINCT t_done.id)::int AS tasks_done,
               count(DISTINCT t_over.id)::int AS tasks_overdue
        FROM users u
-       LEFT JOIN leads l_all ON l_all.owner_id = u.id AND l_all.org_id = u.org_id AND l_all.archived_at IS NULL
-       LEFT JOIN leads l_period ON l_period.owner_id = u.id AND l_period.org_id = u.org_id AND l_period.archived_at IS NULL
+       LEFT JOIN leads l_all ON l_all.owner_id = u.id AND l_all.org_id = u.org_id AND l_all.team_id = u.team_id AND l_all.archived_at IS NULL
+       LEFT JOIN leads l_period ON l_period.owner_id = u.id AND l_period.org_id = u.org_id AND l_period.team_id = u.team_id AND l_period.archived_at IS NULL
          AND l_period.created_at >= $2 AND l_period.created_at < ($3::date + 1)
-       LEFT JOIN leads l_conv ON l_conv.owner_id = u.id AND l_conv.org_id = u.org_id AND l_conv.archived_at IS NULL
+       LEFT JOIN leads l_conv ON l_conv.owner_id = u.id AND l_conv.org_id = u.org_id AND l_conv.team_id = u.team_id AND l_conv.archived_at IS NULL
          AND l_conv.converted_student_id IS NOT NULL AND l_conv.converted_at >= $2 AND l_conv.converted_at < ($3::date + 1)
        LEFT JOIN registrations r ON r.lead_id = l_all.id AND r.org_id = u.org_id AND r.status = 'active'
          AND r.registered_at >= $2 AND r.registered_at < ($3::date + 1)
