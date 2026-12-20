@@ -4,13 +4,13 @@ import { assertTestDatabase } from './guard.js';
 
 export const cookieHeaders = { Origin: 'http://localhost:5173', 'X-CSRF-Protection': '1' };
 
-export async function requestApp() {
-  const server = createApp().listen(0, '127.0.0.1');
+export async function requestApp(options = {}) {
+  const server = createApp(options).listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   const base = `http://127.0.0.1:${server.address().port}`;
   return {
-    request: async (path, { method = 'GET', body, token, cookie, headers = {} } = {}) => {
-      const response = await fetch(base + path, { method,
+    request: async (path, { method = 'GET', body, token, cookie, headers = {}, signal } = {}) => {
+      const response = await fetch(base + path, { method, signal,
         headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(cookie ? { Cookie: cookie } : {}), ...headers },
         ...(body ? { body: JSON.stringify(body) } : {}) });
       const data = response.status === 204 ? null : await response.json();

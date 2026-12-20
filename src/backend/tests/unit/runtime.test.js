@@ -82,24 +82,35 @@ test('missing secret fails process startup without revealing config values', asy
   assert.notEqual(result.code, 0); assert.match(result.out, /JWT_SECRET/);
   assert.ok(!result.out.includes(process.env.DATABASE_URL));
 });
-test('SIGTERM drains the actual server process and exits cleanly', async () => {
+test('shutdown signal handler drains the actual server process and exits cleanly', async () => {
   const reserved = createApp({ readiness: async () => {} }).listen(0);
   await new Promise((resolve) => reserved.once('listening', resolve));
   const port = reserved.address().port;
   await new Promise((resolve) => reserved.close(resolve));
-  const child = spawn(process.execPath, ['src/server.js'], { env: { ...process.env, PORT: String(port) } });
+  const useWindowsBridge = process.platform === 'win32';
+  const preload = new URL('../helpers/windows-shutdown-signal.js', import.meta.url).href;
+  const args = [...(useWindowsBridge ? ['--import', preload] : []), 'src/server.js'];
+  const child = spawn(process.execPath, args, { env: { ...process.env, PORT: String(port) },
+    windowsHide: true, stdio: ['ignore', 'pipe', 'pipe', ...(useWindowsBridge ? ['ipc'] : [])] });
   let output = ''; let signaled = false;
-  const deadline = setTimeout(() => child.kill('SIGKILL'), 3000);
+  const deadline = setTimeout(() => child.kill('SIGKILL'), 5000);
   try {
     const result = await new Promise((resolve, reject) => {
       child.on('error', reject);
       child.stdout.on('data', (part) => {
         output += part;
-        if (!signaled && output.includes('server_started')) { signaled = true; child.kill('SIGTERM'); }
+        if (!signaled && output.includes('server_started')) {
+          signaled = true;
+          if (useWindowsBridge) child.send('runtime-test:SIGTERM', (error) => { if (error) reject(error); });
+          else if (!child.kill('SIGTERM')) reject(new Error('Failed to deliver SIGTERM to the test process'));
+        }
       });
       child.on('close', (code, signal) => resolve({ code, signal }));
     });
     assert.equal(result.code, 0); assert.equal(result.signal, null); assert.match(output, /server_stopped/);
-  } finally { clearTimeout(deadline); }
+  } finally {
+    clearTimeout(deadline);
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+  }
 });
 test.after(() => pool.end());

@@ -1,0 +1,24 @@
+# PA5 Manual Regression Results — F06 Activity and Task Management
+
+Date: 2026-12-20, Asia/Ho_Chi_Minh. Performed by: Tran Ngoc Truc Ly.
+Reviewer: Nguyen Quang Huy. Scope: F06 regression after F09 integration.
+
+**Pass — the following manual synthetic flows were observed through the real UI/API.** The database was the
+guarded, disposable F09 UI test database, not the application's development/shared database. This is focused
+regression, not full F06 acceptance.
+
+| Flow | Actual result |
+|---|---|
+| Interaction timeline | Owning Counselor added Call summary `F09 regression synthetic consultation`; it appeared in the Lead timeline with the actor/time. |
+| Create follow-up | Created `F09 regression follow-up`, due 2026-12-23 14:00; Lead detail showed todo and the correct assignee. |
+| Reschedule | Rescheduled to 2026-12-24 14:00 with a synthetic reason; the existing task reflected the changed deadline. |
+| Complete | Added outcome `Synthetic follow-up completed after F09 quota exhaustion`; UI showed Status: done and the completion outcome. |
+| Overdue | A uniquely named synthetic past-due todo task was inserted only after verifying the isolated database marker. Reload showed `OVERDUE`, the past deadline, assignee and normal actions. |
+| Appointment conflict | After deliberately moving the synthetic Lead new → contacted → consulting, tried a trial appointment overlapping the existing 2026-12-21 11:48–12:48 slot. The UI displayed the conflicting interval and Counselor without creating another appointment. |
+| Successful appointment | Changed the request to 2026-12-22 14:00–15:00, Synthetic Room. Appointment and call-reminder information appeared in the Lead timeline. |
+| F09 context integration | Placement/trial results and future course-bound appointments supplied F09 options; selected trial details appeared in labelled mock output. Exhausted AI allowance did not disable the F06 operations above. |
+
+These deliberate interaction/task/stage/appointment writes are F06 regression actions. They are separate from
+the F09-only snapshot assertions, which verify generation/rewrite do not alter those business records. API
+integration also checks no stored draft/history/audit-content writes, scope isolation, transaction rollback and
+provider failure behavior. See [F09 execution results](F09_Execution_Results.md) and the dated verification record.

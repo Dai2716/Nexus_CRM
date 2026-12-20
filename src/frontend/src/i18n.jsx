@@ -274,6 +274,41 @@ Object.assign(translations, {
   'Student:': 'Học viên:',
 });
 
+Object.assign(translations, {
+  'Draft Email with AI': 'Soạn email bằng AI',
+  'Drafts are temporary. Review, copy and send manually from your email application.': 'Bản nháp chỉ dùng trong phiên này. Hãy kiểm tra, sao chép và tự gửi bằng ứng dụng email.',
+  'This draft is not saved. Discard it and leave?': 'Bản nháp chưa được lưu. Bỏ bản nháp và rời đi?',
+  'Mock — synthetic example': 'Mô phỏng — nội dung mẫu', 'Live AI': 'AI trực tiếp', 'AI disabled': 'AI đang tắt',
+  'generations remaining this hour': 'lượt tạo còn lại trong giờ', 'Next allowance reset': 'Lượt tiếp theo được khôi phục lúc',
+  'Loading email choices…': 'Đang tải lựa chọn email…', 'Refresh choices': 'Tải lại lựa chọn',
+  'Purpose': 'Mục đích', 'Course consultation': 'Tư vấn khóa học', 'Follow-up': 'Chăm sóc sau tư vấn',
+  'Appointment confirmation': 'Xác nhận lịch hẹn', 'Trial reminder': 'Nhắc lịch học thử',
+  'Suitable course': 'Khóa học phù hợp', 'Choose a suitable course': 'Chọn khóa học phù hợp', 'Email language': 'Ngôn ngữ email',
+  'Tone': 'Giọng văn', 'Professional': 'Chuyên nghiệp', 'Friendly': 'Thân thiện',
+  'Choose an existing appointment': 'Chọn lịch hẹn đã có', 'No eligible appointment for this course and purpose.': 'Không có lịch hẹn phù hợp với khóa học và mục đích này.',
+  'Generate Draft': 'Tạo bản nháp', 'Preparing draft… You can continue editing the current text.': 'Đang soạn… Bạn vẫn có thể sửa nội dung hiện tại.',
+  'Subject': 'Tiêu đề', 'Email body': 'Nội dung email', 'Copy subject': 'Sao chép tiêu đề', 'Copy body': 'Sao chép nội dung',
+  'Rewrite feedback (optional)': 'Yêu cầu viết lại (không bắt buộc)', 'Rewrite': 'Viết lại', 'Regenerate': 'Tạo lại',
+  'Replacement preview': 'Xem trước bản thay thế', 'Replace current draft': 'Thay bản nháp hiện tại', 'Keep current draft': 'Giữ bản nháp hiện tại',
+  'Replace the current draft with this version?': 'Thay bản nháp hiện tại bằng phiên bản này?',
+  'You edited the draft while AI was working. Replacing discards those edits.': 'Bạn đã chỉnh sửa khi AI đang chạy. Thay thế sẽ bỏ những chỉnh sửa đó.',
+  'Copied. Paste into your email application and review before sending.': 'Đã sao chép. Dán vào ứng dụng email và kiểm tra trước khi gửi.',
+  'Automatic copy is unavailable. Select the text and copy it manually.': 'Không thể sao chép tự động. Hãy chọn nội dung và sao chép thủ công.',
+  'Complete course interests, assessed level and availability in the learning profile.': 'Hãy bổ sung khóa học quan tâm, trình độ đã đánh giá và lịch rảnh trong hồ sơ học tập.',
+  'No suitable course is available for this profile.': 'Chưa có khóa học phù hợp với hồ sơ này.',
+  'Check the selected options and text limits.': 'Kiểm tra lựa chọn và giới hạn độ dài nội dung.',
+  'The course or appointment changed. Refresh the choices and select again.': 'Khóa học hoặc lịch hẹn đã thay đổi. Hãy tải lại lựa chọn và chọn lại.',
+  'Complete the learning profile or select an eligible appointment.': 'Hoàn thiện hồ sơ học tập hoặc chọn lịch hẹn phù hợp.',
+  'Remove sensitive details or unsupported text before rewriting.': 'Bỏ thông tin nhạy cảm hoặc nội dung không phù hợp trước khi viết lại.',
+  'Your hourly allowance is used. You can still edit and copy your draft.': 'Bạn đã dùng hết lượt trong giờ. Bạn vẫn có thể chỉnh sửa và sao chép bản nháp.',
+  'AI is unavailable. Try again later; your current text is kept.': 'AI chưa khả dụng. Hãy thử lại sau; nội dung hiện tại được giữ nguyên.',
+  'The AI response could not be used. Your current text is kept.': 'Không thể sử dụng phản hồi AI. Nội dung hiện tại được giữ nguyên.',
+  'AI timed out. Your current text is kept. Retry explicitly when ready.': 'AI quá thời gian chờ. Nội dung hiện tại được giữ nguyên. Bạn có thể chủ động thử lại.',
+  'Unable to reach AI. Check your connection and retry.': 'Không thể kết nối AI. Kiểm tra kết nối và thử lại.',
+});
+
+export const aiEmailText = (language, text) => language === 'vi' ? (translations[text] || text) : text;
+
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([english, vietnamese]) => [vietnamese, english]));
 
 const LanguageContext = createContext({ language: 'vi', setLanguage: () => {} });

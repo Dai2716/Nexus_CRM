@@ -5,6 +5,7 @@ import DataTable from '../components/DataTable';
 import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../i18n';
 import CourseSuggestions from '../components/CourseSuggestions';
+import AIEmailDraftDialog from '../components/AIEmailDraftDialog';
 import { SlotList, SlotPicker, allOpenCourses } from '../components/courseShared';
 
 const SOURCES = ['Walk-in','Referral','Facebook','Website','Phone Call','Other'];
@@ -746,6 +747,8 @@ function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
 
 export function LeadDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
+  const [emailDraftOpen, setEmailDraftOpen] = useState(false);
   const { language } = useLanguage();
   const [lead, setLead] = useState(null);
   const [error, setError] = useState('');
@@ -888,6 +891,10 @@ export function LeadDetail() {
         {actions.edit && <Link className="button-link" to={`/leads/${lead.id}/edit`}>Edit lead</Link>}
       </div>
       <div className="action-metadata" aria-label="Available actions">
+        {actions.edit && !lead.archived_at && ['manager', 'counselor'].includes(user.role)
+          && <button type="button" onClick={() => setEmailDraftOpen(true)}>Draft Email with AI</button>}
+        {emailDraftOpen && <AIEmailDraftDialog key={id} leadId={id} onClose={() => setEmailDraftOpen(false)}
+          onAccessLost={() => { setEmailDraftOpen(false); setError('Lead not found or unavailable'); }} />}
         {lead.archived_at && <span>Archived · {date(lead.archived_at)}</span>}
         {actions.assign && <button type="button" className="button-secondary" onClick={() => setAssignmentOpen(true)}>Reassign lead</button>}
           {actions.schedule_appointment && <button type="button" onClick={() => setAppointmentOpen(true)}>Schedule Placement Test / Trial Class</button>}
@@ -1649,7 +1656,6 @@ export function Appointments() {
   </section>;
 }
 export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
-export const EmailDrafts = () => <GenericPage title="Email drafts" endpoint="/ai/email-drafts" columns={[{ key: 'subject', label: 'Subject' }, { key: 'purpose', label: 'Purpose' }, { key: 'status', label: 'Status' }]} />;
 export function Users() {
   return <>
     <GenericPage title="Users" endpoint="/users" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />
