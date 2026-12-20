@@ -230,7 +230,7 @@ Frontend command: `npm --prefix src/frontend run build` from the repository root
 | Focused F06 manual regression | PASS for interaction, task create/reschedule/complete, overdue display, appointment conflict/success and context integration; [record](../../../docs/management/PAs/PA5/A_Testing/F06_Regression_Results.md) |
 | Final full integration after correction | FAIL overall: 200/201; all F09 cases pass, only the separate F08 fixture fails; zero skipped/cancelled |
 | External live-provider semantic quality/latency | NOT RUN; not inferred from mock or in-memory SDK transport |
-| Reviewer | Nguyen Quang Huy; no approval confirmation supplied in this record |
+| Reviewer | Reviewed by Nguyen Quang Huy (2026-12-20) |
 
 The early timeout defect was observed by the first clean full regression (199/201: one F09 timeout
 classification failure and the separate F08 fixture failure). It was fixed without changing the expected HTTP
@@ -253,7 +253,7 @@ Supporting documents: [case design](../../../docs/management/PAs/PA5/A_Testing/F
 [execution](../../../docs/management/PAs/PA5/A_Testing/F09_Execution_Results.md),
 [bugs/retests](../../../docs/management/PAs/PA5/A_Testing/F09_Bug_Report.md),
 [implementation and test summary](../../../docs/management/PAs/PA5/F09_Review_Handoff.md).
-SC-008's case-design/execution portion is delivered. Reviewer: Nguyen Quang Huy; this record does not include his approval confirmation. Live wording,
+SC-008's case-design/execution portion is delivered. Reviewed by Nguyen Quang Huy (2026-12-20). Live wording,
 tone and factual accuracy require separately authorized synthetic live checks and human content review.
 
 Final full-run detail: `dashboard.test.js:44` is the sole failure; its class-intake fixture at line 70 omits required `schedule_slots`, returning 400 instead of expected 201. The earlier auth-password failure did not recur in this final run. The full suite remains red and is not presented as all-pass. Temporary raw test/UI logs were removed after their results and limits were recorded in this document and the PA5 reports.

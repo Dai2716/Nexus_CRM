@@ -39,7 +39,7 @@ Tests used synthetic data, isolated PostgreSQL 16 databases and mock or controll
 
 The remaining full-suite failure concerns the F08 dashboard test fixture: intake creation omits the required schedule_slots field and receives HTTP 400 instead of 201. The overall integration suite is therefore not fully passing.
 
-Nguyen Quang Huy is the assigned reviewer. This report records implementation and test results; reviewer approval has not been recorded.
+Reviewed by Nguyen Quang Huy (2026-12-20). The review covers the implementation, the test results and the limitations recorded in this report.
 
 ## 5. Supporting Documents
 
