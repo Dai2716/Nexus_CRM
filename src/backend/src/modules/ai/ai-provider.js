@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { HttpError } from '../../utils/errors.js';
 import { aiModeSchema } from './email-draft.schema.js';
 import { parseEmailDraftMessage } from './email-content.js';
+import { createGeminiClient, GeminiTimeoutError } from './gemini-client.js';
 
 const SDK_TIMEOUT_MS = 19000;
 const unavailable = () => new HttpError(503, 'AI service is unavailable', { code: 'AI_UNAVAILABLE' });
@@ -69,11 +70,20 @@ const mockMessage = () => ({
 // Raw Message access is internal. generateDraft exposes validated subject/body/mode
 // for the authorized API service, without retaining provider response metadata.
 // No environment, DB or client initialization occurs merely by importing this file.
-export function createAIProvider(config = {}, { createClient = (options) => new Anthropic(options) } = {}) {
+const defaultClient = (providerName, thinkingLevel) => (options) => (providerName === 'gemini'
+  ? createGeminiClient({ apiKey: options.apiKey, thinkingLevel })
+  : new Anthropic(options));
+
+export function createAIProvider(config = {}, { createClient } = {}) {
   const parsedMode = aiModeSchema.safeParse(config.aiMode === undefined ? 'disabled' : config.aiMode);
   const mode = parsedMode.success ? parsedMode.data : 'disabled';
   const nodeEnv = config.nodeEnv;
-  const key = typeof config.anthropicKey === 'string' ? config.anthropicKey.trim() : '';
+  // Unknown provider names are not silently mapped to another vendor.
+  const providerName = config.aiProvider === undefined ? 'anthropic' : config.aiProvider;
+  const knownProvider = ['anthropic', 'gemini'].includes(providerName);
+  const rawKey = providerName === 'gemini' ? config.geminiKey : config.anthropicKey;
+  const key = knownProvider && typeof rawKey === 'string' ? rawKey.trim() : '';
+  createClient ||= defaultClient(providerName, config.geminiThinkingLevel);
   const model = typeof config.aiModel === 'string' ? config.aiModel.trim() : '';
   const configuredDebug = Boolean(config.aiDebugEnabled);
   let client;
@@ -106,7 +116,7 @@ export function createAIProvider(config = {}, { createClient = (options) => new 
             { maxRetries: 0, timeout: Math.max(1, scope.remainingMs()), signal: scope.signal });
         } catch (error) {
           scope.assertActive();
-          if (error instanceof Anthropic.APIConnectionTimeoutError) throw timedOut();
+          if (error instanceof Anthropic.APIConnectionTimeoutError || error instanceof GeminiTimeoutError) throw timedOut();
           throw unavailable();
         }
       }

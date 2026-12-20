@@ -90,3 +90,16 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 **Decision**: Record integration verification as blocked until the shared migration-number conflict is resolved: both `0012_course_catalog_intakes.sql` and `0012_public_staff_registration.sql` exist, while [migration-runner.js](../../backend/src/db/migration-runner.js) rejects duplicate versions. Do not renumber already-applied migrations or edit teammate history in this design task. Coordinate the resolution with integration owners before database setup.
 
 **Workflow adaptation**: No `bash`/`sh` command or checked Git Bash installation was available. Use the installed local plan template directly; there are no template override/preset directories and no `src/.specify/extensions.yml` hooks. The setup script also persists local feature-selection state outside the five authorized files, so that script and pointer writes are omitted. Select `specs/013-pa5-ai-email-draft` explicitly in later workflow steps. Research was read-only; no application tests, migrations, paid calls or source changes were performed.
+
+## R09 - Free-tier live provider (Gemini)
+Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy
+
+**Decision (2026-12-20)**: Add `AI_PROVIDER=anthropic|gemini` because the team has no paid Anthropic key. `gemini` calls the Gemini Developer API REST `POST /v1beta/models/{model}:generateContent` with the Google AI Studio key in the `x-goog-api-key` header. The default model is `gemini-3.6-flash`; `AI_MODEL` can select another free-tier text model such as `gemini-3.5-flash-lite`. `anthropic` stays the default when `AI_PROVIDER` is absent, so the existing behavior and tests do not change.
+
+**Mapping**: `system` becomes `systemInstruction`, the user message becomes `contents`, and `generationConfig` sets `maxOutputTokens` (the same 2,500 cap), `responseMimeType: application/json`, one candidate and `thinkingConfig.thinkingLevel` (default `low`, configurable through `GEMINI_THINKING_LEVEL`, `off` omits it). The response is normalized into the Message shape that `parseEmailDraftMessage` already validates: thought parts are dropped, any non-text part is rejected, and only `finishReason: STOP` counts as complete. The minimization, token finalizer, quota and deadline rules are unchanged and apply to both providers.
+
+**Errors**: HTTP errors (including 429 quota), network failures and non-JSON bodies map to `503 AI_UNAVAILABLE`; incomplete, blocked or malformed answers map to `503 AI_INVALID_RESPONSE`; the shared deadline maps to `504 PROVIDER_TIMEOUT`. No retry is made, redirects are refused, model names are validated before building the URL, and errors carry no request, response body or key.
+
+**Constraint**: On the Gemini free tier, Google may use submitted content to improve its products, and requests per minute/day are limited per project. Live checks therefore use synthetic data only, as for every other F09 test.
+
+**Sources**: Gemini API models, pricing (free-tier availability), rate limits and `generateContent` reference at `aistudio.google.com/docs`, read on 2026-12-20.

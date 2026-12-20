@@ -19,7 +19,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 |---|---|
 | Language/runtime | Existing JavaScript ESM; Node.js 22 or later as required by backend package |
 | Server | Express, Zod, pg/PostgreSQL, existing active-session middleware and scoped Lead policy |
-| Provider | Existing Anthropic SDK; per-call retry disabled, abort/deadline handling, strict response validation |
+| Provider | `AI_PROVIDER=gemini` (Gemini REST `generateContent`, free tier) or `anthropic` (existing SDK); per-call retry disabled, abort/deadline handling, strict response validation shared by both |
 | Browser | Existing React, Axios and React Router; data-router root required for complete leave blocking |
 | Storage | PostgreSQL only for quota metadata; component memory for draft, feedback and replacement candidate |
 | Verification | Existing Node test harness, isolated marked loopback test DB, frontend build, manual browser/content checks |
