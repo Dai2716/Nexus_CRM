@@ -43,9 +43,9 @@ test('Gemini settings: provider, key, default model and thinking level', () => {
   assert.equal(anthropic.aiModel, 'claude-sonnet-4-6');
   const gemini = settings({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: `  ${KEY}  ` });
   assert.equal(gemini.geminiKey, KEY);
-  assert.equal(gemini.aiModel, 'gemini-3.6-flash');
-  assert.equal(gemini.geminiThinkingLevel, 'low');
-  assert.equal(settings({ AI_PROVIDER: 'gemini', AI_MODEL: 'gemini-3.5-flash-lite' }).aiModel, 'gemini-3.5-flash-lite');
+  assert.equal(gemini.aiModel, 'gemini-3.5-flash-lite');
+  assert.equal(gemini.geminiThinkingLevel, 'minimal');
+  assert.equal(settings({ AI_PROVIDER: 'gemini', AI_MODEL: 'gemini-3.1-flash-lite' }).aiModel, 'gemini-3.1-flash-lite');
   assert.equal(settings({ GEMINI_THINKING_LEVEL: 'off' }).geminiThinkingLevel, undefined);
   assert.equal(settings({ GEMINI_API_KEY: '   ' }).geminiKey, undefined);
   for (const [name, value] of [['AI_PROVIDER', 'openai'], ['GEMINI_THINKING_LEVEL', 'extreme']]) {
@@ -67,7 +67,7 @@ test('Gemini request maps system/messages/config and sends the key only as a hea
   const provider = geminiProvider(t, async (url, init) => { call = { url, init }; return jsonResponse(200, geminiBody()); });
   const result = await provider.generateDraft(prepared());
   assert.deepEqual(result, { ...draft, mode: 'live' });
-  assert.equal(call.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent');
+  assert.equal(call.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
   assert.ok(!call.url.includes(KEY));
   assert.equal(call.init.headers['x-goog-api-key'], KEY);
   assert.equal(call.init.redirect, 'error');
@@ -76,7 +76,7 @@ test('Gemini request maps system/messages/config and sends the key only as a hea
     systemInstruction: { parts: [{ text: 'Synthetic test instructions only.' }] },
     contents: [{ role: 'user', parts: [{ text: 'Synthetic test facts only.' }] }],
     generationConfig: { maxOutputTokens: 64, responseMimeType: 'application/json', candidateCount: 1,
-      thinkingConfig: { thinkingLevel: 'low' } },
+      thinkingConfig: { thinkingLevel: 'minimal' } },
   });
 });
 

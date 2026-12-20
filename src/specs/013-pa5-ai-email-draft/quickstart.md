@@ -21,7 +21,7 @@ Keep existing local database/JWT/origin values in `src/backend/.env`; do not ove
 AI_MODE=mock
 ```
 
-Mock mode is for synthetic development/test data only. It must be visible as `mode: mock` and is rejected in production. An absent `AI_MODE` defaults to disabled, not mock. `AI_MODE=live` uses the server-only key of the provider selected by `AI_PROVIDER`: `gemini` (default in `.env.example`; `GEMINI_API_KEY` from Google AI Studio, free tier) or `anthropic` (`ANTHROPIC_API_KEY`, paid). `AI_MODEL` overrides the provider default (`gemini-3.6-flash` or `claude-sonnet-4-6`) and `GEMINI_THINKING_LEVEL` (default `low`) limits Gemini reasoning inside the output cap; missing credentials return AI unavailable while other CRM functions remain usable. Keep SDK `DEBUG` unset/false. No real key is needed to author or review the documents.
+Mock mode is for synthetic development/test data only. It must be visible as `mode: mock` and is rejected in production. An absent `AI_MODE` defaults to disabled, not mock. `AI_MODE=live` uses the server-only key of the provider selected by `AI_PROVIDER`: `gemini` (default in `.env.example`; `GEMINI_API_KEY` from Google AI Studio, free tier) or `anthropic` (`ANTHROPIC_API_KEY`, paid). `AI_MODEL` overrides the provider default (`gemini-3.5-flash-lite` or `claude-sonnet-4-6`) and `GEMINI_THINKING_LEVEL` (default `minimal`) limits Gemini reasoning inside the output cap; missing credentials return AI unavailable while other CRM functions remain usable. Keep SDK `DEBUG` unset/false. No real key is needed to author or review the documents.
 
 On the intended local development database only:
 

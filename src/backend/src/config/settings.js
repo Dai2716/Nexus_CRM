@@ -3,7 +3,7 @@ import { AI_MODES } from '../modules/ai/email-draft.schema.js';
 // Live-mode providers. Gemini (Google AI Studio key) has a free tier; Anthropic is paid.
 export const AI_PROVIDERS = Object.freeze(['anthropic', 'gemini']);
 const GEMINI_THINKING_LEVELS = Object.freeze(['off', 'minimal', 'low', 'medium', 'high']);
-const DEFAULT_MODELS = Object.freeze({ anthropic: 'claude-sonnet-4-6', gemini: 'gemini-3.6-flash' });
+const DEFAULT_MODELS = Object.freeze({ anthropic: 'claude-sonnet-4-6', gemini: 'gemini-3.5-flash-lite' });
 
 export function readEnv(values) {
   const invalid = new Set();
@@ -20,7 +20,7 @@ export function readEnv(values) {
   const aiProvider = values.AI_PROVIDER === undefined || values.AI_PROVIDER === '' ? 'anthropic' : values.AI_PROVIDER;
   if (!AI_PROVIDERS.includes(aiProvider)) invalid.add('AI_PROVIDER');
   const geminiThinkingLevel = values.GEMINI_THINKING_LEVEL === undefined || values.GEMINI_THINKING_LEVEL === ''
-    ? 'low' : values.GEMINI_THINKING_LEVEL;
+    ? 'minimal' : values.GEMINI_THINKING_LEVEL;
   if (!GEMINI_THINKING_LEVELS.includes(geminiThinkingLevel)) invalid.add('GEMINI_THINKING_LEVEL');
   const secret = (name) => (typeof values[name] === 'string' ? values[name].trim() || undefined : undefined);
   let database;

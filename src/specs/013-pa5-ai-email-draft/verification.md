@@ -257,3 +257,24 @@ SC-008's case-design/execution portion is delivered. Reviewed by Nguyen Quang Hu
 tone and factual accuracy require separately authorized synthetic live checks and human content review.
 
 Final full-run detail: `dashboard.test.js:44` is the sole failure; its class-intake fixture at line 70 omits required `schedule_slots`, returning 400 instead of expected 201. The earlier auth-password failure did not recur in this final run. The full suite remains red and is not presented as all-pass. Temporary raw test/UI logs were removed after their results and limits were recorded in this document and the PA5 reports.
+
+## 9. Gemini Live-Provider Smoke Check — 2026-12-20
+Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy
+
+**Scope:** First external live-provider run, using the free-tier Gemini adapter added in research R09 (`AI_PROVIDER=gemini`). This is a synthetic smoke check of connectivity, latency and the shared validation path. It does not replace a human review of wording and tone.
+
+**Method:** A one-off script outside the repository called `createAIProvider` with the local `.env` AI settings and passed four synthetic contexts through `prepareEmailDraftContent` → `provider.generateDraft` → `finalizeDraft`, the same sequence as `generateEmailDraft` without the HTTP, session and quota layers. The data was a synthetic Lead, guardian, sender, B1 course (12 weeks, 1,200,000 VND), one consultation note and one trial class on 2027-01-12 18:00–19:30 in Room 2A. No real contact data was sent.
+
+| Model / thinking | Purpose / language / tone | Result | Latency |
+|---|---|---|---:|
+| `gemini-3.6-flash` / low | all four cases below | FAIL: 504 `PROVIDER_TIMEOUT` (19-second budget) | 19.0 s each |
+| `gemini-3.5-flash-lite` / minimal | consultation / vi / professional | PASS | 3.0 s |
+| `gemini-3.5-flash-lite` / minimal | follow_up / en / friendly | PASS | 1.9 s |
+| `gemini-3.5-flash-lite` / minimal | trial_reminder / vi / friendly | PASS | 1.3 s |
+| `gemini-3.5-flash-lite` / minimal | appointment_confirmation / en / professional | PASS | 1.2 s |
+
+A direct minimal request (`{"ok":true}`) took 16.9–29.2 s on `gemini-3.6-flash` and `gemini-3.5-flash` and 1.2–3.4 s on the Flash-Lite models. The default model was therefore changed to `gemini-3.5-flash-lite` with `GEMINI_THINKING_LEVEL=minimal`. Free-tier latency depends on Google's load and is not guaranteed.
+
+**Observed content:** Every PASS draft passed the local finalizer: it was valid JSON, used only supplied fact tokens, and the restored course name/code, level, duration, VND tuition and appointment details matched the synthetic context. Names were restored locally. Two drafts used the consultation note appropriately (speaking for work meetings, evening classes). One Vietnamese reminder had an awkward opening line ("Synthetic Sender gửi lời chào thân ái!"), which a Counselor would edit before sending. All drafts addressed the guardian because the synthetic context included a guardian name.
+
+**Not covered:** The HTTP route, quota and browser dialog in live mode; the rewrite operation; and a structured human review of tone across more cases. Unit tests for the adapter use an injected fetch: 134/134 backend unit tests PASS after the change.
