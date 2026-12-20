@@ -1,16 +1,16 @@
 # Implementation Plan: AI Email Draft Assistant
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**Branch**: `trucly/pa5` | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
+**Feature**: F09/UC-002 | **Date**: 2026-12-12 | **Spec**: [spec.md](spec.md)
 
-**Status**: Proposed implementation design. Ly authorized creation of these five planning artifacts and approved the tone/quota choices; application implementation and human review completion are not claimed.
+**Status (2026-12-20)**: Implemented and technically verified in mock/controlled mode; ready for Huy peer review. Current quota migration is 0018, both API endpoints and the transient dialog are delivered, and the data router preserves existing paths/guards. The design below retains decision history; current outcomes are in verification section 8.
 
 ## Summary
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
 Deliver F09 from Lead Detail: generate a contextual email, edit subject/body directly, request a rewrite using optional feedback, copy the latest reviewed text and discard it on leaving. Retain Anthropic and the current application stack. Keep drafts in component memory and persist only content-free quota metadata. Align the legacy API/UI with FR-019 while preserving existing historical data.
 
-Design decisions and evidence are in [research.md](research.md); entities and lifecycle in [data-model.md](data-model.md); interfaces in [API contract](contracts/ai-email-api.md); future execution checks in [quickstart.md](quickstart.md).
+Design decisions and evidence are in [research.md](research.md); entities and lifecycle in [data-model.md](data-model.md); interfaces in [API contract](contracts/ai-email-api.md); reproduction and validation steps in [quickstart.md](quickstart.md).
 
 ## Technical Context
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction

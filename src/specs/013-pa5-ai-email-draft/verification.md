@@ -3,11 +3,11 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Date**: 2026-12-13
 
-**Latest update: 2026-12-19.** Sections 1-6 below preserve the earlier component-verification record. Section 7 supersedes their migration/F04 blockers and records the implemented GET context endpoint, current test results and remaining work. This increment does not replace the legacy POST generation flow.
+**Latest update: 2026-12-20.** Sections 1-7 preserve earlier component/GET records. Section 8 supersedes their remaining-work notes and records the completed F09 implementation, technical evidence and remaining peer/live review limits.
 
 **Project / feature**: Nexus CRM, Group 07, F09/UC-002, project FR-019.
 
-**Source reference**: Branch `trucly/pa5`, HEAD `0f32078`, with the working-tree content minimization/prompt/output-validation changes under verification. Reviewer attribution identifies the assigned reviewer.
+**Verification scope**: F09 content minimization, prompt construction and output validation. Sections 1-7 record earlier verification stages; section 8 contains the final implementation and test results.
 
 ## 1. Objectives and Scope
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
@@ -140,9 +140,9 @@ The duplicate migrations are `0012_course_catalog_intakes.sql` and `0012_public_
 The public API must use the shared deadline around context/quota work, pass only `providerRequest` and the same deadlineAt/signal to `generateDraft`, remove mode metadata before passing subject/body to `finalizeDraft`, and call `dispose` in finally. Unit coverage of these helpers does not certify the final API/browser 20-second outcome. Public API minimization/validation, per-user quota, transient browser disposal and manual/live content validation require their respective acceptance checks. [tasks.md](tasks.md) tracks those implementation and delivery criteria.
 
 ## 7. GET Context Integration — 2026-12-19
-Performed by: Tran Ngoc Truc Ly (user direction) | Reviewer: Nguyen Quang Huy (assigned; review pending) | Edited by: Codex
+Performed by: Tran Ngoc Truc Ly (user direction) | Reviewer: Nguyen Quang Huy | Edited by: Codex
 
-**Checkout:** `trucly/pa5`, base `d1bd74d` plus the working-tree changes documented here. No commit, push or external handoff was performed.
+**Verification scope:** Integrated F09 context API, shared F05 dependencies and quota metadata migration.
 
 Implemented `GET /api/ai/email-drafts/context?leadId=...` through `getEmailDraftOptions` in [email-draft.service.js](../../backend/src/modules/ai/email-draft.service.js). It validates exactly one UUID query field, refreshes session/role and current Lead scope, loads F04/F05/F06 context and returns only public choices, configured mode and quota. Authentication, validation and domain errors use the existing error envelope. A middleware mounted before the JSON parser/authentication sets `Cache-Control: no-store` for AI responses, including errors.
 
@@ -171,7 +171,7 @@ npm run test:integration
 | New JavaScript syntax checks and `git diff --check` | PASS |
 | Frontend build/browser/manual and external live AI | NOT RUN; outside this GET-only increment |
 
-The first focused integration run had 56/57 passing: the new quota migration test's synthetic user password did not satisfy the existing bcrypt constraint. Corrected that fixture to use bcrypt, retaining all constraints/assertions; the subsequent full run passes that case and the final focused run passes 57/57. Raw local outputs are in ignored `src/backend/f09-context-test.log` and `f09-integration-test.log`; this document is the tracked result record.
+The first focused integration run had 56/57 passing: the new quota migration test's synthetic user password did not satisfy the existing bcrypt constraint. Corrected that fixture to use bcrypt, retaining all constraints/assertions; the subsequent full run passes that case and the final focused run passes 57/57. Raw outputs were temporary; this document retains the result record. Temporary logs were removed during final cleanup.
 
 ### Coverage and Remaining Failures
 
@@ -183,3 +183,77 @@ Full-suite failures are outside the new GET path and were not changed or resolve
 - `dashboard.test.js:44`, F08 summary: intake creation at line 70 returns HTTP 400 versus expected 201. The fixture omits required `schedule_slots`, matching the earlier F05 verification record.
 
 **Remaining F09 work:** T008 atomic quota admission, known-nondispatch release and maintenance; T009 stateless POST orchestration/deadline/cancellation; T010 legacy-route retirement; frontend and manual acceptance. Mode in GET is configuration information, not provider health or completed generation. Legacy POST still persists drafts and is not governed by the new quota reader. No live provider call or email delivery occurred, and no complete F09 product acceptance is claimed.
+
+## 8. Completed F09 Implementation and Technical Verification — 2026-12-20
+Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy
+
+**Current state:** Implementation/evidence tasks T001-T020 are delivered in the documented mock/controlled scope.
+The implementation includes the database-timeout correction and the completed test reports linked below.
+Earlier remaining-work notes describe previous stages and are superseded by this section.
+Reviewer: Nguyen Quang Huy. External live-provider quality and latency have not been tested.
+
+### Delivered behavior
+
+- GET context and stateless POST generate/regenerate/rewrite use current real-session Lead team scope and F04/F05/F06 associations. Input is strict, context is refreshed, the minimized provider boundary is reused, and response text is finalized/validated before returning subject/body/mode/quota. No stored draft ID, recipient address, raw prompt or provider response is returned.
+- Quota uses migration 0018 and a namespaced transaction-scoped per-organization/user advisory lock. Admission refreshes identity/Lead access, prunes expired metadata, enforces ten accepted attempts in the rolling hour and commits before dispatch. Dispatched failure/disconnect consumes allowance; known nondispatch is released in a bounded transaction. A crash or failed cleanup can conservatively retain an uncertain reservation until expiry; no content is persisted to recover/replay it.
+- The request's shared 19-second server deadline bounds context and quota queries, lock waits and provider response parsing. PostgreSQL statement/lock and client read-timeout errors map to 504 even if they fire immediately before the outer JavaScript timer. HTTP disconnect aborts work. Expired/late work cannot commit a new reservation or apply a browser result. Connection acquisition after cancellation releases without starting a transaction.
+- Maintenance prunes at most 500 expired metadata rows per run, is non-overlapping/bounded and stops on server shutdown. No transaction/DB connection is held during the provider call. Errors expose only validated field names/quota metadata, with no-store and bounded Retry-After for local exhaustion.
+- The transient Lead dialog provides vi/en and tone/purpose/course/appointment choices, explicit generation, direct editing, current-value copy, optional rewrite feedback and revision-aware candidate preview. Edits survive failed/declined replacement; duplicate AI submissions are disabled while text stays editable. Mock and live origin are labelled separately. Subject/body/feedback/candidates are kept only in mounted interaction memory.
+- A data router enables ordinary close/Back/Forward/programmatic navigation discard handling and a beforeunload listener. Confirmed disposal, Lead change, unmount, logout or access loss aborts/invalidate requests; late results cannot restore content. The independent 20-second browser deadline includes Axios refresh/retry under the same abort signal. Forced auth loss clears the guard before sign-in navigation.
+- Legacy API history/PATCH/approve/discard routes return authenticated 404 without reading/writing historical rows or body audits. The old frontend URL redirects to Leads and its navigation/list page is removed. Existing URL paths, providers and role guards are retained; the missing Courses import found during build was corrected. No automatic email delivery or browser draft storage was added.
+
+### Executed checks
+
+Synthetic inputs only. Unit/provider transport checks use deterministic internal seams and make no external AI call.
+API tests use real F01 login/session middleware, persisted F04 assessment fixtures and PostgreSQL 16. Databases
+were newly provisioned under the marked loopback `*_test` guard; shell DATABASE_URL and TEST_DATABASE_URL matched.
+The final full regression target is `nexus_f09_final_test`, separate from UI fixtures, with zero organization
+fixtures verified before starting. Application/shared databases and local .env files were not modified.
+
+Commands from `src/backend`:
+
+```powershell
+npm run test:unit
+node --test --test-concurrency=1 tests/integration/ai-email-generation.test.js tests/integration/ai-email-context.test.js tests/integration/ai-email-drafts.test.js tests/integration/course-suggestions.test.js tests/integration/migrations.test.js
+npm run test:integration
+```
+
+Frontend command: `npm --prefix src/frontend run build` from the repository root (equivalently `npm run build` in src/frontend).
+
+| Check | Actual outcome |
+|---|---|
+| Full backend unit suite after timeout correction | PASS: 125/125; zero failed/skipped/cancelled |
+| Focused F09/F05/migration API/database suite after correction | PASS: 70/70; zero failed/skipped/cancelled |
+| New generation/admission lifecycle group | 13 integration cases, including two-app-instance concurrent quota, rewrite input sanitization, preserved business/history snapshots, unavailable/invalid output, nondispatch release, stalled provider, expiry, retired routes, access change while waiting, early DB timer, disconnect and maintenance shutdown |
+| Production frontend build | PASS: 108 modules; no missing Courses export warning |
+| Manual functional cases | PASS: 12/12 within documented mock/controlled scope; [actual results](../../../docs/management/PAs/PA5/A_Testing/F09_Execution_Results.md) |
+| Focused F06 manual regression | PASS for interaction, task create/reschedule/complete, overdue display, appointment conflict/success and context integration; [record](../../../docs/management/PAs/PA5/A_Testing/F06_Regression_Results.md) |
+| Final full integration after correction | FAIL overall: 200/201; all F09 cases pass, only the separate F08 fixture fails; zero skipped/cancelled |
+| External live-provider semantic quality/latency | NOT RUN; not inferred from mock or in-memory SDK transport |
+| Reviewer | Nguyen Quang Huy; no approval confirmation supplied in this record |
+
+The early timeout defect was observed by the first clean full regression (199/201: one F09 timeout
+classification failure and the separate F08 fixture failure). It was fixed without changing the expected HTTP
+504 or weakening assertions. The quota-lock case now also forces a DB-side statement budget to end before the
+outer JavaScript timer and verifies the timeout code deterministically. Unit and focused integration passed
+after correction. This is recorded as BUG-F09-INT-003 in the PA5 bug record.
+
+Infrastructure-only attempts are excluded from passing counts: Docker stopped/restarted temporary databases;
+an incorrect metadata path caused a guarded pre-fixture authentication failure; and an attempt on the UI fixture
+database caused public-registration tests to reject its multiple organizations. The final run uses a separate
+marked database with no remaining organization fixtures. No application constraint/assertion was relaxed.
+
+UI testing used the in-app Chromium browser with real API and labelled mock output. A temporary guarded fixture process supplied a delayed second request and third/fourth-call failures. The one-off setup helper was removed during final cleanup; no production route or public provider bypass was added. Vietnamese/English
+UI, copy contents, candidate retention, quota exhaustion across Leads, native confirm cancellation, closed
+reload, Back/Forward, seven-second late-response isolation, old-route redirect, Admin/other-team denial,
+in-team Manager success, cross-tab logout and 1280×720/1920×1080 dialog layout were observed. Temporary viewport
+settings were reset. A native beforeunload acceptance and denied clipboard permission were not forced.
+
+Supporting documents: [case design](../../../docs/management/PAs/PA5/A_Testing/F09_Test_Cases.md),
+[execution](../../../docs/management/PAs/PA5/A_Testing/F09_Execution_Results.md),
+[bugs/retests](../../../docs/management/PAs/PA5/A_Testing/F09_Bug_Report.md),
+[implementation and test summary](../../../docs/management/PAs/PA5/F09_Review_Handoff.md).
+SC-008's case-design/execution portion is delivered. Reviewer: Nguyen Quang Huy; this record does not include his approval confirmation. Live wording,
+tone and factual accuracy require separately authorized synthetic live checks and human content review.
+
+Final full-run detail: `dashboard.test.js:44` is the sole failure; its class-intake fixture at line 70 omits required `schedule_slots`, returning 400 instead of expected 201. The earlier auth-password failure did not recur in this final run. The full suite remains red and is not presented as all-pass. Temporary raw test/UI logs were removed after their results and limits were recorded in this document and the PA5 reports.

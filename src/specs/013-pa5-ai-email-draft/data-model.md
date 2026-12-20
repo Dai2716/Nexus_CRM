@@ -1,7 +1,7 @@
 # Data Model: AI Email Draft Assistant
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**Status (2026-12-19)**: Quota metadata schema is implemented in `0018_ai_generation_quota.sql` and exercised only on an isolated test database in this increment. GET context reads the rolling quota without writes. Quota admission/maintenance and the transient drafting lifecycle remain design requirements; the legacy POST has not yet been replaced.
+**Status (2026-12-20)**: Quota metadata schema/admission/expiry/maintenance and the transient browser lifecycle are implemented and technically verified on isolated test databases. Stateless generation does not read/write stored drafts; legacy rows and historical migrations are preserved. See verification section 8.
 
 ## Entity Boundaries and Retention
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction

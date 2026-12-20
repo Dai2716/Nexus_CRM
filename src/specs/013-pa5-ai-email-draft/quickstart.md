@@ -1,18 +1,18 @@
 # Quickstart and Validation Guide: AI Email Draft Assistant
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**Status (2026-12-19)**: GET context and its metadata-only quota schema/read are implemented. POST generation/rewrite and the browser workflow remain future work. Actual executed checks are recorded in [verification.md](verification.md), separately from the walkthrough below.
+**Status (2026-12-20)**: F09 API, database quota, transient dialog, router/auth disposal and evidence are implemented. Use the current steps below; actual results and limits are in [verification.md](verification.md). Reviewer: Nguyen Quang Huy. External live AI has not been tested.
 
 ## 1. Prerequisites and Migration Status
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
 - Use the agreed integrated checkout, Node.js 22 or later, installed package-lock dependencies, and PostgreSQL compatible with the project's PostgreSQL 16 test environment.
-- For GET context, apply the integrated migrations through `0018_ai_generation_quota.sql` on the intended development database. `AI_MODE` and the context response are implemented; stateless output and quota admission are not yet implemented.
+- For GET context, apply the integrated migrations through `0018_ai_generation_quota.sql` on the intended development database. `AI_MODE` and the context response are implemented; stateless output and quota admission are implemented.
 - The integrated checkout has unique migration versions: course catalog is 0012 and public staff registration is 0013. Preserve applied histories/checksums; no renumbering or reset is needed for this increment. Migration replay is verified on a separate disposable database.
 - Prepare synthetic fixtures with a current owning Counselor, same-team Manager, another Counselor/team/organization and an Admin. Include a non-archived Lead with sufficient F05 profile/assessment, a suitable course and a future scheduled matching trial/placement appointment. Generate future appointment times relative to execution time, not the fixed examples in the contract.
 - Use [data-model.md](data-model.md) for content/retention limits and [API contract](contracts/ai-email-api.md) for exact request fields, enums and expected errors.
 
-## 2. Development Configuration After Implementation
+## 2. Development Configuration
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
 Keep existing local database/JWT/origin values in `src/backend/.env`; do not overwrite an existing environment file or commit secrets. The following setting is available for the new provider adapter:
@@ -41,9 +41,9 @@ npm --prefix src/frontend run dev
 
 Open the configured frontend origin (normally `http://localhost:5173`) and sign in through F01. Use existing synthetic fixture/seed instructions from the backend; this guide does not require a seed reset, shared database change or new credentials.
 
-To inspect the implemented GET from the signed-in frontend, call the existing Axios client with `api.get('/ai/email-drafts/context', { params: { leadId } })`. Its base URL is already `/api`. Use an accessible Lead with a non-null team. A suitable course requires F05 profile inputs and a completed F04 assessment with a CEFR level. An incomplete profile returns 200 with `COURSE_PROFILE_INCOMPLETE` rather than invented course choices. This GET reports mode/quota without calling AI; changing AI_MODE does not yet convert the legacy POST to the new adapter.
+To inspect the implemented GET from the signed-in frontend, call the existing Axios client with `api.get('/ai/email-drafts/context', { params: { leadId } })`. Its base URL is already `/api`. Use an accessible Lead with a non-null team. A suitable course requires F05 profile inputs and a completed F04 assessment with a CEFR level. An incomplete profile returns 200 with `COURSE_PROFILE_INCOMPLETE` rather than invented course choices. This GET reports mode/quota without calling AI. The POST uses the new adapter and quota; historical list/update/approve/discard operations return authenticated 404.
 
-## 3. Automated Verification After Implementation
+## 3. Automated Verification
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
 Run the existing unit entry point and production frontend build from the repository root:
@@ -53,7 +53,7 @@ npm --prefix src/backend run test:unit
 npm --prefix src/frontend run build
 ```
 
-Existing automated coverage verifies backend components and GET context; additional generation/browser coverage is still needed for full F09 acceptance. Unit cases use synthetic providers/clocks and cover request/output schemas, sanitization, placeholder restoration, disabled/mock/live behavior, no hidden retries, timeout including stalled response-body consumption, and logs without draft/feedback/key data.
+Automated coverage verifies backend components, GET/POST context, quota concurrency/expiry, failures, deadline/disconnect, no content persistence and retired routes. Manual browser results are recorded separately; live-provider quality has not been tested. Reviewer: Nguyen Quang Huy. Unit cases use synthetic providers/clocks and cover request/output schemas, sanitization, placeholder restoration, disabled/mock/live behavior, no hidden retries, timeout including stalled response-body consumption, and logs without draft/feedback/key data.
 
 For integration, first provision a **dedicated loopback PostgreSQL database whose name ends in `_test`**, with database comment `nexus-crm:isolated-test:v1`. Use an established isolated harness or a separately prepared local test database; never mark an application/shared database just to satisfy the guard. Set `TEST_DATABASE_URL` locally without printing credentials. The runner requires `DATABASE_URL` to be absent from the shell or identical to `TEST_DATABASE_URL`.
 

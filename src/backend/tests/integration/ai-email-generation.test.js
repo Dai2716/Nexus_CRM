@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { pool } from '../../src/db/pool.js';
 import { runMigrations } from '../../src/db/migration-runner.js';
-import { createAIProvider } from '../../src/modules/ai/ai-provider.js';
+import { createAIProvider, withAIDeadline } from '../../src/modules/ai/ai-provider.js';
+import { withAITransaction } from '../../src/modules/ai/ai-transaction.js';
 import { pruneExpiredAIQuota, startAIQuotaMaintenance } from '../../src/modules/ai/ai-quota.service.js';
 import { assertTestDatabase } from '../helpers/guard.js';
 import { staffFixture } from '../helpers/fixtures.js';
@@ -233,6 +234,12 @@ test('F09 admission: deadline during quota lock wait cannot create a late reserv
   try {
     await lock.query('SELECT pg_advisory_lock(hashtextextended($1,0))', [`nexus:f09:quota:${f.orgId}:${f.users.counselorA.id}`]);
     assert.equal((await send()).status, 504);
+    // Force a DB-side budget to elapse before the outer JS timer. This models
+    // timer rounding/scheduling and must remain a timeout, not unavailable/500.
+    await assert.rejects(withAIDeadline((scope) => withAITransaction({ ...scope, remainingMs: () => 10 },
+      (client) => client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
+        [`nexus:f09:quota:${f.orgId}:${f.users.counselorA.id}`])), { timeout: 1000 }),
+    (error) => error.status === 504 && error.details?.code === 'PROVIDER_TIMEOUT');
     await lock.query('SELECT pg_advisory_unlock_all()');
     await new Promise((resolve) => setTimeout(resolve, 100));
     assert.equal(await count(), 0);

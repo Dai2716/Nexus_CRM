@@ -5,7 +5,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Created**: 2026-12-12
 
-**Status**: Draft
+**Status**: Implemented — ready for peer review (2026-12-20). Mock/controlled technical verification is recorded; Reviewer: Nguyen Quang Huy. External live-provider quality/latency has not been tested.
 
 **Traceability**: PA5 F09/UC-002; project FR-019; NFR-006; F09-SR-01 through F09-SR-10; DEC-12 as referenced by the baseline use case.
 
@@ -155,4 +155,4 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 This feature covers F09 generation, manual editing, feedback-based rewriting, copying, transient disposal, access checks and provider failure handling. It excludes email delivery, Gmail/SMTP integration, saved chat/draft histories, student/guardian login, changes to course matching, appointment creation, enrollment changes and destructive cleanup of historical data.
 
-The current application has legacy persisted-draft routes and a draft-list page; they are implementation gaps to align in the later plan, not the target behavior of this specification. Existing code/prototypes are not acceptance evidence. No implementation, execution result or completed human review is claimed by this document. Plan, contracts and tasks will be proposed after Ly reviews this specification, in accordance with her instruction to approve file changes before they are made.
+Ly subsequently authorized implementing F09 from this Spec Kit. The current implementation retires the persisted-draft routes/page while preserving historical data. Technical execution results and limits are in verification.md and the PA5 manual reports. Huy remains the assigned reviewer; this status does not claim his completed review or live-provider content acceptance.

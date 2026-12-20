@@ -1,7 +1,7 @@
 # API Contract: Transient AI Email Drafts
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-**Status (2026-12-19)**: GET context is implemented with strict query validation, current Lead team authorization, real F04/F05/F06 context, configured mode and a read-only quota snapshot backed by migration 0018. The stateless POST, quota admission and retired-operation behavior below remain proposed and are not yet implemented. See [verification.md](../verification.md).
+**Status (2026-12-20)**: GET context, stateless POST generate/regenerate/rewrite, shared quota admission and retirement of legacy operations are implemented. Technical API/browser results and remaining peer/live review limits are in [verification.md](../verification.md).
 
 **Base**: `/api/ai`. All operations require the existing Bearer session and current Manager/Counselor permissions. Context, success and error responses set `Cache-Control: no-store`. JSON request/response fields use camelCase. Editing and copying occur locally without an API mutation.
 
