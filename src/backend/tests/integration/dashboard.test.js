@@ -64,6 +64,7 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
       start_date: '2026-12-15',
       end_date: '2027-02-15',
       schedule: 'Tue/Thu 18:30-20:30',
+      schedule_slots: ['weekday_evening'],
       capacity: 10,
     },
   });
