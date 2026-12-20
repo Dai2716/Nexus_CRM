@@ -19,6 +19,7 @@ test.before(async () => {
   otherFixture = await staffFixture(pool);
   http = await requestApp();
   tokens = {
+    admin: await loginFixture(http, fixture, 'admin'),
     manager: await loginFixture(http, fixture, 'manager'),
     counselorA: await loginFixture(http, fixture, 'counselorA'),
     counselorB: await loginFixture(http, fixture, 'counselorB'),
@@ -171,19 +172,61 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
 
   // Team scope check: unassigned lead in Manager's team (teams[0]) is counted;
   // unassigned leads with team_id = NULL or in another team (teams[1]) are excluded.
-  await pool.query(
+  const { rows: [nullTeamLead] } = await pool.query(
     `INSERT INTO leads(org_id,team_id,owner_id,full_name,phone,email,source,status)
      VALUES ($1,$2,NULL,'Unassigned Team A Lead',$4,$5,'Website','new'),
-            ($1,NULL,NULL,'Unassigned No-Team Lead',$6,$7,'Website','new'),
-            ($1,$3,NULL,'Unassigned Team B Lead',$8,$9,'Website','new')`,
+            ($1,NULL,$8,'Counselor A Null-Team Lead',$6,$7,'Website','new'),
+            ($1,$3,NULL,'Unassigned Team B Lead',$9,$10,'Website','new')
+     RETURNING id`,
     [
       fixture.orgId, fixture.teams[0], fixture.teams[1],
       phone(), `${randomUUID()}@example.test`,
       phone(), `${randomUUID()}@example.test`,
+      fixture.users.counselorA.id,
       phone(), `${randomUUID()}@example.test`,
     ],
   );
+  // Actually retrieve the null-team lead id and add tasks:
+  const { rows: [nullLeadRow] } = await pool.query(
+    `SELECT id FROM leads WHERE org_id=$1 AND team_id IS NULL LIMIT 1`,
+    [fixture.orgId],
+  );
+  // Add: (1) task with lead_id = NULL for counselorA (counted),
+  // (2) task linked to NULL-team lead for counselorA (excluded),
+  // (3) task linked to Team B lead for counselorA (excluded).
+  await pool.query(
+    `INSERT INTO tasks(org_id,lead_id,assignee_id,created_by,title,status,due_at,completed_at)
+     VALUES ($1,NULL,$2,$2,'Standalone Task','todo',now() + interval '1 day',NULL),
+            ($1,$3,$2,$2,'Null-Team Lead Task','done',now() + interval '1 day',now()),
+            ($1,$4,$2,$2,'Team-B Lead Overdue Task','todo',now() - interval '2 days',NULL)`,
+    [fixture.orgId, fixture.users.counselorA.id, nullLeadRow.id, leadBRes.data.id],
+  );
+
   const teamScopeRes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}`, { token: tokens.manager });
   assert.equal(teamScopeRes.status, 200);
   assert.equal(teamScopeRes.data.newLeads, 3);
+  assert.equal(teamScopeRes.data.taskSummary.pending, 1);
+  assert.equal(teamScopeRes.data.taskSummary.done, 1);
+  assert.equal(teamScopeRes.data.taskSummary.overdue, 1);
+  assert.equal(teamScopeRes.data.counselorPerformance[0].tasks_done, 1);
+  assert.equal(teamScopeRes.data.counselorPerformance[0].tasks_overdue, 1);
+
+  // Counselor A coverage: own Team A leads (2) are counted;
+  // unassigned Team A lead, NULL-team lead (even owned by Counselor A), and Team B lead are excluded;
+  // standalone task (lead_id = NULL) is counted while NULL-team/Team-B lead tasks are excluded.
+  const counselorScopeRes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}`, { token: tokens.counselorA });
+  assert.equal(counselorScopeRes.status, 200);
+  assert.equal(counselorScopeRes.data.newLeads, 2);
+  assert.equal(counselorScopeRes.data.taskSummary.pending, 1);
+  assert.equal(counselorScopeRes.data.taskSummary.done, 1);
+  assert.equal(counselorScopeRes.data.taskSummary.overdue, 1);
+  assert.equal(counselorScopeRes.data.counselorPerformance[0].leads, 2);
+  assert.equal(counselorScopeRes.data.counselorPerformance[0].tasks_done, 1);
+  assert.equal(counselorScopeRes.data.counselorPerformance[0].tasks_overdue, 1);
+
+  // Admin policy check: Admin can view dashboard across Team A + Team B (5 team-scoped leads),
+  // while NULL-team leads are still excluded per F03 policy.
+  const adminRes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}`, { token: tokens.admin });
+  assert.equal(adminRes.status, 200);
+  assert.equal(adminRes.data.newLeads, 5);
 });

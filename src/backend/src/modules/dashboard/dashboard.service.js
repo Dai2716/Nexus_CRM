@@ -20,7 +20,14 @@ const querySchema = z.object({
 const STAGES = ['new', 'contacted', 'consulting', 'trial', 'enrolled', 'lost'];
 
 function buildLeadScope(actor, counselorId, ownerCol, startIdx, teamCol = null) {
-  if (teamCol && actor.role !== 'admin') {
+  if (teamCol) {
+    if (actor.role === 'admin') {
+      const baseClause = `${teamCol} IS NOT NULL`;
+      if (counselorId) {
+        return { clause: `${baseClause} AND ${ownerCol} = $${startIdx}`, params: [counselorId] };
+      }
+      return { clause: baseClause, params: [] };
+    }
     const base = leadTeamReadScopeClause(actor, ownerCol, teamCol, startIdx);
     if (counselorId) {
       const nextIdx = startIdx + base.params.length;
@@ -154,6 +161,7 @@ export async function getDashboardSummary(actor, rawQuery = {}) {
       userScopeSql = `AND u.team_id = $${userParams.length}`;
     }
 
+    const counselorLeadRestriction = actor.role === 'counselor' ? 'AND tl.owner_id = u.id' : '';
     const { rows: counselorPerformance } = await client.query(
       `SELECT u.id, u.full_name, u.is_active,
               count(DISTINCT l_all.id) FILTER (WHERE l_all.status NOT IN ('enrolled', 'lost'))::int AS active_leads,
@@ -172,8 +180,16 @@ export async function getDashboardSummary(actor, rawQuery = {}) {
          AND r.registered_at >= $2 AND r.registered_at < ($3::date + 1)
        LEFT JOIN tasks t_done ON t_done.assignee_id = u.id AND t_done.org_id = u.org_id AND t_done.status = 'done'
          AND COALESCE(t_done.completed_at, t_done.updated_at) >= $2 AND COALESCE(t_done.completed_at, t_done.updated_at) < ($3::date + 1)
+         AND (t_done.lead_id IS NULL OR EXISTS (
+           SELECT 1 FROM leads tl WHERE tl.id = t_done.lead_id AND tl.org_id = u.org_id
+             AND tl.archived_at IS NULL AND tl.team_id = u.team_id ${counselorLeadRestriction}
+         ))
        LEFT JOIN tasks t_over ON t_over.assignee_id = u.id AND t_over.org_id = u.org_id
          AND t_over.status IN ('todo', 'doing') AND t_over.due_at < now()
+         AND (t_over.lead_id IS NULL OR EXISTS (
+           SELECT 1 FROM leads tl WHERE tl.id = t_over.lead_id AND tl.org_id = u.org_id
+             AND tl.archived_at IS NULL AND tl.team_id = u.team_id ${counselorLeadRestriction}
+         ))
        WHERE u.org_id = $1 AND u.role = 'counselor' ${userScopeSql}
        GROUP BY u.id, u.full_name, u.is_active
        ORDER BY enrolled DESC, converted DESC, u.full_name ASC`,
@@ -181,14 +197,18 @@ export async function getDashboardSummary(actor, rawQuery = {}) {
     );
 
     const taskScope = buildLeadScope(actor, counselorId, 't.assignee_id', 4);
+    const taskLeadScope = buildLeadScope(actor, null, 'tl.owner_id', 4 + taskScope.params.length, 'tl.team_id');
     const { rows: [taskSummary] } = await client.query(
       `SELECT
          count(*) FILTER (WHERE t.status IN ('todo', 'doing') AND (t.due_at IS NULL OR t.due_at >= now()))::int AS pending,
          count(*) FILTER (WHERE t.status IN ('todo', 'doing') AND t.due_at < now())::int AS overdue,
          count(*) FILTER (WHERE t.status = 'done' AND COALESCE(t.completed_at, t.updated_at) >= $2 AND COALESCE(t.completed_at, t.updated_at) < ($3::date + 1))::int AS done
        FROM tasks t
-       WHERE t.org_id = $1 ${taskScope.clause ? `AND ${taskScope.clause}` : ''}`,
-      [actor.orgId, from, to, ...taskScope.params],
+       LEFT JOIN leads tl ON tl.id = t.lead_id AND tl.org_id = t.org_id
+       WHERE t.org_id = $1
+         ${taskScope.clause ? `AND ${taskScope.clause}` : ''}
+         AND (t.lead_id IS NULL OR (tl.archived_at IS NULL AND ${taskLeadScope.clause}))`,
+      [actor.orgId, from, to, ...taskScope.params, ...taskLeadScope.params],
     );
 
     // General class capacity across the organization (permitted for both Manager & Counselor per FR-038).
