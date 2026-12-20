@@ -3,7 +3,7 @@
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Tran Ngoc Truc Ly
 Report date: 2026-12-20. Feature: F09/UC-002 - AI Email Draft Assistant.
 
-No unresolved F09 defect was observed in the executed mock/controlled cases. This does not certify live-provider
+No unresolved F09 defect was observed in the executed mock/controlled cases. The later Gemini live smoke check (verification section 9) found no defect; neither result certifies live-provider
 content quality or replace peer review. Safe provider failures intentionally injected by tests are expected test
 outcomes, not product bugs. Historical stored drafts were preserved.
 

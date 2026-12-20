@@ -5,7 +5,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 
 **Created**: 2026-12-12
 
-**Status**: Implemented — ready for peer review (2026-12-20). Mock/controlled technical verification is recorded; Reviewer: Nguyen Quang Huy. External live-provider quality/latency has not been tested.
+**Status**: Implemented — ready for peer review (2026-12-20). Mock/controlled technical verification is recorded; Reviewer: Nguyen Quang Huy. A synthetic Gemini live smoke check (4/4 PASS, 1.2–3.0 s) is recorded in verification section 9; a structured human review of live wording and tone is still outstanding.
 
 **Traceability**: PA5 F09/UC-002; project FR-019; NFR-006; F09-SR-01 through F09-SR-10; DEC-12 as referenced by the baseline use case.
 

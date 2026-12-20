@@ -11,8 +11,7 @@ All users, Leads, contacts, courses and appointments were synthetic. No applicat
 provider or email delivery was used. UI labels were exercised in Vietnamese and English; dialog layout was
 visually checked at 1280×720 and 1920×1080, then the viewport override was reset.
 
-**Manual outcome: 12/12 cases passed within the documented mock/controlled scope.** Live AI language/tone/factual
-quality is NOT RUN; controlled API examples and labelled mock UI are recorded separately. Clipboard-denial
+**Manual outcome: 12/12 cases passed within the documented mock/controlled scope.** These manual cases used mock output; a synthetic Gemini live smoke check (4/4 PASS, 1.2–3.0 s) is recorded in verification section 9 and is not counted in the 12 cases; controlled API examples and labelled mock UI are recorded separately. Clipboard-denial
 fallback and acceptance of a native beforeunload warning were not forced; normal clipboard copy and confirmed
 close followed by reload were checked. Reviewer: Nguyen Quang Huy.
 

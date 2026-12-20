@@ -35,9 +35,9 @@ Three integration defects were corrected and retested: unresolved F05 merge mark
 
 ## 4. Limitations and Remaining Validation
 
-Tests used synthetic data, isolated PostgreSQL 16 databases and mock or controlled AI responses. External live-provider content quality and response latency have not been tested. Clipboard-permission denial and acceptance of the native page-leave warning were not exercised.
+Tests used synthetic data, isolated PostgreSQL 16 databases and mock or controlled AI responses. The external provider was then checked once with Gemini (`gemini-3.5-flash-lite`, free tier): four synthetic drafts in Vietnamese and English passed the local finalizer in 1.2–3.0 s ([verification section 9](../../../../src/specs/013-pa5-ai-email-draft/verification.md)). A structured human review of live wording and tone was not performed. Clipboard-permission denial and acceptance of the native page-leave warning were not exercised.
 
-The remaining full-suite failure concerns the F08 dashboard test fixture: intake creation omits the required schedule_slots field and receives HTTP 400 instead of 201. The overall integration suite is therefore not fully passing.
+The remaining full-suite failure is the F08 dashboard test (`dashboard.test.js`), outside F09. Its missing `schedule_slots` fixture field has since been added on this branch; the test then fails on Manager team scoping (1 new Lead counted instead of 2), which is fixed by the open F08 PR #75. With both changes applied the dashboard test passes. Until PR #75 is merged, the overall integration suite is 200/201.
 
 Reviewed by Nguyen Quang Huy (2026-12-20). The review covers the implementation, the test results and the limitations recorded in this report.
 

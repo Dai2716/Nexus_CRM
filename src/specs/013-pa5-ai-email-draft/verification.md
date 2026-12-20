@@ -190,7 +190,7 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy
 **Current state:** Implementation/evidence tasks T001-T020 are delivered in the documented mock/controlled scope.
 The implementation includes the database-timeout correction and the completed test reports linked below.
 Earlier remaining-work notes describe previous stages and are superseded by this section.
-Reviewer: Nguyen Quang Huy. External live-provider quality and latency have not been tested.
+Reviewer: Nguyen Quang Huy. External live-provider results are recorded separately in section 9.
 
 ### Delivered behavior
 
@@ -229,7 +229,7 @@ Frontend command: `npm --prefix src/frontend run build` from the repository root
 | Manual functional cases | PASS: 12/12 within documented mock/controlled scope; [actual results](../../../docs/management/PAs/PA5/A_Testing/F09_Execution_Results.md) |
 | Focused F06 manual regression | PASS for interaction, task create/reschedule/complete, overdue display, appointment conflict/success and context integration; [record](../../../docs/management/PAs/PA5/A_Testing/F06_Regression_Results.md) |
 | Final full integration after correction | FAIL overall: 200/201; all F09 cases pass, only the separate F08 fixture fails; zero skipped/cancelled |
-| External live-provider semantic quality/latency | NOT RUN; not inferred from mock or in-memory SDK transport |
+| External live-provider semantic quality/latency | Not part of this section; see the Gemini smoke check in section 9 |
 | Reviewer | Reviewed by Nguyen Quang Huy (2026-12-20) |
 
 The early timeout defect was observed by the first clean full regression (199/201: one F09 timeout
