@@ -894,3 +894,17 @@ test('F09 T007: actual SDK serializes only minimized text and safe error logs ex
     assert.ok(!JSON.stringify([...logs, ...errors]).match(/example\.test|Synthetic Guardian|999 USD|synthetic-key/));
   } finally { prepared.dispose(); }
 });
+
+test('F09 finalizer: literal selected course identity is accepted, other literal codes are still rejected', () => {
+  const prepared = prepareEmailDraftContent(selectedContext(), request({ language: 'vi' }));
+  const final = prepared.finalizeDraft({ subject: 'Khóa Synthetic English (SYN-B1)',
+    body: 'Chào [[RECIPIENT_NAME]],\nKhóa Synthetic English (mã SYN-B1, cấp độ B1): [[COURSE_DURATION]], học phí [[COURSE_TUITION]].\n[[SENDER_NAME]]' });
+  assert.equal(final.subject, 'Khóa Synthetic English (SYN-B1)');
+  assert.match(final.body, /mã SYN-B1, cấp độ B1\): 12 tuần, học phí 1\.200\.000 VND/u);
+  for (const body of ['Khóa [[COURSE_NAME]] (mã SYN-B2).', 'Khóa [[COURSE_NAME]] cấp độ C1.', 'Khóa SYN-B10 [[COURSE_NAME]].']) {
+    assert.throws(() => prepared.finalizeDraft({ subject: 'Thông tin [[COURSE_NAME]]', body }),
+      (error) => error.details?.code === 'AI_INVALID_RESPONSE');
+  }
+  prepared.dispose();
+});
+

@@ -196,7 +196,14 @@ export function prepareEmailDraftContent(selected, rawInput) {
       if (disposed) throw invalidResponse();
       const parsed = emailDraftTextSchema.safeParse(rawDraft);
       if (!parsed.success) throw invalidResponse();
-      const { subject, body } = parsed.data;
+      // Models sometimes copy the selected course name/code/level literally instead of using its token.
+      // Those exact supplied facts are mapped back to their tokens; any other literal value is still rejected.
+      const identity = ['COURSE_NAME', 'COURSE_CODE', 'COURSE_LEVEL'].map((key) => [`[[${key}]]`, facts.get(`[[${key}]]`)?.provider])
+        .filter(([, value]) => value).sort((left, right) => right[1].length - left[1].length);
+      const tokenize = (value) => identity.reduce((text, [token, fact]) => text.replace(literalPattern(normalized(fact)), token),
+        normalized(value));
+      const subject = tokenize(parsed.data.subject);
+      const body = tokenize(parsed.data.body);
       if (!/\[\[COURSE_(?:NAME|CODE)\]\]/u.test(body)) throw invalidResponse();
       if (needsAppointment && !body.includes('[[APPOINTMENT_DETAILS]]') && !['APPOINTMENT_DATE', 'APPOINTMENT_START',
         'APPOINTMENT_END_DATE', 'APPOINTMENT_END', 'APPOINTMENT_ROOM', 'APPOINTMENT_TIMEZONE'].every((key) => body.includes(`[[${key}]]`))) {
