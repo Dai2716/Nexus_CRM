@@ -3,7 +3,7 @@ import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
-import { leadReadScopeClause, requireEligibleCounselor } from './lead-policy.js';
+import { leadTeamReadScopeClause, requireEligibleCounselor } from './lead-policy.js';
 
 const uuid = z.string().uuid();
 const isoDateTime = z.string().datetime({ offset: true });
@@ -26,7 +26,7 @@ export async function scheduleLeadAppointment(actor, leadId, rawInput, { request
   if (!['counselor','manager'].includes(actor.role)) throw new HttpError(403, 'Appointment scheduling is not permitted');
 
   return tx(async (client) => {
-    const leadScope = leadReadScopeClause(actor, 'l.owner_id', 3);
+    const leadScope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.id,l.org_id,l.owner_id,l.full_name,l.status,
         l.archived_at,l.interested_course_id,l.converted_student_id
       FROM leads l WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL
@@ -116,7 +116,8 @@ export async function listAppointments(actor, queryParams = {}) {
   return tx(async (client) => {
     const scope = scopeClause(actor, 'a.owner_id', 2);
     const params = [actor.orgId, ...scope.params];
-    const where = [`a.org_id=$1`, `a.status='scheduled'`, scope.clause].filter(Boolean);
+    // NULL-team Leads are quarantined (F03), so their appointments stay out of the schedule list.
+    const where = [`a.org_id=$1`, `a.status='scheduled'`, 'l.team_id IS NOT NULL', scope.clause].filter(Boolean);
     if (actor.role === 'manager') {
       params.push(actor.id);
       where.push(`(u.is_active OR a.owner_id=$${params.length})`);
