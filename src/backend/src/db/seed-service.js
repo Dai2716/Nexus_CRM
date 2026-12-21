@@ -113,8 +113,9 @@ async function seedLeadFixtures(client, orgId, demoUsers) {
     const interest = demoCourses.find((item) => item.code === profile?.course);
     const ownerId = ownerRole ? demoUsers[ownerRole] : null;
     const { rows: [lead] } = await client.query(
-      `INSERT INTO leads(org_id,full_name,phone,email,source,status,owner_id,interested_course_id,lost_reason,created_by,notes,availability_slots)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+      // Demo Leads belong to the Manager's team: NULL-team Leads are quarantined by the F03 team scope.
+      `INSERT INTO leads(org_id,team_id,full_name,phone,email,source,status,owner_id,interested_course_id,lost_reason,created_by,notes,availability_slots)
+       VALUES ($1,(SELECT team_id FROM users WHERE org_id=$1 AND id=$10),$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
       [orgId, fullName, phone, email, source, status, ownerId, interest?.id ?? course.id,
         status === 'lost' ? 'Synthetic demo example' : null, demoUsers.manager, DEMO_LEAD_NOTE, profile?.slots ?? null]);
     if (interest) await client.query('INSERT INTO lead_courses(org_id,lead_id,course_id) VALUES ($1,$2,$3)', [orgId, lead.id, interest.id]);
@@ -134,10 +135,18 @@ async function seedLeadFixtures(client, orgId, demoUsers) {
                ($1,'Prepare course options','Prepare two IELTS study options',now()+interval '2 days','doing','medium',$2,$3,$2),
                ($1,'Send introduction','Initial brochure sent',now()-interval '1 day','done','low',$2,$3,$2)`,
       [orgId, demoUsers.counselor, lead.id]);
-      await client.query(`INSERT INTO appointments(org_id,lead_id,owner_id,title,scheduled_at,ends_at,status,created_by)
-        VALUES ($1,$2,$3,'IELTS follow-up consultation',now()+interval '1 day',now()+interval '1 day 1 hour','scheduled',$3),
-               ($1,$2,$3,'Initial introduction call',now()-interval '1 day',now()-interval '23 hours','completed',$3)`,
-      [orgId, lead.id, demoUsers.counselor]);
+      // F04/F05/F09 demo context: a completed placement test with a B2 result and an upcoming trial class.
+      const { rows: seededAppointments } = await client.query(`INSERT INTO appointments
+          (org_id,lead_id,owner_id,title,scheduled_at,ends_at,status,created_by,appointment_type,room,course_id)
+        VALUES ($1,$2,$3,'IELTS trial class',now()+interval '1 day',now()+interval '1 day 90 minutes','scheduled',$3,'trial_class','Room 2A',$4),
+               ($1,$2,$3,'IELTS placement test',now()-interval '1 day',now()-interval '23 hours','completed',$3,'placement_test','Room 1B',$4)
+        RETURNING id,status`,
+      [orgId, lead.id, demoUsers.counselor, interest?.id ?? course.id]);
+      const placement = seededAppointments.find((row) => row.status === 'completed');
+      await client.query(`INSERT INTO trial_results(org_id,lead_id,appointment_id,score_value,score_scale,score_max,
+          recommended_level,instructor_comments,admissions_recommendation,created_by,updated_by)
+        VALUES ($1,$2,$3,78,'points',100,'B2','Synthetic: confident speaking, needs academic writing practice','Recommend IELTS B2 evening class',$4,$4)`,
+      [orgId, lead.id, placement.id, demoUsers.counselor]);
     }
   }
   return true;
