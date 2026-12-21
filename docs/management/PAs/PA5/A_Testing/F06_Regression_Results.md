@@ -22,3 +22,21 @@ These deliberate interaction/task/stage/appointment writes are F06 regression ac
 the F09-only snapshot assertions, which verify generation/rewrite do not alter those business records. API
 integration also checks no stored draft/history/audit-content writes, scope isolation, transaction rollback and
 provider failure behavior. See [F09 execution results](F09_Execution_Results.md) and the dated verification record.
+
+## Team-Scope Regression — 2026-12-21
+Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy
+
+**Defect found:** Lead list, detail, search, stage, F05, F09 and the dashboard used the F03 team scope (`leadTeamReadScopeClause`), but the F06 flows still used owner-based scope. A Counselor could create interactions, tasks and appointments for a quarantined Lead without a team (NULL-team), and a Manager could act on an ownerless Lead of another team. F04 trial results had the same gap.
+
+**Fix:** `lead-interaction.service.js` (read and create), `task.service.js` (create, list, detail, reschedule, complete, cancel), `appointment.service.js` (schedule and schedule list), the activity list in `crm.routes.js` and `trial-result.service.js` now use the team scope. Tasks and appointments linked to a NULL-team Lead are hidden. Former-owner timeline access remains limited to Leads that still have a team.
+
+| Check | Actual result |
+|---|---|
+| NULL-team Lead: read/create interaction, activity list | Denied (403/404); activity list empty |
+| NULL-team Lead: create, list, read, reschedule, complete, cancel task | Denied or hidden |
+| NULL-team Lead: schedule appointment, record trial result, schedule list | Denied; appointment not listed |
+| Records after denied requests | No new activity, task, appointment, trial result or audit row |
+| Manager on another team's ownerless Lead | Interaction, task and appointment requests denied, no writes |
+| Manager on own team's ownerless Lead | Interaction created (201) |
+
+Evidence: [f06-team-scope.test.js](../../../../../src/backend/tests/integration/f06-team-scope.test.js), two integration cases. Full backend run on an isolated PostgreSQL 16 test database: integration 203/203 PASS, unit 134/134 PASS. This closes the F06 part of the NULL-team quarantine; F03 T060 (Lead Management coverage) remains with its owner.
