@@ -21,7 +21,6 @@ export default function Pipeline() {
   const load = useCallback(() => { setLoading(true); setError(''); return api.get(user?.role === 'manager' ? '/leads?limit=100' : '/leads?limit=100').then((r) => { const leads = r.data.data || []; setStages(['new','contacted','consulting','trial','enrolled','lost'].map((name) => ({ id: name, name, items: leads.filter((lead) => lead.status === name) }))); }).catch((e) => setError(e.response?.data?.message || 'Unable to load data')).finally(() => setLoading(false)); }, [user]);
   useEffect(() => { load(); }, [load]);
 
-  const move = async (id, stageId) => { await api.patch(`/enrollments/${id}/stage`, { stageId }); load(); };
   const stageLabel = (name) => STAGE_LABELS[name] || name;
 
   return (
@@ -33,9 +32,9 @@ export default function Pipeline() {
           <div className="col" key={s.id}>
             <strong>{stageLabel(s.name)} ({s.items.length})</strong>
             {s.items.map((i) => (
-              <div className="card" key={i.id}>
-                <div><b>{i.person_name}</b></div><div>{i.course_name}</div>
-                {i.lead_id ? <Link to={`/leads/${i.lead_id}`}>View lead</Link> : <span>Student enrollment</span>}
+              <div className="card pipeline-item" key={i.id}>
+                <Link to={`/leads/${i.id}`}><b>{i.full_name}</b></Link>
+                <small>{i.owner_name || 'Unassigned'}{i.source ? ` · ${i.source}` : ''}</small>
               </div>
             ))}
           </div>

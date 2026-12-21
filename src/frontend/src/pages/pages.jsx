@@ -146,7 +146,7 @@ export function Leads() {
                     });
                   }} /></td>}
                 <td><Link to={`/leads/${lead.id}`}>{lead.full_name}</Link></td><td>{lead.phone || '—'}</td><td>{lead.email || '—'}</td>
-                <td>{lead.owner_name || 'Unassigned'}</td><td>{lead.status}</td><td>{lead.source || '—'}</td>
+                <td>{lead.owner_name || 'Unassigned'}</td><td><span className={`stage-badge stage-${lead.status}`}>{lead.status}</span></td><td>{lead.source || '—'}</td>
                 <td>{lead.created_at ? new Date(lead.created_at).toLocaleDateString() : ''}</td>
                 <td>{lead.owner_id && <Link to={`/leads/${lead.id}/edit`}>Edit</Link>}</td>
               </tr>
@@ -745,6 +745,22 @@ function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
   </section></div>;
 }
 
+const PIPELINE_STAGES = ['new', 'contacted', 'consulting', 'trial', 'enrolled'];
+const formatScore = (value) => (value === null || value === undefined || value === '' ? '' : String(Number(value)));
+
+// F03/UC-003 prototype: a read-only stage stepper. Lost is shown after the stage it left from.
+function PipelineSteps({ stage }) {
+  const index = PIPELINE_STAGES.indexOf(stage);
+  return (
+    <ol className="pipeline-steps">
+      {PIPELINE_STAGES.map((item, position) => (
+        <li key={item} className={position === index ? 'current' : position < index ? 'done' : ''}><span>{item}</span></li>
+      ))}
+      {stage === 'lost' && <li className="lost"><span>lost</span></li>}
+    </ol>
+  );
+}
+
 export function LeadDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -887,9 +903,11 @@ export function LeadDetail() {
 
   return (
     <section className="card lead-detail">
-      <div className="page-heading"><div><Link to="/leads">← Back to leads</Link><h2>{lead.full_name}</h2></div>
-        {actions.edit && <Link className="button-link" to={`/leads/${lead.id}/edit`}>Edit lead</Link>}
+      <div className="page-heading"><div><Link className="back-link" to="/leads">Back to leads</Link><h2>{lead.full_name}</h2>
+        <div className="lead-meta"><span className={`stage-badge stage-${lead.status}`}>{lead.status}</span><span>{date(lead.created_at)}</span></div></div>
+        {actions.edit && <div className="heading-actions"><Link className="button-secondary" to={`/leads/${lead.id}/edit`}>Edit lead</Link></div>}
       </div>
+      <section className="pipeline-card" aria-label="Pipeline"><h3>Pipeline</h3><PipelineSteps stage={lead.status} /></section>
       <div className="action-metadata" aria-label="Available actions">
         {actions.edit && !lead.archived_at && ['manager', 'counselor'].includes(user.role)
           && <button type="button" onClick={() => setEmailDraftOpen(true)}>Draft Email with AI</button>}
@@ -1101,7 +1119,7 @@ export function LeadDetail() {
             {appointment.course_name && <p>{appointment.course_name}</p>}
             {appointment.reminder_task_id && <p>Call reminder due before {date(appointment.reminder_due_at)}.</p>}
             {actions.edit && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
-            {lead.trial_results?.filter((result) => result.appointment_id === appointment.id).map((result) => <div key={result.id}><strong>Result: {result.recommended_level}</strong><p>{result.score_value}{result.score_max ? ` / ${result.score_max}` : ''} {result.score_scale || ''}</p>{result.instructor_comments && <p>{result.instructor_comments}</p>}{result.admissions_recommendation && <p>{result.admissions_recommendation}</p>}</div>)}
+            {lead.trial_results?.filter((result) => result.appointment_id === appointment.id).map((result) => <div key={result.id}><strong>Result: {result.recommended_level}</strong><p>{formatScore(result.score_value)}{result.score_max ? ` / ${formatScore(result.score_max)}` : ''} {result.score_scale || ''}</p>{result.instructor_comments && <p>{result.instructor_comments}</p>}{result.admissions_recommendation && <p>{result.admissions_recommendation}</p>}</div>)}
           </li>)}
         </ol> : <p>No appointments scheduled.</p>}</section>
       {resultAppointment && <div className="dialog-backdrop"><section className="dialog card" role="dialog" aria-modal="true" aria-labelledby="trial-result-heading"><h3 id="trial-result-heading">{lead.trial_results?.some((result) => result.appointment_id === resultAppointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</h3><form onSubmit={saveResult}>

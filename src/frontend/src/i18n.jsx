@@ -270,6 +270,11 @@ Object.assign(translations, {
   'Conflict:': 'Xung đột:',
   'new': 'mới', 'contacted': 'đã liên hệ', 'consulting': 'đang tư vấn', 'trial': 'học thử',
   'enrolled': 'đã đăng ký', 'lost': 'không theo học', 'open': 'đang mở', 'done': 'hoàn thành',
+  'Pipeline': 'Tiến trình tuyển sinh', 'Course suggestions': 'Gợi ý khóa học', 'Study schedule': 'Lịch học mong muốn',
+  'Suggestions follow fixed rules and do not reserve seats.': 'Gợi ý dựa trên quy tắc cố định và không giữ chỗ.',
+  'Generate Course Suggestions': 'Tạo gợi ý khóa học', '· Assigned to:': '· Phụ trách:', 'Status:': 'Trạng thái:',
+  'todo': 'cần làm', 'doing': 'đang làm', 'Sign out': 'Đăng xuất', 'Result:': 'Kết quả:',
+  'manager': 'quản lý', 'counselor': 'tư vấn viên', 'admin': 'quản trị viên', 'points': 'điểm',
   'cancelled': 'đã hủy', 'active': 'đang hoạt động', 'inactive': 'không hoạt động',
   'Student:': 'Học viên:',
 });
