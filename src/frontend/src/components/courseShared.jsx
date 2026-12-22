@@ -46,3 +46,24 @@ export function SlotPicker({ legend, value, onChange, invalid }) {
 }
 
 export const SlotList = ({ slots }) => slots?.length ? slots.map((slot) => <div key={slot}>{SLOT_LABELS[slot]}</div>) : 'Not configured';
+
+// A success message that clears itself, so an old "saved" notice is not mistaken for the latest action.
+export function useFlash(timeout = 5000) {
+  const [message, setMessage] = useState('');
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => setMessage(''), timeout);
+    return () => clearTimeout(timer);
+  }, [message, timeout]);
+  return [message, setMessage];
+}
+
+// Occupancy against capacity; the numbers stay readable without the bar.
+export function CapacityBar({ occupancy, capacity }) {
+  const percent = capacity > 0 ? Math.min(100, Math.round((occupancy / capacity) * 100)) : 0;
+  const tone = occupancy >= capacity ? 'full' : capacity - occupancy <= 3 ? 'limited' : 'available';
+  return <div className="capacity" data-i18n-skip="true">
+    <span>{occupancy}/{capacity}</span>
+    <div className="capacity-bar" role="img" aria-label={`${percent}%`}><div className={`capacity-fill capacity-${tone}`} style={{ width: `${percent}%` }} /></div>
+  </div>;
+}

@@ -263,7 +263,9 @@ const REGISTRATION_ERRORS = {
 const registrationError = (reason, fallback) => REGISTRATION_ERRORS[reason.response?.data?.code]
   || (reason.response?.status >= 500 || !reason.response ? fallback : reason.response.data?.message || fallback);
 
-function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
+// preferredIntake comes from a course suggestion (F05/UC-004); it is only preselected while it is still listed and has seats.
+function LeadRegistrationDialog({ lead, preferredIntake, suggestions = [], onClose, onComplete, onConverted }) {
+  const suggestionFor = (intakeId) => suggestions.find((row) => row.intake_id === intakeId);
   const [step, setStep] = useState(lead.converted_student_id ? 'classes' : 'student');
   const [studentId, setStudentId] = useState(lead.converted_student_id || '');
   const [student, setStudent] = useState({
@@ -289,7 +291,10 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
     api.get('/class-intakes').then((response) => {
       if (!active) return;
       const all = response.data.data || [];
-      setIntakes(courseIds.length ? all.filter((intake) => courseIds.includes(intake.course_id)) : all);
+      const eligible = courseIds.length ? all.filter((intake) => courseIds.includes(intake.course_id)) : all;
+      setIntakes(eligible);
+      const preferred = preferredIntake && eligible.find((intake) => intake.id === preferredIntake.intake_id);
+      setClassId((current) => current || (preferred?.is_available ? preferred.id : ''));
     }).catch((reason) => {
       if (active) setError(reason.response?.data?.message || 'Unable to load available classes');
     }).finally(() => { if (active) setLoading(false); });
@@ -344,6 +349,9 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
           <p className="form-hint">{step === 'student' ? 'Enter the Student and Guardian profile.' : step === 'classes' ? `Student: ${student.full_name || lead.full_name}` : 'The class registration has been saved.'}</p>
         </div><button type="button" className="button-secondary" onClick={dismiss}>Close</button></div>
 
+        {preferredIntake && step !== 'success' && <p className="form-hint suggested-intake">
+          <span>Suggested intake:</span> <strong data-i18n-skip="true">{preferredIntake.course_name} · {preferredIntake.intake_code}</strong>
+          {step === 'student' && <span> It will be preselected after the Student profile is saved.</span>}</p>}
         {step === 'student' && <form onSubmit={convertAndContinue}>
           <h3>Student</h3>
           <label className="field">Full name<input name="full_name" required maxLength="200" value={student.full_name} onChange={updateStudent} /></label>
@@ -365,18 +373,22 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
         </form>}
 
         {step === 'classes' && <form onSubmit={register}>
-          {loading ? <p>Loading available classes…</p> : intakes.length === 0 ? <p>No class intakes are available for this Lead’s courses.</p> :
+          {loading ? <p>Loading available classes…</p> : intakes.length === 0 ? <NoIntakesHelp lead={lead} hasInterests={courseIds.length > 0} /> : <>
+            {!intakes.some((intake) => intake.is_available) && <p className="duplicate-warning" role="status">Every listed class is full. Choose another course of interest or wait until a seat is released.</p>}
+            {preferredIntake && !loading && !intakes.some((intake) => intake.id === preferredIntake.intake_id && intake.is_available)
+              && <p className="form-hint" role="status">The suggested intake is no longer available. Choose another class below.</p>}
             <div className="intake-list">{intakes.map((intake) => <label key={intake.id} className={`intake-option${intake.is_available ? '' : ' intake-option-disabled'}`}>
               <input type="radio" name="class_intake_id" value={intake.id} disabled={!intake.is_available}
                 checked={classId === intake.id} onChange={() => setClassId(intake.id)} />
               <span><strong>{intake.course_name} · {intake.intake_code}</strong>
+                {suggestionFor(intake.id) && <span className="status-pill seat-available"><span>Suggested</span>&nbsp;<span data-i18n-skip="true">{suggestionFor(intake.id).score}/3</span></span>}
                 <span>{formatDay(intake.start_date)} – {formatDay(intake.end_date)}</span>
                 <span>{intake.schedule}{intake.instructor_name ? ` · ${intake.instructor_name}` : ''}</span>
                 <span>{intake.remaining_seats} of {intake.capacity} seats remaining{!intake.is_available ? ' · Full' : ''}</span>
               </span>
-            </label>)}</div>}
+            </label>)}</div></>}
           {error && <p className="error" role="alert">{error}</p>}
-          <div className="form-actions"><button type="submit" disabled={saving || loading || !classId}>{saving ? 'Registering…' : 'Confirm class registration'}</button>
+          <div className="form-actions">{(loading || intakes.length > 0) && <button type="submit" disabled={saving || loading || !classId}>{saving ? 'Registering…' : 'Confirm class registration'}</button>}
             {!studentId && <button type="button" className="button-secondary" disabled={saving} onClick={() => { setError(''); setStep('student'); }}>Back</button>}
             <button type="button" className="button-secondary" onClick={onClose}>Cancel</button></div>
         </form>}
@@ -385,6 +397,21 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
       </section>
     </div>
   );
+}
+
+// F07/UC-002 empty state: tell the user why no class is listed and where to go next.
+function NoIntakesHelp({ lead, hasInterests }) {
+  return <div className="duplicate-warning" role="status">
+    {hasInterests ? <>
+      <p>No upcoming class is open for this Lead’s courses of interest:</p>
+      <p data-i18n-skip="true"><strong>{lead.courses?.map((course) => course.name).join(', ')}</strong></p>
+      <p>Add another course of interest to the Lead, or ask an Admissions Manager to open an intake.</p>
+    </> : <p>No upcoming class intake is open. Ask an Admissions Manager to open an intake.</p>}
+    <div className="form-actions">
+      {hasInterests && lead.authorized_actions?.edit && <Link className="button-secondary" to={`/leads/${lead.id}/edit`}>Update Lead information</Link>}
+      <Link className="button-secondary" to="/courses?tab=search">Search courses and seats</Link>
+    </div>
+  </div>;
 }
 
 function CancelRegistrationDialog({ registration, onClose, onComplete }) {
@@ -774,6 +801,11 @@ export function LeadDetail() {
   const [savingAction, setSavingAction] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registrationIntake, setRegistrationIntake] = useState(null);
+  const [suggestionRows, setSuggestionRows] = useState([]);
+  // Snapshot taken when the dialog opens: converting refreshes the Lead, which clears the live suggestion panel.
+  const [registrationSuggestions, setRegistrationSuggestions] = useState([]);
+  const openRegistration = (intake) => { setRegistrationIntake(intake); setRegistrationSuggestions(suggestionRows); setRegistrationOpen(true); };
   const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [resultAppointment, setResultAppointment] = useState(null);
   const [resultForm, setResultForm] = useState({ score_value: '', score_scale: '', score_max: '', recommended_level: '', instructor_comments: '', admissions_recommendation: '' });
@@ -910,7 +942,7 @@ export function LeadDetail() {
           {actions.edit && !lead.archived_at && ['manager', 'counselor'].includes(user.role)
             && <button type="button" onClick={() => setEmailDraftOpen(true)}>Draft Email with AI</button>}
           {actions.schedule_appointment && <button type="button" onClick={() => setAppointmentOpen(true)}>Schedule Placement Test / Trial Class</button>}
-          {(actions.convert || actions.register_class) && <button type="button" onClick={() => setRegistrationOpen(true)}>
+          {(actions.convert || actions.register_class) && <button type="button" onClick={() => openRegistration(null)}>
             {actions.convert ? 'Convert and register in a class' : 'Continue class registration'}
           </button>}
           {actions.edit && <Link className="button-secondary" to={`/leads/${lead.id}/edit`}>Edit lead</Link>}
@@ -963,7 +995,8 @@ export function LeadDetail() {
           <dt>Counselor</dt><dd>{lead.owner_name || '—'}</dd><dt>Team</dt><dd>{lead.owner_team_name || '—'}</dd>
         </dl></section>
       </div>
-      <CourseSuggestions key={lead.id} lead={lead} />
+      <CourseSuggestions key={lead.id} lead={lead} onEnroll={(actions.convert || actions.register_class)
+        ? openRegistration : undefined} onResult={setSuggestionRows} />
       {lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
       </div>
       <div role="tabpanel" id="lead-panel-tasks" aria-labelledby="lead-tab-tasks" hidden={tab !== 'tasks'}>
@@ -1153,7 +1186,7 @@ export function LeadDetail() {
       </form></section></div>}
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
-      {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
+      {registrationOpen && <LeadRegistrationDialog lead={lead} preferredIntake={registrationIntake} suggestions={registrationSuggestions} onClose={() => setRegistrationOpen(false)}
         onConverted={(studentId) => {
           setLead((current) => ({ ...current, converted_student_id: studentId,
             authorized_actions: { ...current.authorized_actions, convert: false, register_class: true } }));

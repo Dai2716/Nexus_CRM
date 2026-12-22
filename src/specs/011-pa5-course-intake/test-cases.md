@@ -71,22 +71,24 @@ Automated development checks on 2026-12-01, before team integration. Service cas
 
 ## Final execution on the integrated build
 
+Run on `ee9add7` (`main` at `62c67e5` plus the F05/F07 usability commit) with F04 results recorded through the API. Details, environment and limits: [F05_Execution_Results.md](../../../docs/management/PAs/PA5/A_Testing/F05_Execution_Results.md), where these cases are `TC-F05-01` to `TC-F05-15` and `TC-F05-16` adds enrollment from a suggestion.
+
 | ID | Date | Tester | Actual result | Pass/Fail | Bug ID |
 |---|---|---|---|---|---|
-| F05-UC004-TC01 | | | NOT RUN | | |
-| F05-UC004-TC02 | | | NOT RUN | | |
-| F05-UC004-TC03 | | | NOT RUN | | |
-| F05-UC004-TC04 | | | NOT RUN | | |
-| F05-UC004-TC05 | | | NOT RUN | | |
-| F05-UC004-TC06 | | | NOT RUN | | |
-| F05-UC004-TC07 | | | NOT RUN | | |
-| F05-UC004-TC08 | | | NOT RUN | | |
-| F05-UC004-TC09 | | | NOT RUN | | |
-| F05-UC004-TC10 | | | NOT RUN | | |
-| F05-UC004-TC11 | | | NOT RUN | | |
-| F05-UC004-TC12 | | | NOT RUN | | |
-| F05-UC004-TC13 | | | NOT RUN | | |
-| F05-UC004-TC14 | | | NOT RUN | | |
-| F05-UC004-TC15 | | | NOT RUN | | |
+| F05-UC004-TC01 | 2026-12-22 | Claude Code (scripted) | 3/3, all three criteria matched; level B2 from F04 | Pass | — |
+| F05-UC004-TC02 | 2026-12-22 | Claude Code (scripted) | 2/3, Goal not matched, interest hint shown | Pass | — |
+| F05-UC004-TC03 | 2026-12-22 | Claude Code (scripted) | 2/3, Schedule not matched | Pass | — |
+| F05-UC004-TC04 | 2026-12-22 | Claude Code (scripted) | 2/3, Level not matched (C1) | Pass | — |
+| F05-UC004-TC05 | 2026-12-22 | Claude Code (scripted) | Zero-point intake absent; no-match message links to search | Pass | — |
+| F05-UC004-TC06 | 2026-12-22 | Claude Code (scripted) | All three inputs named, no results | Pass | — |
+| F05-UC004-TC07 | 2026-12-22 | Claude Code (scripted) | Only the removed input named each time | Pass | — |
+| F05-UC004-TC08 | 2026-12-22 | Claude Code (scripted) | Full, 0 seats, after 3/3 rows with seats; no waitlist | Pass | — |
+| F05-UC004-TC09 | 2026-12-22 | Claude Code (scripted) | Identical responses; order follows all five keys | Pass | — |
+| F05-UC004-TC10 | 2026-12-22 | Claude Code (scripted) | Hidden-course and closed intakes absent; zero tuition kept | Pass | — |
+| F05-UC004-TC11 | 2026-12-22 | Claude Code (scripted) | 200 Manager; 404 other Counselors and archived; 403 Admin; 401 no session | Pass | — |
+| F05-UC004-TC12 | 2026-12-22 | Claude Code (scripted) | Hashes equal before and after | Pass | — |
+| F05-UC004-TC13 | 2026-12-22 | Claude Code (scripted) | Error and Retry; Retry shows current results | Pass | — |
+| F05-UC004-TC14 | 2026-12-22 | Claude Code (scripted) | Full, Limited, Limited, Available | Pass | — |
+| F05-UC004-TC15 | 2026-12-22 | Claude Code (scripted) | 400 before the interest; enrolled after it, occupancy +1 | Pass | — |
 
-Final execution waits for M3's placement results and the integrated build. The development results above are not final execution results.
+A manual walkthrough by the owner and M3's review are pending.
