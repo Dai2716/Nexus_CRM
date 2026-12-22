@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/client';
 import { useLanguage } from '../i18n';
+import { formatDateTime } from '../lib/datetime';
 
-function formatDate(value, locale) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+function formatDate(value) {
+  return formatDateTime(value, value);
 }
 
 export default function TeamRequests() {

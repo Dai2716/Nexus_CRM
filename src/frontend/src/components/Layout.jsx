@@ -25,7 +25,8 @@ export default function Layout() {
   return (
     <div className="layout">
       <aside className="sidebar">
-        <strong style={{ marginBottom: 12 }}>Edu CRM</strong>
+        <div className="brand" data-i18n-skip="true">Nexus CRM<small>EDU EDITION</small></div>
+        <hr className="sidebar-divider" />
         <button type="button" className="language-toggle" data-i18n-skip="true"
           onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}
           aria-label={language === 'vi' ? 'Chuyển sang tiếng Anh' : 'Change language to Vietnamese'}>
@@ -34,9 +35,12 @@ export default function Layout() {
         {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.label}</NavLink>
         ))}
-        <div style={{ marginTop: 'auto', fontSize: 13 }}>
-          {user.fullName} ({user.role})<br />
-          <button onClick={() => { if (confirmDiscard()) logout(); }} style={{ marginTop: 8 }}>Sign out</button>
+        <div className="user-box">
+          <div className="user-chip">
+            <span className="avatar" aria-hidden="true">{(user.fullName || '?').trim().charAt(0).toUpperCase()}</span>
+            <span><strong>{user.fullName}</strong><small>{user.role}</small></span>
+          </div>
+          <button type="button" onClick={() => { if (confirmDiscard()) logout(); }}>Sign out</button>
         </div>
       </aside>
       <main className="main"><Outlet /></main>

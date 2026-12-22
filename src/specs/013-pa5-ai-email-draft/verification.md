@@ -278,3 +278,18 @@ A direct minimal request (`{"ok":true}`) took 16.9–29.2 s on `gemini-3.6-flash
 **Observed content:** Every PASS draft passed the local finalizer: it was valid JSON, used only supplied fact tokens, and the restored course name/code, level, duration, VND tuition and appointment details matched the synthetic context. Names were restored locally. Two drafts used the consultation note appropriately (speaking for work meetings, evening classes). One Vietnamese reminder had an awkward opening line ("Synthetic Sender gửi lời chào thân ái!"), which a Counselor would edit before sending. All drafts addressed the guardian because the synthetic context included a guardian name.
 
 **Not covered:** The HTTP route, quota and browser dialog in live mode; the rewrite operation; and a structured human review of tone across more cases. Unit tests for the adapter use an injected fetch: 134/134 backend unit tests PASS after the change.
+
+## 10. Live API Check on Demo Data and Finalizer Correction — 2026-12-21
+Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy
+
+**Live HTTP check:** On a freshly seeded demo database, a Counselor (`tvv@demo.vn`) called `GET /api/ai/email-drafts/context` and `POST /api/ai/email-drafts/generate` through the running API with `AI_PROVIDER=gemini`. The context listed two suggested B2 courses and the seeded trial class. A consultation email in English and a Vietnamese trial reminder were generated with `mode: live` and quota metadata (10 per hour). The facts matched the seeded data (IELTS Foundation B2, DEMO-IELTS-B2, 16 weeks, 6,200,000 VND, Room 2A).
+
+**Defect BUG-F09-LIVE-001 (fixed):** Some Vietnamese trial reminders failed with `503 AI_INVALID_RESPONSE`. Raw synthetic outputs showed that the model sometimes wrote the selected course name, code or level literally (for example `SYN-B1`) instead of the `[[COURSE_*]]` token. The finalizer then treated the digit in the code as an unverified numeric claim. `finalizeDraft` now maps exact literal occurrences of the selected course name, code and level back to their tokens before validation. Any other literal code, level or number is still rejected. Unit test added; backend unit suite 135/135 PASS.
+
+| Model (synthetic trial reminder, vi, friendly) | PASS | Finalizer rejection | Provider unavailable |
+|---|---:|---:|---:|
+| `gemini-3.5-flash-lite` before the fix (two runs, 14 calls) | 9 | 1 | 4 (Google HTTP 503 "high demand") |
+| `gemini-3.5-flash-lite` after the fix (8 calls) | 7 | 0 | 1 (Google HTTP 503) |
+| `gemini-3.1-flash-lite` after the fix (8 calls) | 4 | 4 | 0 |
+
+`gemini-3.5-flash-lite` remains the default. Free-tier HTTP 503 responses are shown as `AI_UNAVAILABLE`; following the F09 no-automatic-retry rule, the user can generate again.

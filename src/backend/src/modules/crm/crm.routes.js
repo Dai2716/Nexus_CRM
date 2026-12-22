@@ -19,7 +19,7 @@ import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClas
 import { normalizeEmail, normalizeVietnamesePhone } from './lead-normalization.js';
 import { createFollowUpTask, listFollowUpTasks, getFollowUpTaskDetail, rescheduleFollowUpTask, completeFollowUpTask, cancelFollowUpTask } from './task.service.js';
 import { createLeadInteraction, listLeadInteractions } from './lead-interaction.service.js';
-import { leadReadScopeClause, leadTeamReadScopeClause } from './lead-policy.js';
+import { leadTeamReadScopeClause } from './lead-policy.js';
 import { listAppointments, scheduleLeadAppointment } from './appointment.service.js';
 import { saveTrialResult, updateTrialResult } from './trial-result.service.js';
 
@@ -367,10 +367,11 @@ export const activitiesRouter = Router();
 
 function activityLeadVisibility(actor, startIdx) {
   if (!['manager', 'counselor'].includes(actor.role)) return { clause: 'FALSE', params: [] };
-  const scope = leadReadScopeClause(actor, 'l.owner_id', startIdx);
+  // Team scope (F03): NULL-team Leads are quarantined, including for former owners.
+  const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', startIdx);
   if (actor.role !== 'counselor') return scope;
   return {
-    clause: `(${scope.clause} OR EXISTS (SELECT 1 FROM lead_assignment_history h
+    clause: `l.team_id IS NOT NULL AND (${scope.clause} OR EXISTS (SELECT 1 FROM lead_assignment_history h
       WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${startIdx + scope.params.length}))`,
     params: [...scope.params, actor.id],
   };

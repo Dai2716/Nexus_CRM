@@ -3,6 +3,10 @@ import { query, tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
+import { leadTeamReadScopeClause } from './lead-policy.js';
+
+// Tasks linked to a Lead without a team (NULL-team, quarantined by F03) are hidden from every task flow.
+const LEAD_HAS_TEAM = `(t.lead_id IS NULL OR EXISTS (SELECT 1 FROM leads q WHERE q.id=t.lead_id AND q.team_id IS NOT NULL))`;
 
 const taskPriorityEnum = z.enum(['low', 'medium', 'high']);
 
@@ -35,11 +39,11 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
 
   return tx(async (client) => {
     // 1. Verify lead existence, non-archived, and role scope
-    const leadScope = scopeClause(actor, 'l.owner_id', 3);
+    const leadScope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(
       `SELECT l.id, l.full_name, l.owner_id, l.status, l.archived_at
        FROM leads l
-       WHERE l.id = $1 AND l.org_id = $2 ${leadScope.clause ? `AND ${leadScope.clause}` : ''}
+       WHERE l.id = $1 AND l.org_id = $2 AND ${leadScope.clause}
        FOR UPDATE`,
       [input.leadId, actor.orgId, ...leadScope.params]
     );
@@ -124,7 +128,7 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
 
 export async function listFollowUpTasks(actor, queryParams = {}) {
   const params = [actor.orgId];
-  const conditions = ['t.org_id = $1'];
+  const conditions = ['t.org_id = $1', LEAD_HAS_TEAM];
 
   // Scope check on assignee_id
   const scope = scopeClause(actor, 't.assignee_id', params.length + 1);
@@ -190,7 +194,7 @@ export async function getFollowUpTaskDetail(actor, taskId) {
      FROM tasks t
      LEFT JOIN leads l ON l.id = t.lead_id
      LEFT JOIN users u ON u.id = t.assignee_id
-     WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}`,
+     WHERE t.id = $1 AND t.org_id = $2 AND ${LEAD_HAS_TEAM} ${scope.clause ? `AND ${scope.clause}` : ''}`,
     [...params, ...scope.params]
   );
 
@@ -208,7 +212,7 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
       `SELECT t.*, l.full_name AS lead_name
        FROM tasks t
        LEFT JOIN leads l ON l.id = t.lead_id
-       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
+       WHERE t.id = $1 AND t.org_id = $2 AND ${LEAD_HAS_TEAM} ${scope.clause ? `AND ${scope.clause}` : ''}
        FOR UPDATE OF t`,
       [taskId, actor.orgId, ...scope.params]
     );
@@ -276,7 +280,7 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
       `SELECT t.*, l.full_name AS lead_name
        FROM tasks t
        LEFT JOIN leads l ON l.id = t.lead_id
-       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
+       WHERE t.id = $1 AND t.org_id = $2 AND ${LEAD_HAS_TEAM} ${scope.clause ? `AND ${scope.clause}` : ''}
        FOR UPDATE OF t`,
       [taskId, actor.orgId, ...scope.params]
     );
@@ -338,7 +342,7 @@ export async function cancelFollowUpTask(actor, taskId, { ip } = {}) {
     const scope = scopeClause(actor, 't.assignee_id', 3);
     const { rows: [task] } = await client.query(
       `SELECT t.* FROM tasks t
-       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
+       WHERE t.id = $1 AND t.org_id = $2 AND ${LEAD_HAS_TEAM} ${scope.clause ? `AND ${scope.clause}` : ''}
        FOR UPDATE OF t`,
       [taskId, actor.orgId, ...scope.params]
     );

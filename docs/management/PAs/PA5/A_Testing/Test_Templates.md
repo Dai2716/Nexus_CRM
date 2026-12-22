@@ -35,8 +35,8 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 | `F04/UC-002` Placement / Trial Results | M3 | 10 | 0 | 0 | 0 | 0% |
 | `F05/UC-004` Course Suggestions | M2 | 10 | 0 | 0 | 0 | 0% |
 | `F08/UC-001` Admissions Dashboard | M1 (Nguyen Quang Huy) | 10 | 0 | 0 | 0 | 0% |
-| `F09/UC-002` AI Email Draft | Tran Ngoc Truc Ly | 10 | 0 | 0 | 0 | 0% |
-| **Total** | **Group 07** | **50** | **0** | **0** | **0** | **0%** |
+| `F09/UC-002` AI Email Draft | Tran Ngoc Truc Ly | 12 | 12 | 0 | 0 | 100% |
+| **Total** | **Group 07** | **52** | **12** | **0** | **0** | **23%** |
 
 ### 2.2 Detailed Execution Log
 Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Quang Huy
