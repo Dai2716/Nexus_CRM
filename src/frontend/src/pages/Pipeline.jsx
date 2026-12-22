@@ -34,7 +34,7 @@ export default function Pipeline() {
             {s.items.map((i) => (
               <div className="card pipeline-item" key={i.id}>
                 <Link to={`/leads/${i.id}`}><b>{i.full_name}</b></Link>
-                <small>{i.owner_name || 'Unassigned'}{i.source ? ` · ${i.source}` : ''}</small>
+                <small><span>{i.owner_name || 'Unassigned'}</span>{i.source && <> · <span>{i.source}</span></>}</small>
               </div>
             ))}
           </div>

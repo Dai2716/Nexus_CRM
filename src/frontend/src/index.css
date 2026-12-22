@@ -258,3 +258,18 @@ td a:first-child { font-weight: 600; }
 td button, td .button-link, td .button-secondary { padding: 5px 12px; font-size: 13px; white-space: nowrap; }
 .pipeline-item, .pipeline-item small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board { grid-template-columns: repeat(6, minmax(150px, 1fr)); }
+
+/* Lead detail: grouped header actions, stage form inside the pipeline card, tabbed sections */
+.heading-actions { max-width: 62%; }
+.stage-form { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+.stage-form .field { flex: 1 1 220px; margin: 0; }
+.stage-form textarea { min-height: 40px; }
+.tab-list { display: flex; gap: 4px; border-bottom: 1px solid var(--border-strong); margin: 4px 0 16px; overflow-x: auto; }
+.tab-list .tab { background: transparent; color: var(--muted); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 10px 14px; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
+.tab-list .tab:hover:not(:disabled) { background: transparent; color: var(--text); }
+.tab-list .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.tab-count { background: #e2e8f0; color: #334155; border-radius: 999px; padding: 0 8px; font-size: 12px; }
+.tab.active .tab-count { background: var(--blue-soft); color: var(--blue-dark); }
+.lead-detail [role="tabpanel"] > section, .lead-detail [role="tabpanel"] > .detail-grid > section {
+  background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 22px; margin: 0 0 16px; }
+.lead-detail [role="tabpanel"] > .detail-grid { gap: 16px; margin: 0 0 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

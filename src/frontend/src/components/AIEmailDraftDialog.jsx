@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchDraftContext, requestDraft } from '../api/aiDraft';
 import { useLanguage, aiEmailText } from '../i18n';
 import { useDraftInteraction } from './DraftInteractionContext';
+import { formatDateTime } from '../lib/datetime';
 
 const PURPOSES = { consultation: 'Course consultation', follow_up: 'Follow-up',
   appointment_confirmation: 'Appointment confirmation', trial_reminder: 'Trial reminder' };
@@ -134,8 +135,7 @@ export default function AIEmailDraftDialog({ leadId, onClose, onAccessLost }) {
     if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) { event.preventDefault(); last?.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
   };
-  const appointmentLabel = (item) => `${new Intl.DateTimeFormat(language === 'vi' ? 'vi-VN' : 'en-GB', {
-    dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(item.startAt))} · ${item.room} (Asia/Ho_Chi_Minh)`;
+  const appointmentLabel = (item) => `${formatDateTime(item.startAt)} · ${item.room} (Asia/Ho_Chi_Minh)`;
 
   return <div className="dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
     <section className="card ai-email-dialog" role="dialog" aria-modal="true" aria-labelledby="ai-email-title" tabIndex={-1}
@@ -144,7 +144,7 @@ export default function AIEmailDraftDialog({ leadId, onClose, onAccessLost }) {
       <p>{t('Drafts are temporary. Review, copy and send manually from your email application.')}</p>
       {context && <p><strong>{context.lead.displayName}</strong> · {t(mode === 'mock' ? 'Mock — synthetic example' : mode === 'live' ? 'Live AI' : 'AI disabled')}</p>}
       {quota && <p role="status">{quota.remaining}/{quota.limit} {t('generations remaining this hour')}
-        {quota.resetsAt && <> · {t('Next allowance reset')}: {new Date(quota.resetsAt).toLocaleString(language === 'vi' ? 'vi-VN' : 'en-GB')}</>}</p>}
+        {quota.resetsAt && <> · {t('Next allowance reset')}: {formatDateTime(quota.resetsAt)}</>}</p>}
       {loading && <p role="status">{t('Loading email choices…')}</p>}
       {error && <p className="error" role="alert">{t(error)}</p>}
       {(context?.contextIssues || []).map((issue) => <p role="alert" key={issue}>{t(issue === 'COURSE_PROFILE_INCOMPLETE'

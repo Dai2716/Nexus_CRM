@@ -272,9 +272,9 @@ Object.assign(translations, {
   'enrolled': 'đã đăng ký', 'lost': 'không theo học', 'open': 'đang mở', 'done': 'hoàn thành',
   'Pipeline': 'Tiến trình tuyển sinh', 'Course suggestions': 'Gợi ý khóa học', 'Study schedule': 'Lịch học mong muốn',
   'Suggestions follow fixed rules and do not reserve seats.': 'Gợi ý dựa trên quy tắc cố định và không giữ chỗ.',
-  'Generate Course Suggestions': 'Tạo gợi ý khóa học', '· Assigned to:': '· Phụ trách:', 'Status:': 'Trạng thái:',
-  'todo': 'cần làm', 'doing': 'đang làm', 'Sign out': 'Đăng xuất', 'Result:': 'Kết quả:',
-  'manager': 'quản lý', 'counselor': 'tư vấn viên', 'admin': 'quản trị viên', 'points': 'điểm',
+  'Generate Course Suggestions': 'Tạo gợi ý khóa học', '· Assigned to:': '· Phụ trách:',
+  'todo': 'cần làm', 'doing': 'đang làm', 'Result:': 'Kết quả:',
+  'points': 'điểm',
   'cancelled': 'đã hủy', 'active': 'đang hoạt động', 'inactive': 'không hoạt động',
   'Student:': 'Học viên:',
 });
@@ -312,6 +312,45 @@ Object.assign(translations, {
   'Unable to reach AI. Check your connection and retry.': 'Không thể kết nối AI. Kiểm tra kết nối và thử lại.',
 });
 
+// Dashboard (F08), course catalog/intakes/search (F05) and the tabbed Lead detail.
+Object.assign(translations, {
+  'Admissions Dashboard': 'Tổng quan tuyển sinh', 'View Chart': 'Xem biểu đồ', 'View Table': 'Xem bảng', 'From': 'Từ ngày', 'To': 'Đến ngày',
+  'Class Status': 'Trạng thái lớp', 'View Report': 'Xem báo cáo', 'Reset': 'Đặt lại', 'Converted students': 'Học viên đã chuyển đổi',
+  'Active enrollments': 'Ghi danh đang hoạt động', 'Follow-up tasks': 'Công việc theo dõi', 'Pending:': 'Chờ xử lý:', 'Overdue:': 'Quá hạn:',
+  'Done:': 'Hoàn thành:', 'Current lead distribution by stage': 'Phân bố khách hàng theo giai đoạn', 'Registrations by course': 'Đăng ký theo khóa học',
+  'No active registrations in this period.': 'Không có đăng ký nào trong giai đoạn này.', 'Counselor workload & outcomes': 'Khối lượng và kết quả của tư vấn viên',
+  'My admissions performance': 'Kết quả tuyển sinh của tôi', 'Active leads': 'Khách hàng đang hoạt động', 'Tasks done': 'Công việc đã xong',
+  'Lost reasons': 'Lý do không theo học', 'Count': 'Số lượng', 'Class capacity & schedules': 'Sĩ số và lịch học các lớp', 'Schedule': 'Lịch học',
+  'Seats': 'Chỗ', 'All': 'Tất cả', 'All Courses': 'Tất cả khóa học', 'No counselor metrics available.': 'Chưa có số liệu tư vấn viên.',
+  'No lost leads recorded in this period.': 'Không có khách hàng nào ngừng theo học trong giai đoạn này.',
+  'No class intakes match the selected filters.': 'Không có đợt khai giảng phù hợp với bộ lọc.', 'Report bar chart': 'Biểu đồ cột báo cáo',
+  'Unable to load admissions dashboard': 'Không thể tải tổng quan tuyển sinh', 'Role-scoped admissions & workload reports': 'Báo cáo tuyển sinh và khối lượng công việc theo vai trò',
+  'left)': 'chỗ trống)',
+  'Course catalog': 'Danh mục khóa học', 'Intakes and capacity': 'Đợt khai giảng và sĩ số', 'Search courses and seats': 'Tìm khóa học và chỗ trống',
+  'Add course': 'Thêm khóa học', 'Search': 'Tìm kiếm', 'Filter': 'Lọc', 'Course code': 'Mã khóa học', 'Program': 'Chương trình',
+  'CEFR level': 'Trình độ CEFR', 'Duration (weeks)': 'Thời lượng (tuần)', 'Base tuition (VND)': 'Học phí cơ bản (VND)', 'Not configured': 'Chưa thiết lập',
+  'Course name': 'Tên khóa học', 'Visibility': 'Hiển thị', 'Curriculum': 'Giáo trình', 'Save course': 'Lưu khóa học', 'Add intake': 'Thêm đợt khai giảng',
+  'Intake code': 'Mã đợt khai giảng', 'Start date': 'Ngày bắt đầu', 'End date': 'Ngày kết thúc', 'Schedule slots': 'Khung giờ học', 'Occupancy': 'Đã ghi danh',
+  'Capacity': 'Sĩ số tối đa', 'Remaining seats': 'Chỗ còn trống', 'Upcoming': 'Sắp khai giảng', 'Upcoming and active': 'Sắp khai giảng và đang học',
+  'Keyword': 'Từ khóa', 'Starts from': 'Khai giảng từ ngày', 'Starts through': 'Khai giảng đến ngày', 'Search courses': 'Tìm khóa học',
+  'Clear filters': 'Xóa bộ lọc', 'Show intakes': 'Xem đợt khai giảng', 'Available': 'Còn chỗ', 'Limited': 'Sắp hết chỗ',
+  'No active intakes currently scheduled for this course. Please contact an Admissions Manager.': 'Khóa học này chưa có đợt khai giảng nào. Vui lòng liên hệ quản lý tuyển sinh.',
+  'Weekday morning': 'Sáng ngày thường', 'Weekday afternoon': 'Chiều ngày thường', 'Weekday evening': 'Tối ngày thường',
+  'Weekend morning': 'Sáng cuối tuần', 'Weekend afternoon': 'Chiều cuối tuần', 'Weekend evening': 'Tối cuối tuần',
+  'Hidden': 'Đã ẩn', 'Draft': 'Bản nháp', 'Closed': 'Đã đóng', 'All statuses': 'Tất cả trạng thái', 'All levels': 'Tất cả trình độ',
+  'All schedules': 'Tất cả khung giờ', 'Intake status': 'Trạng thái đợt khai giảng', 'Save intake': 'Lưu đợt khai giảng',
+  'Schedule description': 'Mô tả lịch học', 'Instructor (optional)': 'Giảng viên (không bắt buộc)', 'Edit course': 'Sửa khóa học',
+  'Edit intake': 'Sửa đợt khai giảng', 'Check this value.': 'Kiểm tra lại giá trị này.', 'Reload latest version': 'Tải phiên bản mới nhất',
+  'Hiding this course prevents new suggestions and intakes. Existing students are unaffected.': 'Ẩn khóa học sẽ ngừng gợi ý và mở đợt khai giảng mới. Học viên hiện tại không bị ảnh hưởng.',
+  'Current intakes affected:': 'Các đợt khai giảng bị ảnh hưởng:', 'Confirm hide': 'Xác nhận ẩn', 'Keep course active': 'Giữ khóa học hoạt động',
+  'Select a level': 'Chọn trình độ', 'Select a course': 'Chọn khóa học', 'Unable to load data. Please retry.': 'Không thể tải dữ liệu. Vui lòng thử lại.',
+  'Unable to save. Your input is kept; please retry.': 'Không thể lưu. Dữ liệu đã nhập được giữ lại; vui lòng thử lại.', 'Loading courses…': 'Đang tải khóa học…',
+  'Refresh Availability': 'Cập nhật chỗ trống', 'Unable to load seat availability.': 'Không thể tải tình trạng chỗ trống.',
+  'No courses found matching your criteria. Try adjusting or clearing some filters.': 'Không tìm thấy khóa học phù hợp. Hãy điều chỉnh hoặc xóa bớt bộ lọc.',
+  'This class is full. Choose another intake unless a student cancels.': 'Lớp đã đủ chỗ. Hãy chọn đợt khai giảng khác, trừ khi có học viên hủy.',
+  'upcoming': 'sắp khai giảng', 'Overview': 'Tổng quan', 'History': 'Lịch sử', 'Lead sections': 'Các phần thông tin khách hàng',
+});
+
 export const aiEmailText = (language, text) => language === 'vi' ? (translations[text] || text) : text;
 
 const reverseTranslations = Object.fromEntries(Object.entries(translations).map(([english, vietnamese]) => [vietnamese, english]));
@@ -326,6 +365,7 @@ const translate = (value, language) => {
   let translated = translations[original];
   if (!translated) {
     translated = original
+      .replace(/^Period: (.+) → (.+) · Updated: (.+)$/, 'Giai đoạn: $1 → $2 · Cập nhật: $3')
       .replace(/^(\d+) leads$/, '$1 khách hàng tiềm năng')
       .replace(/^(\d+) selected$/, '$1 mục đã chọn')
       .replace(/^(\d+) leads · Page (\d+) of (\d+)$/, '$1 khách hàng tiềm năng · Trang $2 trên $3')
