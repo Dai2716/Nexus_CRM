@@ -13,6 +13,7 @@ import { quickSearchLeads } from './lead-search.service.js';
 import { changeLeadStage } from './lead-stage.service.js';
 import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
+import { requestLeadTeamHandover, decideLeadTeamHandoverRequest, listIncomingLeadTeamHandoverRequests } from './lead-handover.service.js';
 import { createCourse, getCourse, listCourses, searchCourses, updateCourse } from './course.service.js';
 import { suggestCourses } from './course-suggestion.service.js';
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
@@ -119,6 +120,17 @@ const legacyLeadRoutes = crudRouter(leadCrud, { entity: 'lead' });
 export const leadsRouter = Router();
 leadsRouter.use(authorize('counselor','manager'));
 
+export const teamHandoverRequestsRouter = Router();
+teamHandoverRequestsRouter.use(authorize('manager'));
+teamHandoverRequestsRouter.get('/', ah(async (req, res) => {
+  if (req.query.status !== 'pending') throw new HttpError(400, 'Only pending handover requests can be listed');
+  res.json(await listIncomingLeadTeamHandoverRequests(req.user));
+}));
+teamHandoverRequestsRouter.post('/:id/decision', ah(async (req, res) => {
+  res.json(await decideLeadTeamHandoverRequest(req.user, req.params.id, req.body,
+    { requestId: req.requestId, ip: req.ip }));
+}));
+
 export const classIntakesRouter = Router();
 classIntakesRouter.use(authorize('counselor','manager'));
 classIntakesRouter.get('/', ah(async (req, res) => {
@@ -174,6 +186,12 @@ leadsRouter.get('/assignment/workload', authorize('manager'), ah(async (req, res
 
 leadsRouter.post('/assignments', authorize('manager'), ah(async (req, res) => {
   res.json(await bulkAssignLeads(req.user, req.body, { requestId: req.requestId, ip: req.ip }));
+}));
+
+leadsRouter.post('/:id/team-handover-requests', authorize('manager'), ah(async (req, res) => {
+  const request = await requestLeadTeamHandover(req.user, req.params.id, req.body,
+    { requestId: req.requestId, ip: req.ip });
+  res.status(201).json(request);
 }));
 
 leadsRouter.get('/:id', ah(async (req, res) => {
@@ -332,14 +350,18 @@ export const enrollmentsRouter = crudRouter(enrollCrud, { entity: 'enrollment' }
 // Dữ liệu Kanban: mỗi stage kèm danh sách enrollment (đã áp dụng scope theo role)
 enrollmentsRouter.get('/board/all', ah(async (req, res) => {
   const s = scopeClause(req.user, 'e.owner_id', 2);
+  const leadVisibility = ['manager','counselor'].includes(req.user.role)
+    ? leadTeamReadScopeClause(req.user, 'l.owner_id', 'l.team_id', 2 + s.params.length)
+    : { clause: 'FALSE', params: [] };
   const { rows: stages } = await query(`SELECT * FROM pipeline_stages WHERE org_id = $1 ORDER BY position`, [req.user.orgId]);
   const { rows: items } = await query(
     `SELECT e.*, COALESCE(l.full_name, st.full_name) AS person_name, c.name AS course_name
        FROM enrollments e
-       LEFT JOIN leads l ON l.id = e.lead_id LEFT JOIN students st ON st.id = e.student_id
+       LEFT JOIN leads l ON l.id = e.lead_id AND l.org_id=e.org_id AND ${leadVisibility.clause}
+       LEFT JOIN students st ON st.id = e.student_id AND st.org_id=e.org_id
        JOIN courses c ON c.id = e.course_id
       WHERE e.org_id = $1 ${s.clause ? 'AND ' + s.clause : ''} ORDER BY e.updated_at DESC`,
-    [req.user.orgId, ...s.params]);
+    [req.user.orgId, ...s.params, ...leadVisibility.params]);
   res.json({ stages: stages.map((st) => ({ ...st, items: items.filter((i) => i.stage_id === st.id) })) });
 }));
 
@@ -367,14 +389,9 @@ export const activitiesRouter = Router();
 
 function activityLeadVisibility(actor, startIdx) {
   if (!['manager', 'counselor'].includes(actor.role)) return { clause: 'FALSE', params: [] };
-  // Team scope (F03): NULL-team Leads are quarantined, including for former owners.
   const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', startIdx);
   if (actor.role !== 'counselor') return scope;
-  return {
-    clause: `l.team_id IS NOT NULL AND (${scope.clause} OR EXISTS (SELECT 1 FROM lead_assignment_history h
-      WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${startIdx + scope.params.length}))`,
-    params: [...scope.params, actor.id],
-  };
+  return scope;
 }
 
 activitiesRouter.get('/', ah(async (req, res) => {

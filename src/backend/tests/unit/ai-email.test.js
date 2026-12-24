@@ -907,4 +907,3 @@ test('F09 finalizer: literal selected course identity is accepted, other literal
   }
   prepared.dispose();
 });
-

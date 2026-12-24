@@ -31,6 +31,7 @@ const router = createBrowserRouter(createRoutesFromElements(
         <Route path="email-drafts" element={<Navigate to="/leads" replace />} />
         <Route path="users" element={<ProtectedRoute roles={['admin', 'manager']}><P.Users /></ProtectedRoute>} />
         <Route path="team-requests" element={<ProtectedRoute roles={['manager']}><TeamRequests /></ProtectedRoute>} />
+        <Route path="lead-handovers" element={<ProtectedRoute roles={['manager']}><P.LeadHandoverInbox /></ProtectedRoute>} />
         <Route path="audit" element={<ProtectedRoute roles={['admin']}><P.AuditLog /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

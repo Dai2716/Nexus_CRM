@@ -121,6 +121,23 @@ test('F04 result scope, eligibility and score validation leave DB unchanged', as
   assert.deepEqual(counts.rows[0], { results: 0, result_activities: 0 });
 });
 
+test('T060 NULL-team Lead cannot create a trial result or change appointment state', async () => {
+  const item = await lead('T060 NULL-team trial result');
+  const appt = await appointment(item);
+  await pool.query('UPDATE leads SET team_id=NULL WHERE org_id=$1 AND id=$2', [fixture.orgId, item.id]);
+  const denied = await http.request(resultPath(item, appt), {
+    method: 'POST', token: tokens.counselorA, body: resultBody,
+  });
+  assert.equal(denied.status, 404);
+  const { rows: [state] } = await pool.query(`SELECT a.status,
+    (SELECT count(*)::int FROM trial_results WHERE org_id=$1 AND lead_id=$2) AS results,
+    (SELECT count(*)::int FROM activities WHERE org_id=$1 AND lead_id=$2 AND subject='Assessment result recorded') AS activities,
+    (SELECT count(*)::int FROM audit_logs WHERE org_id=$1 AND entity_type='trial_result'
+      AND changes->>'lead_id'=$2::text) AS audits
+    FROM appointments a WHERE a.org_id=$1 AND a.id=$3`, [fixture.orgId,item.id,appt.id]);
+  assert.deepEqual(state, { status: 'scheduled', results: 0, activities: 0, audits: 0 });
+});
+
 test('F04 result transaction rolls back result and appointment when audit or timeline insert fails', async () => {
   const item = await lead('F04 result rollback'); const appt = await appointment(item);
   await pool.query(`CREATE FUNCTION public.t013_reject_result_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN

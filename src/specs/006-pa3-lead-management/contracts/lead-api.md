@@ -10,9 +10,10 @@ nullable same-organization field; the column alone does not implement or activat
 New Lead creation derives an active team from the
 authenticated actor's validated scope; clients cannot select it. F02/Feature 004 clears only
 `team_id` when disbanding a team and preserves `owner_id` and history atomically. Manager
-assignment/handover changes `owner_id` only within the acting Manager's team, transfers approved
-open work/history, and leaves `team_id` unchanged. Staff membership changes do not implicitly move
-Leads. The earlier PA3 organization-wide ownerless-Lead exception is superseded. The 2026-12-13
+same-team assignment changes `owner_id` only within the acting Manager's team, transfers approved
+open work/history, and leaves `team_id` unchanged. Cross-team handover is a separate request and
+decision lifecycle specified below; it is not the same-team assignment operation. Staff membership
+changes do not implicitly move Leads. The earlier PA3 organization-wide ownerless-Lead exception is superseded. The 2026-12-13
 approved decision retains unresolved Leads with `team_id = NULL`; T055 backfill is optional per
 Lead after direct historical evidence and row-level approval, not a prerequisite for F03 scope.
 See [F02 contract](../../004-staff-identity/contracts/team-management.md)
@@ -25,6 +26,39 @@ duplicate candidate checks, filters/counts, dashboard/report aggregates, AI cont
 and every mutation or derived CRM view. Counselor ownership by `owner_id` does not override this
 exclusion. This allows full team-scope activation after these protections are implemented and
 tested, without migration 0017 or backfilling the unresolved rows.
+
+## PA5 cross-team Lead handover (approved lifecycle; API paths proposed)
+
+This lifecycle is separate from `PATCH /api/leads/:id/assignment`, which remains a same-team,
+owner-only operation. The source-team Manager initiates a request for an in-scope Lead to move to a
+different active team in the same organization. Only the Manager currently authorized for the
+destination team may decide it. Counselors and Admin cannot initiate or decide a handover.
+
+| Operation | Proposed route | Required behavior |
+|---|---|---|
+| Request handover | `POST /api/leads/:id/team-handover-requests` | Source-team Manager only. Validate the Lead's non-NULL current `team_id` is in the Manager's scope; validate the requested destination is active, distinct, and in the same organization. Create a `pending` request and audit it transactionally. Do not change Lead `team_id`/`owner_id`, task/appointment assignees, or Lead visibility. |
+| Review pending requests | `GET /api/team-handover-requests?status=pending` | Destination-team Manager only; return requests whose destination is in that Manager's current team scope. The minimal view contains Lead ID and stage, source/destination team IDs and names, requester ID/name, request note and time. Do not include Lead name or contact fields, and do not grant ordinary Lead detail/list/search access. |
+| Decide | `POST /api/team-handover-requests/:id/decision` | Destination-team Manager only; accept `decision` of `approve` or `reject` and require the request still be `pending`. Approval requires `owner_id` for an active Counselor on the destination team. A reject atomically records `rejected`, decision actor/time and audit while leaving Lead and related work unchanged. An approve atomically records `approved`, moves Lead `team_id` and `owner_id` to the destination, transfers `todo`/`doing` tasks and `scheduled` appointments to the selected Counselor, and writes handover history/audit. Done tasks, completed/cancelled appointments, and interaction history remain unchanged. Concurrent or repeated decisions cannot both succeed; return a conflict for an already-decided request. |
+
+The request has exactly one lifecycle: `pending` → `rejected` or `approved`; terminal states do
+not reopen. While pending, the Lead remains in source-team scope and is excluded from the
+destination team's ordinary Lead APIs. The pending request view is limited to Lead ID and stage,
+source/destination team IDs and names, requester ID/name, request note and time; it omits Lead name
+and contact fields. Reject leaves Lead owner/team and all related task and appointment
+rows/assignees untouched. Approve requires an active Counselor selected from the destination team
+and commits the request decision, Lead team/owner change, transfer of `todo`/`doing` tasks and
+`scheduled` appointments to that Counselor, and required history/audit in one transaction; on
+failure all of them roll back. Done tasks, completed/cancelled appointments, and interaction
+history remain unchanged. Related work is scoped through the parent Lead after approval.
+
+For both-team consistency and compatibility with F02 disbandment, lock the source and destination
+team rows first in deterministic team-ID order, then the Lead row, involved Manager membership
+rows, the selected Counselor membership row, related task rows,
+related appointment rows, and finally the handover request row. Revalidate active teams, current
+Lead source team, organization, Manager authorization, and request state under those locks. This
+follows F02's team → Lead → membership → task → appointment → request order; do not lock the request
+before a team or Lead row. These are target contract rules, not a claim that routes or persistence
+are implemented.
 
 | Operation | Proposed route | Required behavior |
 |---|---|---|

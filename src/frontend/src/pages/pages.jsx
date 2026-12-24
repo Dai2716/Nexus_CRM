@@ -800,6 +800,15 @@ export function LeadDetail() {
   const [stageReason, setStageReason] = useState('');
   const [savingAction, setSavingAction] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
+  const [handoverOpen, setHandoverOpen] = useState(false);
+  const [handoverDestinations, setHandoverDestinations] = useState([]);
+  const [handoverTeamsLoading, setHandoverTeamsLoading] = useState(false);
+  const [handoverTeamsError, setHandoverTeamsError] = useState('');
+  const [handoverTeamId, setHandoverTeamId] = useState('');
+  const [handoverNote, setHandoverNote] = useState('');
+  const [handoverSaving, setHandoverSaving] = useState(false);
+  const [handoverError, setHandoverError] = useState('');
+  const [handoverSuccess, setHandoverSuccess] = useState('');
   const [registrationOpen, setRegistrationOpen] = useState(false);
   const [registrationIntake, setRegistrationIntake] = useState(null);
   const [suggestionRows, setSuggestionRows] = useState([]);
@@ -863,6 +872,18 @@ export function LeadDetail() {
     return () => { cancelLeadLoad?.(); cancelInteractionLoad?.(); };
   }, [loadLead, loadTasks, loadInteractions]);
 
+  useEffect(() => {
+    if (user?.role !== 'manager') return undefined;
+    let active = true;
+    setHandoverTeamsLoading(true);
+    setHandoverTeamsError('');
+    api.get('/teams/handover-destinations')
+      .then((response) => { if (active) setHandoverDestinations(response.data?.data || []); })
+      .catch(() => { if (active) setHandoverTeamsError('Unable to load destination teams.'); })
+      .finally(() => { if (active) setHandoverTeamsLoading(false); });
+    return () => { active = false; };
+  }, [user?.role]);
+
   const saveInteraction = async (event) => {
     event.preventDefault();
     const summary = interactionSummary.trim();
@@ -896,6 +917,28 @@ export function LeadDetail() {
     } catch (reason) {
       setActionError(reason.response?.data?.message || 'Unable to update the lead stage');
     } finally { setSavingAction(false); }
+  };
+
+  const submitHandoverRequest = async (event) => {
+    event.preventDefault();
+    if (!lead || !handoverTeamId || user?.role !== 'manager') return;
+    setHandoverSaving(true);
+    setHandoverError('');
+    setHandoverSuccess('');
+    try {
+      await api.post(`/leads/${lead.id}/team-handover-requests`, {
+        destination_team_id: handoverTeamId,
+        ...(handoverNote.trim() ? { note: handoverNote.trim() } : {}),
+      });
+      setHandoverTeamId('');
+      setHandoverNote('');
+      setHandoverOpen(false);
+      setHandoverSuccess('The handover request is pending. This Lead stays in its current team until the destination Manager approves.');
+    } catch {
+      setHandoverError('Unable to submit handover request. Please check the destination and try again.');
+    } finally {
+      setHandoverSaving(false);
+    }
   };
 
   const openResult = (appointment) => {
@@ -941,6 +984,8 @@ export function LeadDetail() {
         <div className="heading-actions" aria-label="Available actions">
           {actions.edit && !lead.archived_at && ['manager', 'counselor'].includes(user.role)
             && <button type="button" onClick={() => setEmailDraftOpen(true)}>Draft Email with AI</button>}
+          {user?.role === 'manager' && actions.assign && !lead.archived_at && <button type="button" className="button-secondary"
+            onClick={() => { setHandoverOpen((open) => !open); setHandoverError(''); }}>{handoverOpen ? 'Cancel' : 'Request team handover'}</button>}
           {actions.schedule_appointment && <button type="button" onClick={() => setAppointmentOpen(true)}>Schedule Placement Test / Trial Class</button>}
           {(actions.convert || actions.register_class) && <button type="button" onClick={() => openRegistration(null)}>
             {actions.convert ? 'Convert and register in a class' : 'Continue class registration'}
@@ -954,6 +999,33 @@ export function LeadDetail() {
       {emailDraftOpen && <AIEmailDraftDialog key={id} leadId={id} onClose={() => setEmailDraftOpen(false)}
         onAccessLost={() => { setEmailDraftOpen(false); setError('Lead not found or unavailable'); }} />}
       {actionError && <p className="error" role="alert">{actionError}</p>}
+      {handoverSuccess && <p className="assignment-success" role="status">{handoverSuccess}</p>}
+      {handoverOpen && user?.role === 'manager' && actions.assign && !lead.archived_at && <section className="card">
+        <h3>Request team handover</h3>
+        <form onSubmit={submitHandoverRequest}>
+          <label className="field">Destination team
+            <select required value={handoverTeamId} disabled={handoverSaving || handoverTeamsLoading || handoverDestinations.length === 0}
+              onChange={(event) => setHandoverTeamId(event.target.value)}>
+              <option value="">Choose a destination team</option>
+              {handoverDestinations.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+            </select>
+          </label>
+          {handoverTeamsLoading && <p role="status">Loading destination teams…</p>}
+          {handoverTeamsError && <p className="error" role="alert">{handoverTeamsError}</p>}
+          {!handoverTeamsLoading && !handoverTeamsError && handoverDestinations.length === 0 && <p>No active destination teams available.</p>}
+          <label className="field">Handover note (optional)
+            <textarea maxLength={2000} rows={3} value={handoverNote} disabled={handoverSaving}
+              onChange={(event) => setHandoverNote(event.target.value)} />
+          </label>
+          {handoverError && <p className="error" role="alert">{handoverError}</p>}
+          <div className="form-actions">
+            <button type="submit" disabled={handoverSaving || handoverTeamsLoading || !handoverTeamId || handoverDestinations.length === 0}>
+              {handoverSaving ? 'Sending request…' : 'Send handover request'}
+            </button>
+            <button type="button" className="button-secondary" disabled={handoverSaving} onClick={() => setHandoverOpen(false)}>Cancel</button>
+          </div>
+        </form>
+      </section>}
       <section className="pipeline-card" aria-label="Pipeline"><h3>Pipeline</h3><PipelineSteps stage={lead.status} />
         {actions.update_stage && <form className="stage-form" onSubmit={changeStage}>
           <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => setSelectedStage(event.target.value)}>
@@ -1442,6 +1514,13 @@ function TeamManagement() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [disbandEnabled, setDisbandEnabled] = useState(false);
+  const [disbandCapabilityLoading, setDisbandCapabilityLoading] = useState(false);
+  const [disbandCapabilityError, setDisbandCapabilityError] = useState('');
+  const [disbandConfirmOpen, setDisbandConfirmOpen] = useState(false);
+  const [disbandConfirmName, setDisbandConfirmName] = useState('');
+  const [disbanding, setDisbanding] = useState(false);
+  const [disbandEffects, setDisbandEffects] = useState(null);
   const [mode, setMode] = useState('view');
   const [form, setForm] = useState({ name: '', description: '' });
   const [error, setError] = useState('');
@@ -1472,6 +1551,18 @@ function TeamManagement() {
   useEffect(() => {
     if (canReadTeams) loadTeams();
   }, [canReadTeams, loadTeams]);
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    let active = true;
+    setDisbandCapabilityLoading(true);
+    setDisbandCapabilityError('');
+    api.get('/teams/disbandment-capability')
+      .then(({ data }) => { if (active) setDisbandEnabled(data?.enabled === true); })
+      .catch(() => { if (active) setDisbandCapabilityError('Unable to check team disbandment availability.'); })
+      .finally(() => { if (active) setDisbandCapabilityLoading(false); });
+    return () => { active = false; };
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!selectedId || mode === 'create') return undefined;
@@ -1523,6 +1614,7 @@ function TeamManagement() {
   const beginCreate = () => {
     setMode('create');
     setSelectedTeam(null);
+    setDisbandEffects(null);
     setTeamHistory(null);
     setHistoryError('');
     setForm({ name: '', description: '' });
@@ -1532,6 +1624,7 @@ function TeamManagement() {
 
   const beginEdit = () => {
     if (!isAdmin || !selectedTeam?.is_active) return;
+    setDisbandEffects(null);
     setMode('edit');
     setForm({ name: selectedTeam.name, description: selectedTeam.description || '' });
     setError('');
@@ -1582,6 +1675,36 @@ function TeamManagement() {
     } finally { setSaving(false); }
   };
 
+  const disbandSelectedTeam = async (event) => {
+    event.preventDefault();
+    if (!isAdmin || !disbandEnabled || !selectedTeam?.is_active || disbanding ||
+        disbandConfirmName.trim() !== selectedTeam.name) {
+      setError('Enter the exact team name to confirm disbandment.');
+      return;
+    }
+    setDisbanding(true);
+    setError('');
+    setNotice('');
+    setDisbandEffects(null);
+    try {
+      const { data } = await api.delete(`/teams/${encodeURIComponent(selectedTeam.id)}`);
+      const disbandedTeam = data.team;
+      setTeams((current) => current.map((team) => team.id === disbandedTeam.id ? disbandedTeam : team));
+      setSelectedTeam(disbandedTeam);
+      setMode('view');
+      setDisbandConfirmOpen(false);
+      setDisbandConfirmName('');
+      setNotice('Team disbanded.');
+      setDisbandEffects(data.effects || {});
+    } catch (reason) {
+      setError(reason.response?.status === 403 ? 'You do not have permission to manage teams.'
+        : reason.response?.status === 404 ? 'Team not found.'
+          : reason.response?.status === 405 ? 'Team disbandment is currently unavailable.'
+            : reason.response?.status === 409 ? 'The team changed before disbandment. Reload and try again.'
+              : 'Unable to disband the team. No partial changes were saved.');
+    } finally { setDisbanding(false); }
+  };
+
   return (
     <section className="card">
       <div className="page-heading">
@@ -1590,6 +1713,13 @@ function TeamManagement() {
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
+      {disbandEffects && <ul aria-label="Disbandment results">
+        <li>Counselors deactivated:{' '}{disbandEffects.counselorsDeactivated ?? 0}</li>
+        <li>Lead team assignments cleared:{' '}{disbandEffects.leadsCleared ?? 0}</li>
+        <li>Open tasks closed:{' '}{disbandEffects.tasksClosed ?? 0}</li>
+        <li>Future appointments cancelled:{' '}{disbandEffects.appointmentsCancelled ?? 0}</li>
+        <li>Pending membership requests cancelled:{' '}{disbandEffects.pendingRequestsCancelled ?? 0}</li>
+      </ul>}
       {loading ? <p>Loading teams…</p> : (
         <div className="team-management-layout">
           <section aria-label="Team list">
@@ -1600,6 +1730,7 @@ function TeamManagement() {
                   <button type="button" className="button-secondary" onClick={() => {
                     setSelectedId(team.id);
                     setMode('view');
+                    setDisbandEffects(null);
                     setTeamHistory(null);
                     setHistoryError('');
                     setError('');
@@ -1638,7 +1769,29 @@ function TeamManagement() {
                   <dt>Status</dt><dd>{selectedTeam.is_active ? 'Active' : 'Disbanded'}</dd>
                 </dl>
                 {isAdmin && selectedTeam.is_active && (
-                  <button type="button" onClick={beginEdit}>Edit team</button>
+                  <>
+                    <button type="button" onClick={beginEdit}>Edit team</button>
+                    {disbandCapabilityLoading ? <p role="status">Checking disbandment availability…</p>
+                      : disbandCapabilityError ? <p className="error" role="alert">{disbandCapabilityError}</p>
+                        : !disbandEnabled ? <p role="status">Team disbandment is disabled until team isolation checks are complete.</p>
+                          : !disbandConfirmOpen ? <button type="button" className="button-danger"
+                            onClick={() => { setDisbandConfirmOpen(true); setDisbandConfirmName(''); setError(''); }}>Disband team</button>
+                            : <form className="card" onSubmit={disbandSelectedTeam}>
+                              <h4>Confirm team disbandment</h4>
+                              <p>This action is permanent. Counselors will be deactivated, Lead team assignments cleared, open tasks closed, future appointments cancelled, and a final snapshot recorded.</p>
+                              <label className="field">Type <strong>{selectedTeam.name}</strong> to confirm
+                                <input autoComplete="off" value={disbandConfirmName} disabled={disbanding}
+                                  onChange={(event) => setDisbandConfirmName(event.target.value)} />
+                              </label>
+                              <div className="form-actions">
+                                <button type="submit" className="button-danger" disabled={disbanding || disbandConfirmName.trim() !== selectedTeam.name}>
+                                  {disbanding ? 'Disbanding…' : 'Confirm disbandment'}
+                                </button>
+                                <button type="button" className="button-secondary" disabled={disbanding}
+                                  onClick={() => { setDisbandConfirmOpen(false); setDisbandConfirmName(''); }}>Cancel</button>
+                              </div>
+                            </form>}
+                  </>
                 )}
                 {!selectedTeam.is_active && <p role="status">This disbanded team is read-only.</p>}
                 {user?.role === 'manager' && !selectedTeam.is_active && (
@@ -1726,10 +1879,253 @@ export function Appointments() {
   </section>;
 }
 export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
+function CreateUserForm({ onCreated }) {
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'counselor', teamId: '' });
+  const [teams, setTeams] = useState([]);
+  const [teamsLoading, setTeamsLoading] = useState(true);
+  const [teamsError, setTeamsError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const loadTeams = async () => {
+      const pageSize = 100;
+      const first = await api.get('/teams', { params: { page: 1, limit: pageSize } });
+      const pageCount = Math.ceil((first.data?.total || 0) / pageSize);
+      const remaining = await Promise.all(Array.from({ length: Math.max(pageCount - 1, 0) }, (_, index) =>
+        api.get('/teams', { params: { page: index + 2, limit: pageSize } })));
+      const allTeams = [first, ...remaining].flatMap((response) => response.data?.data || []);
+      if (active) setTeams(allTeams.filter((team) => team.is_active));
+    };
+    loadTeams()
+      .catch(() => { if (active) setTeamsError('Unable to load active teams.'); })
+      .finally(() => { if (active) setTeamsLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setSuccess('');
+    if (form.role !== 'admin' && !form.teamId) {
+      setError('Select an active team for a Manager or Counselor.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await api.post('/users', {
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        role: form.role,
+        teamId: form.teamId || null,
+      });
+      setForm({ fullName: '', email: '', password: '', role: 'counselor', teamId: '' });
+      setSuccess('User created.');
+      onCreated();
+    } catch (reason) {
+      setError(reason.response?.data?.message || 'Unable to create user. Please check the form and try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return <section className="card">
+    <h2>Create user</h2>
+    <form onSubmit={submit}>
+      <label className="field">Full name
+        <input required minLength={2} value={form.fullName} disabled={saving}
+          onChange={(event) => setForm((current) => ({ ...current, fullName: event.target.value }))} />
+      </label>
+      <label className="field">Email
+        <input required type="email" value={form.email} disabled={saving}
+          onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} />
+      </label>
+      <label className="field">Password
+        <input required type="password" minLength={6} value={form.password} disabled={saving}
+          onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} />
+      </label>
+      <label className="field">Role
+        <select value={form.role} disabled={saving}
+          onChange={(event) => setForm((current) => ({ ...current, role: event.target.value }))}>
+          <option value="admin">Admin</option>
+          <option value="manager">Manager</option>
+          <option value="counselor">Counselor</option>
+        </select>
+      </label>
+      <label className="field">Team{form.role === 'admin' ? ' (optional)' : ''}
+        <select required={form.role !== 'admin'} value={form.teamId} disabled={saving || teamsLoading || teams.length === 0}
+          onChange={(event) => setForm((current) => ({ ...current, teamId: event.target.value }))}>
+          <option value="">{form.role === 'admin' ? 'No team' : 'Select an active team'}</option>
+          {teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}
+        </select>
+      </label>
+      {teamsLoading && <p role="status">Loading teams…</p>}
+      {teamsError && <p className="error" role="alert">{teamsError}</p>}
+      {!teamsLoading && !teamsError && teams.length === 0 && <p>No active teams are available.</p>}
+      {error && <p className="error" role="alert">{error}</p>}
+      {success && <p className="assignment-success" role="status">{success}</p>}
+      <div className="form-actions">
+        <button type="submit" disabled={saving || (form.role !== 'admin' && (teamsLoading || teams.length === 0))}>
+          {saving ? 'Creating user…' : 'Create user'}
+        </button>
+      </div>
+    </form>
+  </section>;
+}
 export function Users() {
+  const { user } = useAuth();
+  const [refreshKey, setRefreshKey] = useState(0);
   return <>
-    <GenericPage title="Users" endpoint="/users" columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />
+    {user?.role === 'admin' && <CreateUserForm onCreated={() => setRefreshKey((value) => value + 1)} />}
+    <GenericPage key={user?.role === 'admin' ? refreshKey : 'users'} title="Users" endpoint="/users"
+      columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />
     <TeamManagement />
   </>;
+}
+
+export function LeadHandoverInbox() {
+  const { user } = useAuth();
+  const { language } = useLanguage();
+  const [requests, setRequests] = useState([]);
+  const [counselors, setCounselors] = useState([]);
+  const [selectedOwners, setSelectedOwners] = useState({});
+  const [processing, setProcessing] = useState({});
+  const [decisionErrors, setDecisionErrors] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [counselorsLoading, setCounselorsLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [counselorsError, setCounselorsError] = useState('');
+  const [notice, setNotice] = useState('');
+  const locale = language === 'en' ? 'en-US' : 'vi-VN';
+
+  const loadInbox = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
+    setError('');
+    try {
+      const response = await api.get('/team-handover-requests?status=pending');
+      setRequests(Array.isArray(response.data?.data) ? response.data.data : []);
+    } catch {
+      setError('Unable to load Lead handover requests.');
+    } finally {
+      if (showLoading) setLoading(false);
+    }
+  }, []);
+
+  const loadCounselors = useCallback(async () => {
+    setCounselorsLoading(true);
+    setCounselorsError('');
+    try {
+      const response = await api.get('/leads/assignment/workload');
+      setCounselors(Array.isArray(response.data?.data) ? response.data.data : []);
+    } catch {
+      setCounselors([]);
+      setCounselorsError('Unable to load active Counselors.');
+    } finally {
+      setCounselorsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (user?.role !== 'manager') return undefined;
+    loadInbox();
+    loadCounselors();
+    return undefined;
+  }, [user?.role, loadInbox, loadCounselors]);
+
+  const decide = async (request, decision) => {
+    const ownerId = selectedOwners[request.id];
+    if (decision === 'approve' && !ownerId) {
+      setDecisionErrors((current) => ({ ...current, [request.id]: 'Select a Counselor before approving.' }));
+      return;
+    }
+    if (processing[request.id]) return;
+    setProcessing((current) => ({ ...current, [request.id]: decision }));
+    setDecisionErrors((current) => ({ ...current, [request.id]: '' }));
+    setNotice('');
+    try {
+      await api.post(`/team-handover-requests/${encodeURIComponent(request.id)}/decision`,
+        decision === 'approve' ? { decision, owner_id: ownerId } : { decision },
+        { headers: { 'X-CSRF-Protection': '1' } });
+      setRequests((current) => current.filter((item) => item.id !== request.id));
+      setSelectedOwners((current) => {
+        const next = { ...current };
+        delete next[request.id];
+        return next;
+      });
+      setNotice(decision === 'approve' ? 'Handover request approved.' : 'Handover request rejected.');
+      await Promise.all([loadInbox(false), loadCounselors()]);
+    } catch (reason) {
+      const message = reason.response?.status === 404 ? 'This handover request is no longer available.'
+        : reason.response?.status === 409 ? 'This handover request was already decided.'
+          : 'Unable to update this handover request. Please retry.';
+      setDecisionErrors((current) => ({ ...current, [request.id]: message }));
+    } finally {
+      setProcessing((current) => {
+        const next = { ...current };
+        delete next[request.id];
+        return next;
+      });
+    }
+  };
+
+  if (user?.role !== 'manager') return null;
+  const formatDate = (value) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  };
+
+  return <section className="card">
+    <div className="page-heading"><h2>Lead handover inbox</h2>
+      <button type="button" className="button-secondary" disabled={loading} onClick={() => { loadInbox(); loadCounselors(); }}>Refresh</button>
+    </div>
+    {notice && <p role="status">{notice}</p>}
+    {loading ? <p role="status">Loading Lead handover requests…</p> : error ? <div>
+      <p className="error" role="alert">{error}</p>
+      <button type="button" onClick={() => loadInbox()}>Retry</button>
+    </div> : requests.length === 0 ? <p>No pending Lead handover requests.</p> : (
+      <div className="table-scroll">
+        <table>
+          <thead><tr>
+            <th>Lead ID</th><th>Stage</th><th>Source team</th><th>Destination team</th>
+            <th>Requested by</th><th>Note</th><th>Requested</th><th>Destination Counselor</th><th>Actions</th>
+          </tr></thead>
+          <tbody>{requests.map((request) => {
+            const action = processing[request.id];
+            return <tr key={request.id} aria-busy={Boolean(action)}>
+              <td>{request.lead_id}</td>
+              <td>{request.lead_status}</td>
+              <td>{request.source_team_name}</td>
+              <td>{request.destination_team_name}</td>
+              <td>{request.requested_by_name}</td>
+              <td>{request.request_note || '—'}</td>
+              <td>{formatDate(request.requested_at)}</td>
+              <td>
+                <select aria-label={`Destination Counselor for Lead ${request.lead_id}`}
+                  value={selectedOwners[request.id] || ''} disabled={Boolean(action) || counselorsLoading || Boolean(counselorsError)}
+                  onChange={(event) => setSelectedOwners((current) => ({ ...current, [request.id]: event.target.value }))}>
+                  <option value="">Select a Counselor</option>
+                  {counselors.map((counselor) => <option key={counselor.id} value={counselor.id}>{counselor.full_name}</option>)}
+                </select>
+                {counselorsLoading && <small role="status">Loading Counselors…</small>}
+                {counselorsError && <small className="error" role="alert">{counselorsError}</small>}
+                {!counselorsLoading && !counselorsError && counselors.length === 0 && <small>No active Counselors available.</small>}
+              </td>
+              <td>
+                {action ? <span role="status">{action === 'approve' ? 'Approving…' : 'Rejecting…'}</span> : <>
+                  <button type="button" disabled={counselorsLoading || Boolean(counselorsError) || counselors.length === 0}
+                    onClick={() => decide(request, 'approve')}>Approve</button>{' '}
+                  <button type="button" className="button-secondary" onClick={() => decide(request, 'reject')}>Reject</button>
+                </>}
+                {decisionErrors[request.id] && <p className="error" role="alert">{decisionErrors[request.id]}</p>}
+              </td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+    )}
+  </section>;
 }
 export const AuditLog = () => <GenericPage title="Audit log" endpoint="/audit-logs" columns={[{ key: 'entity_type', label: 'Entity' }, { key: 'action', label: 'Action' }, { key: 'created_at', label: 'Time' }]} />;

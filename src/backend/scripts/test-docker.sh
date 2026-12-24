@@ -25,7 +25,8 @@ node_test() {
   docker run --rm --user "$(id -u):$(id -g)" --network "container:$test_container_id" \
     -e npm_config_cache=/tmp/npm \
     -e TEST_DATABASE_URL=postgres://crm_test:synthetic-test-only@127.0.0.1:5432/nexus_crm_test \
-    -v "$test_backend_dir:/app" -w /app node:22-bookworm-slim "$@"
+    -v "$test_backend_dir:/app" -v "$test_backend_dir/../frontend:/frontend" \
+    -w /app node:22-bookworm-slim "$@"
 }
 node_test node --version
 node_test npm ci

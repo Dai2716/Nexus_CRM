@@ -305,6 +305,60 @@ or full F03 team scope.
 
 T060 remains incomplete pending the other listed paths and full F03 NULL-team exclusion verification.
 
+### Latest overall harness run — 2026-12-18 (T060 handover visibility)
+
+Node.js: **22.23.5**. These are overall harness results; they do not establish completion of T060
+or full F03 team scope.
+
+- An earlier integration run in the supplied log completed 163/164 with 1 failure. The failure
+  details were not present in the captured excerpt.
+- The subsequent two integration runs completed 164/164 each, with 0 failures. Unit tests passed
+  22/22.
+- `PA5 F03 handed-over Lead leaves former Counselor scope and remains visible to its new owner and
+  Manager` passed as integration test 123 in both successful runs. It confirms the former owner
+  cannot read the Lead while the new owner and Manager retain access.
+
+This verifies the added handover-visibility case only. T060 remains incomplete pending other feature
+owners' NULL-team scope paths and full F03 quarantine verification.
+
+### Latest overall harness run — 2026-12-19 (cross-team handover service)
+
+Node.js: **22.23.5**. Unit tests passed **22/22**. Integration run 1 passed **167/167** and
+integration run 2 passed **167/167**, both with 0 failures. In both integration runs, these direct
+service tests passed:
+
+- `PA5 F03 handover request and rejection preserve source Lead scope and related work`
+- `PA5 F03 handover approval moves Lead and only open related work to destination Counselor`
+- `PA5 F03 handover approval rolls back all changes when transactional audit fails`
+
+This verifies the persistence/service slice only; at the time of this run, handover API routes and
+UI were not connected. T060/full F03 NULL-team quarantine remains incomplete.
+
+### Latest overall harness run — 2026-12-19 (cross-team handover HTTP API)
+
+Node.js: **22.23.5**. Unit tests passed **22/22**. Integration run 1 passed **168/168** and
+integration run 2 passed **168/168**, both with 0 failures. The `PA5 F03 cross-team Lead handover
+HTTP routes enforce Manager scope and decisions` test passed in both runs, covering request
+creation, destination-team pending list privacy/scope, role and team authorization, rejection,
+approval with a destination-team owner, invalid owner rejection, and repeated-decision conflict.
+
+The migration/service and HTTP route slices are verified by the supplied isolated harness output.
+At the time of this run, the handover UI was not yet implemented. The UI has since been added;
+manual UI/runtime verification is not represented by this harness result. T060/full F03 NULL-team
+quarantine remains incomplete.
+
+### Latest overall harness run — 2026-12-19 (T060 NULL-team handover isolation)
+
+Node.js: **22.23.5**. Unit tests passed **22/22**. The supplied transcript includes a preceding
+integration excerpt at **169/169**; the subsequent full harness completed two integration runs at
+**170/170** each, with 0 failures. In both full runs, `PA5 F03 T060 a Manager cannot request
+cross-team handover for a NULL-team Lead` passed. It confirms a non-disclosing 404 and no change to
+the Lead, related work, handover-request records, or handover audit events.
+
+This verifies the NULL-team handover-request isolation case only. T060 remains incomplete pending
+the other feature owners' NULL-team scope paths and full F03 quarantine verification. Manual UI
+verification remains separate from this harness result.
+
 1. **T056 — verified above.** Create a Lead as an in-scope Manager and as a Counselor. Confirm the
    server derives `team_id` from each creator's current active team; client-supplied team identifiers
    cannot override it.
@@ -312,7 +366,7 @@ T060 remains incomplete pending the other listed paths and full F03 NULL-team ex
    follows `team_id`, including when `owner_id` is null. Confirm Counselor scope follows `owner_id`
    and NULL-team Leads remain excluded. Assignment to a Counselor from another team remains a
    separate pending check.
-3. Handover a Lead to another active Counselor in the same team. Confirm only `owner_id` changes,
+3. Assign a Lead to another active Counselor in the same team. Confirm only `owner_id` changes,
    open work/history transfers according to the approved policy, and the Lead's `team_id` remains
    unchanged. Confirm staff membership changes do not silently move Leads.
 4. Verify unresolved Leads with `team_id = NULL` remain retained and inaccessible to Manager and
@@ -403,3 +457,18 @@ The candidate register is not populated because the verified inventory found zer
 mappings. All seven Leads remain unresolved. No mapping is approved; do not create migration 0017
 or backfill them. Full F03 team scope may be enabled only after the required NULL-team quarantine
 is implemented and tested; mapping approval is not a prerequisite.
+
+## PA5 F03 T060 full NULL-team quarantine verification — 2026-12-25
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5` in the isolated harness container.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 174 tests passed, 0 failed.
+- **Integration, run 2:** 174 tests passed, 0 failed.
+- Coverage includes Lead CRUD/search/count/duplicate, Manager and Counselor dashboard metrics,
+  interactions and activity visibility, follow-up tasks, appointments, AI draft context, Lead
+  conversion, trial results, registration listing/cancellation and class enrollment, Enrollment
+  board Lead-name visibility, assignment/workload, owner-only handover, and disband clearing with
+  rollback/commit preservation.
+- T060 is complete for the current F03 scope. This does not enable F02 team disbandment; its route
+  remains gated pending the separate Manager history/caveat UI verification.

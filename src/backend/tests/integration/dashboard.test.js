@@ -124,7 +124,7 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
   );
 
   const today = new Date().toISOString().slice(0, 10);
-  // Manager views consolidated team dashboard.
+  // Manager views the consolidated team dashboard. Counselor B and their Lead are in Team B.
   const mgrRes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}&courseId=${course.id}`, { token: tokens.manager });
   assert.equal(mgrRes.status, 200, JSON.stringify(mgrRes.data));
   assert.equal(mgrRes.data.newLeads, 2);
@@ -230,4 +230,44 @@ test('F08/UC-001 dashboard summary enforces FR-038 scoping, filter validation, a
   const adminRes = await http.request(`/api/dashboard/summary?from=${today}&to=${today}`, { token: tokens.admin });
   assert.equal(adminRes.status, 200);
   assert.equal(adminRes.data.newLeads, 5);
+});
+
+test('T060 Manager and Counselor dashboard Lead metrics exclude NULL-team Leads', async () => {
+  const metrics = (body) => ({
+    newLeads: body.newLeads,
+    convertedLeads: body.convertedLeads,
+    stages: body.stageDistribution,
+    counselorPerformance: body.counselorPerformance.map((row) => ({
+      id: row.id, active_leads: row.active_leads, leads: row.leads, converted: row.converted,
+    })),
+  });
+  const managerBefore = await http.request('/api/dashboard/summary', { token: tokens.manager });
+  const counselorBefore = await http.request('/api/dashboard/summary', { token: tokens.counselorA });
+  assert.equal(managerBefore.status, 200, JSON.stringify(managerBefore.data));
+  assert.equal(counselorBefore.status, 200, JSON.stringify(counselorBefore.data));
+
+  const lead = await http.request('/api/leads', { method: 'POST', token: tokens.counselorA, body: {
+    full_name: 'Synthetic T060 dashboard NULL-team', phone: phone(),
+    email: `${randomUUID()}@example.test`, source: 'Walk-in', course_ids: [],
+  } });
+  assert.equal(lead.status, 201, JSON.stringify(lead.data));
+  const managerControl = await http.request('/api/dashboard/summary', { token: tokens.manager });
+  const counselorControl = await http.request('/api/dashboard/summary', { token: tokens.counselorA });
+  assert.equal(managerControl.status, 200, JSON.stringify(managerControl.data));
+  assert.equal(counselorControl.status, 200, JSON.stringify(counselorControl.data));
+  assert.equal(managerBefore.data.newLeads >= 1, true, 'same-team control is counted for Manager');
+  assert.equal(counselorBefore.data.newLeads >= 1, true, 'same-team control is counted for Counselor');
+  assert.equal(managerControl.data.newLeads, managerBefore.data.newLeads + 1);
+  assert.equal(counselorControl.data.newLeads, counselorBefore.data.newLeads + 1);
+
+  await pool.query('UPDATE leads SET team_id=NULL WHERE org_id=$1 AND id=$2', [fixture.orgId, lead.data.id]);
+  const { rows: [saved] } = await pool.query('SELECT team_id,owner_id FROM leads WHERE id=$1', [lead.data.id]);
+  assert.deepEqual(saved, { team_id: null, owner_id: fixture.users.counselorA.id });
+
+  const managerAfter = await http.request('/api/dashboard/summary', { token: tokens.manager });
+  const counselorAfter = await http.request('/api/dashboard/summary', { token: tokens.counselorA });
+  assert.equal(managerAfter.status, 200, JSON.stringify(managerAfter.data));
+  assert.equal(counselorAfter.status, 200, JSON.stringify(counselorAfter.data));
+  assert.deepEqual(metrics(managerAfter.data), metrics(managerBefore.data));
+  assert.deepEqual(metrics(counselorAfter.data), metrics(counselorBefore.data));
 });

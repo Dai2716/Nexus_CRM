@@ -7,6 +7,14 @@ const DEFAULT_MODELS = Object.freeze({ anthropic: 'claude-sonnet-4-6', gemini: '
 
 export function readEnv(values) {
   const invalid = new Set();
+  const boolean = (name, fallback) => {
+    const raw = values[name];
+    if (raw == null) return fallback;
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+    invalid.add(name);
+    return fallback;
+  };
   const integer = (name, fallback, min, max) => {
     const raw = values[name] ?? String(fallback);
     const number = /^\d+$/.test(raw) ? Number(raw) : NaN;
@@ -45,6 +53,7 @@ export function readEnv(values) {
     geminiKey: secret('GEMINI_API_KEY'),
     geminiThinkingLevel: geminiThinkingLevel === 'off' ? undefined : geminiThinkingLevel,
     aiModel: values.AI_MODEL || DEFAULT_MODELS[aiProvider] || DEFAULT_MODELS.anthropic,
+    teamDisbandmentEnabled: boolean('TEAM_DISBANDMENT_ENABLED', false),
     poolMax: integer('DB_POOL_MAX', 10, 1, 100),
     dbTimeoutMs: integer('DB_TIMEOUT_MS', 2000, 100, 30000),
     shutdownTimeoutMs: integer('SHUTDOWN_TIMEOUT_MS', 5000, 100, 30000),

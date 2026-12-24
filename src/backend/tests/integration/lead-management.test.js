@@ -8,11 +8,17 @@ import { assertTestDatabase } from '../helpers/guard.js';
 import { staffFixture } from '../helpers/fixtures.js';
 import { requestApp, loginFixture } from '../helpers/http.js';
 import { clearLeadTeamForDisband } from '../../src/modules/crm/lead-assignment.service.js';
+import {
+  requestLeadTeamHandover,
+  listIncomingLeadTeamHandoverRequests,
+  decideLeadTeamHandoverRequest,
+} from '../../src/modules/crm/lead-handover.service.js';
 
 let fixture;
 let secondFixture;
 let http;
 let tokens;
+let destinationManager;
 
 test.before(async () => {
   await assertTestDatabase(pool);
@@ -23,6 +29,19 @@ test.before(async () => {
   tokens = {};
   for (const role of ['admin','manager','counselorA','counselorB']) tokens[role] = await loginFixture(http, fixture, role);
   tokens.otherOrg = await loginFixture(http, secondFixture, 'counselorA');
+  const { rows: [destinationManagerRow] } = await pool.query(`INSERT INTO users
+    (org_id,team_id,email,password_hash,full_name,role)
+    SELECT org_id,$2,$3,password_hash,$4,'manager' FROM users WHERE id=$1
+    RETURNING id,email,full_name`, [fixture.users.admin.id, fixture.teams[1],
+    `synthetic-destination-manager-${randomUUID()}@example.test`, 'Synthetic Destination Manager']);
+  fixture.users.destinationManager = destinationManagerRow;
+  destinationManager = {
+    id: destinationManagerRow.id,
+    orgId: fixture.orgId,
+    role: 'manager',
+    teamId: fixture.teams[1],
+  };
+  tokens.destinationManager = await loginFixture(http, fixture, 'destinationManager');
 });
 
 test.after(async () => {
@@ -92,6 +111,359 @@ async function seedAssignmentSideEffects(lead) {
     VALUES ($1,$2,$3,$4,now()+interval '1 day',now()+interval '1 day 1 hour','scheduled',$3)`,
   [fixture.orgId, lead.id, lead.owner_id, `Synthetic T060 appointment ${randomUUID()}`]);
 }
+
+async function seedHandoverWork(lead) {
+  const taskIds = [];
+  for (const status of ['todo', 'doing', 'done']) {
+    const { rows: [task] } = await pool.query(`INSERT INTO tasks
+      (org_id,title,status,assignee_id,lead_id,created_by)
+      VALUES ($1,$2,$3,$4,$5,$4) RETURNING id`,
+    [fixture.orgId, `Synthetic handover ${status} ${randomUUID()}`, status, lead.owner_id, lead.id]);
+    taskIds.push(task.id);
+  }
+  const appointmentIds = [];
+  for (const status of ['scheduled', 'completed', 'cancelled']) {
+    const { rows: [appointment] } = await pool.query(`INSERT INTO appointments
+      (org_id,lead_id,owner_id,title,scheduled_at,ends_at,status,created_by)
+      VALUES ($1,$2,$3,$4,now()+interval '2 days',now()+interval '2 days 1 hour',$5,$3)
+      RETURNING id`,
+    [fixture.orgId, lead.id, lead.owner_id, `Synthetic handover ${status} ${randomUUID()}`, status]);
+    appointmentIds.push(appointment.id);
+  }
+  return { taskIds, appointmentIds };
+}
+
+async function handoverState(leadId) {
+  const [lead, tasks, appointments, history, activities] = await Promise.all([
+    pool.query('SELECT id,team_id,owner_id,status,version,updated_at FROM leads WHERE id=$1', [leadId]),
+    pool.query(`SELECT id,status,assignee_id,updated_at FROM tasks WHERE lead_id=$1 ORDER BY id`, [leadId]),
+    pool.query(`SELECT id,status,owner_id,updated_at FROM appointments WHERE lead_id=$1 ORDER BY id`, [leadId]),
+    pool.query(`SELECT id,from_owner_id,to_owner_id,actor_id,note FROM lead_assignment_history
+      WHERE lead_id=$1 ORDER BY id`, [leadId]),
+    pool.query(`SELECT id,type,subject,content,user_id FROM activities WHERE lead_id=$1 ORDER BY id`, [leadId]),
+  ]);
+  return {
+    lead: lead.rows,
+    tasks: tasks.rows,
+    appointments: appointments.rows,
+    history: history.rows,
+    activities: activities.rows,
+  };
+}
+
+test('PA5 F03 cross-team Lead handover HTTP routes enforce Manager scope and decisions', async () => {
+  const rejectedLead = await createLead(payload('Synthetic HTTP pending reject Lead', fixture.users.counselorA.id), tokens.manager);
+  const counselorCreate = await http.request(`/api/leads/${rejectedLead.id}/team-handover-requests`, {
+    method: 'POST', token: tokens.counselorA,
+    body: { destination_team_id: fixture.teams[1], note: 'Request by Counselor should fail' },
+  });
+  assert.equal(counselorCreate.status, 403);
+
+  const outOfScopeCreate = await http.request(`/api/leads/${rejectedLead.id}/team-handover-requests`, {
+    method: 'POST', token: tokens.destinationManager,
+    body: { destination_team_id: fixture.teams[0], note: 'Wrong source team manager' },
+  });
+  assert.equal(outOfScopeCreate.status, 404);
+
+  const pending = await http.request(`/api/leads/${rejectedLead.id}/team-handover-requests`, {
+    method: 'POST', token: tokens.manager,
+    body: { destination_team_id: fixture.teams[1], note: 'Please review synthetic Lead' },
+  });
+  assert.equal(pending.status, 201, JSON.stringify(pending.data));
+  assert.equal(pending.data.status, 'pending');
+  assert.equal(pending.data.lead_id, rejectedLead.id);
+  assert.equal(pending.data.source_team_id, fixture.teams[0]);
+  assert.equal(pending.data.destination_team_id, fixture.teams[1]);
+
+  const sourceInbox = await http.request('/api/team-handover-requests?status=pending', { token: tokens.manager });
+  assert.equal(sourceInbox.status, 200);
+  assert.deepEqual(sourceInbox.data, { data: [] });
+  const counselorInbox = await http.request('/api/team-handover-requests?status=pending', { token: tokens.counselorB });
+  assert.equal(counselorInbox.status, 403);
+  const adminInbox = await http.request('/api/team-handover-requests?status=pending', { token: tokens.admin });
+  assert.equal(adminInbox.status, 403);
+
+  const incoming = await http.request('/api/team-handover-requests?status=pending', {
+    token: tokens.destinationManager,
+  });
+  assert.equal(incoming.status, 200, JSON.stringify(incoming.data));
+  const listed = incoming.data.data.find((item) => item.id === pending.data.id);
+  assert.ok(listed);
+  assert.equal(listed.lead_id, rejectedLead.id);
+  assert.equal(listed.lead_status, rejectedLead.status);
+  assert.equal(listed.source_team_id, fixture.teams[0]);
+  assert.equal(listed.destination_team_id, fixture.teams[1]);
+  assert.equal(listed.requested_by, fixture.users.manager.id);
+  assert.equal(listed.request_note, 'Please review synthetic Lead');
+  assert.ok(listed.requested_at);
+  assert.equal(JSON.stringify(listed).includes(rejectedLead.full_name), false);
+  assert.equal(JSON.stringify(listed).includes(rejectedLead.phone), false);
+  assert.equal(JSON.stringify(listed).includes(rejectedLead.email), false);
+  assert.deepEqual(Object.keys(listed).sort(), [
+    'destination_team_id', 'destination_team_name', 'id', 'lead_id', 'lead_status',
+    'request_note', 'requested_at', 'requested_by', 'requested_by_name',
+    'source_team_id', 'source_team_name',
+  ].sort());
+
+  const sourceDecision = await http.request(`/api/team-handover-requests/${pending.data.id}/decision`, {
+    method: 'POST', token: tokens.manager, body: { decision: 'reject' },
+  });
+  assert.equal(sourceDecision.status, 404);
+  const rejected = await http.request(`/api/team-handover-requests/${pending.data.id}/decision`, {
+    method: 'POST', token: tokens.destinationManager,
+    body: { decision: 'reject', note: 'Synthetic destination rejection' },
+  });
+  assert.equal(rejected.status, 200, JSON.stringify(rejected.data));
+  assert.equal(rejected.data.request.status, 'rejected');
+  const repeatedReject = await http.request(`/api/team-handover-requests/${pending.data.id}/decision`, {
+    method: 'POST', token: tokens.destinationManager, body: { decision: 'reject' },
+  });
+  assert.equal(repeatedReject.status, 409);
+
+  const approvedLead = await createLead(payload('Synthetic HTTP approved Lead', fixture.users.counselorA.id), tokens.manager);
+  const approvalRequest = await http.request(`/api/leads/${approvedLead.id}/team-handover-requests`, {
+    method: 'POST', token: tokens.manager,
+    body: { destination_team_id: fixture.teams[1], note: 'Please approve synthetic Lead' },
+  });
+  assert.equal(approvalRequest.status, 201, JSON.stringify(approvalRequest.data));
+  const wrongOwner = await http.request(`/api/team-handover-requests/${approvalRequest.data.id}/decision`, {
+    method: 'POST', token: tokens.destinationManager,
+    body: { decision: 'approve', owner_id: fixture.users.counselorA.id },
+  });
+  assert.equal(wrongOwner.status, 400);
+  const approved = await http.request(`/api/team-handover-requests/${approvalRequest.data.id}/decision`, {
+    method: 'POST', token: tokens.destinationManager,
+    body: { decision: 'approve', owner_id: fixture.users.counselorB.id },
+  });
+  assert.equal(approved.status, 200, JSON.stringify(approved.data));
+  assert.equal(approved.data.request.status, 'approved');
+  assert.equal(approved.data.lead.team_id, fixture.teams[1]);
+  assert.equal(approved.data.lead.owner_id, fixture.users.counselorB.id);
+  const repeatedApprove = await http.request(`/api/team-handover-requests/${approvalRequest.data.id}/decision`, {
+    method: 'POST', token: tokens.destinationManager,
+    body: { decision: 'approve', owner_id: fixture.users.counselorB.id },
+  });
+  assert.equal(repeatedApprove.status, 409);
+});
+
+test('PA5 F03 T060 a Manager cannot request cross-team handover for a NULL-team Lead', async () => {
+  const lead = await createLead(payload('Synthetic T060 NULL-team handover', fixture.users.counselorA.id), tokens.manager);
+  await pool.query('UPDATE leads SET team_id=NULL WHERE org_id=$1 AND id=$2', [fixture.orgId, lead.id]);
+
+  const beforeLeadState = await handoverState(lead.id);
+  const beforeRequests = await pool.query(`SELECT id,status,source_team_id,destination_team_id,requested_by
+    FROM lead_team_handover_requests WHERE org_id=$1 AND lead_id=$2 ORDER BY id`, [fixture.orgId, lead.id]);
+  const beforeAudits = await pool.query(`SELECT id,action,entity_type,entity_id,changes
+    FROM audit_logs WHERE org_id=$1 AND entity_type='lead_team_handover_request'
+      AND changes->>'leadId'=$2 ORDER BY id`, [fixture.orgId, lead.id]);
+
+  const response = await http.request(`/api/leads/${lead.id}/team-handover-requests`, {
+    method: 'POST', token: tokens.manager,
+    body: { destination_team_id: fixture.teams[1], note: 'Synthetic NULL-team handover must be denied' },
+  });
+
+  assert.equal(response.status, 404, JSON.stringify(response.data));
+  assert.equal(JSON.stringify(response.data).includes(lead.id), false);
+  assert.equal(JSON.stringify(response.data).includes(lead.full_name), false);
+  assert.deepEqual(await handoverState(lead.id), beforeLeadState);
+  const afterRequests = await pool.query(`SELECT id,status,source_team_id,destination_team_id,requested_by
+    FROM lead_team_handover_requests WHERE org_id=$1 AND lead_id=$2 ORDER BY id`, [fixture.orgId, lead.id]);
+  const afterAudits = await pool.query(`SELECT id,action,entity_type,entity_id,changes
+    FROM audit_logs WHERE org_id=$1 AND entity_type='lead_team_handover_request'
+      AND changes->>'leadId'=$2 ORDER BY id`, [fixture.orgId, lead.id]);
+  assert.deepEqual(afterRequests.rows, beforeRequests.rows);
+  assert.deepEqual(afterAudits.rows, beforeAudits.rows);
+});
+
+test('GET /api/teams/handover-destinations returns only active same-organization teams to active Managers', async () => {
+  const { rows: [inactiveTeam] } = await pool.query(`INSERT INTO teams(org_id,name,is_active)
+    VALUES ($1,$2,false) RETURNING id`, [fixture.orgId, `Synthetic Inactive Handover Team ${randomUUID()}`]);
+  const expectedFromTeamA = [{ id: fixture.teams[1], name: 'Synthetic Team B' }];
+  const managerResult = await http.request('/api/teams/handover-destinations', { token: tokens.manager });
+  assert.equal(managerResult.status, 200, JSON.stringify(managerResult.data));
+  assert.deepEqual(managerResult.data.data, expectedFromTeamA);
+  assert.deepEqual(Object.keys(managerResult.data.data[0]).sort(), ['id', 'name']);
+  assert.equal(managerResult.data.data.some(({ id }) => id === fixture.teams[0]), false);
+  assert.equal(managerResult.data.data.some(({ id }) => id === inactiveTeam.id), false);
+  assert.equal(managerResult.data.data.some(({ id }) => id === secondFixture.teams[0]), false);
+
+  const managerResultFromTeamB = await http.request('/api/teams/handover-destinations', {
+    token: tokens.destinationManager,
+  });
+  assert.equal(managerResultFromTeamB.status, 200, JSON.stringify(managerResultFromTeamB.data));
+  assert.deepEqual(managerResultFromTeamB.data.data, [{ id: fixture.teams[0], name: 'Synthetic Team A' }]);
+
+  for (const role of ['counselorA', 'counselorB', 'admin']) {
+    const denied = await http.request('/api/teams/handover-destinations', { token: tokens[role] });
+    assert.equal(denied.status, 403, `${role} should not access handover destinations`);
+  }
+
+  await pool.query('UPDATE teams SET is_active=false WHERE org_id=$1 AND id=$2', [fixture.orgId, fixture.teams[0]]);
+  try {
+    const inactiveSourceTeam = await http.request('/api/teams/handover-destinations', { token: tokens.manager });
+    assert.equal(inactiveSourceTeam.status, 403);
+  } finally {
+    await pool.query('UPDATE teams SET is_active=true WHERE org_id=$1 AND id=$2', [fixture.orgId, fixture.teams[0]]);
+  }
+
+  await pool.query('UPDATE users SET is_active=false WHERE org_id=$1 AND id=$2', [fixture.orgId, fixture.users.manager.id]);
+  try {
+    const inactiveManager = await http.request('/api/teams/handover-destinations', { token: tokens.manager });
+    assert.equal(inactiveManager.status, 401);
+  } finally {
+    await pool.query('UPDATE users SET is_active=true WHERE org_id=$1 AND id=$2', [fixture.orgId, fixture.users.manager.id]);
+  }
+});
+
+test('PA5 F03 handover request and rejection preserve source Lead scope and related work', async () => {
+  const lead = await createLead(payload('Synthetic handover pending and reject', fixture.users.counselorA.id), tokens.manager);
+  const { taskIds, appointmentIds } = await seedHandoverWork(lead);
+  const before = await handoverState(lead.id);
+  const request = await requestLeadTeamHandover(
+    { id: fixture.users.manager.id, orgId: fixture.orgId, role: 'manager', teamId: fixture.teams[0] },
+    lead.id,
+    { destination_team_id: fixture.teams[1], note: 'Please review this team transfer' },
+  );
+  assert.equal(request.status, 'pending');
+  assert.equal(request.lead_id, lead.id);
+  assert.deepEqual(await handoverState(lead.id), before);
+
+  const incoming = await listIncomingLeadTeamHandoverRequests(destinationManager);
+  assert.equal(incoming.data.length, 1);
+  assert.deepEqual(Object.keys(incoming.data[0]).sort(), [
+    'destination_team_id', 'destination_team_name', 'id', 'lead_id', 'lead_status',
+    'request_note', 'requested_at', 'requested_by', 'requested_by_name',
+    'source_team_id', 'source_team_name',
+  ].sort());
+  assert.equal(incoming.data[0].lead_id, lead.id);
+  assert.equal(incoming.data[0].lead_status, lead.status);
+  assert.equal(incoming.data[0].source_team_id, fixture.teams[0]);
+  assert.equal(incoming.data[0].destination_team_id, fixture.teams[1]);
+  assert.equal(JSON.stringify(incoming.data).includes(lead.full_name), false);
+  assert.equal(JSON.stringify(incoming.data).includes(lead.phone), false);
+  const sourceInbox = await listIncomingLeadTeamHandoverRequests({
+    id: fixture.users.manager.id, orgId: fixture.orgId, role: 'manager', teamId: fixture.teams[0],
+  });
+  assert.deepEqual(sourceInbox, { data: [] });
+  await assert.rejects(() => decideLeadTeamHandoverRequest(
+    { id: fixture.users.manager.id, orgId: fixture.orgId, role: 'manager', teamId: fixture.teams[0] },
+    request.id, { decision: 'reject' },
+  ), (error) => error.status === 404);
+  await assert.rejects(() => requestLeadTeamHandover(
+    { id: fixture.users.manager.id, orgId: fixture.orgId, role: 'manager', teamId: fixture.teams[0] },
+    lead.id, { destination_team_id: fixture.teams[1] },
+  ), (error) => error.status === 409);
+
+  const rejected = await decideLeadTeamHandoverRequest(destinationManager, request.id, {
+    decision: 'reject', note: 'This destination team cannot accept it now',
+  });
+  assert.equal(rejected.request.status, 'rejected');
+  assert.deepEqual(await handoverState(lead.id), before);
+  const persistedRequest = await pool.query(`SELECT status,decided_by,destination_owner_id FROM lead_team_handover_requests
+    WHERE id=$1`, [request.id]);
+  assert.deepEqual(persistedRequest.rows[0], {
+    status: 'rejected', decided_by: destinationManager.id, destination_owner_id: null,
+  });
+  const decisionAudits = await pool.query(`SELECT action FROM audit_logs
+    WHERE entity_type='lead_team_handover_request' AND entity_id=$1 ORDER BY action`, [request.id]);
+  assert.deepEqual(decisionAudits.rows.map(({ action }) => action).sort(), ['reject_handover', 'request_handover']);
+  assert.equal(taskIds.length, 3);
+  assert.equal(appointmentIds.length, 3);
+  await assert.rejects(() => decideLeadTeamHandoverRequest(destinationManager, request.id, {
+    decision: 'reject',
+  }), (error) => error.status === 409);
+});
+
+test('PA5 F03 handover approval moves Lead and only open related work to destination Counselor', async () => {
+  const lead = await createLead(payload('Synthetic handover approval', fixture.users.counselorA.id), tokens.manager);
+  const { taskIds, appointmentIds } = await seedHandoverWork(lead);
+  const request = await requestLeadTeamHandover(
+    { id: fixture.users.manager.id, orgId: fixture.orgId, role: 'manager', teamId: fixture.teams[0] },
+    lead.id, { destination_team_id: fixture.teams[1], note: 'Transfer this lead to Team B' },
+  );
+  const beforeDecision = await handoverState(lead.id);
+  await assert.rejects(() => decideLeadTeamHandoverRequest(destinationManager, request.id, {
+    decision: 'approve', owner_id: fixture.users.counselorA.id,
+  }), (error) => error.status === 400);
+  assert.deepEqual(await handoverState(lead.id), beforeDecision);
+
+  const result = await decideLeadTeamHandoverRequest(destinationManager, request.id, {
+    decision: 'approve', owner_id: fixture.users.counselorB.id,
+  });
+  assert.equal(result.request.status, 'approved');
+  assert.equal(result.lead.team_id, fixture.teams[1]);
+  assert.equal(result.lead.owner_id, fixture.users.counselorB.id);
+  assert.deepEqual(result.transferred_work, { openTasksTransferred: 2, scheduledAppointmentsTransferred: 1 });
+
+  const after = await handoverState(lead.id);
+  assert.equal(after.lead[0].version, beforeDecision.lead[0].version + 1);
+  assert.deepEqual(after.tasks.filter(({ id }) => taskIds.includes(id)).map(({ status, assignee_id }) => [status, assignee_id])
+    .sort(([a], [b]) => a.localeCompare(b)), [
+    ['done', fixture.users.counselorA.id],
+    ['doing', fixture.users.counselorB.id],
+    ['todo', fixture.users.counselorB.id],
+  ].sort(([a], [b]) => a.localeCompare(b)));
+  assert.deepEqual(after.appointments.filter(({ id }) => appointmentIds.includes(id))
+    .map(({ status, owner_id }) => [status, owner_id])
+    .sort(([a], [b]) => a.localeCompare(b)), [
+    ['cancelled', fixture.users.counselorA.id],
+    ['completed', fixture.users.counselorA.id],
+    ['scheduled', fixture.users.counselorB.id],
+  ].sort(([a], [b]) => a.localeCompare(b)));
+  assert.equal(after.history.length, beforeDecision.history.length + 1);
+  assert.deepEqual(after.history.at(-1), {
+    id: after.history.at(-1).id,
+    from_owner_id: fixture.users.counselorA.id,
+    to_owner_id: fixture.users.counselorB.id,
+    actor_id: destinationManager.id,
+    note: 'Transfer this lead to Team B',
+  });
+  assert.equal(after.activities.length, beforeDecision.activities.length + 1);
+  const savedRequest = await pool.query(`SELECT status,decided_by,destination_owner_id FROM lead_team_handover_requests
+    WHERE id=$1`, [request.id]);
+  assert.deepEqual(savedRequest.rows[0], {
+    status: 'approved', decided_by: destinationManager.id, destination_owner_id: fixture.users.counselorB.id,
+  });
+  await assert.rejects(() => decideLeadTeamHandoverRequest(destinationManager, request.id, {
+    decision: 'reject',
+  }), (error) => error.status === 409);
+});
+
+test('PA5 F03 handover approval rolls back all changes when transactional audit fails', async () => {
+  const lead = await createLead(payload('Synthetic handover audit rollback', fixture.users.counselorA.id), tokens.manager);
+  await seedHandoverWork(lead);
+  const request = await requestLeadTeamHandover(
+    { id: fixture.users.manager.id, orgId: fixture.orgId, role: 'manager', teamId: fixture.teams[0] },
+    lead.id, { destination_team_id: fixture.teams[1], note: 'Transfer this lead safely' },
+  );
+  const before = await handoverState(lead.id);
+  const tableRequest = await pool.query('SELECT status,decided_by,decided_at,decision_note,destination_owner_id FROM lead_team_handover_requests WHERE id=$1', [request.id]);
+  const suffix = randomUUID().replaceAll('-', '');
+  const functionName = `handover_audit_failure_${suffix}`;
+  const triggerName = `handover_audit_failure_${suffix}`;
+  let triggerCreated = false;
+  try {
+    await pool.query(`CREATE FUNCTION public.${functionName}() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.entity_type='lead_team_handover_request' AND NEW.action='approve_handover' THEN
+          RAISE EXCEPTION 'forced handover audit failure';
+        END IF;
+        RETURN NEW;
+      END $$`);
+    await pool.query(`CREATE TRIGGER ${triggerName} BEFORE INSERT ON audit_logs
+      FOR EACH ROW EXECUTE FUNCTION public.${functionName}()`);
+    triggerCreated = true;
+    await assert.rejects(() => decideLeadTeamHandoverRequest(destinationManager, request.id, {
+      decision: 'approve', owner_id: fixture.users.counselorB.id,
+    }), /forced handover audit failure/);
+  } finally {
+    if (triggerCreated) await pool.query(`DROP TRIGGER IF EXISTS ${triggerName} ON audit_logs`);
+    await pool.query(`DROP FUNCTION IF EXISTS public.${functionName}()`);
+  }
+  assert.deepEqual(await handoverState(lead.id), before);
+  const afterRequest = await pool.query('SELECT status,decided_by,decided_at,decision_note,destination_owner_id FROM lead_team_handover_requests WHERE id=$1', [request.id]);
+  assert.deepEqual(afterRequest.rows, tableRequest.rows);
+});
 
 test('NULL-team legacy contacts do not trigger create or edit duplicate confirmation for Counselor or Manager', async () => {
   const insertNullTeamLegacyLead = async (contactPhone) => {
@@ -215,6 +587,34 @@ test('PA5 F03 T057 list, detail and quick search enforce non-NULL current-team s
   assert.equal((await http.request('/api/leads?q=Synthetic%20ScopeAlpha', { token: tokens.admin })).status, 403);
   assert.equal((await http.request('/api/leads/search?q=Synthetic%20ScopeAlpha', { token: tokens.admin })).status, 403);
   assert.equal((await http.request(`/api/leads/${managerTeamLead.id}`, { token: tokens.admin })).status, 403);
+});
+
+test('T060 Manager excludes a NULL-team ownerless Lead from list, detail, search and total', async () => {
+  const lead = await createLead(payload('Synthetic ScopeBeta Ownerless Legacy Lead'), tokens.manager);
+  assert.equal(lead.team_id, fixture.teams[0]);
+  assert.equal(lead.owner_id, null);
+  await pool.query('UPDATE leads SET team_id=NULL WHERE org_id=$1 AND id=$2', [fixture.orgId, lead.id]);
+
+  const persisted = await pool.query('SELECT team_id,owner_id FROM leads WHERE org_id=$1 AND id=$2',
+    [fixture.orgId, lead.id]);
+  assert.deepEqual(persisted.rows[0], { team_id: null, owner_id: null },
+    'the fixture remains a synthetic NULL-team ownerless Lead');
+
+  const list = await http.request('/api/leads?q=ScopeBeta', { token: tokens.manager });
+  assert.equal(list.status, 200);
+  assert.equal(list.data.total, 0, 'the NULL-team ownerless Lead must not contribute to total');
+  assert.deepEqual(list.data.data, []);
+
+  const search = await http.request('/api/leads/search?q=ScopeBeta', { token: tokens.manager });
+  assert.equal(search.status, 200);
+  assert.deepEqual(search.data.data, [], 'quick search must not return the NULL-team ownerless Lead');
+
+  const detail = await http.request(`/api/leads/${lead.id}`, { token: tokens.manager });
+  const missing = await http.request(`/api/leads/${randomUUID()}`, { token: tokens.manager });
+  assert.equal(detail.status, 404);
+  assert.deepEqual({ code: detail.data.code, message: detail.data.message },
+    { code: missing.data.code, message: missing.data.message },
+    'detail must not disclose a NULL-team ownerless Lead');
 });
 
 test('T060 Manager cannot change the stage of a NULL-team Lead or create side effects', async () => {
@@ -389,6 +789,95 @@ test('T060 owning Counselor cannot update a NULL-team Lead or create an audit ev
   assert.deepEqual(await snapshot(), before);
 });
 
+test('T060 NULL-team Lead is quarantined from interaction, task, appointment, AI and conversion paths', async () => {
+  let lead = await createLead(payload('Synthetic T060 cross-feature quarantine'), tokens.counselorA);
+  for (const stage of ['contacted', 'consulting']) {
+    const changed = await http.request(`/api/leads/${lead.id}/stage`, {
+      method: 'PATCH', token: tokens.counselorA,
+      body: { stage, expected_version: lead.version },
+    });
+    assert.equal(changed.status, 200, JSON.stringify(changed.data));
+    lead = changed.data;
+  }
+  const task = await http.request('/api/tasks', { method: 'POST', token: tokens.counselorA, body: {
+    leadId: lead.id, title: 'Synthetic T060 task before quarantine',
+    dueAt: new Date(Date.now() + 3 * 86400000).toISOString(),
+  } });
+  assert.equal(task.status, 201, JSON.stringify(task.data));
+  const startAt = new Date(Date.now() + 4 * 86400000);
+  const appointment = await http.request(`/api/leads/${lead.id}/appointments`, {
+    method: 'POST', token: tokens.counselorA, body: {
+      appointment_type: 'placement_test', start_at: startAt.toISOString(),
+      end_at: new Date(startAt.getTime() + 60 * 60 * 1000).toISOString(),
+      room: 'Synthetic T060 room', owner_id: fixture.users.counselorA.id,
+    },
+  });
+  assert.equal(appointment.status, 201, JSON.stringify(appointment.data));
+  const { rows: [course] } = await pool.query(`INSERT INTO courses(org_id,code,name,status)
+    VALUES ($1,$2,'Synthetic T060 board course','open') RETURNING id`, [fixture.orgId, `T060-${randomUUID()}`]);
+  const { rows: [stage] } = await pool.query(`INSERT INTO pipeline_stages(org_id,name,position)
+    VALUES ($1,$2,1) RETURNING id`, [fixture.orgId, `Synthetic T060 board ${randomUUID()}`]);
+  const { rows: [enrollment] } = await pool.query(`INSERT INTO enrollments(org_id,lead_id,course_id,stage_id,owner_id)
+    VALUES ($1,$2,$3,$4,$5) RETURNING id`, [fixture.orgId, lead.id, course.id, stage.id, fixture.users.counselorA.id]);
+  const visibleBoard = await http.request('/api/enrollments/board/all', { token: tokens.counselorA });
+  assert.equal(visibleBoard.status, 200, JSON.stringify(visibleBoard.data));
+  assert.equal(visibleBoard.data.stages.flatMap((row) => row.items).find((row) => row.id === enrollment.id)?.person_name, lead.full_name);
+
+  await pool.query('UPDATE leads SET team_id=NULL WHERE org_id=$1 AND id=$2', [fixture.orgId, lead.id]);
+  const before = await assignmentSnapshot([lead.id]);
+  const { rows: [beforeCounts] } = await pool.query(`SELECT
+    (SELECT count(*)::int FROM students WHERE org_id=$1) AS students,
+    (SELECT count(*)::int FROM email_drafts WHERE org_id=$1 AND lead_id=$2) AS drafts,
+    (SELECT count(*)::int FROM audit_logs WHERE org_id=$1
+      AND (changes->>'lead_id'=$2::text OR changes->>'leadId'=$2::text)) AS lead_audits`, [fixture.orgId, lead.id]);
+
+  assert.equal((await http.request(`/api/leads/${lead.id}/interactions`, { token: tokens.counselorA })).status, 404);
+  assert.equal((await http.request(`/api/leads/${lead.id}/interactions`, { method: 'POST', token: tokens.counselorA,
+    body: { type: 'note', summary: 'Must not append to a NULL-team Lead' } })).status, 404);
+  const activityQueue = await http.request(`/api/activities?lead_id=${lead.id}`, { token: tokens.counselorA });
+  assert.equal(activityQueue.status, 200);
+  assert.deepEqual(activityQueue.data.data, [], 'activity list must hide rows linked to a NULL-team Lead');
+  if (before.activities[0]) {
+    assert.equal((await http.request(`/api/activities/${before.activities[0].id}`, { token: tokens.counselorA })).status, 404);
+  }
+  assert.equal((await http.request('/api/tasks', { method: 'POST', token: tokens.counselorA, body: {
+    leadId: lead.id, title: 'Synthetic T060 blocked task', dueAt: new Date(Date.now() + 5 * 86400000).toISOString(),
+  } })).status, 404);
+  assert.deepEqual((await http.request(`/api/tasks?leadId=${lead.id}`, { token: tokens.counselorA })).data.data, []);
+  assert.equal((await http.request(`/api/tasks/${task.data.id}`, { token: tokens.counselorA })).status, 404);
+  assert.equal((await http.request(`/api/tasks/${task.data.id}/reschedule`, { method: 'PATCH', token: tokens.counselorA,
+    body: { dueAt: new Date(Date.now() + 6 * 86400000).toISOString() } })).status, 404);
+  assert.equal((await http.request(`/api/tasks/${task.data.id}/complete`, { method: 'PATCH', token: tokens.counselorA,
+    body: { outcome: 'Must not complete out-of-scope task' } })).status, 404);
+  assert.equal((await http.request(`/api/tasks/${task.data.id}`, { method: 'DELETE', token: tokens.counselorA })).status, 404);
+  assert.equal((await http.request(`/api/leads/${lead.id}/appointments`, { method: 'POST', token: tokens.counselorA,
+    body: { appointment_type: 'placement_test', start_at: new Date(Date.now() + 7 * 86400000).toISOString(),
+      end_at: new Date(Date.now() + 7 * 86400000 + 3600000).toISOString(), room: 'Synthetic blocked room',
+      owner_id: fixture.users.counselorA.id } })).status, 404);
+  const calendar = await http.request('/api/appointments', { token: tokens.counselorA });
+  assert.equal(calendar.status, 200);
+  assert.equal(calendar.data.data.some((row) => row.id === appointment.data.id), false);
+  const hiddenBoard = await http.request('/api/enrollments/board/all', { token: tokens.counselorA });
+  assert.equal(hiddenBoard.status, 200, JSON.stringify(hiddenBoard.data));
+  const boardItem = hiddenBoard.data.stages.flatMap((row) => row.items).find((row) => row.id === enrollment.id);
+  assert.ok(boardItem, 'the Enrollment remains in its pipeline stage');
+  assert.equal(boardItem.person_name, null, 'a NULL-team Lead does not supply a name to the board');
+  assert.equal((await http.request('/api/ai/email-drafts/generate', { method: 'POST', token: tokens.counselorA,
+    body: { operation: 'generate', leadId: lead.id, courseId: course.id,
+      purpose: 'consultation', language: 'vi', tone: 'friendly' } })).status, 404);
+  assert.equal((await http.request(`/api/leads/${lead.id}/convert`, { method: 'POST', token: tokens.counselorA,
+    body: { student: { full_name: 'Synthetic T060 blocked conversion' } } })).status, 404);
+
+  assert.deepEqual(await assignmentSnapshot([lead.id]), before,
+    'blocked requests must not alter Lead, tasks, appointments, activity or Lead audit state');
+  const { rows: [afterCounts] } = await pool.query(`SELECT
+    (SELECT count(*)::int FROM students WHERE org_id=$1) AS students,
+    (SELECT count(*)::int FROM email_drafts WHERE org_id=$1 AND lead_id=$2) AS drafts,
+    (SELECT count(*)::int FROM audit_logs WHERE org_id=$1
+      AND (changes->>'lead_id'=$2::text OR changes->>'leadId'=$2::text)) AS lead_audits`, [fixture.orgId, lead.id]);
+  assert.deepEqual(afterCounts, beforeCounts);
+});
+
 test('T060 Manager cannot archive a NULL-team Lead or create side effects', async () => {
   const lead = await createLead(payload('Synthetic T060 NULL-team Archive Scope', fixture.users.counselorA.id), tokens.manager);
   assert.equal(lead.team_id, fixture.teams[0]);
@@ -521,6 +1010,61 @@ test('PA5 F03 T058 changing Counselor team does not move existing Lead team', as
     assert.deepEqual(unchangedLead.rows[0], {
       team_id: fixture.teams[1], owner_id: fixture.users.counselorB.id,
     });
+  } finally {
+    const restoredCounselor = await http.request(`/api/users/${fixture.users.counselorB.id}`, {
+      method: 'PATCH', token: tokens.admin, body: { teamId: fixture.teams[1] },
+    });
+    assert.equal(restoredCounselor.status, 200, JSON.stringify(restoredCounselor.data));
+  }
+});
+
+test('PA5 F03 handed-over Lead leaves former Counselor scope and remains visible to its new owner and Manager', async () => {
+  const lead = await createLead(
+    payload('Synthetic ScopeGamma handover visibility', fixture.users.counselorA.id), tokens.manager);
+  assert.equal(lead.team_id, fixture.teams[0]);
+  assert.equal(lead.owner_id, fixture.users.counselorA.id);
+
+  try {
+    const movedCounselor = await http.request(`/api/users/${fixture.users.counselorB.id}`, {
+      method: 'PATCH', token: tokens.admin, body: { teamId: fixture.teams[0] },
+    });
+    assert.equal(movedCounselor.status, 200, JSON.stringify(movedCounselor.data));
+    assert.equal(movedCounselor.data.team_id, fixture.teams[0]);
+
+    const assigned = await http.request(`/api/leads/${lead.id}/assignment`, {
+      method: 'PATCH', token: tokens.manager,
+      body: { owner_id: fixture.users.counselorB.id, expected_version: lead.version },
+    });
+    assert.equal(assigned.status, 200, JSON.stringify(assigned.data));
+    assert.equal(assigned.data.owner_id, fixture.users.counselorB.id);
+    assert.equal(assigned.data.team_id, fixture.teams[0], 'handover changes owner without moving team');
+
+    const formerOwnerDetail = await http.request(`/api/leads/${lead.id}`, { token: tokens.counselorA });
+    const missingDetail = await http.request(`/api/leads/${randomUUID()}`, { token: tokens.counselorA });
+    assert.equal(formerOwnerDetail.status, 404);
+    assert.equal(JSON.stringify(formerOwnerDetail.data).includes(lead.id), false);
+    assert.equal(JSON.stringify(formerOwnerDetail.data).includes(lead.full_name), false);
+    assert.deepEqual({ code: formerOwnerDetail.data.code, message: formerOwnerDetail.data.message },
+      { code: missingDetail.data.code, message: missingDetail.data.message },
+      'detail for the former owner must match an absent Lead');
+
+    const formerOwnerList = await http.request('/api/leads?q=ScopeGamma', { token: tokens.counselorA });
+    assert.equal(formerOwnerList.status, 200);
+    assert.equal(formerOwnerList.data.total, 0);
+    assert.deepEqual(formerOwnerList.data.data, []);
+    const formerOwnerSearch = await http.request('/api/leads/search?q=ScopeGamma', { token: tokens.counselorA });
+    assert.equal(formerOwnerSearch.status, 200);
+    assert.deepEqual(formerOwnerSearch.data.data, []);
+
+    for (const token of [tokens.counselorB, tokens.manager]) {
+      assert.equal((await http.request(`/api/leads/${lead.id}`, { token })).status, 200);
+      const list = await http.request('/api/leads?q=ScopeGamma', { token });
+      assert.equal(list.status, 200);
+      assert.deepEqual(list.data.data.map(({ id }) => id), [lead.id]);
+      const search = await http.request('/api/leads/search?q=ScopeGamma', { token });
+      assert.equal(search.status, 200);
+      assert.deepEqual(search.data.data.map(({ id }) => id), [lead.id]);
+    }
   } finally {
     const restoredCounselor = await http.request(`/api/users/${fixture.users.counselorB.id}`, {
       method: 'PATCH', token: tokens.admin, body: { teamId: fixture.teams[1] },

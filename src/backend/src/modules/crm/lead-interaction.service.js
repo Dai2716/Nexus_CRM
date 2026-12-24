@@ -20,15 +20,10 @@ async function requireReadableLead(client, actor, leadId) {
   assertLeadReader(actor);
   const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
   const params = [leadId, actor.orgId, ...scope.params];
-  const formerOwnerClause = actor.role === 'counselor'
-    ? ` OR EXISTS (SELECT 1 FROM lead_assignment_history h
-        WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${params.length + 1})`
-    : '';
-  if (formerOwnerClause) params.push(actor.id);
 
   const { rows: [lead] } = await client.query(`SELECT l.id,l.owner_id,l.archived_at
     FROM leads l
-    WHERE l.id=$1 AND l.org_id=$2 AND l.team_id IS NOT NULL AND (${scope.clause}${formerOwnerClause})`, params);
+    WHERE l.id=$1 AND l.org_id=$2 AND (${scope.clause})`, params);
   if (!lead) throw new HttpError(404, 'Lead not found');
   return lead;
 }

@@ -4,7 +4,7 @@ import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
 import { appendLeadStageHistory } from './lead-history.js';
-import { assertStageTransition } from './lead-policy.js';
+import { assertStageTransition, leadTeamReadScopeClause } from './lead-policy.js';
 import { assertVersion, slotsSchema } from './course-constants.js';
 
 // DATE is returned as text: pg's local-midnight Date serializes to the previous day in Asia/Ho_Chi_Minh.
@@ -148,7 +148,7 @@ export async function enrollLeadInClass(actor, leadId, rawInput, { requestId, ip
   const validLeadId = uuid.parse(leadId);
   const input = registrationSchema.parse(rawInput);
   return tx(async (client) => {
-    const scope = scopeClause(actor, 'l.owner_id', 3);
+    const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.* FROM leads l
       WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL
         ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
@@ -220,11 +220,14 @@ export async function listStudentRegistrations(actor, rawQuery = {}) {
     WHERE s.id=$1 AND s.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''}`,
   [rawQuery.studentId,actor.orgId,...scope.params]), { readOnly: true });
   if (!studentRows[0]) throw new HttpError(404, 'Student not found');
+  const leadScope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
   const { rows } = await tx((client) => client.query(`SELECT r.*,ci.intake_code,ci.start_date,ci.end_date,
       ci.schedule,ci.instructor_name,ci.capacity,ci.occupancy,c.name AS course_name,c.code AS course_code
     FROM registrations r JOIN class_intakes ci ON ci.id=r.class_intake_id AND ci.org_id=r.org_id
     JOIN courses c ON c.id=ci.course_id AND c.org_id=ci.org_id
-    WHERE r.org_id=$1 AND r.student_id=$2 ORDER BY r.registered_at DESC,r.id`, [actor.orgId,rawQuery.studentId]), { readOnly: true });
+    WHERE r.org_id=$1 AND r.student_id=$2 AND EXISTS (SELECT 1 FROM leads l
+      WHERE l.id=r.lead_id AND l.org_id=r.org_id AND ${leadScope.clause})
+    ORDER BY r.registered_at DESC,r.id`, [actor.orgId,rawQuery.studentId,...leadScope.params]), { readOnly: true });
   return { data: rows };
 }
 
@@ -233,9 +236,11 @@ export async function cancelClassRegistration(actor, registrationId, rawInput, {
   const id = uuid.parse(registrationId);
   const input = cancellationSchema.parse(rawInput);
   return tx(async (client) => {
+    const leadScope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [current] } = await client.query(`SELECT r.*,ci.occupancy,ci.intake_code
       FROM registrations r JOIN class_intakes ci ON ci.id=r.class_intake_id AND ci.org_id=r.org_id
-      WHERE r.id=$1 AND r.org_id=$2 FOR UPDATE OF r,ci`, [id,actor.orgId]);
+      JOIN leads l ON l.id=r.lead_id AND l.org_id=r.org_id
+      WHERE r.id=$1 AND r.org_id=$2 AND ${leadScope.clause} FOR UPDATE OF r,ci`, [id,actor.orgId,...leadScope.params]);
     if (!current) throw new HttpError(404, 'Class registration not found');
     if (current.status !== 'active') throw new HttpError(409, 'Class registration is already cancelled', {
       code: 'REGISTRATION_ALREADY_CANCELLED',

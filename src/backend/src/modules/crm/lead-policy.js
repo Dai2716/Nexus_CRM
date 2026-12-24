@@ -1,20 +1,4 @@
 import { HttpError } from '../../utils/errors.js';
-import { scopeClause } from '../../utils/scope.js';
-
-export function leadReadScopeClause(actor, column, startIdx) {
-  if (!['manager','counselor'].includes(actor.role)) throw new HttpError(403, 'Lead Management is not permitted');
-  const scope = scopeClause(actor, column, startIdx);
-  if (actor.role !== 'manager') return scope;
-  return {
-    clause: `(${scope.clause} OR ${column} IS NULL)`,
-    params: scope.params,
-  };
-}
-
-export function leadAssignmentScopeClause(actor, column, startIdx) {
-  if (actor.role !== 'manager') throw new HttpError(403, 'Lead assignment is not permitted');
-  return leadReadScopeClause(actor, column, startIdx);
-}
 
 export function leadTeamReadScopeClause(actor, ownerColumn, teamColumn, startIdx) {
   if (!['manager','counselor'].includes(actor.role)) throw new HttpError(403, 'Lead Management is not permitted');

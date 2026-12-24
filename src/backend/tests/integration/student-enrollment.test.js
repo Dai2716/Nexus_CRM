@@ -204,3 +204,51 @@ test('F07/UC-001–003 convert lead, enroll in class intake with capacity/duplic
   assert.equal(enroll2.status, 201);
   assert.equal(enroll2.data.intake.occupancy, 1);
 });
+
+test('T060 NULL-team registrations are hidden and cannot be created or cancelled', async () => {
+  const { rows: [course] } = await pool.query(`INSERT INTO courses(org_id,code,name,status)
+    VALUES ($1,$2,'Synthetic T060 enrollment course','open') RETURNING id`, [fixture.orgId, `T060-${randomUUID()}`]);
+  const intake = await http.request('/api/class-intakes', { method: 'POST', token: tokens.manager, body: {
+    course_id: course.id, intake_code: `T060-${randomUUID()}`, start_date: '2026-12-01', end_date: '2027-02-01',
+    schedule: 'Mon 18:00', schedule_slots: ['weekday_evening'], capacity: 3,
+  } });
+  assert.equal(intake.status, 201, JSON.stringify(intake.data));
+
+  const existingLead = await createConsultingLead([course.id]);
+  const converted = await http.request(`/api/leads/${existingLead.id}/convert`, { method: 'POST', token: tokens.counselorA,
+    body: { student: { full_name: existingLead.full_name, phone: existingLead.phone, email: existingLead.email } } });
+  assert.equal(converted.status, 201, JSON.stringify(converted.data));
+  const registration = await http.request(`/api/leads/${existingLead.id}/registrations`, { method: 'POST', token: tokens.counselorA,
+    body: { class_intake_id: intake.data.id } });
+  assert.equal(registration.status, 201, JSON.stringify(registration.data));
+  await pool.query('UPDATE leads SET team_id=NULL WHERE org_id=$1 AND id=$2', [fixture.orgId, existingLead.id]);
+
+  const beforeCancel = await pool.query(`SELECT ci.occupancy,
+    (SELECT count(*)::int FROM audit_logs WHERE org_id=$1 AND entity_type='registration' AND entity_id=$2::text) AS audits
+    FROM class_intakes ci WHERE ci.org_id=$1 AND ci.id=$3`, [fixture.orgId, registration.data.registration.id, intake.data.id]);
+  const visible = await http.request(`/api/registrations?studentId=${converted.data.student.id}`, { token: tokens.counselorA });
+  assert.equal(visible.status, 200, JSON.stringify(visible.data));
+  assert.deepEqual(visible.data.data, []);
+  const deniedCancel = await http.request(`/api/registrations/${registration.data.registration.id}/cancel`, {
+    method: 'PATCH', token: tokens.manager, body: { reason: 'Must not cancel NULL-team registration' },
+  });
+  assert.equal(deniedCancel.status, 404);
+  const afterCancel = await pool.query(`SELECT ci.occupancy,
+    (SELECT count(*)::int FROM audit_logs WHERE org_id=$1 AND entity_type='registration' AND entity_id=$2::text) AS audits
+    FROM class_intakes ci WHERE ci.org_id=$1 AND ci.id=$3`, [fixture.orgId, registration.data.registration.id, intake.data.id]);
+  assert.deepEqual(afterCancel.rows[0], beforeCancel.rows[0]);
+
+  const newLead = await createConsultingLead([course.id]);
+  const newStudent = await http.request(`/api/leads/${newLead.id}/convert`, { method: 'POST', token: tokens.counselorA,
+    body: { student: { full_name: newLead.full_name, phone: newLead.phone, email: newLead.email } } });
+  assert.equal(newStudent.status, 201, JSON.stringify(newStudent.data));
+  await pool.query('UPDATE leads SET team_id=NULL WHERE org_id=$1 AND id=$2', [fixture.orgId, newLead.id]);
+  const deniedEnroll = await http.request(`/api/leads/${newLead.id}/registrations`, { method: 'POST', token: tokens.counselorA,
+    body: { class_intake_id: intake.data.id } });
+  assert.equal(deniedEnroll.status, 404);
+  const state = await pool.query(`SELECT ci.occupancy,
+    (SELECT count(*)::int FROM registrations WHERE org_id=$1 AND lead_id=$2) AS registrations,
+    (SELECT count(*)::int FROM audit_logs WHERE org_id=$1 AND changes->>'leadId'=$2::text) AS audits
+    FROM class_intakes ci WHERE ci.org_id=$1 AND ci.id=$3`, [fixture.orgId, newLead.id, intake.data.id]);
+  assert.deepEqual(state.rows[0], { occupancy: 1, registrations: 0, audits: 0 });
+});

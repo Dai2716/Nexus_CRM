@@ -103,7 +103,7 @@ Lengths use JavaScript/Zod string length (UTF-16 code units), consistently on cl
 ## Quota Storage and Atomic Admission
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
-Table: `ai_generation_attempts`, added by the new migration `0018_ai_generation_quota.sql`. The integrated checkout already resolves the historical version collision with course catalog at 0012 and public staff registration at 0013; prior migration files are unchanged in this increment.
+Table: `ai_generation_attempts`, added by the new migration `0019_ai_generation_quota.sql`. The integrated checkout keeps migration versions unique, including the F03 handover migration at 0018; prior applied migrations remain unchanged.
 
 | Column | Constraint/purpose |
 |---|---|

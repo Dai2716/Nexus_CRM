@@ -7,8 +7,8 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex 
 Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy | Edited by: Codex under user direction
 
 - Use the agreed integrated checkout, Node.js 22 or later, installed package-lock dependencies, and PostgreSQL compatible with the project's PostgreSQL 16 test environment.
-- For GET context, apply the integrated migrations through `0018_ai_generation_quota.sql` on the intended development database. `AI_MODE` and the context response are implemented; stateless output and quota admission are implemented.
-- The integrated checkout has unique migration versions: course catalog is 0012 and public staff registration is 0013. Preserve applied histories/checksums; no renumbering or reset is needed for this increment. Migration replay is verified on a separate disposable database.
+- For GET context, apply the integrated migrations through `0019_ai_generation_quota.sql` on the intended development database. `AI_MODE` and the context response are implemented; stateless output and quota admission are implemented.
+- The integrated checkout has unique migration versions, including F03 handover at 0018 and AI quota at 0019. Preserve applied histories/checksums; no reset is needed. Migration replay is verified on a separate disposable database.
 - Prepare synthetic fixtures with a current owning Counselor, same-team Manager, another Counselor/team/organization and an Admin. Include a non-archived Lead with sufficient F05 profile/assessment, a suitable course and a future scheduled matching trial/placement appointment. Generate future appointment times relative to execution time, not the fixed examples in the contract.
 - Use [data-model.md](data-model.md) for content/retention limits and [API contract](contracts/ai-email-api.md) for exact request fields, enums and expected errors.
 

@@ -153,7 +153,7 @@ test('F06/UC-003 scheduling enforces staff scope, conflicts, interval, reminder,
   assert.equal(counselorSelf.data.owner_id, fixture.users.counselorA.id);
   assert.equal((await schedule(otherLead.id, tokens.counselorA, times(new Date(managerSelectedStaff.data.ends_at)), fixture.users.counselorB.id)).status, 403);
   assert.equal((await schedule(otherLead.id, tokens.counselorA, times(new Date(managerSelectedStaff.data.ends_at)), fixture.users.inactiveCounselor.id)).status, 403);
-  assert.equal((await schedule(lead.id, tokens.otherOrg, times(new Date(managerSelectedStaff.data.ends_at)), fixture.users.counselorA.id)).status, 403);
+  assert.equal((await schedule(lead.id, tokens.otherOrg, times(new Date(managerSelectedStaff.data.ends_at)), fixture.users.counselorA.id)).status, 404);
   assert.equal((await schedule(lead.id, tokens.admin, times(new Date(managerSelectedStaff.data.ends_at)), fixture.users.counselorA.id)).status, 403);
 
   const newLead = await http.request('/api/leads', { method: 'POST', token: tokens.counselorA, body: {

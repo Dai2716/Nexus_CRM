@@ -2,7 +2,7 @@
 
 **Feature Branch**: `006-pa3-lead-management`  
 **Created**: 2026-11-05  
-**Status**: Original PA3/F06 scope implemented; focused F06/UC-003 API acceptance and backend integration suite (43/43) passed. PA5 F03 `leads.team_id` alignment is specified and planned but not implemented. Per the 2026-12-13 approved decision, unresolved legacy Leads remain `team_id = NULL` and are quarantined from all team-scoped CRM paths; T055 backfill is optional, not a full-scope release gate. The unrelated unit shutdown failure and outstanding browser UI checks are recorded in [verification.md](verification.md).
+**Status**: Original PA3/F06 scope implemented; focused F06/UC-003 API acceptance and backend integration suite (43/43) passed. PA5 F03 team-scope work is partial; cross-team handover now has a persistence migration and service implementation, while API routes/UI and full-scope verification remain outstanding. Per the 2026-12-13 approved decision, unresolved legacy Leads remain `team_id = NULL` and are quarantined from all team-scoped CRM paths; T055 backfill is optional, not a full-scope release gate. The unrelated unit shutdown failure and outstanding browser UI checks are recorded in [verification.md](verification.md).
 
 ## Scope and source of truth
 
@@ -32,9 +32,11 @@ and [target lead model](../005-lead-management/data-model.md).
 
 Per the approved Lead-management decision recorded in Feature 005/DEC-08, a Manager-created Lead
 uses the Manager's trusted team as `team_id`; a Counselor-created Lead uses the Counselor's current
-team and is owned by that Counselor. Manager assignment/handover may change `owner_id` only to an
-active Counselor on that Manager's team; it leaves `team_id` unchanged and transfers the approved
-open work and handover history. A staff membership change does not implicitly move Leads. Client
+team and is owned by that Counselor. The existing same-team assignment changes `owner_id` only to
+an active Counselor on that Manager's team; it leaves `team_id` unchanged and transfers the
+approved open work and assignment history. Cross-team handover is a separate request/decision
+lifecycle: the source-team Manager initiates, the destination-team Manager approves or rejects,
+and only approval moves `team_id`. A staff membership change does not implicitly move Leads. Client
 input cannot select a team to widen authorization. F02 disbandment is the separate lifecycle action
 that clears `team_id` while retaining `owner_id`.
 
@@ -45,6 +47,13 @@ that clears `team_id` while retaining `owner_id`.
 - Q: Counselor được chọn proctor nào cho placement test/trial class? → A: Counselor hoạt động cùng team hoặc chính mình.
 - Q: Task nhắc gọi nên có hạn hoàn thành vào thời điểm nào? → A: Đến giờ bắt đầu appointment.
 - Q: Manager có cần chọn proctor/Counselor rõ ràng trước khi xác nhận appointment không? → A: Có, Manager phải chọn proctor mỗi lần.
+
+### PA5 cross-team Lead handover
+
+- Chốt theo quyết định PA5: Manager team nguồn tạo yêu cầu; Manager team đích duyệt hoặc từ chối. Khi `pending`, Lead ở team nguồn và chỉ thuộc scope nguồn. Khi `rejected`, Lead và related work giữ nguyên team/owner/assignee. Khi `approved`, Lead chuyển nguyên tử sang team đích; request lifecycle và quyết định phải có lịch sử/audit.
+- Đã chốt: khi duyệt, Manager đích phải chọn Counselor đang active thuộc team đích làm `owner_id`; không có trạng thái ownerless sau duyệt.
+- Đã chốt: duyệt chuyển task `todo`/`doing` và appointment `scheduled` sang Counselor được chọn trong cùng transaction. Task `done`, appointment `completed`/`cancelled`, và interaction history giữ nguyên.
+- Đã chốt: request pending chỉ tiết lộ Lead ID và stage, team nguồn/đích, Manager yêu cầu, ghi chú và thời điểm yêu cầu. Không tiết lộ tên/contact hoặc quyền xem Lead thông thường cho Manager đích.
 
 ## User Scenarios & Testing
 
@@ -105,6 +114,9 @@ Managers allocate leads to eligible Counselors within their authority, preservin
 2. **Given** an inactive or out-of-team assignee, out-of-scope lead, or Counselor attempting reassignment, **When** submitted, **Then** it is rejected without partial change.
 3. **Given** selected leads changed since selection was loaded, **When** assignment is confirmed, **Then** a conflict is returned and current ownership is preserved.
 4. **Given** open tasks or appointments attached to reassigned leads, **When** reassignment commits, **Then** their ownership transfers to the new owner and completed interaction history remains unchanged; in-app notifications are sent after commit.
+5. **Given** a Lead in an active source team, **When** that team's Manager requests handover to another active team, **Then** the request is `pending`, the Lead and its team/owner remain unchanged and visible only under source-team scope, and the destination Manager can review/decide the request without receiving broader source-team Lead access.
+6. **Given** a pending handover, **When** the destination Manager rejects it, **Then** the request becomes `rejected`, the Lead remains in the source team, related work is unchanged, and the decision is recorded in history/audit.
+7. **Given** a pending handover, **When** the destination Manager approves it with an active destination-team Counselor selected, **Then** one transaction changes the request to `approved`, moves the Lead and owner to the destination, transfers open tasks and scheduled appointments to that Counselor, and records the decision and Lead team change in history/audit; completed/cancelled work and interaction history remain unchanged.
 
 ### User Story 5 — Schedule a placement test or trial class (Priority: P1; F06/UC-003, FR-034)
 
@@ -151,8 +163,9 @@ An authorized Counselor or Manager schedules an appointment for an accessible Co
 - **FR-017**: Errors distinguish validation, authorization, not-found, conflict, and operational failure without leaking protected data.
 - **FR-034 (PA3 Vision)**: Authorized Counselors and Managers can schedule placement tests and trial classes for active, accessible Consulting/Trial leads. Counselors may select self or an active same-team Counselor and default to self; Managers explicitly select an active same-team Counselor for every appointment. End must be after start. Scheduled appointments cannot overlap for the assigned Counselor or linked Student. A successful save creates the appointment, Counselor call-before task due at appointment start, Lead timeline event and audit record atomically; conflict returns 409 and failures leave no partial data. Appointment timestamps are recorded as instants and entered/displayed in `Asia/Ho_Chi_Minh` per DEC-09.
 - **FR-035 (PA5 F03)**: A Lead's `team_id` MUST be stored independently from its `owner_id`, remain within the same organization, and serve as the team association used for Manager authorization even when `owner_id` is null. A Manager-created Lead uses the Manager's current active team; a Counselor-created Lead uses the Counselor's current active team and is owned by that Counselor. Counselor access continues to use the Counselor's Lead ownership rules, additionally requiring a non-NULL Lead `team_id`. `owner_id = NULL` MUST NOT bypass team scope; `team_id = NULL` MUST exclude the Lead from all team-scoped Manager/Counselor CRM operations.
-- **FR-036 (PA5 F03/F02 handoff)**: Lead create, read, list, search, duplicate candidate checks, counts, dashboard/report/AI context, assignment, and mutation authorization MUST use the trusted persisted Lead team association and current staff scope; NULL-team Leads MUST be retained unchanged but excluded from those team-scoped operations. A client-supplied team identifier MUST NOT widen scope. Manager assignment/handover MUST target an active Counselor on the Manager's team, preserve `team_id`, and transfer approved open work and handover history. Owner reassignment or staff membership changes MUST NOT implicitly change `team_id`.
+- **FR-036 (PA5 F03/F02 handoff)**: Lead create, read, list, search, duplicate candidate checks, counts, dashboard/report/AI context, assignment, and mutation authorization MUST use the trusted persisted Lead team association and current staff scope; NULL-team Leads MUST be retained unchanged but excluded from those team-scoped operations. A client-supplied team identifier MUST NOT widen scope. Existing same-team Manager assignment MUST target an active Counselor on that Manager's team, change only `owner_id`, preserve `team_id`, and transfer approved open work and assignment history. Cross-team handover MUST use the separate request lifecycle in FR-038; it MUST NOT be implemented as same-team assignment or as a direct client-selected `team_id` update. Owner reassignment or staff membership changes MUST NOT implicitly change `team_id`.
 - **FR-037 (PA5 F02 integration)**: On successful F02 team disbandment, the Lead's `team_id` MUST be cleared while its `owner_id` and Lead history remain unchanged. This transition participates in F02's atomic disband transaction; Feature 006 owns the Lead field and authorization semantics, and Feature 004 owns orchestration.
+- **FR-038 (PA5 approved cross-team Lead handover)**: An active Manager authorized for the Lead's current source team MAY create a handover request to a different active team in the same organization. Only an active Manager authorized for the target team MAY decide that request. The persisted lifecycle is `pending` → exactly one terminal state, `rejected` or `approved`; repeat or competing decisions MUST NOT produce two outcomes. While pending, the Lead remains in the source team's scope and its `team_id`, `owner_id`, tasks, and appointments MUST NOT change; the destination Manager may access only a minimal request view (Lead ID and stage, source/destination team, requesting Manager, note and time), not contacts or ordinary Lead detail/list/search access. Rejection records the decision and audit and leaves the Lead and related work unchanged. Approval MUST require an active Counselor selected from the destination team and atomically record the terminal decision, move the Lead's `team_id` and `owner_id` to the destination, transfer `todo`/`doing` tasks and `scheduled` appointments to that Counselor, preserve completed/cancelled work and interactions, and write attributable history/audit; failures leave request, Lead, and related state unchanged. Both teams and the Lead/request/related rows MUST be revalidated under locks. Lock both team rows first in deterministic team-ID order, then the Lead row, involved Manager membership rows, selected Counselor membership row, related task rows, related appointment rows, and finally the handover request row. This follows F02 disbandment's team → Lead → membership → task → appointment → request order.
 
 F02 snapshot team metrics MUST count only active Leads with `team_id` equal to the snapshot team;
 per-Counselor counts MUST also require that team match and use `owner_id`. The snapshot MUST capture

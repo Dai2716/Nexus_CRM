@@ -5,14 +5,23 @@ import { query, tx } from '../../db/pool.js';
 import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
 import { authorize } from '../../middleware/auth.js';
 import { auditable } from '../../middleware/audit.js';
-import { listTeams, getTeam, getTeamDisbandmentHistory, createTeam, updateTeam } from './teams.service.js';
+import { env } from '../../config/env.js';
+import { listTeams, listHandoverDestinationTeams, getTeam, getTeamDisbandmentHistory, createTeam, updateTeam } from './teams.service.js';
+import { disbandTeam } from './team-disbandment.service.js';
 
 export const usersRouter = Router();
 const COLS = 'id, team_id, email, full_name, role, is_active, created_at';
 
-// Mọi user đều xem được danh sách (dùng cho dropdown người phụ trách)
+// Managers receive only their own team's staff; Admins retain organization-wide staff management.
 usersRouter.get('/', ah(async (req, res) => {
-  const { rows } = await query(`SELECT ${COLS} FROM users WHERE org_id = $1 ORDER BY full_name`, [req.user.orgId]);
+  const params = [req.user.orgId];
+  let where = 'org_id = $1';
+  if (req.user.role === 'manager') {
+    if (!req.user.teamId) return res.json({ data: [] });
+    params.push(req.user.teamId);
+    where += ` AND team_id = $${params.length}`;
+  }
+  const { rows } = await query(`SELECT ${COLS} FROM users WHERE ${where} ORDER BY full_name`, params);
   res.json({ data: rows });
 }));
 
@@ -86,6 +95,14 @@ teamsRouter.get('/', ah(async (req, res) => {
   res.json(await listTeams(req.user, req.query));
 }));
 
+teamsRouter.get('/disbandment-capability', authorize('admin'), ah(async (_req, res) => {
+  res.json({ enabled: env.teamDisbandmentEnabled });
+}));
+
+teamsRouter.get('/handover-destinations', authorize('manager'), ah(async (req, res) => {
+  res.json(await listHandoverDestinationTeams(req.user));
+}));
+
 teamsRouter.get('/:id/history', authorize('manager'), ah(async (req, res) => {
   res.json(await getTeamDisbandmentHistory(req.user, teamId.parse(req.params.id)));
 }));
@@ -108,7 +125,10 @@ teamsRouter.patch('/:id', authorize('admin'), auditable('team', 'update'), ah(as
   res.json(team);
 }));
 
-// Team deletion/disbandment is deliberately not exposed by this router.
-teamsRouter.delete('/:id', authorize('admin'), ah(async () => {
-  throw new HttpError(405, 'Team deletion/disbandment is not available');
+teamsRouter.delete('/:id', authorize('admin'), ah(async (req, res) => {
+  if (!env.teamDisbandmentEnabled) {
+    throw new HttpError(405, 'Team deletion/disbandment is not available');
+  }
+  const result = await disbandTeam(req.user, teamId.parse(req.params.id), { ip: req.ip });
+  res.json(result);
 }));

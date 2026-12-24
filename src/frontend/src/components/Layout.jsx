@@ -15,6 +15,7 @@ export const NAV = [
   { to: '/activities', label: 'Activities' },
   { to: '/users', label: 'Staff & Teams', roles: ['admin', 'manager'] },
   { to: '/team-requests', label: 'Team requests', roles: ['manager'] },
+  { to: '/lead-handovers', label: 'Lead handovers', roles: ['manager'] },
   { to: '/audit', label: 'Audit Log', roles: ['admin'] },
 ];
 
