@@ -6,6 +6,7 @@ import { query } from '../../db/pool.js';
 import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
 import { auditable } from '../../middleware/audit.js';
 import { scopeClause } from '../../utils/scope.js';
+import { leadTeamReadScopeClause } from '../crm/lead-policy.js';
 
 const r = Router();
 const client = env.anthropicKey ? new Anthropic({ apiKey: env.anthropicKey }) : null;
@@ -18,7 +19,7 @@ const PURPOSES = {
 
 async function loadContext(user, { leadId, studentId }) {
   if (leadId) {
-    const s = scopeClause(user, 'l.owner_id', 3);
+    const s = leadTeamReadScopeClause(user, 'l.owner_id', 'l.team_id', 3);
     const { rows: [l] } = await query(
       `SELECT l.*, c.name AS course_name FROM leads l LEFT JOIN courses c ON c.id = l.interested_course_id
         WHERE l.id = $1 AND l.org_id = $2 ${s.clause ? 'AND ' + s.clause : ''}`, [leadId, user.orgId, ...s.params]);

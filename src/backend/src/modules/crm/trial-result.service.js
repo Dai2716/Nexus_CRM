@@ -3,7 +3,7 @@ import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { assertExpectedVersion } from './lead-policy.js';
-import { leadReadScopeClause } from './lead-policy.js';
+import { leadTeamReadScopeClause } from './lead-policy.js';
 
 const uuid = z.string().uuid();
 const resultFields = {
@@ -22,7 +22,7 @@ function assertWriter(actor) {
 }
 
 async function lockLead(client, actor, leadId) {
-  const scope = leadReadScopeClause(actor, 'l.owner_id', 3);
+  const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
   const { rows: [lead] } = await client.query(`SELECT l.id,l.owner_id,l.archived_at,l.version,l.full_name
     FROM leads l WHERE l.id=$1 AND l.org_id=$2 AND (${scope.clause}) FOR UPDATE`,
   [leadId, actor.orgId, ...scope.params]);

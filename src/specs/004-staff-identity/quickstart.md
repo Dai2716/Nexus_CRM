@@ -186,3 +186,72 @@ Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5`.
 - The initial 158/159 run is retained as a failure record; it is not a passing run. Approval/disband
   race coverage passed after the lock-probe fix. Disbandment remains disabled pending Feature 006
   T060 isolation gates and verification of the UI/caveat presentation.
+
+## PA5 F02 automated verification — 2026-12-25 (current workspace)
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5` in the harness container.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 170 tests passed, 0 failed.
+- **Integration, run 2:** 170 tests passed, 0 failed. The harness completed both integration runs
+  against its isolated, temporary PostgreSQL container and removed that container on exit.
+- The run confirms the current automated suite, including the available team disbandment and
+  rollback/race coverage. It does not establish that disbandment is ready to enable: the feature
+  remains gated off pending the Feature 006 T060 isolation gate and UI/caveat verification.
+
+## PA5 F02 automated verification — 2026-12-25 (F03 T060 gate)
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5` in the isolated harness container.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 174 tests passed, 0 failed.
+- **Integration, run 2:** 174 tests passed, 0 failed.
+- Feature 006 T060 NULL-team quarantine coverage passed across Lead and related CRM access paths.
+- Team disbandment remains disabled; this run does not enable the route or confirm the Manager
+  history/caveat UI.
+
+## PA5 F02 Manager history UI verification — 2026-12-25
+
+- Local-only `TEAM_DISBANDMENT_ENABLED=true` was set in the ignored `src/backend/.env` so the
+  Admin could disband the synthetic team in the local development database. The checked-in
+  `src/backend/.env.example` remains `false`; this does not enable the feature for other
+  environments.
+- After disbandment, the Manager page displayed the retained read-only team record, capture time,
+  team totals, Counselor roster and per-Counselor metrics, `unscopedActiveLeads`, and the warning
+  that team metrics exclude Leads with `team_id = NULL`.
+- The screenshot showed no team edit, reactivation, or disband controls for the Manager. This
+  manually verifies the T024 history/caveat UI for the shown local account and team.
+- Combined with the 2026-12-25 T060 harness result (Unit 22/22; Integration 174/174 in both runs),
+  the recorded F02 disbandment gates are satisfied for this local workspace. Production/default
+  configuration remains off unless an operator explicitly sets the feature flag.
+
+## PA5 F02 team administration status — 2026-12-25
+
+- T019–T021 implementation is present: migration 0016 performs a serialized normalized-name
+  collision preflight and creates the unique index; organization-scoped Admin team CRUD is in the
+  backend; the frontend displays immutable Team ID, description, errors, and read-only disbanded
+  state.
+- The 2026-12-25 isolated harness run passed Unit 22/22 and Integration 174/174 in each run,
+  including team creation/immutable ID, duplicate-name, and Manager-scope cases.
+- The supplied Manager screenshot manually confirms the disbanded team details, snapshot,
+  Counselor roster, `unscopedActiveLeads` count and caveat. The user also manually confirmed that
+  Admin can create a team, assign staff, and edit/save the description. The frontend has no
+  configured test runner.
+- After the Manager `/users` list was restricted to the current team, the user manually refreshed
+  the Manager page and confirmed the list no longer showed users from other teams.
+- After the one-team manual disband check, local `TEAM_DISBANDMENT_ENABLED` was set back to
+  `false` in the ignored `src/backend/.env`. Restart the backend process for this change to take
+  effect. The checked-in `.env.example` remains `false`.
+
+## PA5 F02 regression after Manager user-list scope adjustment — 2026-12-25
+
+Harness: `bash src/backend/scripts/test-docker.sh`; Node.js `22.23.5` in the isolated harness container.
+
+- **Unit:** 22 tests passed, 0 failed.
+- **Integration, run 1:** 174 tests passed, 0 failed.
+- **Integration, run 2:** 174 tests passed, 0 failed.
+- The Manager `/users` endpoint now filters results to the current team; the user manually
+  refreshed the Manager page and confirmed other-team users were no longer shown. This harness
+  run confirms the full suite remains green, but no focused integration assertion for this new
+  filter was added in this change.
+- The harness completed successfully with its isolated test database. `git diff --check` passed.

@@ -2,8 +2,7 @@ import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
-import { scopeClause } from '../../utils/scope.js';
-import { leadReadScopeClause } from './lead-policy.js';
+import { leadTeamReadScopeClause } from './lead-policy.js';
 
 const leadIdSchema = z.string().uuid();
 const interactionSchema = z.object({
@@ -19,17 +18,12 @@ function assertLeadReader(actor) {
 
 async function requireReadableLead(client, actor, leadId) {
   assertLeadReader(actor);
-  const scope = leadReadScopeClause(actor, 'l.owner_id', 3);
+  const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
   const params = [leadId, actor.orgId, ...scope.params];
-  const formerOwnerClause = actor.role === 'counselor'
-    ? ` OR EXISTS (SELECT 1 FROM lead_assignment_history h
-        WHERE h.org_id=l.org_id AND h.lead_id=l.id AND h.from_owner_id=$${params.length + 1})`
-    : '';
-  if (formerOwnerClause) params.push(actor.id);
 
   const { rows: [lead] } = await client.query(`SELECT l.id,l.owner_id,l.archived_at
     FROM leads l
-    WHERE l.id=$1 AND l.org_id=$2 AND (${scope.clause}${formerOwnerClause})`, params);
+    WHERE l.id=$1 AND l.org_id=$2 AND (${scope.clause})`, params);
   if (!lead) throw new HttpError(404, 'Lead not found');
   return lead;
 }
@@ -56,7 +50,7 @@ export async function createLeadInteraction(actor, leadId, rawInput, { ip } = {}
   }
 
   return tx(async (client) => {
-    const scope = scopeClause(actor, 'l.owner_id', 3);
+    const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.id,l.archived_at
       FROM leads l
       WHERE l.id=$1 AND l.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''}

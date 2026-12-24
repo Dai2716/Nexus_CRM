@@ -3,7 +3,7 @@ import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
-import { leadReadScopeClause, requireEligibleCounselor } from './lead-policy.js';
+import { leadTeamReadScopeClause, requireEligibleCounselor } from './lead-policy.js';
 
 const uuid = z.string().uuid();
 const isoDateTime = z.string().datetime({ offset: true });
@@ -26,12 +26,12 @@ export async function scheduleLeadAppointment(actor, leadId, rawInput, { request
   if (!['counselor','manager'].includes(actor.role)) throw new HttpError(403, 'Appointment scheduling is not permitted');
 
   return tx(async (client) => {
-    const leadScope = leadReadScopeClause(actor, 'l.owner_id', 3);
+    const leadScope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.id,l.org_id,l.owner_id,l.full_name,l.status,
         l.archived_at,l.interested_course_id,l.converted_student_id
       FROM leads l WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL
         AND (${leadScope.clause}) FOR UPDATE`, [leadId, actor.orgId, ...leadScope.params]);
-    if (!lead) throw new HttpError(403, 'Your session has expired or you do not have permission to schedule appointments for this lead.');
+    if (!lead) throw new HttpError(404, 'Lead not found');
     if (!['consulting','trial'].includes(lead.status)) {
       throw new HttpError(409, 'Placement tests and trial classes can only be scheduled for Consulting or Trial leads', { code: 'LEAD_STAGE_NOT_SCHEDULABLE' });
     }
@@ -55,15 +55,18 @@ export async function scheduleLeadAppointment(actor, leadId, rawInput, { request
     const studentKey = lead.converted_student_id ?? lead.id;
     const lockKeys = [`appointment-staff:${actor.orgId}:${ownerId}`, `appointment-student:${actor.orgId}:${studentKey}`].sort();
     for (const key of lockKeys) await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [key]);
+    const conflictLeadScope = leadTeamReadScopeClause(actor, 'other_lead.owner_id', 'other_lead.team_id', 7);
     const { rows: [conflict] } = await client.query(`SELECT a.id,a.scheduled_at,a.ends_at,a.lead_id,a.owner_id,
-        staff.full_name AS staff_name,other_lead.full_name AS student_name
+        staff.full_name AS staff_name,
+        CASE WHEN ${conflictLeadScope.clause} THEN other_lead.full_name ELSE 'Another student' END AS student_name
       FROM appointments a
       JOIN users staff ON staff.id=a.owner_id AND staff.org_id=a.org_id
       JOIN leads other_lead ON other_lead.id=a.lead_id AND other_lead.org_id=a.org_id
       WHERE a.org_id=$1 AND a.status='scheduled' AND (a.owner_id=$2 OR a.lead_id=$3
         OR ($6::uuid IS NOT NULL AND other_lead.converted_student_id=$6))
         AND a.scheduled_at < $5::timestamptz AND a.ends_at > $4::timestamptz
-      ORDER BY a.scheduled_at,a.id LIMIT 1`, [actor.orgId, ownerId, lead.id, input.start_at, input.end_at, lead.converted_student_id]);
+      ORDER BY a.scheduled_at,a.id LIMIT 1`, [actor.orgId, ownerId, lead.id, input.start_at, input.end_at,
+      lead.converted_student_id, ...conflictLeadScope.params]);
     if (conflict) {
       throw new HttpError(409, 'Appointment overlaps another scheduled appointment', {
         code: 'APPOINTMENT_TIME_CONFLICT', conflictingAppointment: {
@@ -120,6 +123,12 @@ export async function listAppointments(actor, queryParams = {}) {
     if (actor.role === 'manager') {
       params.push(actor.id);
       where.push(`(u.is_active OR a.owner_id=$${params.length})`);
+    }
+    if (actor.teamId == null) {
+      where.push('FALSE');
+    } else {
+      params.push(actor.teamId);
+      where.push(`l.team_id IS NOT NULL AND l.team_id=$${params.length}`);
     }
     if (filters.from) { params.push(filters.from); where.push(`a.scheduled_at >= $${params.length}`); }
     else where.push('a.scheduled_at >= now()');

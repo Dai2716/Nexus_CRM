@@ -55,6 +55,7 @@ export function createApp({ readiness = checkReady } = {}) {
   api.use('/enrollments', crm.enrollmentsRouter);
   api.use('/activities', crm.activitiesRouter);
   api.use('/tasks', crm.tasksRouter);
+  api.use('/team-handover-requests', crm.teamHandoverRequestsRouter);
   api.use('/ai', aiRoutes);
   api.use('/dashboard', dashboardRoutes);
   api.use('/audit-logs', authorize('admin'), auditRoutes);

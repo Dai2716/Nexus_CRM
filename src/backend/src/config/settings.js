@@ -1,5 +1,13 @@
 export function readEnv(values) {
   const invalid = new Set();
+  const boolean = (name, fallback) => {
+    const raw = values[name];
+    if (raw == null) return fallback;
+    if (raw === 'true') return true;
+    if (raw === 'false') return false;
+    invalid.add(name);
+    return fallback;
+  };
   const integer = (name, fallback, min, max) => {
     const raw = values[name] ?? String(fallback);
     const number = /^\d+$/.test(raw) ? Number(raw) : NaN;
@@ -26,6 +34,7 @@ export function readEnv(values) {
     jwtSecret, clientOrigin, accessTtl: '15m', refreshTtlDays: 7,
     anthropicKey: values.ANTHROPIC_API_KEY || undefined,
     aiModel: values.AI_MODEL || 'claude-sonnet-4-6',
+    teamDisbandmentEnabled: boolean('TEAM_DISBANDMENT_ENABLED', false),
     poolMax: integer('DB_POOL_MAX', 10, 1, 100),
     dbTimeoutMs: integer('DB_TIMEOUT_MS', 2000, 100, 30000),
     shutdownTimeoutMs: integer('SHUTDOWN_TIMEOUT_MS', 5000, 100, 30000),

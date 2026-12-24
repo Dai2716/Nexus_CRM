@@ -3,6 +3,17 @@ import { query, tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
+import { leadTeamReadScopeClause } from './lead-policy.js';
+
+function scopedTaskLead(actor, alias, startIdx) {
+  if (!['manager','counselor'].includes(actor.role)) return { clause: `${alias}.lead_id IS NULL`, params: [] };
+  const scope = leadTeamReadScopeClause(actor, 'scoped_lead.owner_id', 'scoped_lead.team_id', startIdx);
+  return {
+    clause: `(${alias}.lead_id IS NULL OR EXISTS (SELECT 1 FROM leads scoped_lead
+      WHERE scoped_lead.id=${alias}.lead_id AND scoped_lead.org_id=${alias}.org_id AND (${scope.clause})))`,
+    params: scope.params,
+  };
+}
 
 const taskPriorityEnum = z.enum(['low', 'medium', 'high']);
 
@@ -35,7 +46,7 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
 
   return tx(async (client) => {
     // 1. Verify lead existence, non-archived, and role scope
-    const leadScope = scopeClause(actor, 'l.owner_id', 3);
+    const leadScope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(
       `SELECT l.id, l.full_name, l.owner_id, l.status, l.archived_at
        FROM leads l
@@ -160,6 +171,10 @@ export async function listFollowUpTasks(actor, queryParams = {}) {
     conditions.push(`t.status = 'todo' AND t.due_at < NOW()`);
   }
 
+  const leadVisibility = scopedTaskLead(actor, 't', params.length + 1);
+  conditions.push(leadVisibility.clause);
+  params.push(...leadVisibility.params);
+
   const sql = `
     SELECT
       t.*,
@@ -167,7 +182,7 @@ export async function listFollowUpTasks(actor, queryParams = {}) {
       u.full_name AS assignee_name,
       (t.status = 'todo' AND t.due_at < NOW()) AS is_overdue
     FROM tasks t
-    LEFT JOIN leads l ON l.id = t.lead_id
+    LEFT JOIN leads l ON l.id = t.lead_id AND l.org_id=t.org_id
     LEFT JOIN users u ON u.id = t.assignee_id
     WHERE ${conditions.join(' AND ')}
     ORDER BY t.due_at ASC
@@ -180,6 +195,7 @@ export async function listFollowUpTasks(actor, queryParams = {}) {
 export async function getFollowUpTaskDetail(actor, taskId) {
   const params = [taskId, actor.orgId];
   const scope = scopeClause(actor, 't.assignee_id', 3);
+  const leadVisibility = scopedTaskLead(actor, 't', 3 + scope.params.length);
 
   const { rows: [task] } = await query(
     `SELECT
@@ -188,10 +204,10 @@ export async function getFollowUpTaskDetail(actor, taskId) {
        u.full_name AS assignee_name,
        (t.status = 'todo' AND t.due_at < NOW()) AS is_overdue
      FROM tasks t
-     LEFT JOIN leads l ON l.id = t.lead_id
+     LEFT JOIN leads l ON l.id = t.lead_id AND l.org_id=t.org_id
      LEFT JOIN users u ON u.id = t.assignee_id
-     WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}`,
-    [...params, ...scope.params]
+     WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''} AND ${leadVisibility.clause}`,
+    [...params, ...scope.params, ...leadVisibility.params]
   );
 
   if (!task) throw new HttpError(404, 'Task not found or inaccessible');
@@ -204,13 +220,14 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
 
   return tx(async (client) => {
     const scope = scopeClause(actor, 't.assignee_id', 3);
+    const leadVisibility = scopedTaskLead(actor, 't', 3 + scope.params.length);
     const { rows: [task] } = await client.query(
       `SELECT t.*, l.full_name AS lead_name
        FROM tasks t
-       LEFT JOIN leads l ON l.id = t.lead_id
-       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
+       LEFT JOIN leads l ON l.id = t.lead_id AND l.org_id=t.org_id
+       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''} AND ${leadVisibility.clause}
        FOR UPDATE OF t`,
-      [taskId, actor.orgId, ...scope.params]
+      [taskId, actor.orgId, ...scope.params, ...leadVisibility.params]
     );
 
     if (!task) throw new HttpError(404, 'Task not found or inaccessible');
@@ -272,13 +289,14 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
 
   return tx(async (client) => {
     const scope = scopeClause(actor, 't.assignee_id', 3);
+    const leadVisibility = scopedTaskLead(actor, 't', 3 + scope.params.length);
     const { rows: [task] } = await client.query(
       `SELECT t.*, l.full_name AS lead_name
        FROM tasks t
-       LEFT JOIN leads l ON l.id = t.lead_id
-       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
+       LEFT JOIN leads l ON l.id = t.lead_id AND l.org_id=t.org_id
+       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''} AND ${leadVisibility.clause}
        FOR UPDATE OF t`,
-      [taskId, actor.orgId, ...scope.params]
+      [taskId, actor.orgId, ...scope.params, ...leadVisibility.params]
     );
 
     if (!task) throw new HttpError(404, 'Task not found or inaccessible');
@@ -336,11 +354,12 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
 export async function cancelFollowUpTask(actor, taskId, { ip } = {}) {
   return tx(async (client) => {
     const scope = scopeClause(actor, 't.assignee_id', 3);
+    const leadVisibility = scopedTaskLead(actor, 't', 3 + scope.params.length);
     const { rows: [task] } = await client.query(
       `SELECT t.* FROM tasks t
-       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''}
+       WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''} AND ${leadVisibility.clause}
        FOR UPDATE OF t`,
-      [taskId, actor.orgId, ...scope.params]
+      [taskId, actor.orgId, ...scope.params, ...leadVisibility.params]
     );
 
     if (!task) throw new HttpError(404, 'Task not found or inaccessible');
