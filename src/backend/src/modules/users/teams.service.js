@@ -49,6 +49,27 @@ export async function listTeams(identity, queryParams) {
   return { data: rows, total: count, page, limit };
 }
 
+export async function listHandoverDestinationTeams(identity) {
+  if (identity?.role !== 'manager' || !identity.id || !identity.orgId || !identity.teamId) {
+    throw new HttpError(403, 'Active Manager team access is required');
+  }
+  return tx(async (client) => {
+    const { rows: [manager] } = await client.query(`SELECT u.id,u.org_id,u.role,u.is_active,u.team_id,t.is_active AS team_is_active
+      FROM users u
+      JOIN teams t ON t.org_id=u.org_id AND t.id=u.team_id
+      WHERE u.id=$1 AND u.org_id=$2`, [identity.id, identity.orgId]);
+    if (!manager || manager.role !== 'manager' || !manager.is_active
+        || manager.team_id !== identity.teamId || !manager.team_is_active) {
+      throw new HttpError(403, 'Active Manager team access is required');
+    }
+
+    const { rows } = await client.query(`SELECT id,name FROM teams
+      WHERE org_id=$1 AND is_active=true AND id<>$2
+      ORDER BY name,id`, [manager.org_id, manager.team_id]);
+    return { data: rows };
+  }, { readOnly: true });
+}
+
 export async function getTeam(identity, teamId) {
   requireTeamReader(identity);
   const params = [identity.orgId, teamId];

@@ -5,7 +5,7 @@ import { query, tx } from '../../db/pool.js';
 import { asyncHandler as ah, HttpError } from '../../utils/errors.js';
 import { authorize } from '../../middleware/auth.js';
 import { auditable } from '../../middleware/audit.js';
-import { listTeams, getTeam, getTeamDisbandmentHistory, createTeam, updateTeam } from './teams.service.js';
+import { listTeams, listHandoverDestinationTeams, getTeam, getTeamDisbandmentHistory, createTeam, updateTeam } from './teams.service.js';
 
 export const usersRouter = Router();
 const COLS = 'id, team_id, email, full_name, role, is_active, created_at';
@@ -84,6 +84,10 @@ const updateTeamSchema = z.object({
 
 teamsRouter.get('/', ah(async (req, res) => {
   res.json(await listTeams(req.user, req.query));
+}));
+
+teamsRouter.get('/handover-destinations', authorize('manager'), ah(async (req, res) => {
+  res.json(await listHandoverDestinationTeams(req.user));
 }));
 
 teamsRouter.get('/:id/history', authorize('manager'), ah(async (req, res) => {

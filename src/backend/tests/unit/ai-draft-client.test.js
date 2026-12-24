@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withDraftDeadline } from '../../../frontend/src/api/aiDraft.js';
+import { withDraftDeadline } from '../../../frontend/src/api/draftDeadline.js';
 
 test('F09 browser deadline bounds a non-cooperating transport/refresh and aborts its original signal', async () => {
   let signal;

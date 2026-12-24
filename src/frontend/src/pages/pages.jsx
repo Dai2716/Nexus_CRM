@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../i18n';
 import CourseSuggestions from '../components/CourseSuggestions';
 import AIEmailDraftDialog from '../components/AIEmailDraftDialog';
+import LeadHandoverRequest from '../components/LeadHandoverRequest';
 import { SlotList, SlotPicker, allOpenCourses } from '../components/courseShared';
 import { formatDate, formatDateTime, formatDay } from '../lib/datetime';
 
@@ -953,6 +954,7 @@ export function LeadDetail() {
       </div>
       {emailDraftOpen && <AIEmailDraftDialog key={id} leadId={id} onClose={() => setEmailDraftOpen(false)}
         onAccessLost={() => { setEmailDraftOpen(false); setError('Lead not found or unavailable'); }} />}
+      {user?.role === 'manager' && actions.assign && !lead.archived_at && <LeadHandoverRequest leadId={id} />}
       {actionError && <p className="error" role="alert">{actionError}</p>}
       <section className="pipeline-card" aria-label="Pipeline"><h3>Pipeline</h3><PipelineSteps stage={lead.status} />
         {actions.update_stage && <form className="stage-form" onSubmit={changeStage}>

@@ -13,6 +13,7 @@ import { quickSearchLeads } from './lead-search.service.js';
 import { changeLeadStage } from './lead-stage.service.js';
 import { archiveLead } from './lead-archive.service.js';
 import { assignLead, bulkAssignLeads, getAssignmentWorkload } from './lead-assignment.service.js';
+import { requestLeadTeamHandover, decideLeadTeamHandoverRequest, listIncomingLeadTeamHandoverRequests } from './lead-handover.service.js';
 import { createCourse, getCourse, listCourses, searchCourses, updateCourse } from './course.service.js';
 import { suggestCourses } from './course-suggestion.service.js';
 import { cancelClassRegistration, createClassIntake, enrollLeadInClass, listClassIntakes, listStudentRegistrations, updateClassIntake } from './class-intake.service.js';
@@ -119,6 +120,17 @@ const legacyLeadRoutes = crudRouter(leadCrud, { entity: 'lead' });
 export const leadsRouter = Router();
 leadsRouter.use(authorize('counselor','manager'));
 
+export const teamHandoverRequestsRouter = Router();
+teamHandoverRequestsRouter.use(authorize('manager'));
+teamHandoverRequestsRouter.get('/', ah(async (req, res) => {
+  if (req.query.status !== 'pending') throw new HttpError(400, 'Only pending handover requests can be listed');
+  res.json(await listIncomingLeadTeamHandoverRequests(req.user));
+}));
+teamHandoverRequestsRouter.post('/:id/decision', ah(async (req, res) => {
+  res.json(await decideLeadTeamHandoverRequest(req.user, req.params.id, req.body,
+    { requestId: req.requestId, ip: req.ip }));
+}));
+
 export const classIntakesRouter = Router();
 classIntakesRouter.use(authorize('counselor','manager'));
 classIntakesRouter.get('/', ah(async (req, res) => {
@@ -174,6 +186,12 @@ leadsRouter.get('/assignment/workload', authorize('manager'), ah(async (req, res
 
 leadsRouter.post('/assignments', authorize('manager'), ah(async (req, res) => {
   res.json(await bulkAssignLeads(req.user, req.body, { requestId: req.requestId, ip: req.ip }));
+}));
+
+leadsRouter.post('/:id/team-handover-requests', authorize('manager'), ah(async (req, res) => {
+  const request = await requestLeadTeamHandover(req.user, req.params.id, req.body,
+    { requestId: req.requestId, ip: req.ip });
+  res.status(201).json(request);
 }));
 
 leadsRouter.get('/:id', ah(async (req, res) => {
