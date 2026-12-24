@@ -5,7 +5,9 @@ import DataTable from '../components/DataTable';
 import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../i18n';
 import CourseSuggestions from '../components/CourseSuggestions';
+import AIEmailDraftDialog from '../components/AIEmailDraftDialog';
 import { SlotList, SlotPicker, allOpenCourses } from '../components/courseShared';
+import { formatDate, formatDateTime, formatDay } from '../lib/datetime';
 
 const SOURCES = ['Walk-in','Referral','Facebook','Website','Phone Call','Other'];
 const EMPTY_LEAD = {
@@ -15,10 +17,8 @@ const EMPTY_LEAD = {
 const INTERACTION_LABELS = Object.freeze({
   call: 'Call', email: 'Email', meeting: 'Meeting', note: 'Note', trial_class: 'Trial class',
 });
-const formatHoChiMinh = (value, language = 'en') => value ? new Intl.DateTimeFormat(
-  language === 'vi' ? 'vi-VN' : 'en-US', {
-  dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh',
-}).format(new Date(value)) : '—';
+// One dd/mm/yyyy HH:mm format in Asia/Ho_Chi_Minh for both languages.
+const formatHoChiMinh = (value) => formatDateTime(value);
 
 export function Leads() {
   const [rows, setRows] = useState([]);
@@ -145,8 +145,8 @@ export function Leads() {
                     });
                   }} /></td>}
                 <td><Link to={`/leads/${lead.id}`}>{lead.full_name}</Link></td><td>{lead.phone || '—'}</td><td>{lead.email || '—'}</td>
-                <td>{lead.owner_name || 'Unassigned'}</td><td>{lead.status}</td><td>{lead.source || '—'}</td>
-                <td>{lead.created_at ? new Date(lead.created_at).toLocaleDateString() : ''}</td>
+                <td>{lead.owner_name || 'Unassigned'}</td><td><span className={`stage-badge stage-${lead.status}`}>{lead.status}</span></td><td>{lead.source || '—'}</td>
+                <td>{formatDate(lead.created_at, '')}</td>
                 <td>{lead.owner_id && <Link to={`/leads/${lead.id}/edit`}>Edit</Link>}</td>
               </tr>
             ))}</tbody>
@@ -263,7 +263,9 @@ const REGISTRATION_ERRORS = {
 const registrationError = (reason, fallback) => REGISTRATION_ERRORS[reason.response?.data?.code]
   || (reason.response?.status >= 500 || !reason.response ? fallback : reason.response.data?.message || fallback);
 
-function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
+// preferredIntake comes from a course suggestion (F05/UC-004); it is only preselected while it is still listed and has seats.
+function LeadRegistrationDialog({ lead, preferredIntake, suggestions = [], onClose, onComplete, onConverted }) {
+  const suggestionFor = (intakeId) => suggestions.find((row) => row.intake_id === intakeId);
   const [step, setStep] = useState(lead.converted_student_id ? 'classes' : 'student');
   const [studentId, setStudentId] = useState(lead.converted_student_id || '');
   const [student, setStudent] = useState({
@@ -289,7 +291,10 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
     api.get('/class-intakes').then((response) => {
       if (!active) return;
       const all = response.data.data || [];
-      setIntakes(courseIds.length ? all.filter((intake) => courseIds.includes(intake.course_id)) : all);
+      const eligible = courseIds.length ? all.filter((intake) => courseIds.includes(intake.course_id)) : all;
+      setIntakes(eligible);
+      const preferred = preferredIntake && eligible.find((intake) => intake.id === preferredIntake.intake_id);
+      setClassId((current) => current || (preferred?.is_available ? preferred.id : ''));
     }).catch((reason) => {
       if (active) setError(reason.response?.data?.message || 'Unable to load available classes');
     }).finally(() => { if (active) setLoading(false); });
@@ -344,6 +349,9 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
           <p className="form-hint">{step === 'student' ? 'Enter the Student and Guardian profile.' : step === 'classes' ? `Student: ${student.full_name || lead.full_name}` : 'The class registration has been saved.'}</p>
         </div><button type="button" className="button-secondary" onClick={dismiss}>Close</button></div>
 
+        {preferredIntake && step !== 'success' && <p className="form-hint suggested-intake">
+          <span>Suggested intake:</span> <strong data-i18n-skip="true">{preferredIntake.course_name} · {preferredIntake.intake_code}</strong>
+          {step === 'student' && <span> It will be preselected after the Student profile is saved.</span>}</p>}
         {step === 'student' && <form onSubmit={convertAndContinue}>
           <h3>Student</h3>
           <label className="field">Full name<input name="full_name" required maxLength="200" value={student.full_name} onChange={updateStudent} /></label>
@@ -365,18 +373,22 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
         </form>}
 
         {step === 'classes' && <form onSubmit={register}>
-          {loading ? <p>Loading available classes…</p> : intakes.length === 0 ? <p>No class intakes are available for this Lead’s courses.</p> :
+          {loading ? <p>Loading available classes…</p> : intakes.length === 0 ? <NoIntakesHelp lead={lead} hasInterests={courseIds.length > 0} /> : <>
+            {!intakes.some((intake) => intake.is_available) && <p className="duplicate-warning" role="status">Every listed class is full. Choose another course of interest or wait until a seat is released.</p>}
+            {preferredIntake && !loading && !intakes.some((intake) => intake.id === preferredIntake.intake_id && intake.is_available)
+              && <p className="form-hint" role="status">The suggested intake is no longer available. Choose another class below.</p>}
             <div className="intake-list">{intakes.map((intake) => <label key={intake.id} className={`intake-option${intake.is_available ? '' : ' intake-option-disabled'}`}>
               <input type="radio" name="class_intake_id" value={intake.id} disabled={!intake.is_available}
                 checked={classId === intake.id} onChange={() => setClassId(intake.id)} />
               <span><strong>{intake.course_name} · {intake.intake_code}</strong>
-                <span>{String(intake.start_date).slice(0, 10)} – {String(intake.end_date).slice(0, 10)}</span>
+                {suggestionFor(intake.id) && <span className="status-pill seat-available"><span>Suggested</span>&nbsp;<span data-i18n-skip="true">{suggestionFor(intake.id).score}/3</span></span>}
+                <span>{formatDay(intake.start_date)} – {formatDay(intake.end_date)}</span>
                 <span>{intake.schedule}{intake.instructor_name ? ` · ${intake.instructor_name}` : ''}</span>
                 <span>{intake.remaining_seats} of {intake.capacity} seats remaining{!intake.is_available ? ' · Full' : ''}</span>
               </span>
-            </label>)}</div>}
+            </label>)}</div></>}
           {error && <p className="error" role="alert">{error}</p>}
-          <div className="form-actions"><button type="submit" disabled={saving || loading || !classId}>{saving ? 'Registering…' : 'Confirm class registration'}</button>
+          <div className="form-actions">{(loading || intakes.length > 0) && <button type="submit" disabled={saving || loading || !classId}>{saving ? 'Registering…' : 'Confirm class registration'}</button>}
             {!studentId && <button type="button" className="button-secondary" disabled={saving} onClick={() => { setError(''); setStep('student'); }}>Back</button>}
             <button type="button" className="button-secondary" onClick={onClose}>Cancel</button></div>
         </form>}
@@ -385,6 +397,21 @@ function LeadRegistrationDialog({ lead, onClose, onComplete, onConverted }) {
       </section>
     </div>
   );
+}
+
+// F07/UC-002 empty state: tell the user why no class is listed and where to go next.
+function NoIntakesHelp({ lead, hasInterests }) {
+  return <div className="duplicate-warning" role="status">
+    {hasInterests ? <>
+      <p>No upcoming class is open for this Lead’s courses of interest:</p>
+      <p data-i18n-skip="true"><strong>{lead.courses?.map((course) => course.name).join(', ')}</strong></p>
+      <p>Add another course of interest to the Lead, or ask an Admissions Manager to open an intake.</p>
+    </> : <p>No upcoming class intake is open. Ask an Admissions Manager to open an intake.</p>}
+    <div className="form-actions">
+      {hasInterests && lead.authorized_actions?.edit && <Link className="button-secondary" to={`/leads/${lead.id}/edit`}>Update Lead information</Link>}
+      <Link className="button-secondary" to="/courses?tab=search">Search courses and seats</Link>
+    </div>
+  </div>;
 }
 
 function CancelRegistrationDialog({ registration, onClose, onComplete }) {
@@ -479,12 +506,12 @@ function StudentRegistrationsSection({ studentId, onChanged }) {
                 <div>
                   <strong>{reg.course_name} · {reg.intake_code}</strong>{' '}
                   <span className={`status-pill status-${reg.status}`}>{reg.status}</span>
-                  <span>{String(reg.start_date).slice(0, 10)} – {String(reg.end_date).slice(0, 10)} · {reg.schedule}</span>
+                  <span>{formatDay(reg.start_date)} – {formatDay(reg.end_date)} · {reg.schedule}</span>
                   <span>Seats: {reg.occupancy}/{reg.capacity}{reg.instructor_name ? ` · ${reg.instructor_name}` : ''}</span>
-                  <span>Registered: {new Date(reg.registered_at).toLocaleString()}</span>
+                  <span>Registered: {formatDateTime(reg.registered_at)}</span>
                   {reg.status === 'cancelled' && (
                     <p className="form-hint">
-                      Cancelled {reg.cancelled_at ? new Date(reg.cancelled_at).toLocaleString() : ''}
+                      Cancelled {formatDateTime(reg.cancelled_at, '')}
                       {reg.cancellation_reason ? ` — ${reg.cancellation_reason}` : ''}
                     </p>
                   )}
@@ -744,9 +771,27 @@ function ScheduleAppointmentDialog({ lead, onClose, onComplete }) {
   </section></div>;
 }
 
+const PIPELINE_STAGES = ['new', 'contacted', 'consulting', 'trial', 'enrolled'];
+const formatScore = (value) => (value === null || value === undefined || value === '' ? '' : String(Number(value)));
+
+// F03/UC-003 prototype: a read-only stage stepper. Lost is shown after the stage it left from.
+function PipelineSteps({ stage }) {
+  const index = PIPELINE_STAGES.indexOf(stage);
+  return (
+    <ol className="pipeline-steps">
+      {PIPELINE_STAGES.map((item, position) => (
+        <li key={item} className={position === index ? 'current' : position < index ? 'done' : ''}><span>{item}</span></li>
+      ))}
+      {stage === 'lost' && <li className="lost"><span>lost</span></li>}
+    </ol>
+  );
+}
+
 export function LeadDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const [emailDraftOpen, setEmailDraftOpen] = useState(false);
+  const [tab, setTab] = useState('overview');
   const { language } = useLanguage();
   const [lead, setLead] = useState(null);
   const [error, setError] = useState('');
@@ -765,6 +810,11 @@ export function LeadDetail() {
   const [handoverError, setHandoverError] = useState('');
   const [handoverSuccess, setHandoverSuccess] = useState('');
   const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registrationIntake, setRegistrationIntake] = useState(null);
+  const [suggestionRows, setSuggestionRows] = useState([]);
+  // Snapshot taken when the dialog opens: converting refreshes the Lead, which clears the live suggestion panel.
+  const [registrationSuggestions, setRegistrationSuggestions] = useState([]);
+  const openRegistration = (intake) => { setRegistrationIntake(intake); setRegistrationSuggestions(suggestionRows); setRegistrationOpen(true); };
   const [appointmentOpen, setAppointmentOpen] = useState(false);
   const [resultAppointment, setResultAppointment] = useState(null);
   const [resultForm, setResultForm] = useState({ score_value: '', score_scale: '', score_max: '', recommended_level: '', instructor_comments: '', admissions_recommendation: '' });
@@ -928,20 +978,26 @@ export function LeadDetail() {
 
   return (
     <section className="card lead-detail">
-      <div className="page-heading"><div><Link to="/leads">← Back to leads</Link><h2>{lead.full_name}</h2></div>
-        {actions.edit && <Link className="button-link" to={`/leads/${lead.id}/edit`}>Edit lead</Link>}
-      </div>
-      <div className="action-metadata" aria-label="Available actions">
-        {lead.archived_at && <span>Archived · {date(lead.archived_at)}</span>}
-        {actions.assign && <button type="button" className="button-secondary" onClick={() => setAssignmentOpen(true)}>Reassign lead</button>}
-        {user?.role === 'manager' && actions.assign && !lead.archived_at && <button type="button" className="button-secondary"
-          onClick={() => { setHandoverOpen((open) => !open); setHandoverError(''); }}>{handoverOpen ? 'Cancel' : 'Request team handover'}</button>}
+      <div className="page-heading"><div><Link className="back-link" to="/leads">Back to leads</Link><h2>{lead.full_name}</h2>
+        <div className="lead-meta"><span className={`stage-badge stage-${lead.status}`}>{lead.status}</span><span>{date(lead.created_at)}</span>
+          {lead.archived_at && <span className="stage-badge stage-lost">Archived · {date(lead.archived_at)}</span>}</div></div>
+        <div className="heading-actions" aria-label="Available actions">
+          {actions.edit && !lead.archived_at && ['manager', 'counselor'].includes(user.role)
+            && <button type="button" onClick={() => setEmailDraftOpen(true)}>Draft Email with AI</button>}
+          {user?.role === 'manager' && actions.assign && !lead.archived_at && <button type="button" className="button-secondary"
+            onClick={() => { setHandoverOpen((open) => !open); setHandoverError(''); }}>{handoverOpen ? 'Cancel' : 'Request team handover'}</button>}
           {actions.schedule_appointment && <button type="button" onClick={() => setAppointmentOpen(true)}>Schedule Placement Test / Trial Class</button>}
-        {(actions.convert || actions.register_class) && <button type="button" onClick={() => setRegistrationOpen(true)}>
-          {actions.convert ? 'Convert and register in a class' : 'Continue class registration'}
-        </button>}
-        {lead.converted_student_id && <Link className="button-secondary" to={`/students/${lead.converted_student_id}`}>View student profile</Link>}
+          {(actions.convert || actions.register_class) && <button type="button" onClick={() => openRegistration(null)}>
+            {actions.convert ? 'Convert and register in a class' : 'Continue class registration'}
+          </button>}
+          {actions.edit && <Link className="button-secondary" to={`/leads/${lead.id}/edit`}>Edit lead</Link>}
+          {actions.assign && <button type="button" className="button-secondary" onClick={() => setAssignmentOpen(true)}>Reassign lead</button>}
+          {lead.converted_student_id && <Link className="button-secondary" to={`/students/${lead.converted_student_id}`}>View student profile</Link>}
+          {actions.archive && <button type="button" className="button-danger" disabled={savingAction} onClick={archive}>Archive lead</button>}
+        </div>
       </div>
+      {emailDraftOpen && <AIEmailDraftDialog key={id} leadId={id} onClose={() => setEmailDraftOpen(false)}
+        onAccessLost={() => { setEmailDraftOpen(false); setError('Lead not found or unavailable'); }} />}
       {actionError && <p className="error" role="alert">{actionError}</p>}
       {handoverSuccess && <p className="assignment-success" role="status">{handoverSuccess}</p>}
       {handoverOpen && user?.role === 'manager' && actions.assign && !lead.archived_at && <section className="card">
@@ -970,19 +1026,29 @@ export function LeadDetail() {
           </div>
         </form>
       </section>}
-      {actions.update_stage && <form className="lead-filters" onSubmit={changeStage}>
-        <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => setSelectedStage(event.target.value)}>
-          <option value="">Choose a stage</option>{(actions.stage_transitions || []).map((stage) => <option key={stage} value={stage}>{stage}</option>)}
-        </select></label>
-        {(['lost','new'].includes(selectedStage) && (selectedStage === 'lost' || lead.status === 'lost')) &&
-          <label className="field">Reason<textarea value={stageReason} required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} /></label>}
-        <button type="submit" disabled={!selectedStage || savingAction}>Update stage</button>
-      </form>}
-      {actions.archive && <button type="button" className="button-secondary" disabled={savingAction} onClick={archive}>Archive lead</button>}
+      <section className="pipeline-card" aria-label="Pipeline"><h3>Pipeline</h3><PipelineSteps stage={lead.status} />
+        {actions.update_stage && <form className="stage-form" onSubmit={changeStage}>
+          <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => setSelectedStage(event.target.value)}>
+            <option value="">Choose a stage</option>{(actions.stage_transitions || []).map((stage) => <option key={stage} value={stage}>{stage}</option>)}
+          </select></label>
+          {(['lost','new'].includes(selectedStage) && (selectedStage === 'lost' || lead.status === 'lost')) &&
+            <label className="field">Reason<textarea value={stageReason} required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} /></label>}
+          <button type="submit" disabled={!selectedStage || savingAction}>Update stage</button>
+        </form>}
+      </section>
+      <div className="tab-list" role="tablist" aria-label="Lead sections">
+        {[['overview', 'Overview', null], ['tasks', 'Follow-up Tasks', tasks.length], ['activity', 'Activity Timeline', interactions.length],
+          ['appointments', 'Appointments', lead.appointments?.length || 0], ['history', 'History', null]].map(([key, label, count]) => (
+          <button key={key} type="button" role="tab" id={`lead-tab-${key}`} aria-controls={`lead-panel-${key}`} aria-selected={tab === key}
+            className={tab === key ? 'tab active' : 'tab'} onClick={() => setTab(key)}>
+            <span>{label}</span>{count !== null && <span className="tab-count">{count}</span>}
+          </button>))}
+      </div>
+      <div role="tabpanel" id="lead-panel-overview" aria-labelledby="lead-tab-overview" hidden={tab !== 'overview'}>
       <div className="detail-grid">
         <section><h3>Lead</h3><dl>
           <dt>Stage</dt><dd>{lead.status}</dd><dt>Source</dt><dd>{lead.source || '—'}</dd>
-          <dt>Date of birth</dt><dd>{lead.dob ? String(lead.dob).slice(0, 10) : '—'}</dd>
+          <dt>Date of birth</dt><dd>{formatDay(lead.dob)}</dd>
           <dt>Created</dt><dd>{date(lead.created_at)}</dd><dt>Last updated</dt><dd>{date(lead.updated_at)}</dd>
           <dt>Created by</dt><dd>{lead.created_by_name || '—'}</dd>
         </dl></section>
@@ -1001,7 +1067,11 @@ export function LeadDetail() {
           <dt>Counselor</dt><dd>{lead.owner_name || '—'}</dd><dt>Team</dt><dd>{lead.owner_team_name || '—'}</dd>
         </dl></section>
       </div>
-      <CourseSuggestions key={lead.id} lead={lead} />
+      <CourseSuggestions key={lead.id} lead={lead} onEnroll={(actions.convert || actions.register_class)
+        ? openRegistration : undefined} onResult={setSuggestionRows} />
+      {lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
+      </div>
+      <div role="tabpanel" id="lead-panel-tasks" aria-labelledby="lead-tab-tasks" hidden={tab !== 'tasks'}>
       <section>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3>Follow-up Tasks</h3>
@@ -1076,6 +1146,8 @@ export function LeadDetail() {
           <p>No follow-up tasks scheduled.</p>
         )}
       </section>
+      </div>
+      <div role="tabpanel" id="lead-panel-activity" aria-labelledby="lead-tab-activity" hidden={tab !== 'activity'}>
       <section>
         <h3>Activity Timeline</h3>
         {interactionLoadError && <p className="error" role="alert">{interactionLoadError}</p>}
@@ -1146,6 +1218,20 @@ export function LeadDetail() {
           </div>
         )}
       </section>
+      </div>
+      <div role="tabpanel" id="lead-panel-appointments" aria-labelledby="lead-tab-appointments" hidden={tab !== 'appointments'}>
+        <section><h3>Appointment timeline</h3>{lead.appointments?.length ? <ol className="history-list">
+          {lead.appointments.map((appointment) => <li key={appointment.id}>
+            <strong>{appointment.title} · {appointment.status}</strong>
+            <span>{date(appointment.start_at)} – {date(appointment.end_at)} · {appointment.room} · {appointment.owner_name}</span>
+            {appointment.course_name && <p>{appointment.course_name}</p>}
+            {appointment.reminder_task_id && <p>Call reminder due before {date(appointment.reminder_due_at)}.</p>}
+            {actions.edit && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
+            {lead.trial_results?.filter((result) => result.appointment_id === appointment.id).map((result) => <div key={result.id}><strong>Result: {result.recommended_level}</strong><p>{formatScore(result.score_value)}{result.score_max ? ` / ${formatScore(result.score_max)}` : ''} {result.score_scale || ''}</p>{result.instructor_comments && <p>{result.instructor_comments}</p>}{result.admissions_recommendation && <p>{result.admissions_recommendation}</p>}</div>)}
+          </li>)}
+        </ol> : <p>No appointments scheduled.</p>}</section>
+      </div>
+      <div role="tabpanel" id="lead-panel-history" aria-labelledby="lead-tab-history" hidden={tab !== 'history'}>
       <section><h3>Stage history</h3>{lead.stage_history?.length ? <ol className="history-list">
         {lead.stage_history.map((event) => <li key={event.id}>
           <strong>{event.from_stage || '—'} → {event.to_stage}</strong><span>{date(event.occurred_at)} · {event.actor_name || 'Staff'}</span>
@@ -1159,17 +1245,7 @@ export function LeadDetail() {
           {event.note && <p>{event.note}</p>}
         </li>)}
       </ol> : <p>No handovers recorded.</p>}</section>
-      {lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
-        <section><h3>Appointment timeline</h3>{lead.appointments?.length ? <ol className="history-list">
-          {lead.appointments.map((appointment) => <li key={appointment.id}>
-            <strong>{appointment.title} · {appointment.status}</strong>
-            <span>{date(appointment.start_at)} – {date(appointment.end_at)} · {appointment.room} · {appointment.owner_name}</span>
-            {appointment.course_name && <p>{appointment.course_name}</p>}
-            {appointment.reminder_task_id && <p>Call reminder due before {date(appointment.reminder_due_at)}.</p>}
-            {actions.edit && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
-            {lead.trial_results?.filter((result) => result.appointment_id === appointment.id).map((result) => <div key={result.id}><strong>Result: {result.recommended_level}</strong><p>{result.score_value}{result.score_max ? ` / ${result.score_max}` : ''} {result.score_scale || ''}</p>{result.instructor_comments && <p>{result.instructor_comments}</p>}{result.admissions_recommendation && <p>{result.admissions_recommendation}</p>}</div>)}
-          </li>)}
-        </ol> : <p>No appointments scheduled.</p>}</section>
+      </div>
       {resultAppointment && <div className="dialog-backdrop"><section className="dialog card" role="dialog" aria-modal="true" aria-labelledby="trial-result-heading"><h3 id="trial-result-heading">{lead.trial_results?.some((result) => result.appointment_id === resultAppointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</h3><form onSubmit={saveResult}>
         <label className="field">Score<input type="number" min="0" step="any" required value={resultForm.score_value} onChange={(e) => setResultForm({ ...resultForm, score_value: e.target.value })} /></label>
         <label className="field">Score scale<input maxLength="120" value={resultForm.score_scale} onChange={(e) => setResultForm({ ...resultForm, score_scale: e.target.value })} /></label>
@@ -1182,7 +1258,7 @@ export function LeadDetail() {
       </form></section></div>}
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
         onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
-      {registrationOpen && <LeadRegistrationDialog lead={lead} onClose={() => setRegistrationOpen(false)}
+      {registrationOpen && <LeadRegistrationDialog lead={lead} preferredIntake={registrationIntake} suggestions={registrationSuggestions} onClose={() => setRegistrationOpen(false)}
         onConverted={(studentId) => {
           setLead((current) => ({ ...current, converted_student_id: studentId,
             authorized_actions: { ...current.authorized_actions, convert: false, register_class: true } }));
@@ -1407,7 +1483,7 @@ export function StudentDetail() {
       <div className="detail-grid">
         <section><h3>Student profile</h3><dl>
           <dt>Status</dt><dd>{student.status}</dd>
-          <dt>Date of birth</dt><dd>{student.dob ? String(student.dob).slice(0, 10) : '—'}</dd>
+          <dt>Date of birth</dt><dd>{formatDay(student.dob)}</dd>
           <dt>Phone</dt><dd>{student.phone || '—'}</dd>
           <dt>Email</dt><dd>{student.email || '—'}</dd>
         </dl></section>
@@ -1777,7 +1853,7 @@ export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns=
   { key: 'status', label: 'Status', render: (t) => (t.is_overdue
     ? <span style={{ color: '#ef4444', fontWeight: 'bold' }}>Overdue</span>
     : t.status) },
-  { key: 'due_at', label: 'Due', render: (t) => (t.due_at ? new Date(t.due_at).toLocaleString() : '') },
+  { key: 'due_at', label: 'Due', render: (t) => formatDateTime(t.due_at, '') },
   { key: 'assignee_name', label: 'Assignee' },
 ]} />;
 export function Appointments() {
@@ -1803,7 +1879,6 @@ export function Appointments() {
   </section>;
 }
 export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
-export const EmailDrafts = () => <GenericPage title="Email drafts" endpoint="/ai/email-drafts" columns={[{ key: 'subject', label: 'Subject' }, { key: 'purpose', label: 'Purpose' }, { key: 'status', label: 'Status' }]} />;
 function CreateUserForm({ onCreated }) {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'counselor', teamId: '' });
   const [teams, setTeams] = useState([]);
@@ -1900,7 +1975,6 @@ function CreateUserForm({ onCreated }) {
     </form>
   </section>;
 }
-
 export function Users() {
   const { user } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);

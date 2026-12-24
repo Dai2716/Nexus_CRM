@@ -6,7 +6,17 @@ import { env } from '../config/env.js';
 // Only these bounded, non-personal values may leave the API with a domain error.
 const count = (value) => Number.isSafeInteger(value) && value >= 0;
 const MISSING_INPUTS = ['course_interest', 'assessed_level', 'availability_slots'];
+const AI_QUOTA_DETAILS = {
+  limit: (value) => value === 10,
+  remaining: (value) => count(value) && value <= 10,
+  resetsAt: (value) => value === null || (typeof value === 'string' && value.length <= 40 && Number.isFinite(Date.parse(value))),
+  retryAfterSeconds: (value) => count(value) && value <= 3600,
+};
 const SAFE_DETAILS = {
+  AI_QUOTA_EXCEEDED: AI_QUOTA_DETAILS,
+  AI_UNAVAILABLE: AI_QUOTA_DETAILS,
+  AI_INVALID_RESPONSE: AI_QUOTA_DETAILS,
+  PROVIDER_TIMEOUT: AI_QUOTA_DETAILS,
   HIDE_CONFIRMATION_REQUIRED: { affected_intakes: count },
   CAPACITY_BELOW_OCCUPANCY: { occupancy: count, capacity: count },
   CLASS_INTAKE_FULL: { capacity: count, occupancy: count },
@@ -69,6 +79,9 @@ export function errorHandler(err, req, res, next) {
     requestId: req.requestId, route: req.path, status,
     errorCode: typeof err.code === 'string' && /^[A-Z0-9_]{1,32}$/.test(err.code) ? err.code : undefined,
   });
+  if (domainCode === 'AI_QUOTA_EXCEEDED' && count(details?.retryAfterSeconds)) {
+    res.set('Retry-After', String(details.retryAfterSeconds));
+  }
   res.status(status).json({
     code: domainCode ?? codes[status],
     message: isAppointmentTimeConflict ? err.message : message,

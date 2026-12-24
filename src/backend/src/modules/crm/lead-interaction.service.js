@@ -53,7 +53,7 @@ export async function createLeadInteraction(actor, leadId, rawInput, { ip } = {}
     const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
     const { rows: [lead] } = await client.query(`SELECT l.id,l.archived_at
       FROM leads l
-      WHERE l.id=$1 AND l.org_id=$2 ${scope.clause ? `AND ${scope.clause}` : ''}
+      WHERE l.id=$1 AND l.org_id=$2 AND ${scope.clause}
       FOR UPDATE`, [validLeadId, actor.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
     if (lead.archived_at) {

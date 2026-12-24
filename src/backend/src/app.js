@@ -8,19 +8,21 @@ import { errorHandler, notFound } from './middleware/error.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import { usersRouter, teamsRouter } from './modules/users/users.routes.js';
 import * as crm from './modules/crm/crm.routes.js';
-import aiRoutes from './modules/ai/ai.routes.js';
+import { createAIRouter } from './modules/ai/ai.routes.js';
 import dashboardRoutes from './modules/dashboard/dashboard.routes.js';
 import auditRoutes from './modules/audit/audit.routes.js';
 import { requestContext } from './middleware/request.js';
 import { checkReady } from './db/pool.js';
 import { HttpError } from './utils/errors.js';
 
-export function createApp({ readiness = checkReady } = {}) {
+export function createApp({ readiness = checkReady, aiProvider, aiTimeoutMs } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(requestContext);
   app.use(helmet());
   app.use(cors({ origin: env.clientOrigin, credentials: true }));
+  // Include authentication and JSON-parser errors in the F09 no-store policy.
+  app.use('/api/ai', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
 
@@ -56,7 +58,7 @@ export function createApp({ readiness = checkReady } = {}) {
   api.use('/activities', crm.activitiesRouter);
   api.use('/tasks', crm.tasksRouter);
   api.use('/team-handover-requests', crm.teamHandoverRequestsRouter);
-  api.use('/ai', aiRoutes);
+  api.use('/ai', createAIRouter({ provider: aiProvider, timeout: aiTimeoutMs }));
   api.use('/dashboard', dashboardRoutes);
   api.use('/audit-logs', authorize('admin'), auditRoutes);
   app.use('/api', api);

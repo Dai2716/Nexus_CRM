@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useLanguage } from '../i18n';
+import { useDraftInteraction } from './DraftInteractionContext';
 
 export const NAV = [
   { to: '/', label: 'Dashboard' },
@@ -12,7 +13,6 @@ export const NAV = [
   { to: '/tasks', label: 'Tasks', roles: ['manager', 'counselor'] },
   { to: '/appointments', label: 'Appointments calendar', roles: ['counselor', 'manager'] },
   { to: '/activities', label: 'Activities' },
-  { to: '/email-drafts', label: 'Email AI' },
   { to: '/users', label: 'Staff & Teams', roles: ['admin', 'manager'] },
   { to: '/team-requests', label: 'Team requests', roles: ['manager'] },
   { to: '/lead-handovers', label: 'Lead handovers', roles: ['manager'] },
@@ -22,10 +22,12 @@ export const NAV = [
 export default function Layout() {
   const { user, logout } = useAuth();
   const { language, setLanguage } = useLanguage();
+  const { confirmDiscard } = useDraftInteraction();
   return (
     <div className="layout">
       <aside className="sidebar">
-        <strong style={{ marginBottom: 12 }}>Edu CRM</strong>
+        <div className="brand" data-i18n-skip="true">Nexus CRM<small>EDU EDITION</small></div>
+        <hr className="sidebar-divider" />
         <button type="button" className="language-toggle" data-i18n-skip="true"
           onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}
           aria-label={language === 'vi' ? 'Chuyển sang tiếng Anh' : 'Change language to Vietnamese'}>
@@ -34,9 +36,12 @@ export default function Layout() {
         {NAV.filter((n) => !n.roles || n.roles.includes(user.role)).map((n) => (
           <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.label}</NavLink>
         ))}
-        <div style={{ marginTop: 'auto', fontSize: 13 }}>
-          {user.fullName} ({user.role})<br />
-          <button onClick={logout} style={{ marginTop: 8 }}>Sign out</button>
+        <div className="user-box">
+          <div className="user-chip">
+            <span className="avatar" aria-hidden="true">{(user.fullName || '?').trim().charAt(0).toUpperCase()}</span>
+            <span><strong>{user.fullName}</strong><small>{user.role}</small></span>
+          </div>
+          <button type="button" onClick={() => { if (confirmDiscard()) logout(); }}>Sign out</button>
         </div>
       </aside>
       <main className="main"><Outlet /></main>

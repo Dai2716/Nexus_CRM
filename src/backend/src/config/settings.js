@@ -1,3 +1,10 @@
+import { AI_MODES } from '../modules/ai/email-draft.schema.js';
+
+// Live-mode providers. Gemini (Google AI Studio key) has a free tier; Anthropic is paid.
+export const AI_PROVIDERS = Object.freeze(['anthropic', 'gemini']);
+const GEMINI_THINKING_LEVELS = Object.freeze(['off', 'minimal', 'low', 'medium', 'high']);
+const DEFAULT_MODELS = Object.freeze({ anthropic: 'claude-sonnet-4-6', gemini: 'gemini-3.5-flash-lite' });
+
 export function readEnv(values) {
   const invalid = new Set();
   const boolean = (name, fallback) => {
@@ -16,6 +23,14 @@ export function readEnv(values) {
   };
   const nodeEnv = values.NODE_ENV || 'development';
   if (!['development', 'test', 'production'].includes(nodeEnv)) invalid.add('NODE_ENV');
+  const aiMode = values.AI_MODE === undefined ? 'disabled' : values.AI_MODE;
+  if (!AI_MODES.includes(aiMode) || (nodeEnv === 'production' && aiMode === 'mock')) invalid.add('AI_MODE');
+  const aiProvider = values.AI_PROVIDER === undefined || values.AI_PROVIDER === '' ? 'anthropic' : values.AI_PROVIDER;
+  if (!AI_PROVIDERS.includes(aiProvider)) invalid.add('AI_PROVIDER');
+  const geminiThinkingLevel = values.GEMINI_THINKING_LEVEL === undefined || values.GEMINI_THINKING_LEVEL === ''
+    ? 'minimal' : values.GEMINI_THINKING_LEVEL;
+  if (!GEMINI_THINKING_LEVELS.includes(geminiThinkingLevel)) invalid.add('GEMINI_THINKING_LEVEL');
+  const secret = (name) => (typeof values[name] === 'string' ? values[name].trim() || undefined : undefined);
   let database;
   try {
     database = new URL(values.DATABASE_URL);
@@ -32,8 +47,12 @@ export function readEnv(values) {
   const config = {
     nodeEnv, port: integer('PORT', 4000, 1, 65535), databaseUrl: values.DATABASE_URL,
     jwtSecret, clientOrigin, accessTtl: '15m', refreshTtlDays: 7,
-    anthropicKey: values.ANTHROPIC_API_KEY || undefined,
-    aiModel: values.AI_MODEL || 'claude-sonnet-4-6',
+    aiMode, aiDebugEnabled: values.DEBUG === 'true',
+    aiProvider,
+    anthropicKey: secret('ANTHROPIC_API_KEY'),
+    geminiKey: secret('GEMINI_API_KEY'),
+    geminiThinkingLevel: geminiThinkingLevel === 'off' ? undefined : geminiThinkingLevel,
+    aiModel: values.AI_MODEL || DEFAULT_MODELS[aiProvider] || DEFAULT_MODELS.anthropic,
     teamDisbandmentEnabled: boolean('TEAM_DISBANDMENT_ENABLED', false),
     poolMax: integer('DB_POOL_MAX', 10, 1, 100),
     dbTimeoutMs: integer('DB_TIMEOUT_MS', 2000, 100, 30000),

@@ -87,7 +87,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 | **Preconditions** | Signed in as Manager; organization has multiple courses and class intakes with `upcoming`/`active` statuses. |
 | **Input Data** | `Course`: select one specific course (e.g., `IELTS Intensive`); `Class Status`: `active`. |
 | **Test Steps** | 1. Select a specific **Course** in the Course filter.<br>2. Select `Active` in **Class Status**.<br>3. Click **View Report**. |
-| **Expected Result** | `Registrations by course` and `Class capacity & schedules` display only intakes belonging to the selected course with status `active`, showing accurate `occupancy/capacity` and `remaining_seats`. |
+| **Expected Result** | `Registrations by course` filters by the selected date range and `Course`, while `Class capacity & schedules` displays only intakes belonging to the selected `Course` with status `active`, showing accurate `occupancy/capacity` and `remaining_seats`. |
 
 ---
 
@@ -129,7 +129,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 | **Preconditions** | Signed in on Dashboard with loaded report data. |
 | **Input Data** | Click **View Chart**, then click **View Table**. |
 | **Test Steps** | 1. On the Dashboard, click **View Chart** at the top-right.<br>2. Verify `Stage distribution`, `Registrations by course`, and `Counselor workload` render as horizontal bar charts.<br>3. Click **View Table** to switch back. |
-| **Expected Result** | Clicking **View Chart** switches supported sections to bar charts using the exact same filtered values; clicking **View Table** restores the original data tables without losing applied filters. |
+| **Expected Result** | Clicking **View Chart** switches supported sections to bar charts using the exact same filtered values (`Counselor workload & outcomes` chart specifically visualizes the `Enrolled` count per counselor, not all table columns); clicking **View Table** restores the original data tables without losing applied filters. |
 
 ---
 

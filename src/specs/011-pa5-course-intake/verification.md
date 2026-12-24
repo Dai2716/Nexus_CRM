@@ -57,6 +57,7 @@ Changes: `assessed-level.js` calls M3's `getLatestAssessedLevel` and normalizes 
 | Mutations: no case normalization, old Lead scope, counting non-completed appointments | 3/3 detected |
 | Mutation: accept non-CEFR text in `assessed-level.js` | Not detected; the service still rejects it as missing, so the output is unchanged |
 | Manual check with a recorded result in the UI | NOT RUN |
+| Scripted UI check with results recorded through the F04 API (2026-12-22, `ee9add7`) | PASS; TC-F05-01 to TC-F05-16 in [F05_Execution_Results.md](../../../docs/management/PAs/PA5/A_Testing/F05_Execution_Results.md) |
 | M3 review | NOT RUN |
 
 The T021 test records ` b2 ` through the F04 API and expects B2 with 3-point results. It then checks that a later scheduled appointment and a cancelled appointment's result are ignored, that a newer completed trial-class result (C1) is used, and that a newer `IELTS 6.5` result is reported as missing without falling back to C1.

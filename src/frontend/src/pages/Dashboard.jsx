@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import api from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { formatDateTime, formatDay } from '../lib/datetime';
 
 function defaultRange() {
   const to = new Date().toISOString().slice(0, 10);
@@ -108,7 +109,7 @@ export default function Dashboard() {
         <div>
           <h2>Admissions Dashboard</h2>
           <p className="form-hint">
-            {data ? `Period: ${data.range.from} → ${data.range.to} · Updated: ${new Date(data.generatedAt).toLocaleString()}` : 'Role-scoped admissions & workload reports'}
+            {data ? `Period: ${formatDay(data.range.from)} → ${formatDay(data.range.to)} · Updated: ${formatDateTime(data.generatedAt)}` : 'Role-scoped admissions & workload reports'}
           </p>
         </div>
         <button
@@ -297,7 +298,7 @@ export default function Dashboard() {
                         <tr key={ci.id}>
                           <td>{ci.intake_code}</td>
                           <td>{ci.course_name}</td>
-                          <td>{String(ci.start_date).slice(0, 10)} · {ci.schedule}</td>
+                          <td>{formatDay(ci.start_date)} · {ci.schedule}</td>
                           <td>{ci.status}</td>
                           <td>{ci.occupancy}/{ci.capacity} ({ci.remaining_seats} left)</td>
                         </tr>

@@ -3,6 +3,7 @@ import app from './app.js';
 import { env } from './config/env.js';
 import { pool } from './db/pool.js';
 import { startNotificationOutboxWorker } from './modules/crm/notification-outbox.service.js';
+import { startAIQuotaMaintenance } from './modules/ai/ai-quota.service.js';
 import { log } from './utils/logger.js';
 
 export async function startServer({ application = app, dbPool = pool, port = env.port,
@@ -15,6 +16,7 @@ export async function startServer({ application = app, dbPool = pool, port = env
     });
   } catch (error) { await dbPool.end(); throw error; }
   const stopNotificationWorker = notificationWorkerEnabled ? startNotificationOutboxWorker() : () => {};
+  const stopAIQuotaWorker = notificationWorkerEnabled ? startAIQuotaMaintenance() : async () => {};
   let stopping;
   const shutdown = () => stopping ??= (async () => {
     stopNotificationWorker();
@@ -27,6 +29,7 @@ export async function startServer({ application = app, dbPool = pool, port = env
     });
     try {
       await Promise.race([(async () => {
+        await stopAIQuotaWorker();
         await new Promise((resolve, reject) => {
           server.close((error) => error ? reject(error) : resolve());
           server.closeIdleConnections();

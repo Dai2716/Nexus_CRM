@@ -55,5 +55,5 @@ Order: T001-T009, then T010-T014, then T015-T020. T021 can run when F04 is avail
 - [x] T024 Preserve a Lead's hidden course interests when its form is edited
 - [x] T025 (F03, Tai) Return Lead and Student dates of birth without the UTC+7 one-day shift
 - [x] T026 Write UC-004 decision tables and test cases
-- [ ] T027 Execute UC-004 cases on the integrated build and transfer them to M1's template (blocked by M1 and M3)
+- [x] T027 Execute UC-004 cases on the integrated build and transfer them to M1's template ([results](../../../docs/management/PAs/PA5/A_Testing/F05_Execution_Results.md); manual walkthrough and M3 review pending)
 - [ ] T028 Compare dashboard totals with conversion, enrollment and cancellation data (blocked by M1)

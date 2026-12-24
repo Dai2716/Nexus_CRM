@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { createBrowserRouter, createRoutesFromElements, RouterProvider, Route, Navigate, Outlet } from 'react-router-dom';
+import { DraftInteractionProvider } from './components/DraftInteractionContext';
 import ProtectedRoute from './auth/ProtectedRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
@@ -9,9 +10,8 @@ import Pipeline from './pages/Pipeline';
 import Courses from './pages/Courses';
 import * as P from './pages/pages.jsx';
 
-export default function App() {
-  return (
-    <Routes>
+const router = createBrowserRouter(createRoutesFromElements(
+    <Route element={<DraftInteractionProvider><Outlet /></DraftInteractionProvider>}>
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
@@ -28,13 +28,16 @@ export default function App() {
         <Route path="courses" element={<Courses />} />
         <Route path="tasks" element={<ProtectedRoute roles={['manager', 'counselor']}><P.Tasks /></ProtectedRoute>} />
         <Route path="activities" element={<P.Activities />} />
-        <Route path="email-drafts" element={<P.EmailDrafts />} />
+        <Route path="email-drafts" element={<Navigate to="/leads" replace />} />
         <Route path="users" element={<ProtectedRoute roles={['admin', 'manager']}><P.Users /></ProtectedRoute>} />
         <Route path="team-requests" element={<ProtectedRoute roles={['manager']}><TeamRequests /></ProtectedRoute>} />
         <Route path="lead-handovers" element={<ProtectedRoute roles={['manager']}><P.LeadHandoverInbox /></ProtectedRoute>} />
         <Route path="audit" element={<ProtectedRoute roles={['admin']}><P.AuditLog /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-  );
+    </Route>
+));
+
+export default function App() {
+  return <RouterProvider router={router} />;
 }

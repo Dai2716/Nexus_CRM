@@ -3,7 +3,8 @@ import api from '../api/client';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import CourseSearch from '../components/CourseSearch';
-import { LEVELS, ListState, SlotList, SlotPicker, allOpenCourses, money, useList } from '../components/courseShared';
+import { CapacityBar, LEVELS, ListState, SlotList, SlotPicker, allOpenCourses, money, useFlash, useList } from '../components/courseShared';
+import { formatDay } from '../lib/datetime';
 
 const COURSE_STATUS = { open: 'Active', closed: 'Hidden', draft: 'Draft' };
 const INTAKE_STATUS = { upcoming: 'Upcoming', active: 'Active', closed: 'Closed', cancelled: 'Cancelled' };
@@ -20,6 +21,24 @@ const ERRORS = {
   ACTIVE_REGISTRATIONS_EXIST: 'An intake with active registrations cannot be cancelled.',
   FORBIDDEN: 'You do not have permission to change this record.',
   VALIDATION_ERROR: 'Check the highlighted fields. The course may also be hidden or unavailable.',
+};
+// The API names invalid fields without saying why, so each field explains its own rule.
+const FIELD_HINTS = {
+  code: 'Enter 1 to 80 characters. The code must be unique.',
+  name: 'Enter 1 to 200 characters.',
+  program: 'Enter 1 to 200 characters.',
+  level: 'Select a CEFR level from A1 to C2.',
+  duration_weeks: 'Enter a whole number of weeks from 1 to 520.',
+  tuition: 'Enter a whole amount in VND, 0 or more.',
+  curriculum: 'Enter 1 to 5000 characters.',
+  course_id: 'Select an active course.',
+  intake_code: 'Enter 1 to 80 characters. The code must be unique.',
+  start_date: 'Enter a valid start date.',
+  end_date: 'End date must be after start date.',
+  schedule: 'Describe the schedule in 1 to 500 characters.',
+  instructor_name: 'Use at most 200 characters.',
+  capacity: 'Enter a whole number of at least 1, not lower than the students already enrolled.',
+  schedule_slots: 'Select at least one schedule slot.',
 };
 const ERROR_FIELDS = { DUPLICATE_COURSE_CODE: 'code', DUPLICATE_INTAKE_CODE: 'intake_code', CAPACITY_BELOW_OCCUPANCY: 'capacity' };
 const errorOf = (reason) => {
@@ -48,7 +67,7 @@ function Dialog({ title, saving, onClose, children }) {
 function Field({ label, name, error, children, full }) {
   const invalid = error?.fields.includes(name);
   return <label className={`field${full ? ' full-width' : ''}`}><span>{label}</span>{children(invalid ? { 'aria-invalid': true } : {})}
-    {invalid && <span className="field-error">Check this value.</span>}</label>;
+    {invalid && <span className="field-error">{FIELD_HINTS[name] || 'Check this value.'}</span>}</label>;
 }
 
 function FormFooter({ error, saving, label, onReload, onClose }) {
@@ -139,8 +158,8 @@ function IntakeDialog({ initial, onClose, onSaved }) {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (form.end_date <= form.start_date) return fail('End date must be after start date.', ['end_date']);
-    if (!form.schedule_slots.length) return fail('Select at least one schedule slot.', ['schedule_slots']);
+    const invalid = [...(form.end_date <= form.start_date ? ['end_date'] : []), ...(!form.schedule_slots.length ? ['schedule_slots'] : [])];
+    if (invalid.length) return fail('Check the highlighted fields.', invalid);
     setSaving(true); setError(null);
     const instructor = form.instructor_name.trim();
     const shared = { start_date: form.start_date, end_date: form.end_date, schedule: form.schedule,
@@ -177,6 +196,7 @@ function IntakeDialog({ initial, onClose, onSaved }) {
           {Object.entries(INTAKE_STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>}</Field>}
         <SlotPicker legend="Schedule slots" value={form.schedule_slots} invalid={slotError}
           onChange={(schedule_slots) => setForm((current) => ({ ...current, schedule_slots }))} />
+        {slotError && <span className="field-error full-width">{FIELD_HINTS.schedule_slots}</span>}
       </div>
       {!intake && error?.fields.includes('course_id') && !courses.length && <button type="button" className="button-secondary" onClick={loadCourses}>Retry</button>}
       <FormFooter error={error} saving={saving} label="Save intake" onReload={reload} onClose={onClose} />
@@ -184,12 +204,15 @@ function IntakeDialog({ initial, onClose, onSaved }) {
   </Dialog>;
 }
 
+const NO_COURSE_FILTERS = { q: '', status: '' };
+
 function Catalog({ isManager }) {
-  const [filters, setFilters] = useState({ q: '', status: '' });
+  const [filters, setFilters] = useState(NO_COURSE_FILTERS);
   const [applied, setApplied] = useState(filters);
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState(undefined);
-  const [success, setSuccess] = useState('');
+  const [success, setSuccess] = useFlash();
+  const filtered = Boolean(applied.q || applied.status);
   const list = useList('/courses', { page, limit: PAGE_SIZE, ...(applied.q ? { q: applied.q } : {}), ...(applied.status ? { status: applied.status } : {}) });
   const pages = Math.max(1, Math.ceil(list.total / PAGE_SIZE));
   useEffect(() => { if (!list.loading && !list.failed && page > pages) setPage(pages); }, [list.loading, list.failed, page, pages]);
@@ -199,10 +222,12 @@ function Catalog({ isManager }) {
       <label className="field"><span>Search</span><input maxLength={200} value={filters.q} onChange={(event) => setFilters({ ...filters, q: event.target.value })} /></label>
       {isManager && <label className="field"><span>Status</span><select value={filters.status} onChange={(event) => setFilters({ ...filters, status: event.target.value })}>
         <option value="">All statuses</option>{Object.entries(COURSE_STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
-      <div className="filter-actions"><button type="submit">Filter</button></div>
+      <div className="filter-actions"><button type="submit">Filter</button>
+        {(filtered || filters.q || filters.status) && <button type="button" className="button-secondary"
+          onClick={() => { setFilters(NO_COURSE_FILTERS); setApplied(NO_COURSE_FILTERS); setPage(1); }}>Clear filters</button>}</div>
     </form>
     {success && <p className="assignment-success" role="status">{success}</p>}
-    <ListState list={list} loadingLabel="Loading courses…" emptyLabel="No courses found."><table>
+    <ListState list={list} loadingLabel="Loading courses…" emptyLabel={filtered ? 'No courses match these filters. Clear the filters to see every course.' : 'No courses found.'}><table>
       <thead><tr><th>Course code</th><th>Name</th><th>Program</th><th>CEFR level</th><th>Duration (weeks)</th><th>Base tuition (VND)</th><th>Status</th>{isManager && <th />}</tr></thead>
       <tbody>{list.data.map((course) => <tr key={course.id}>
         <td data-i18n-skip="true">{course.code}</td><td data-i18n-skip="true">{course.name}</td><td>{orMissing(course.program)}</td><td>{orMissing(course.level)}</td>
@@ -217,24 +242,36 @@ function Catalog({ isManager }) {
   </section>;
 }
 
+const matchesKeyword = (intake, keyword) => !keyword
+  || [intake.course_name, intake.course_code, intake.intake_code, intake.instructor_name]
+    .some((value) => value?.toLowerCase().includes(keyword));
+
 function Intakes({ isManager }) {
   const [status, setStatus] = useState('');
+  const [keyword, setKeyword] = useState('');
   const [editing, setEditing] = useState(undefined);
-  const [success, setSuccess] = useState('');
-  const list = useList('/class-intakes', status ? { status } : {});
+  const [success, setSuccess] = useFlash();
+  const loaded = useList('/class-intakes', status ? { status } : {});
+  // The intake list is not paged by the API, so the keyword filters the loaded rows.
+  const needle = keyword.trim().toLowerCase();
+  const list = { ...loaded, data: loaded.data.filter((intake) => matchesKeyword(intake, needle)) };
   return <section className="card">
     <div className="page-heading"><h2>Intakes and capacity</h2>{isManager && <button type="button" onClick={() => { setSuccess(''); setEditing(null); }}>Add intake</button>}</div>
-    {isManager && <div className="lead-filters"><label className="field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}>
-      <option value="">Upcoming and active</option><option value="all">All statuses</option>
-      {Object.entries(INTAKE_STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label></div>}
+    <div className="lead-filters">
+      <label className="field"><span>Course or intake code</span><input maxLength={200} value={keyword} onChange={(event) => setKeyword(event.target.value)} /></label>
+      {isManager && <label className="field"><span>Status</span><select value={status} onChange={(event) => setStatus(event.target.value)}>
+        <option value="">Upcoming and active</option><option value="all">All statuses</option>
+        {Object.entries(INTAKE_STATUS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>}
+      {(keyword || status) && <div className="filter-actions"><button type="button" className="button-secondary" onClick={() => { setKeyword(''); setStatus(''); }}>Clear filters</button></div>}
+    </div>
     {success && <p className="assignment-success" role="status">{success}</p>}
-    <ListState list={list} loadingLabel="Loading intakes…" emptyLabel="No intakes found."><table>
+    <ListState list={list} loadingLabel="Loading intakes…" emptyLabel={loaded.data.length ? 'No intakes match this keyword.' : 'No intakes found.'}><table>
       <thead><tr><th>Course</th><th>Intake code</th><th>Start date</th><th>End date</th><th>Schedule</th><th>Schedule slots</th><th>Occupancy</th><th>Capacity</th><th>Remaining seats</th><th>Status</th>{isManager && <th />}</tr></thead>
       <tbody>{list.data.map((intake) => <tr key={intake.id}>
-        <td data-i18n-skip="true">{intake.course_name}</td><td data-i18n-skip="true">{intake.intake_code}</td><td>{intake.start_date}</td><td>{intake.end_date}</td>
+        <td data-i18n-skip="true">{intake.course_name}</td><td data-i18n-skip="true">{intake.intake_code}</td><td>{formatDay(intake.start_date)}</td><td>{formatDay(intake.end_date)}</td>
         <td data-i18n-skip="true">{intake.schedule}</td>
         <td><SlotList slots={intake.schedule_slots} /></td>
-        <td>{intake.occupancy}</td><td>{intake.capacity}</td><td>{intake.remaining_seats}</td><td>{INTAKE_STATUS[intake.status]}</td>
+        <td><CapacityBar occupancy={intake.occupancy} capacity={intake.capacity} /></td><td>{intake.capacity}</td><td>{intake.remaining_seats}</td><td>{INTAKE_STATUS[intake.status]}</td>
         {isManager && <td><button type="button" onClick={() => { setSuccess(''); setEditing(intake); }}>Edit</button></td>}
       </tr>)}</tbody></table></ListState>
     {editing !== undefined && <IntakeDialog initial={editing} onClose={() => setEditing(undefined)}

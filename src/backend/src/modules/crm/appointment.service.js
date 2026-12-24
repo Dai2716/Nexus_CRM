@@ -119,7 +119,8 @@ export async function listAppointments(actor, queryParams = {}) {
   return tx(async (client) => {
     const scope = scopeClause(actor, 'a.owner_id', 2);
     const params = [actor.orgId, ...scope.params];
-    const where = [`a.org_id=$1`, `a.status='scheduled'`, scope.clause].filter(Boolean);
+    // NULL-team Leads are quarantined (F03), so their appointments stay out of the schedule list.
+    const where = [`a.org_id=$1`, `a.status='scheduled'`, 'l.team_id IS NOT NULL', scope.clause].filter(Boolean);
     if (actor.role === 'manager') {
       params.push(actor.id);
       where.push(`(u.is_active OR a.owner_id=$${params.length})`);

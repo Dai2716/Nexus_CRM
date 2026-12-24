@@ -863,7 +863,8 @@ test('T060 NULL-team Lead is quarantined from interaction, task, appointment, AI
   assert.ok(boardItem, 'the Enrollment remains in its pipeline stage');
   assert.equal(boardItem.person_name, null, 'a NULL-team Lead does not supply a name to the board');
   assert.equal((await http.request('/api/ai/email-drafts/generate', { method: 'POST', token: tokens.counselorA,
-    body: { leadId: lead.id, purpose: 'consultation' } })).status, 404);
+    body: { operation: 'generate', leadId: lead.id, courseId: course.id,
+      purpose: 'consultation', language: 'vi', tone: 'friendly' } })).status, 404);
   assert.equal((await http.request(`/api/leads/${lead.id}/convert`, { method: 'POST', token: tokens.counselorA,
     body: { student: { full_name: 'Synthetic T060 blocked conversion' } } })).status, 404);
 

@@ -50,7 +50,7 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
     const { rows: [lead] } = await client.query(
       `SELECT l.id, l.full_name, l.owner_id, l.status, l.archived_at
        FROM leads l
-       WHERE l.id = $1 AND l.org_id = $2 ${leadScope.clause ? `AND ${leadScope.clause}` : ''}
+       WHERE l.id = $1 AND l.org_id = $2 AND ${leadScope.clause}
        FOR UPDATE`,
       [input.leadId, actor.orgId, ...leadScope.params]
     );
