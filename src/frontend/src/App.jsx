@@ -15,7 +15,7 @@ const router = createBrowserRouter(createRoutesFromElements(
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-        <Route index element={<Dashboard />} />
+        <Route index element={<P.RoleLanding dashboard={<Dashboard />} />} />
         <Route path="leads" element={<P.Leads />} />
         <Route path="leads/new" element={<ProtectedRoute roles={['counselor', 'manager']}><P.LeadForm /></ProtectedRoute>} />
         <Route path="leads/:id/edit" element={<P.LeadForm />} />

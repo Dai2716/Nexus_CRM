@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/client';
 import DataTable from '../components/DataTable';
 import { useAuth } from '../auth/AuthContext';
@@ -17,8 +17,17 @@ const EMPTY_LEAD = {
 const INTERACTION_LABELS = Object.freeze({
   call: 'Call', email: 'Email', meeting: 'Meeting', note: 'Note', trial_class: 'Trial class',
 });
+const LOSS_REASON_OPTIONS = Object.freeze([
+  'No longer interested', 'Course not suitable', 'Price or budget', 'Chose another provider',
+  'Unable to contact', 'Timing not suitable', 'Other',
+]);
 // One dd/mm/yyyy HH:mm format in Asia/Ho_Chi_Minh for both languages.
 const formatHoChiMinh = (value) => formatDateTime(value);
+
+export function RoleLanding({ dashboard }) {
+  const { user } = useAuth();
+  return user?.role === 'admin' ? <Navigate to="/users" replace /> : dashboard;
+}
 
 export function Leads() {
   const [rows, setRows] = useState([]);
@@ -30,6 +39,7 @@ export function Leads() {
   const [owners, setOwners] = useState([]);
   const [quickQuery, setQuickQuery] = useState('');
   const [quickMode, setQuickMode] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [quickRows, setQuickRows] = useState([]);
   const [selectedLeads, setSelectedLeads] = useState({});
   const [assignmentOpen, setAssignmentOpen] = useState(false);
@@ -63,6 +73,7 @@ export function Leads() {
     setQuickMode(false);
     setPage(1);
     setApplied({ ...filters });
+    setFiltersOpen(false);
   };
   const clearFilters = () => {
     const cleared = { q: '', stage: '', source: '', createdFrom: '', createdTo: '', ownerId: '' };
@@ -87,7 +98,21 @@ export function Leads() {
         <h2>Leads</h2>
         {['counselor', 'manager'].includes(user.role) && <Link className="button-link" to="/leads/new">Create lead</Link>}
       </div>
-      <form className="lead-filters" onSubmit={applyFilters}>
+      <div className="lead-search-row">
+        <form className="quick-search" onSubmit={runQuickSearch}>
+          <label className="field">Quick search (up to 20 matches)
+            <input value={quickQuery} onChange={(e) => setQuickQuery(e.target.value)} placeholder="Search accessible active leads" />
+          </label>
+          <button type="submit">Quick search</button>
+          {quickMode && <button type="button" className="button-secondary" onClick={() => { setQuickMode(false); setError(''); }}>Back to filtered list</button>}
+        </form>
+        <button type="button" className="button-secondary filter-toggle" aria-expanded={filtersOpen}
+          aria-controls="lead-filter-panel" onClick={() => setFiltersOpen((open) => !open)}>
+          {filtersOpen ? 'Hide filters' : 'Filters'}
+          {Object.values(applied).filter((value) => value !== '').length > 0 && <span className="filter-count">{Object.values(applied).filter((value) => value !== '').length}</span>}
+        </button>
+      </div>
+      {filtersOpen && <form id="lead-filter-panel" className="lead-filters" onSubmit={applyFilters}>
         <label className="field">Name, phone, or email
           <input value={filters.q} onChange={(e) => updateFilter('q', e.target.value)} placeholder="Filter the lead list" />
         </label>
@@ -104,14 +129,7 @@ export function Leads() {
           <option value="">All leads</option><option value="unassigned">Unassigned</option>{owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.full_name}</option>)}
         </select></label>}
         <div className="filter-actions"><button type="submit">Apply filters</button><button type="button" className="button-secondary" onClick={clearFilters}>Clear</button></div>
-      </form>
-      <form className="quick-search" onSubmit={runQuickSearch}>
-        <label className="field">Quick search (up to 20 matches)
-          <input value={quickQuery} onChange={(e) => setQuickQuery(e.target.value)} placeholder="Search accessible active leads" />
-        </label>
-        <button type="submit">Quick search</button>
-        {quickMode && <button type="button" className="button-secondary" onClick={() => { setQuickMode(false); setError(''); }}>Back to filtered list</button>}
-      </form>
+      </form>}
       {error && <p className="error" role="alert">{error}</p>}
       {loading ? <p>Loading leads…</p> : (() => {
         const visibleRows = quickMode ? quickRows : rows;
@@ -798,6 +816,7 @@ export function LeadDetail() {
   const [actionError, setActionError] = useState('');
   const [selectedStage, setSelectedStage] = useState('');
   const [stageReason, setStageReason] = useState('');
+  const [lossReasonChoice, setLossReasonChoice] = useState('');
   const [savingAction, setSavingAction] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [handoverOpen, setHandoverOpen] = useState(false);
@@ -906,14 +925,19 @@ export function LeadDetail() {
   const changeStage = async (event) => {
     event.preventDefault();
     if (!selectedStage || !lead) return;
+    if (selectedStage === 'enrolled') {
+      setSelectedStage('');
+      openRegistration(null);
+      return;
+    }
     setSavingAction(true); setActionError('');
     try {
       await api.patch(`/leads/${lead.id}/stage`, {
         stage: selectedStage, expected_version: lead.version,
         ...(stageReason.trim() ? { reason: stageReason.trim() } : {}),
       });
-      setSelectedStage(''); setStageReason('');
-      loadLead();
+      setSelectedStage(''); setStageReason(''); setLossReasonChoice('');
+      await loadLead();
     } catch (reason) {
       setActionError(reason.response?.data?.message || 'Unable to update the lead stage');
     } finally { setSavingAction(false); }
@@ -1028,12 +1052,31 @@ export function LeadDetail() {
       </section>}
       <section className="pipeline-card" aria-label="Pipeline"><h3>Pipeline</h3><PipelineSteps stage={lead.status} />
         {actions.update_stage && <form className="stage-form" onSubmit={changeStage}>
-          <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => setSelectedStage(event.target.value)}>
-            <option value="">Choose a stage</option>{(actions.stage_transitions || []).map((stage) => <option key={stage} value={stage}>{stage}</option>)}
+          <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => {
+            const next = event.target.value;
+            if (next === 'lost') { setLossReasonChoice(''); setStageReason(''); }
+            if (next === 'new' && lead.status === 'lost') setStageReason('');
+            setSelectedStage(next);
+          }}>
+            <option value="">Choose a stage</option>{(actions.stage_transitions || []).filter((stage) => stage !== 'enrolled').map((stage) => <option key={stage} value={stage}>{stage}</option>)}
+            {(actions.convert || actions.register_class) && <option value="enrolled">Enrolled — convert and register</option>}
           </select></label>
-          {(['lost','new'].includes(selectedStage) && (selectedStage === 'lost' || lead.status === 'lost')) &&
-            <label className="field">Reason<textarea value={stageReason} required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} /></label>}
-          <button type="submit" disabled={!selectedStage || savingAction}>Update stage</button>
+          {selectedStage === 'lost' && <div className="field loss-reason-field">
+            <label htmlFor="lead-loss-reason">Reason</label>
+            <select id="lead-loss-reason" required value={lossReasonChoice} onChange={(event) => {
+              const choice = event.target.value;
+              setLossReasonChoice(choice);
+              setStageReason(choice && choice !== 'Other' ? choice : '');
+            }}>
+              <option value="">Choose a common reason</option>{LOSS_REASON_OPTIONS.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
+            </select>
+            {lossReasonChoice === 'Other' && <textarea aria-label="Other loss reason" placeholder="Enter another reason" value={stageReason}
+              required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} />}
+          </div>}
+          {selectedStage === 'new' && lead.status === 'lost' && <label className="field">Reason for reopening
+            <textarea value={stageReason} required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} />
+          </label>}
+          <button type="submit" disabled={!selectedStage || savingAction}>{selectedStage === 'enrolled' ? 'Continue enrollment' : 'Update stage'}</button>
         </form>}
       </section>
       <div className="tab-list" role="tablist" aria-label="Lead sections">
@@ -1846,7 +1889,11 @@ function TeamManagement() {
 
 export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
 // F06/UC-002 task queue: the API derives is_overdue (status 'todo' and due_at < now); it is shown, never stored.
-export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[
+export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" summaryRenderer={(rows) => <div className="task-summary" aria-label="Task totals">
+  <div><span>Pending</span><strong>{rows.filter((task) => task.status === 'todo').length}</strong></div>
+  <div><span>Overdue</span><strong className="task-summary-overdue">{rows.filter((task) => task.is_overdue).length}</strong></div>
+  <div><span>Completed</span><strong>{rows.filter((task) => task.status === 'done').length}</strong></div>
+</div>} columns={[
   { key: 'title', label: 'Task' },
   { key: 'lead_name', label: 'Lead', render: (t) => (t.lead_id ? <Link to={`/leads/${t.lead_id}`}>{t.lead_name}</Link> : '') },
   { key: 'priority', label: 'Priority' },
