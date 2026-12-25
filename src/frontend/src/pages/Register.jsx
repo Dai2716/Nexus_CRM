@@ -184,8 +184,8 @@ export default function Register() {
         </div>
       ) : (
         <>
-          <h2>{role === 'manager' ? 'Manager registration' : 'Counselor registration'}</h2>
-          <label>
+          <h2>Registration</h2>
+          <label className="field">
             Role
             <select value={role} onChange={(event) => {
               setRole(event.target.value);
@@ -201,7 +201,7 @@ export default function Register() {
             </select>
           </label>
           {role === 'counselor' && (
-            <label>
+            <label className="field">
               Registration type
               <select value={counselorFlow} onChange={(event) => {
                 setCounselorFlow(event.target.value);
@@ -217,18 +217,18 @@ export default function Register() {
               </select>
             </label>
           )}
-          <form onSubmit={submit}>
+          <form className="registration-form" onSubmit={submit}>
             {role === 'manager' || (role === 'counselor' && counselorFlow === 'register') ? (
-              <input
+              <label className="field">Full name<input
                 autoComplete="name"
                 maxLength={200}
                 required
                 value={fullName}
                 onChange={(event) => setFullName(event.target.value)}
                 placeholder="Full name"
-              />
+              /></label>
             ) : null}
-            <input
+            <label className="field">Email<input
               autoComplete="email"
               type="email"
               maxLength={254}
@@ -240,8 +240,8 @@ export default function Register() {
                 setStatusError('');
               }}
               placeholder="Email"
-            />
-            <input
+            /></label>
+            <label className="field">Password<input
               autoComplete={role === 'counselor' && counselorFlow !== 'register' ? 'current-password' : 'new-password'}
               type="password"
               minLength={role === 'manager' || (role === 'counselor' && counselorFlow === 'register') ? 12 : undefined}
@@ -253,11 +253,11 @@ export default function Register() {
                 setStatusError('');
               }}
               placeholder="Password"
-            />
+            /></label>
             {(role === 'manager' || (role === 'counselor' && counselorFlow === 'register')) && <p>At least 12 characters.</p>}
             {role === 'counselor' && counselorFlow !== 'status' && (
               <>
-                <label>
+                <label className="field">
                   Team ID
                   <input
                     autoComplete="off"
@@ -296,7 +296,7 @@ export default function Register() {
             <button type="submit" disabled={submitting || checkingStatus}>
               {submitting
                 ? role === 'manager' ? 'Creating account…' : counselorFlow === 'status' ? 'Checking status…' : counselorFlow === 'register' ? 'Submitting request…' : 'Reapplying…'
-                : role === 'manager' ? 'Create Manager account' : counselorFlow === 'register' ? 'Request to join a team' : counselorFlow === 'status' ? 'Check status' : 'Reapply for a team'}
+                : role === 'manager' ? 'Register' : counselorFlow === 'register' ? 'Request to join a team' : counselorFlow === 'status' ? 'Check status' : 'Reapply for a team'}
             </button>
           </form>
           <p><Link to="/login">Sign in</Link></p>

@@ -15,13 +15,15 @@ const COLS = 'id, team_id, email, full_name, role, is_active, created_at';
 // Managers receive only their own team's staff; Admins retain organization-wide staff management.
 usersRouter.get('/', ah(async (req, res) => {
   const params = [req.user.orgId];
-  let where = 'org_id = $1';
+  let where = 'u.org_id = $1';
   if (req.user.role === 'manager') {
     if (!req.user.teamId) return res.json({ data: [] });
     params.push(req.user.teamId);
-    where += ` AND team_id = $${params.length}`;
+    where += ` AND u.team_id = $${params.length}`;
   }
-  const { rows } = await query(`SELECT ${COLS} FROM users WHERE ${where} ORDER BY full_name`, params);
+  const { rows } = await query(`SELECT u.${COLS.split(', ').join(', u.')}, t.name AS team_name
+    FROM users u LEFT JOIN teams t ON t.id=u.team_id AND t.org_id=u.org_id
+    WHERE ${where} ORDER BY u.full_name`, params);
   res.json({ data: rows });
 }));
 

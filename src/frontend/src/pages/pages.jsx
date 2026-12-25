@@ -1579,7 +1579,7 @@ function TeamManagement() {
       const response = await api.get('/teams');
       const rows = Array.isArray(response.data.data) ? response.data.data : [];
       setTeams(rows);
-      const nextId = rows.some((team) => team.id === preferredId) ? preferredId : rows[0]?.id || '';
+      const nextId = rows.some((team) => team.id === preferredId) ? preferredId : '';
       setSelectedId(nextId);
       if (!nextId) setSelectedTeam(null);
     } catch (reason) {
@@ -1822,7 +1822,7 @@ function TeamManagement() {
                             : <form className="card" onSubmit={disbandSelectedTeam}>
                               <h4>Confirm team disbandment</h4>
                               <p>This action is permanent. Counselors will be deactivated, Lead team assignments cleared, open tasks closed, future appointments cancelled, and a final snapshot recorded.</p>
-                              <label className="field">Type <strong>{selectedTeam.name}</strong> to confirm
+                              <label className="field">Enter <strong>{selectedTeam.name}</strong> to confirm
                                 <input autoComplete="off" value={disbandConfirmName} disabled={disbanding}
                                   onChange={(event) => setDisbandConfirmName(event.target.value)} />
                               </label>
@@ -1879,7 +1879,7 @@ function TeamManagement() {
                   </section>
                 )}
               </div>
-            ) : null}
+            ) : <p className="form-hint">Choose a team from the list to view its details.</p>}
           </section>
         </div>
       )}
@@ -2025,12 +2025,21 @@ function CreateUserForm({ onCreated }) {
 export function Users() {
   const { user } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
+  const columns = [
+    { key: 'full_name', label: 'Name' },
+    { key: 'email', label: 'Email' },
+    ...(user?.role === 'admin' ? [{ key: 'team_name', label: 'Team', render: (row) => row.role === 'admin' ? '—' : row.team_name || 'Unassigned' }] : []),
+    { key: 'role', label: 'Role' },
+  ];
   return <>
     {user?.role === 'admin' && <CreateUserForm onCreated={() => setRefreshKey((value) => value + 1)} />}
     <GenericPage key={user?.role === 'admin' ? refreshKey : 'users'} title="Users" endpoint="/users"
-      columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />
-    <TeamManagement />
+      columns={columns} />
   </>;
+}
+
+export function Teams() {
+  return <TeamManagement />;
 }
 
 export function LeadHandoverInbox() {
