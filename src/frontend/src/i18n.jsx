@@ -207,6 +207,9 @@ const translations = {
   'Staff & Teams': 'Nhân sự & Nhóm', 'AI email': 'Email AI', 'Search...': 'Tìm kiếm...',
   'Unable to load data': 'Lỗi tải dữ liệu',
   'Lead assigned.': 'Đã phân công lead.', 'Transferred': 'Đã chuyển giao',
+  'A Lead changed while assignment was being prepared. The list was refreshed; select the Lead again.': 'Lead đã thay đổi trong lúc chuẩn bị phân công. Danh sách đã được tải lại; hãy chọn Lead lần nữa.',
+  'One or more selected Leads already belong to that Counselor. Choose another Counselor.': 'Một hoặc nhiều Lead đã thuộc tư vấn viên đó. Hãy chọn tư vấn viên khác.',
+  'already assigned to a selected Lead': 'đã được phân công cho một Lead đang chọn',
   'open tasks and': 'công việc đang mở và', 'scheduled appointments.': 'lịch hẹn sắp tới.',
   'Notification:': 'Thông báo:', 'delivered': 'đã gửi', 'pending': 'đang chờ', 'failed': 'thất bại',
 };

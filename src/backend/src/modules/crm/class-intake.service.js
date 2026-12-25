@@ -4,7 +4,7 @@ import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
 import { appendLeadStageHistory } from './lead-history.js';
-import { assertStageTransition, leadTeamReadScopeClause } from './lead-policy.js';
+import { assertLeadNotLost, assertStageTransition, leadTeamReadScopeClause } from './lead-policy.js';
 import { assertVersion, slotsSchema } from './course-constants.js';
 
 // DATE is returned as text: pg's local-midnight Date serializes to the previous day in Asia/Ho_Chi_Minh.
@@ -154,6 +154,7 @@ export async function enrollLeadInClass(actor, leadId, rawInput, { requestId, ip
         ${scope.clause ? `AND ${scope.clause}` : ''} FOR UPDATE`,
     [validLeadId, actor.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
+    assertLeadNotLost(lead);
     if (!lead.converted_student_id) throw new HttpError(409, 'Convert the Lead to a Student before class enrollment', { code: 'STUDENT_CONVERSION_REQUIRED' });
     const changesLeadStage = lead.status !== 'enrolled';
     if (changesLeadStage) assertStageTransition(lead.status, 'enrolled', { role: actor.role });

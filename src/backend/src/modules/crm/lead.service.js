@@ -7,7 +7,7 @@ import {
   consumeDuplicateConfirmation, hasLeadContactMatch, issueDuplicateConfirmation,
   lockLeadContactKeys, normalizeEmail, normalizeVietnamesePhone,
 } from './lead-normalization.js';
-import { assertExpectedVersion, leadTeamReadScopeClause, resolveCreateOwner } from './lead-policy.js';
+import { assertExpectedVersion, assertLeadNotLost, leadTeamReadScopeClause, resolveCreateOwner } from './lead-policy.js';
 import { availabilitySchema } from './course-constants.js';
 
 const optionalText = (max) => z.preprocess(
@@ -194,6 +194,7 @@ export async function updateLead(actor, leadId, rawInput, { requestId, ip } = {}
     [leadId, actor.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
     if (lead.archived_at) throw new HttpError(409, 'Archived leads cannot be edited', { code: 'ARCHIVED_LEAD' });
+    assertLeadNotLost(lead);
     assertExpectedVersion(input.expected_version, lead.version);
     if (provided.has('source') && !LEAD_SOURCES.includes(input.source) && input.source !== lead.source) {
       throw new HttpError(400, 'Unsupported lead source', { fieldErrors: { source: ['Select an allowed source'] } });

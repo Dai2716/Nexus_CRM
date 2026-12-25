@@ -148,7 +148,7 @@ export function Leads() {
             <thead><tr>{canAssign && <th>Select</th>}<th>Name</th><th>Phone</th><th>Email</th><th>Assigned Counselor</th><th>Stage</th><th>Source</th><th>Created</th><th /></tr></thead>
             <tbody>{visibleRows.map((lead) => (
               <tr key={lead.id}>
-                {canAssign && <td><input aria-label={`Select ${lead.full_name}`} type="checkbox" checked={!!selectedLeads[lead.id]}
+                {canAssign && <td><input aria-label={`Select ${lead.full_name}`} type="checkbox" disabled={lead.status === 'lost'} checked={!!selectedLeads[lead.id]}
                   onChange={(event) => {
                     if (event.target.checked && !selectedLeads[lead.id] && Object.keys(selectedLeads).length >= 50) {
                       setSelectionError('Bulk assignment supports up to 50 leads.');
@@ -165,7 +165,7 @@ export function Leads() {
                 <td><Link to={`/leads/${lead.id}`}>{lead.full_name}</Link></td><td>{lead.phone || '—'}</td><td>{lead.email || '—'}</td>
                 <td>{lead.owner_name || 'Unassigned'}</td><td><span className={`stage-badge stage-${lead.status}`}>{lead.status}</span></td><td>{lead.source || '—'}</td>
                 <td>{formatDate(lead.created_at, '')}</td>
-                <td>{lead.owner_id && <Link to={`/leads/${lead.id}/edit`}>Edit</Link>}</td>
+                <td>{lead.status !== 'lost' && lead.owner_id && <Link to={`/leads/${lead.id}/edit`}>Edit</Link>}</td>
               </tr>
             ))}</tbody>
           </table></div>
@@ -180,12 +180,13 @@ export function Leads() {
         </>;
       })()}
       {assignmentOpen && <AssignmentDialog leads={Object.values(selectedLeads)}
-        onClose={() => { setAssignmentOpen(false); setSelectedLeads({}); setSelectionError(''); }} onComplete={load} />}
+        onClose={() => { setAssignmentOpen(false); setSelectedLeads({}); setSelectionError(''); }} onComplete={load}
+        onConflict={(message) => { setAssignmentOpen(false); setSelectedLeads({}); setSelectionError(message); load(); }} />}
     </section>
   );
 }
 
-function AssignmentDialog({ leads, onClose, onComplete }) {
+function AssignmentDialog({ leads, onClose, onComplete, onConflict }) {
   const [assignees, setAssignees] = useState([]);
   const [ownerId, setOwnerId] = useState('');
   const [note, setNote] = useState('');
@@ -194,6 +195,7 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
   const [error, setError] = useState('');
   const [result, setResult] = useState('');
   const requiresNote = leads.some((lead) => ['enrolled', 'lost'].includes(lead.status));
+  const eligibleAssignees = assignees.filter((assignee) => !leads.some((lead) => lead.owner_id === assignee.id));
 
   useEffect(() => {
     let active = true;
@@ -232,20 +234,30 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
       onComplete();
     } catch (reason) {
       const message = reason.response?.data?.message || 'Assignment could not be completed';
-      setError(reason.response?.status === 409 ? `Conflict: ${message} Refresh the lead list and try again.` : message);
+      const code = reason.response?.data?.code;
+      if (code === 'STALE_LEAD_VERSION') {
+        onConflict?.('A Lead changed while assignment was being prepared. The list was refreshed; select the Lead again.');
+      } else if (code === 'LEAD_ALREADY_ASSIGNED') {
+        setOwnerId('');
+        setError('One or more selected Leads already belong to that Counselor. Choose another Counselor.');
+      } else {
+        setError(reason.response?.status === 409 ? `Conflict: ${message} Refresh the lead list and try again.` : message);
+      }
     } finally { setSaving(false); }
   };
 
   return (
-    <div className="dialog-backdrop">
+    <div className="dialog-backdrop" onMouseDown={(event) => {
+      if (event.target === event.currentTarget && !saving) onClose();
+    }}>
       <section className="card assignment-dialog" role="dialog" aria-modal="true" aria-labelledby="assignment-title">
         <div className="page-heading"><h2 id="assignment-title">Assign {leads.length === 1 ? 'lead' : `${leads.length} leads`}</h2>
           <button type="button" className="button-secondary" onClick={onClose}>Close</button></div>
         <p className="form-hint">Workload counts active leads in New, Contacted, Consulting, and Trial.</p>
         {loading ? <p>Loading Counselor workload…</p> : <>
-          {result ? <p className="assignment-success" role="status">{result}</p> : assignees.length === 0 ? <p className="error">No eligible active Counselors are available.</p> : <form onSubmit={submit}>
+          {result ? <p className="assignment-success" role="status">{result}</p> : eligibleAssignees.length === 0 ? <p className="error">{assignees.length ? 'All eligible Counselors already own one of the selected Leads.' : 'No eligible active Counselors are available.'}</p> : <form onSubmit={submit}>
             <label className="field">Assign to<select required value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
-              <option value="">Choose a Counselor</option>{assignees.map((assignee) => <option key={assignee.id} value={assignee.id}>
+              <option value="">Choose a Counselor</option>{eligibleAssignees.map((assignee) => <option key={assignee.id} value={assignee.id}>
                 {assignee.full_name} · {assignee.active_lead_count} active leads
               </option>)}
             </select></label>
@@ -1110,15 +1122,15 @@ export function LeadDetail() {
           <dt>Counselor</dt><dd>{lead.owner_name || '—'}</dd><dt>Team</dt><dd>{lead.owner_team_name || '—'}</dd>
         </dl></section>
       </div>
-      <CourseSuggestions key={lead.id} lead={lead} onEnroll={(actions.convert || actions.register_class)
-        ? openRegistration : undefined} onResult={setSuggestionRows} />
-      {lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
+      {lead.status !== 'lost' && <CourseSuggestions key={lead.id} lead={lead} onEnroll={(actions.convert || actions.register_class)
+        ? openRegistration : undefined} onResult={setSuggestionRows} />}
+      {lead.status !== 'lost' && lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
       </div>
       <div role="tabpanel" id="lead-panel-tasks" aria-labelledby="lead-tab-tasks" hidden={tab !== 'tasks'}>
       <section>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3>Follow-up Tasks</h3>
-          {!lead.archived_at && lead.owner_id && (
+          {!lead.archived_at && lead.status !== 'lost' && lead.owner_id && (
             <button type="button" className="button-secondary" onClick={() => setTaskModalOpen(true)}>
               + Add Follow-up Task
             </button>
@@ -1163,7 +1175,7 @@ export function LeadDetail() {
                     Outcome: {t.outcome} (Completed: {date(t.completed_at)})
                   </p>
                 )}
-                {t.status !== 'done' && t.status !== 'cancelled' && (
+                {lead.status !== 'lost' && t.status !== 'done' && t.status !== 'cancelled' && (
                   <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
                     <button
                       type="button"
@@ -1269,7 +1281,7 @@ export function LeadDetail() {
             <span>{date(appointment.start_at)} – {date(appointment.end_at)} · {appointment.room} · {appointment.owner_name}</span>
             {appointment.course_name && <p>{appointment.course_name}</p>}
             {appointment.reminder_task_id && <p>Call reminder due before {date(appointment.reminder_due_at)}.</p>}
-            {actions.edit && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
+            {actions.edit && lead.status !== 'lost' && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
             {lead.trial_results?.filter((result) => result.appointment_id === appointment.id).map((result) => <div key={result.id}><strong>Result: {result.recommended_level}</strong><p>{formatScore(result.score_value)}{result.score_max ? ` / ${formatScore(result.score_max)}` : ''} {result.score_scale || ''}</p>{result.instructor_comments && <p>{result.instructor_comments}</p>}{result.admissions_recommendation && <p>{result.admissions_recommendation}</p>}</div>)}
           </li>)}
         </ol> : <p>No appointments scheduled.</p>}</section>
@@ -1300,7 +1312,8 @@ export function LeadDetail() {
         <div className="form-actions"><button disabled={resultSaving} type="submit">{resultSaving ? 'Saving…' : 'Save Trial Result'}</button><button className="button-secondary" type="button" disabled={resultSaving} onClick={() => setResultAppointment(null)}>Cancel</button></div>
       </form></section></div>}
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
-        onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
+        onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }}
+        onConflict={(message) => { setAssignmentOpen(false); setActionError(message); loadLead(); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} preferredIntake={registrationIntake} suggestions={registrationSuggestions} onClose={() => setRegistrationOpen(false)}
         onConverted={(studentId) => {
           setLead((current) => ({ ...current, converted_student_id: studentId,
