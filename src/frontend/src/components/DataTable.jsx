@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
 
 // Shared list table. Columns contain key, label, and optional render; actions are supplied per row.
-export default function DataTable({ title, endpoint, columns, actions }) {
+export default function DataTable({ title, endpoint, columns, actions, summaryRenderer }) {
   const [rows, setRows] = useState([]);
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
@@ -16,9 +16,10 @@ export default function DataTable({ title, endpoint, columns, actions }) {
   return (
     <div className="card">
       <h2>{title}</h2>
+      {summaryRenderer && summaryRenderer(rows)}
       <input placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
       {error && <p className="error">{error}</p>}
-      <table>
+      <div className="table-scroll"><table>
         <thead><tr>{columns.map((c) => <th key={c.key}>{c.label}</th>)}{actions && <th />}</tr></thead>
         <tbody>
           {rows.map((r) => (
@@ -28,7 +29,7 @@ export default function DataTable({ title, endpoint, columns, actions }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       {/* TODO: add create/edit forms and pagination. */}
     </div>
   );
