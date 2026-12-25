@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import api from '../api/client';
 
 // Shared list table. Columns contain key, label, and optional render; actions are supplied per row.
-export default function DataTable({ title, endpoint, columns, actions, summaryRenderer }) {
+export default function DataTable({ title, endpoint, columns, actions, summaryRenderer, headerAction }) {
   const [rows, setRows] = useState([]);
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
@@ -15,7 +15,10 @@ export default function DataTable({ title, endpoint, columns, actions, summaryRe
 
   return (
     <div className="card">
-      <h2>{title}</h2>
+      <div className="page-heading">
+        <h2>{title}</h2>
+        {headerAction}
+      </div>
       {summaryRenderer && summaryRenderer(rows)}
       <input placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
       {error && <p className="error">{error}</p>}

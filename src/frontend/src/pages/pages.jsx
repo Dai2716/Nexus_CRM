@@ -1477,7 +1477,7 @@ export function LeadForm() {
   );
 }
 
-const GenericPage = ({ title, endpoint, columns }) => <DataTable title={title} endpoint={endpoint} columns={columns} />;
+const GenericPage = ({ title, endpoint, columns, headerAction }) => <DataTable title={title} endpoint={endpoint} columns={columns} headerAction={headerAction} />;
 export const Students = () => (
   <DataTable
     title="Students"
@@ -1926,7 +1926,7 @@ export function Appointments() {
   </section>;
 }
 export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
-function CreateUserForm({ onCreated }) {
+function CreateUserForm({ onCreated, onClose }) {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'counselor', teamId: '' });
   const [teams, setTeams] = useState([]);
   const [teamsLoading, setTeamsLoading] = useState(true);
@@ -1979,8 +1979,11 @@ function CreateUserForm({ onCreated }) {
     }
   };
 
-  return <section className="card">
-    <h2>Create user</h2>
+  return <section className="card create-user-panel">
+    <div className="page-heading">
+      <h2>Create user</h2>
+      <button type="button" className="button-secondary" onClick={onClose}>Close</button>
+    </div>
     <form onSubmit={submit}>
       <label className="field">Full name
         <input required minLength={2} value={form.fullName} disabled={saving}
@@ -2025,6 +2028,7 @@ function CreateUserForm({ onCreated }) {
 export function Users() {
   const { user } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
+  const [createOpen, setCreateOpen] = useState(false);
   const columns = [
     { key: 'full_name', label: 'Name' },
     { key: 'email', label: 'Email' },
@@ -2032,9 +2036,14 @@ export function Users() {
     { key: 'role', label: 'Role' },
   ];
   return <>
-    {user?.role === 'admin' && <CreateUserForm onCreated={() => setRefreshKey((value) => value + 1)} />}
+    {user?.role === 'admin' && createOpen && <CreateUserForm
+      onClose={() => setCreateOpen(false)}
+      onCreated={() => { setRefreshKey((value) => value + 1); setCreateOpen(false); }} />}
     <GenericPage key={user?.role === 'admin' ? refreshKey : 'users'} title="Users" endpoint="/users"
-      columns={columns} />
+      columns={columns}
+      headerAction={user?.role === 'admin' && <button type="button" onClick={() => setCreateOpen((open) => !open)}>
+        {createOpen ? 'Close' : 'Create user'}
+      </button>} />
   </>;
 }
 

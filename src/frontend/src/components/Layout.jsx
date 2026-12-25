@@ -21,6 +21,13 @@ export default function Layout() {
   const [navOpen, setNavOpen] = useState(false);
   const [pendingRequests, setPendingRequests] = useState(0);
   const isAdmin = user?.role === 'admin';
+  const closeOtherHeaderMenus = (event) => {
+    const current = event.currentTarget;
+    if (!current.open) return;
+    document.querySelectorAll('.app-header details[open]').forEach((menu) => {
+      if (menu !== current) menu.open = false;
+    });
+  };
 
   useEffect(() => {
     if (user?.role !== 'manager') { setPendingRequests(0); return undefined; }
@@ -54,16 +61,10 @@ export default function Layout() {
             onClick={() => setNavOpen((open) => !open)}>☰</button>}
         </div>
         <div className="header-actions">
-          <details className="settings-menu">
-            <summary aria-label="Settings">⚙ <span>Settings</span></summary>
-            <div className="settings-popover">
-              <button type="button" className="button-secondary" onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}>
-                {language === 'vi' ? 'Language: Tiếng Việt' : 'Language: English'}
-              </button>
-              <button type="button" className="button-secondary" onClick={() => { if (confirmDiscard()) logout(); }}>Sign out</button>
-            </div>
-          </details>
-          {(user?.role === 'admin' || user?.role === 'manager') && <details className="staff-menu">
+          {isAdmin ? <>
+            <NavLink className="header-nav-link" to="/users">Staff</NavLink>
+            <NavLink className="header-nav-link" to="/teams">Teams</NavLink>
+          </> : user?.role === 'manager' && <details className="staff-menu" onToggle={closeOtherHeaderMenus}>
             <summary>Staff &amp; Teams{pendingRequests > 0 && <span className="request-badge" aria-label={`${pendingRequests} pending team requests`}>{pendingRequests}</span>}</summary>
             <div className="staff-popover">
               <NavLink to="/users" onClick={() => setNavOpen(false)}>Staff</NavLink>
@@ -78,9 +79,15 @@ export default function Layout() {
               </details>
             </div>
           </details>}
-          <div className="header-user"><span className="avatar" aria-hidden="true">{(user.fullName || '?').trim().charAt(0).toUpperCase()}</span>
-            <span><strong>{user.fullName}</strong><small>{user.role}</small></span>
-          </div>
+          <details className="settings-menu" onToggle={closeOtherHeaderMenus}>
+            <summary aria-label="Settings" title="Settings">⚙</summary>
+            <div className="settings-popover">
+              <button type="button" className="button-secondary" onClick={() => setLanguage(language === 'vi' ? 'en' : 'vi')}>
+                {language === 'vi' ? 'Language: Tiếng Việt' : 'Language: English'}
+              </button>
+              <button type="button" className="button-secondary" onClick={() => { if (confirmDiscard()) logout(); }}>Sign out</button>
+            </div>
+          </details>
         </div>
       </header>
 
@@ -102,7 +109,12 @@ export default function Layout() {
       </>}
 
       <main className="main"><Outlet /></main>
-      <footer className="app-footer">Nexus CRM · Education admissions workspace</footer>
+      <footer className="app-footer">
+        <div className="footer-user"><span className="avatar" aria-hidden="true">{(user.fullName || '?').trim().charAt(0).toUpperCase()}</span>
+          <span><strong>{user.fullName}</strong><small>{user.role}</small></span>
+        </div>
+        <span>Nexus CRM · Education admissions workspace</span>
+      </footer>
     </div>
   );
 }
