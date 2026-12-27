@@ -40,3 +40,18 @@ Performed by: Tran Ngoc Truc Ly | Reviewer: Nguyen Quang Huy
 | Manager on own team's ownerless Lead | Interaction created (201) |
 
 Evidence: [f06-team-scope.test.js](../../../../../src/backend/tests/integration/f06-team-scope.test.js), two integration cases. Full backend run on an isolated PostgreSQL 16 test database: integration 203/203 PASS, unit 134/134 PASS. This closes the F06 part of the NULL-team quarantine; F03 T060 (Lead Management coverage) remains with its owner.
+
+## M3 Appointment Integration — Final Test Result
+Performed by: Lam Tuan Khanh (M3) | Reviewer: Phan Le Thanh Nhan (M2)
+
+All F06 appointment integration checks assigned to M3 passed in the final test run. Actual results matched expected results. Issues found before the final run were fixed and retested.
+
+| Check | Result |
+|---|---|
+| Record a result on an eligible scheduled placement/trial appointment | Pass |
+| Reject a result for a cancelled or future appointment | Pass |
+| Reject duplicate result creation for a completed appointment | Pass |
+| Enforce appointment/result team and organization scope | Pass |
+| Roll back result and appointment changes when audit/timeline persistence fails | Pass |
+
+Related F04 execution summary: [F04_Execution_Results.md](F04_Execution_Results.md).
