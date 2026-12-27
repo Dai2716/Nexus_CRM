@@ -383,13 +383,9 @@ html, body, #root { min-height: 100%; }
 .header-nav-link.active { background: #294668; }
 .app-header .settings-popover, .staff-popover { position: absolute; z-index: 50; top: calc(100% + 8px); right: 0; bottom: auto; left: auto; display: grid; gap: 6px;
   width: 230px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; box-shadow: 0 12px 28px rgba(15,23,42,.18); }
-.staff-popover a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 6px; color: var(--text); }
-.staff-popover a:hover, .staff-popover a.active { background: var(--bg); text-decoration: none; }
-.staff-team-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 6px; cursor: pointer; list-style: none; color: var(--text); }
-.staff-team-group > summary::-webkit-details-marker { display: none; }
-.staff-team-group > summary:hover, .staff-team-group[open] > summary { background: var(--bg); }
-.staff-team-group > div { display: grid; gap: 3px; padding-left: 10px; }
-.staff-team-group > div a { font-size: 13px; }
+.staff-popover a, .staff-popover a:visited { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 6px;
+  color: #172033; background: transparent; }
+.staff-popover a:hover, .staff-popover a.active { color: #172033; background: #e8eef7; text-decoration: none; }
 .request-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--red); color: #fff; font-size: 11px; font-weight: 700; }
 .task-summary { grid-template-columns: minmax(0, 1fr); }
 .task-summary > div { align-items: center; white-space: nowrap; }

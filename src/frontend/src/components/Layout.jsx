@@ -30,6 +30,23 @@ export default function Layout() {
   };
 
   useEffect(() => {
+    const closeHeaderMenusOutside = (event) => {
+      if (event.target instanceof Element && event.target.closest('.app-header details')) return;
+      document.querySelectorAll('.app-header details[open]').forEach((menu) => { menu.open = false; });
+    };
+    const closeHeaderMenusOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      document.querySelectorAll('.app-header details[open]').forEach((menu) => { menu.open = false; });
+    };
+    document.addEventListener('pointerdown', closeHeaderMenusOutside);
+    document.addEventListener('keydown', closeHeaderMenusOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeHeaderMenusOutside);
+      document.removeEventListener('keydown', closeHeaderMenusOnEscape);
+    };
+  }, []);
+
+  useEffect(() => {
     if (user?.role !== 'manager') { setPendingRequests(0); return undefined; }
     let active = true;
     const refresh = () => api.get('/auth/team-membership-requests')
@@ -68,15 +85,10 @@ export default function Layout() {
             <summary>Staff &amp; Teams{pendingRequests > 0 && <span className="request-badge" aria-label={`${pendingRequests} pending team requests`}>{pendingRequests}</span>}</summary>
             <div className="staff-popover">
               <NavLink to="/users" onClick={() => setNavOpen(false)}>Staff</NavLink>
-              <details className="staff-team-group">
-                <summary>Teams{pendingRequests > 0 && <span className="request-badge">{pendingRequests}</span>}</summary>
-                <div>
-                  <NavLink to="/teams" onClick={() => setNavOpen(false)}>Team list</NavLink>
-                  {!isAdmin && <NavLink to="/teams/requests" onClick={() => setNavOpen(false)}>
-                    Team requests{pendingRequests > 0 && <span className="request-badge">{pendingRequests}</span>}
-                  </NavLink>}
-                </div>
-              </details>
+              <NavLink to="/teams" onClick={() => setNavOpen(false)}>Teams</NavLink>
+              <NavLink to="/teams/requests" onClick={() => setNavOpen(false)}>
+                Team requests{pendingRequests > 0 && <span className="request-badge">{pendingRequests}</span>}
+              </NavLink>
             </div>
           </details>}
           <details className="settings-menu" onToggle={closeOtherHeaderMenus}>
