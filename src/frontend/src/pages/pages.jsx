@@ -1780,7 +1780,7 @@ function TeamManagement() {
         <li>Pending membership requests cancelled:{' '}{disbandEffects.pendingRequestsCancelled ?? 0}</li>
       </ul>}
       {loading ? <p>Loading teams…</p> : (
-        <div className="team-management-layout">
+        <div className={`team-management-layout${isAdmin ? '' : ' manager-team-layout'}`}>
           {isAdmin && <section aria-label="Team list">
             <h3>Team list</h3>
             {teams.length ? <ul className="history-list">
