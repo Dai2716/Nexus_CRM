@@ -1564,6 +1564,8 @@ function TeamManagement() {
   const [teams, setTeams] = useState([]);
   const [selectedId, setSelectedId] = useState('');
   const [selectedTeam, setSelectedTeam] = useState(null);
+  const canEditSelectedTeam = Boolean(selectedTeam?.is_active && (isAdmin
+    || (user?.role === 'manager' && selectedTeam.id === user.teamId)));
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
   const [teamHistory, setTeamHistory] = useState(null);
@@ -1592,7 +1594,8 @@ function TeamManagement() {
       const response = await api.get('/teams');
       const rows = Array.isArray(response.data.data) ? response.data.data : [];
       setTeams(rows);
-      const nextId = rows.some((team) => team.id === preferredId) ? preferredId : '';
+      const nextId = rows.some((team) => team.id === preferredId) ? preferredId
+        : user?.role === 'manager' ? rows.find((team) => team.id === user.teamId)?.id || rows[0]?.id || '' : '';
       setSelectedId(nextId);
       if (!nextId) setSelectedTeam(null);
     } catch (reason) {
@@ -1602,7 +1605,7 @@ function TeamManagement() {
       setError(reason.response?.status === 403
         ? 'You do not have permission to view teams.' : 'Unable to load teams.');
     } finally { setLoading(false); }
-  }, []);
+  }, [user?.role, user?.teamId]);
 
   useEffect(() => {
     if (canReadTeams) loadTeams();
@@ -1679,7 +1682,7 @@ function TeamManagement() {
   };
 
   const beginEdit = () => {
-    if (!isAdmin || !selectedTeam?.is_active) return;
+    if (!canEditSelectedTeam) return;
     setDisbandEffects(null);
     setMode('edit');
     setForm({ name: selectedTeam.name, description: selectedTeam.description || '' });
@@ -1778,7 +1781,7 @@ function TeamManagement() {
       </ul>}
       {loading ? <p>Loading teams…</p> : (
         <div className="team-management-layout">
-          <section aria-label="Team list">
+          {isAdmin && <section aria-label="Team list">
             <h3>Team list</h3>
             {teams.length ? <ul className="history-list">
               {teams.map((team) => (
@@ -1796,7 +1799,7 @@ function TeamManagement() {
                 </li>
               ))}
             </ul> : <p>{isAdmin ? 'No teams have been created.' : 'No team is assigned to your account.'}</p>}
-          </section>
+          </section>}
           <section>
             <h3>{mode === 'create' ? 'Create team' : mode === 'edit' ? 'Edit team' : 'Team details'}</h3>
             {mode === 'create' || mode === 'edit' ? (
@@ -1849,6 +1852,9 @@ function TeamManagement() {
                             </form>}
                   </>
                 )}
+                {user?.role === 'manager' && canEditSelectedTeam && (
+                  <button type="button" onClick={beginEdit}>Edit team information</button>
+                )}
                 {!selectedTeam.is_active && <p role="status">This disbanded team is read-only.</p>}
                 {user?.role === 'manager' && !selectedTeam.is_active && (
                   <section aria-label="Disbandment history">
@@ -1892,7 +1898,7 @@ function TeamManagement() {
                   </section>
                 )}
               </div>
-            ) : <p className="form-hint">Choose a team from the list to view its details.</p>}
+            ) : <p className="form-hint">{isAdmin ? 'Choose a team from the list to view its details.' : 'No team is assigned to your account.'}</p>}
           </section>
         </div>
       )}
