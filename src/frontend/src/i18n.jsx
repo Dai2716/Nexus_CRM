@@ -188,7 +188,6 @@ const translations = {
   'Team totals': 'Tổng số của nhóm', 'Active Leads': 'Lead đang hoạt động',
   'Open tasks': 'Công việc đang mở', 'Overdue tasks': 'Công việc quá hạn',
   'Unscoped active Leads:': 'Lead đang hoạt động chưa gán nhóm:',
-  'Team metrics exclude Leads with team_id = NULL.': 'Số liệu nhóm không bao gồm Lead có team_id = NULL.',
   'Counselor roster': 'Danh sách tư vấn viên', 'Counselor ID:': 'Mã tư vấn viên:',
   'No Counselors were recorded in this snapshot.': 'Ảnh chụp này không ghi nhận tư vấn viên nào.',
   'Loading team requests…': 'Đang tải yêu cầu tham gia nhóm…',
