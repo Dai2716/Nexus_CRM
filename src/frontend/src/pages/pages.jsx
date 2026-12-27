@@ -1872,11 +1872,6 @@ function TeamManagement() {
                                 <dt>Overdue tasks</dt><dd>{historyTeamTotals.overdueTasks ?? 0}</dd>
                               </dl>
                               <p><strong>Unscoped active Leads:</strong> {historySnapshot.unscopedActiveLeads ?? 0}</p>
-                              {historySnapshot.teamMetricsExcludeUnscopedLeads && (
-                                <p className="form-hint" role="alert">
-                                  {historySnapshot.warning || 'Team metrics exclude Leads with team_id = NULL.'}
-                                </p>
-                              )}
                             </section>
                             <h5>Counselor roster</h5>
                             {counselorRoster.length ? (
