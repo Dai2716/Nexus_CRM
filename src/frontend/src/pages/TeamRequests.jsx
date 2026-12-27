@@ -54,6 +54,7 @@ export default function TeamRequests() {
       }
 
       setRequests((current) => current.filter((item) => item.requestId !== requestId));
+      window.dispatchEvent(new Event('team-membership-requests-changed'));
       setFeedback((current) => [...current, {
         requestId,
         type: 'success',

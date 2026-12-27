@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { HttpError } from '../../utils/errors.js';
-import { leadTeamReadScopeClause } from '../crm/lead-policy.js';
+import { assertLeadNotLost, leadTeamReadScopeClause } from '../crm/lead-policy.js';
 import { loadCourseSuggestions } from '../crm/course-suggestion.service.js';
 import { EMAIL_DRAFT_PURPOSES, EMAIL_DRAFT_LANGUAGES, EMAIL_DRAFT_TONES, emailDraftRequestSchema } from './email-draft.schema.js';
 
@@ -23,11 +23,12 @@ export async function loadEmailLeadContext(client, identity, leadId) {
 
   const actor = { id: user.id, orgId: user.org_id, teamId: user.team_id, role: user.role, sessionId };
   const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
-  const { rows: [lead] } = await client.query(`SELECT l.id,l.full_name,l.guardian_name,l.archived_at,
+  const { rows: [lead] } = await client.query(`SELECT l.id,l.full_name,l.guardian_name,l.archived_at,l.status,
       l.email,l.phone,l.guardian_email,l.guardian_phone
     FROM leads l WHERE l.id=$1 AND l.org_id=$2 AND ${scope.clause}`, [id, actor.orgId, ...scope.params]);
   if (!lead) throw new HttpError(404, 'Lead not found');
   if (lead.archived_at) throw new HttpError(409, 'Lead is archived', { code: 'ARCHIVED_LEAD' });
+  assertLeadNotLost(lead);
 
   // Never serialize this internal object as an API response/provider prompt.
   // Only `lead` is public; names/contacts are request-local minimizer inputs.

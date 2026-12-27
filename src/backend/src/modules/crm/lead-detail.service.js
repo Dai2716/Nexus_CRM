@@ -55,9 +55,9 @@ export async function getLeadDetail(actor, leadId) {
       ? courseRows.map((course) => course.id)
       : (lead.interested_course_id ? [lead.interested_course_id] : []);
     const managerHasOwnedLead = actor.role !== 'manager' || lead.owner_id !== null;
-    const canEdit = !lead.archived_at && ['counselor','manager'].includes(actor.role) && managerHasOwnedLead;
+    const canEdit = !lead.archived_at && lead.status !== 'lost' && ['counselor','manager'].includes(actor.role) && managerHasOwnedLead;
     const roleCanManageStages = ['counselor','manager'].includes(actor.role) && managerHasOwnedLead;
-    const allowedTargets = !lead.archived_at && roleCanManageStages
+    const allowedTargets = !lead.archived_at && lead.status !== 'lost' && roleCanManageStages
       ? allowedStageTargets(lead.status, actor.role)
       : [];
     const stageTransitions = allowedTargets.filter((stage) => stage !== 'enrolled');
@@ -74,10 +74,10 @@ export async function getLeadDetail(actor, leadId) {
         update_stage: stageTransitions.length > 0,
         stage_transitions: stageTransitions,
         convert: allowedTargets.includes('enrolled') && !lead.converted_student_id,
-        register_class: !lead.archived_at && Boolean(lead.converted_student_id) && managerHasOwnedLead
+        register_class: !lead.archived_at && lead.status !== 'lost' && Boolean(lead.converted_student_id) && managerHasOwnedLead
           && (lead.status === 'enrolled' || allowedTargets.includes('enrolled')),
-        archive: actor.role === 'manager' && managerHasOwnedLead && !lead.archived_at && lead.status !== 'enrolled',
-        assign: actor.role === 'manager' && !lead.archived_at,
+        archive: actor.role === 'manager' && managerHasOwnedLead && !lead.archived_at && !['enrolled','lost'].includes(lead.status),
+        assign: actor.role === 'manager' && !lead.archived_at && lead.status !== 'lost',
         schedule_appointment: !lead.archived_at && ['counselor','manager'].includes(actor.role)
           && ['consulting','trial'].includes(lead.status) && (actor.role === 'manager' || lead.owner_id === actor.id),
       },

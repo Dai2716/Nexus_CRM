@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
-import { leadTeamReadScopeClause } from './lead-policy.js';
+import { assertLeadNotLost, leadTeamReadScopeClause } from './lead-policy.js';
 
 const leadIdSchema = z.string().uuid();
 const interactionSchema = z.object({
@@ -21,7 +21,7 @@ async function requireReadableLead(client, actor, leadId) {
   const scope = leadTeamReadScopeClause(actor, 'l.owner_id', 'l.team_id', 3);
   const params = [leadId, actor.orgId, ...scope.params];
 
-  const { rows: [lead] } = await client.query(`SELECT l.id,l.owner_id,l.archived_at
+    const { rows: [lead] } = await client.query(`SELECT l.id,l.owner_id,l.archived_at,l.status
     FROM leads l
     WHERE l.id=$1 AND l.org_id=$2 AND (${scope.clause})`, params);
   if (!lead) throw new HttpError(404, 'Lead not found');
@@ -59,6 +59,7 @@ export async function createLeadInteraction(actor, leadId, rawInput, { ip } = {}
     if (lead.archived_at) {
       throw new HttpError(409, 'Archived leads cannot receive interactions', { code: 'ARCHIVED_LEAD' });
     }
+    assertLeadNotLost(lead);
 
     const { rows: [activity] } = await client.query(`INSERT INTO activities
         (org_id,lead_id,user_id,type,subject,content,occurred_at)

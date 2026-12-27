@@ -3,7 +3,7 @@ import { query, tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { scopeClause } from '../../utils/scope.js';
-import { leadTeamReadScopeClause } from './lead-policy.js';
+import { assertLeadNotLost, leadTeamReadScopeClause } from './lead-policy.js';
 
 function scopedTaskLead(actor, alias, startIdx) {
   if (!['manager','counselor'].includes(actor.role)) return { clause: `${alias}.lead_id IS NULL`, params: [] };
@@ -57,6 +57,7 @@ export async function createFollowUpTask(actor, rawBody, { requestId, ip } = {})
 
     if (!lead) throw new HttpError(404, 'Lead not found or inaccessible');
     if (lead.archived_at) throw new HttpError(409, 'Cannot create tasks for archived leads', { code: 'ARCHIVED_LEAD' });
+    assertLeadNotLost(lead);
 
     // 2. Assignee rule
     let assigneeId = lead.owner_id;
@@ -222,7 +223,7 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
     const scope = scopeClause(actor, 't.assignee_id', 3);
     const leadVisibility = scopedTaskLead(actor, 't', 3 + scope.params.length);
     const { rows: [task] } = await client.query(
-      `SELECT t.*, l.full_name AS lead_name
+      `SELECT t.*, l.full_name AS lead_name, l.status AS lead_status
        FROM tasks t
        LEFT JOIN leads l ON l.id = t.lead_id AND l.org_id=t.org_id
        WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''} AND ${leadVisibility.clause}
@@ -231,6 +232,7 @@ export async function rescheduleFollowUpTask(actor, taskId, rawBody, { requestId
     );
 
     if (!task) throw new HttpError(404, 'Task not found or inaccessible');
+    assertLeadNotLost({ status: task.lead_status });
     if (task.status === 'done' || task.status === 'cancelled' || task.status === 'closed') {
       throw new HttpError(409, `Cannot reschedule a ${task.status} task`);
     }
@@ -291,7 +293,7 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
     const scope = scopeClause(actor, 't.assignee_id', 3);
     const leadVisibility = scopedTaskLead(actor, 't', 3 + scope.params.length);
     const { rows: [task] } = await client.query(
-      `SELECT t.*, l.full_name AS lead_name
+      `SELECT t.*, l.full_name AS lead_name, l.status AS lead_status
        FROM tasks t
        LEFT JOIN leads l ON l.id = t.lead_id AND l.org_id=t.org_id
        WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''} AND ${leadVisibility.clause}
@@ -300,6 +302,7 @@ export async function completeFollowUpTask(actor, taskId, rawBody, { requestId, 
     );
 
     if (!task) throw new HttpError(404, 'Task not found or inaccessible');
+    assertLeadNotLost({ status: task.lead_status });
     if (task.status === 'done') throw new HttpError(409, 'Task is already marked as done');
     if (task.status === 'cancelled' || task.status === 'closed') {
       throw new HttpError(409, `Cannot complete a ${task.status} task`);
@@ -356,13 +359,15 @@ export async function cancelFollowUpTask(actor, taskId, { ip } = {}) {
     const scope = scopeClause(actor, 't.assignee_id', 3);
     const leadVisibility = scopedTaskLead(actor, 't', 3 + scope.params.length);
     const { rows: [task] } = await client.query(
-      `SELECT t.* FROM tasks t
+      `SELECT t.*, l.status AS lead_status FROM tasks t
+       LEFT JOIN leads l ON l.id = t.lead_id AND l.org_id=t.org_id
        WHERE t.id = $1 AND t.org_id = $2 ${scope.clause ? `AND ${scope.clause}` : ''} AND ${leadVisibility.clause}
        FOR UPDATE OF t`,
       [taskId, actor.orgId, ...scope.params, ...leadVisibility.params]
     );
 
     if (!task) throw new HttpError(404, 'Task not found or inaccessible');
+    assertLeadNotLost({ status: task.lead_status });
     if (task.status === 'done' || task.status === 'cancelled' || task.status === 'closed') {
       throw new HttpError(409, `Cannot cancel a ${task.status} task`);
     }

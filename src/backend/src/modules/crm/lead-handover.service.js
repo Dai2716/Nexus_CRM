@@ -3,7 +3,7 @@ import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { appendLeadAssignmentHistory } from './lead-history.js';
-import { assertAssignmentNote } from './lead-policy.js';
+import { assertAssignmentNote, assertLeadNotLost } from './lead-policy.js';
 
 const uuid = z.string().uuid();
 const requestSchema = z.object({
@@ -81,6 +81,7 @@ export async function requestLeadTeamHandover(actor, leadId, rawInput, { request
       if (!lead || lead.archived_at || lead.team_id !== actor.teamId) {
         throw new HttpError(404, 'Lead not found');
       }
+      assertLeadNotLost(lead);
 
       const managers = await lockManagers(client, actor.orgId, [actor.id]);
       if (!isManagerFor(managers.get(actor.id), actor.teamId)) {
@@ -185,6 +186,7 @@ export async function decideLeadTeamHandoverRequest(actor, requestId, rawInput, 
       if (lead.archived_at || lead.team_id !== initial.source_team_id) {
         throw new HttpError(409, 'Lead is no longer available for this handover');
       }
+      assertLeadNotLost(lead);
       assertAssignmentNote(lead.status, initial.request_note || input.note);
       const { rows: [counselor] } = await client.query(`SELECT id,role,is_active,team_id FROM users
         WHERE id=$1 AND org_id=$2 FOR UPDATE`, [input.owner_id, actor.orgId]);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import api from '../api/client';
 import DataTable from '../components/DataTable';
 import { useAuth } from '../auth/AuthContext';
@@ -17,8 +17,17 @@ const EMPTY_LEAD = {
 const INTERACTION_LABELS = Object.freeze({
   call: 'Call', email: 'Email', meeting: 'Meeting', note: 'Note', trial_class: 'Trial class',
 });
+const LOSS_REASON_OPTIONS = Object.freeze([
+  'No longer interested', 'Course not suitable', 'Price or budget', 'Chose another provider',
+  'Unable to contact', 'Timing not suitable', 'Other',
+]);
 // One dd/mm/yyyy HH:mm format in Asia/Ho_Chi_Minh for both languages.
 const formatHoChiMinh = (value) => formatDateTime(value);
+
+export function RoleLanding({ dashboard }) {
+  const { user } = useAuth();
+  return user?.role === 'admin' ? <Navigate to="/users" replace /> : dashboard;
+}
 
 export function Leads() {
   const [rows, setRows] = useState([]);
@@ -30,6 +39,7 @@ export function Leads() {
   const [owners, setOwners] = useState([]);
   const [quickQuery, setQuickQuery] = useState('');
   const [quickMode, setQuickMode] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [quickRows, setQuickRows] = useState([]);
   const [selectedLeads, setSelectedLeads] = useState({});
   const [assignmentOpen, setAssignmentOpen] = useState(false);
@@ -63,6 +73,7 @@ export function Leads() {
     setQuickMode(false);
     setPage(1);
     setApplied({ ...filters });
+    setFiltersOpen(false);
   };
   const clearFilters = () => {
     const cleared = { q: '', stage: '', source: '', createdFrom: '', createdTo: '', ownerId: '' };
@@ -87,7 +98,21 @@ export function Leads() {
         <h2>Leads</h2>
         {['counselor', 'manager'].includes(user.role) && <Link className="button-link" to="/leads/new">Create lead</Link>}
       </div>
-      <form className="lead-filters" onSubmit={applyFilters}>
+      <div className="lead-search-row">
+        <form className="quick-search" onSubmit={runQuickSearch}>
+          <label className="field">Quick search (up to 20 matches)
+            <input value={quickQuery} onChange={(e) => setQuickQuery(e.target.value)} placeholder="Search accessible active leads" />
+          </label>
+          <button type="submit">Quick search</button>
+          {quickMode && <button type="button" className="button-secondary" onClick={() => { setQuickMode(false); setError(''); }}>Back to filtered list</button>}
+        </form>
+        <button type="button" className="button-secondary filter-toggle" aria-expanded={filtersOpen}
+          aria-controls="lead-filter-panel" onClick={() => setFiltersOpen((open) => !open)}>
+          {filtersOpen ? 'Hide filters' : 'Filters'}
+          {Object.values(applied).filter((value) => value !== '').length > 0 && <span className="filter-count">{Object.values(applied).filter((value) => value !== '').length}</span>}
+        </button>
+      </div>
+      {filtersOpen && <form id="lead-filter-panel" className="lead-filters" onSubmit={applyFilters}>
         <label className="field">Name, phone, or email
           <input value={filters.q} onChange={(e) => updateFilter('q', e.target.value)} placeholder="Filter the lead list" />
         </label>
@@ -104,14 +129,7 @@ export function Leads() {
           <option value="">All leads</option><option value="unassigned">Unassigned</option>{owners.map((owner) => <option key={owner.id} value={owner.id}>{owner.full_name}</option>)}
         </select></label>}
         <div className="filter-actions"><button type="submit">Apply filters</button><button type="button" className="button-secondary" onClick={clearFilters}>Clear</button></div>
-      </form>
-      <form className="quick-search" onSubmit={runQuickSearch}>
-        <label className="field">Quick search (up to 20 matches)
-          <input value={quickQuery} onChange={(e) => setQuickQuery(e.target.value)} placeholder="Search accessible active leads" />
-        </label>
-        <button type="submit">Quick search</button>
-        {quickMode && <button type="button" className="button-secondary" onClick={() => { setQuickMode(false); setError(''); }}>Back to filtered list</button>}
-      </form>
+      </form>}
       {error && <p className="error" role="alert">{error}</p>}
       {loading ? <p>Loading leads…</p> : (() => {
         const visibleRows = quickMode ? quickRows : rows;
@@ -130,7 +148,7 @@ export function Leads() {
             <thead><tr>{canAssign && <th>Select</th>}<th>Name</th><th>Phone</th><th>Email</th><th>Assigned Counselor</th><th>Stage</th><th>Source</th><th>Created</th><th /></tr></thead>
             <tbody>{visibleRows.map((lead) => (
               <tr key={lead.id}>
-                {canAssign && <td><input aria-label={`Select ${lead.full_name}`} type="checkbox" checked={!!selectedLeads[lead.id]}
+                {canAssign && <td><input aria-label={`Select ${lead.full_name}`} type="checkbox" disabled={lead.status === 'lost'} checked={!!selectedLeads[lead.id]}
                   onChange={(event) => {
                     if (event.target.checked && !selectedLeads[lead.id] && Object.keys(selectedLeads).length >= 50) {
                       setSelectionError('Bulk assignment supports up to 50 leads.');
@@ -147,7 +165,7 @@ export function Leads() {
                 <td><Link to={`/leads/${lead.id}`}>{lead.full_name}</Link></td><td>{lead.phone || '—'}</td><td>{lead.email || '—'}</td>
                 <td>{lead.owner_name || 'Unassigned'}</td><td><span className={`stage-badge stage-${lead.status}`}>{lead.status}</span></td><td>{lead.source || '—'}</td>
                 <td>{formatDate(lead.created_at, '')}</td>
-                <td>{lead.owner_id && <Link to={`/leads/${lead.id}/edit`}>Edit</Link>}</td>
+                <td>{lead.status !== 'lost' && lead.owner_id && <Link to={`/leads/${lead.id}/edit`}>Edit</Link>}</td>
               </tr>
             ))}</tbody>
           </table></div>
@@ -162,12 +180,13 @@ export function Leads() {
         </>;
       })()}
       {assignmentOpen && <AssignmentDialog leads={Object.values(selectedLeads)}
-        onClose={() => { setAssignmentOpen(false); setSelectedLeads({}); setSelectionError(''); }} onComplete={load} />}
+        onClose={() => { setAssignmentOpen(false); setSelectedLeads({}); setSelectionError(''); }} onComplete={load}
+        onConflict={(message) => { setAssignmentOpen(false); setSelectedLeads({}); setSelectionError(message); load(); }} />}
     </section>
   );
 }
 
-function AssignmentDialog({ leads, onClose, onComplete }) {
+function AssignmentDialog({ leads, onClose, onComplete, onConflict }) {
   const [assignees, setAssignees] = useState([]);
   const [ownerId, setOwnerId] = useState('');
   const [note, setNote] = useState('');
@@ -176,6 +195,7 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
   const [error, setError] = useState('');
   const [result, setResult] = useState('');
   const requiresNote = leads.some((lead) => ['enrolled', 'lost'].includes(lead.status));
+  const eligibleAssignees = assignees.filter((assignee) => !leads.some((lead) => lead.owner_id === assignee.id));
 
   useEffect(() => {
     let active = true;
@@ -214,20 +234,30 @@ function AssignmentDialog({ leads, onClose, onComplete }) {
       onComplete();
     } catch (reason) {
       const message = reason.response?.data?.message || 'Assignment could not be completed';
-      setError(reason.response?.status === 409 ? `Conflict: ${message} Refresh the lead list and try again.` : message);
+      const code = reason.response?.data?.code;
+      if (code === 'STALE_LEAD_VERSION') {
+        onConflict?.('A Lead changed while assignment was being prepared. The list was refreshed; select the Lead again.');
+      } else if (code === 'LEAD_ALREADY_ASSIGNED') {
+        setOwnerId('');
+        setError('One or more selected Leads already belong to that Counselor. Choose another Counselor.');
+      } else {
+        setError(reason.response?.status === 409 ? `Conflict: ${message} Refresh the lead list and try again.` : message);
+      }
     } finally { setSaving(false); }
   };
 
   return (
-    <div className="dialog-backdrop">
+    <div className="dialog-backdrop" onMouseDown={(event) => {
+      if (event.target === event.currentTarget && !saving) onClose();
+    }}>
       <section className="card assignment-dialog" role="dialog" aria-modal="true" aria-labelledby="assignment-title">
         <div className="page-heading"><h2 id="assignment-title">Assign {leads.length === 1 ? 'lead' : `${leads.length} leads`}</h2>
           <button type="button" className="button-secondary" onClick={onClose}>Close</button></div>
         <p className="form-hint">Workload counts active leads in New, Contacted, Consulting, and Trial.</p>
         {loading ? <p>Loading Counselor workload…</p> : <>
-          {result ? <p className="assignment-success" role="status">{result}</p> : assignees.length === 0 ? <p className="error">No eligible active Counselors are available.</p> : <form onSubmit={submit}>
+          {result ? <p className="assignment-success" role="status">{result}</p> : eligibleAssignees.length === 0 ? <p className="error">{assignees.length ? 'All eligible Counselors already own one of the selected Leads.' : 'No eligible active Counselors are available.'}</p> : <form onSubmit={submit}>
             <label className="field">Assign to<select required value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
-              <option value="">Choose a Counselor</option>{assignees.map((assignee) => <option key={assignee.id} value={assignee.id}>
+              <option value="">Choose a Counselor</option>{eligibleAssignees.map((assignee) => <option key={assignee.id} value={assignee.id}>
                 {assignee.full_name} · {assignee.active_lead_count} active leads
               </option>)}
             </select></label>
@@ -798,6 +828,7 @@ export function LeadDetail() {
   const [actionError, setActionError] = useState('');
   const [selectedStage, setSelectedStage] = useState('');
   const [stageReason, setStageReason] = useState('');
+  const [lossReasonChoice, setLossReasonChoice] = useState('');
   const [savingAction, setSavingAction] = useState(false);
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [handoverOpen, setHandoverOpen] = useState(false);
@@ -906,14 +937,19 @@ export function LeadDetail() {
   const changeStage = async (event) => {
     event.preventDefault();
     if (!selectedStage || !lead) return;
+    if (selectedStage === 'enrolled') {
+      setSelectedStage('');
+      openRegistration(null);
+      return;
+    }
     setSavingAction(true); setActionError('');
     try {
       await api.patch(`/leads/${lead.id}/stage`, {
         stage: selectedStage, expected_version: lead.version,
         ...(stageReason.trim() ? { reason: stageReason.trim() } : {}),
       });
-      setSelectedStage(''); setStageReason('');
-      loadLead();
+      setSelectedStage(''); setStageReason(''); setLossReasonChoice('');
+      await loadLead();
     } catch (reason) {
       setActionError(reason.response?.data?.message || 'Unable to update the lead stage');
     } finally { setSavingAction(false); }
@@ -1028,12 +1064,31 @@ export function LeadDetail() {
       </section>}
       <section className="pipeline-card" aria-label="Pipeline"><h3>Pipeline</h3><PipelineSteps stage={lead.status} />
         {actions.update_stage && <form className="stage-form" onSubmit={changeStage}>
-          <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => setSelectedStage(event.target.value)}>
-            <option value="">Choose a stage</option>{(actions.stage_transitions || []).map((stage) => <option key={stage} value={stage}>{stage}</option>)}
+          <label className="field">Move to stage<select value={selectedStage} required onChange={(event) => {
+            const next = event.target.value;
+            if (next === 'lost') { setLossReasonChoice(''); setStageReason(''); }
+            if (next === 'new' && lead.status === 'lost') setStageReason('');
+            setSelectedStage(next);
+          }}>
+            <option value="">Choose a stage</option>{(actions.stage_transitions || []).filter((stage) => stage !== 'enrolled').map((stage) => <option key={stage} value={stage}>{stage}</option>)}
+            {(actions.convert || actions.register_class) && <option value="enrolled">Enrolled — convert and register</option>}
           </select></label>
-          {(['lost','new'].includes(selectedStage) && (selectedStage === 'lost' || lead.status === 'lost')) &&
-            <label className="field">Reason<textarea value={stageReason} required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} /></label>}
-          <button type="submit" disabled={!selectedStage || savingAction}>Update stage</button>
+          {selectedStage === 'lost' && <div className="field loss-reason-field">
+            <label htmlFor="lead-loss-reason">Reason</label>
+            <select id="lead-loss-reason" required value={lossReasonChoice} onChange={(event) => {
+              const choice = event.target.value;
+              setLossReasonChoice(choice);
+              setStageReason(choice && choice !== 'Other' ? choice : '');
+            }}>
+              <option value="">Choose a common reason</option>{LOSS_REASON_OPTIONS.map((reason) => <option key={reason} value={reason}>{reason}</option>)}
+            </select>
+            {lossReasonChoice === 'Other' && <textarea aria-label="Other loss reason" placeholder="Enter another reason" value={stageReason}
+              required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} />}
+          </div>}
+          {selectedStage === 'new' && lead.status === 'lost' && <label className="field">Reason for reopening
+            <textarea value={stageReason} required maxLength={2000} onChange={(event) => setStageReason(event.target.value)} />
+          </label>}
+          <button type="submit" disabled={!selectedStage || savingAction}>{selectedStage === 'enrolled' ? 'Continue enrollment' : 'Update stage'}</button>
         </form>}
       </section>
       <div className="tab-list" role="tablist" aria-label="Lead sections">
@@ -1067,15 +1122,15 @@ export function LeadDetail() {
           <dt>Counselor</dt><dd>{lead.owner_name || '—'}</dd><dt>Team</dt><dd>{lead.owner_team_name || '—'}</dd>
         </dl></section>
       </div>
-      <CourseSuggestions key={lead.id} lead={lead} onEnroll={(actions.convert || actions.register_class)
-        ? openRegistration : undefined} onResult={setSuggestionRows} />
-      {lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
+      {lead.status !== 'lost' && <CourseSuggestions key={lead.id} lead={lead} onEnroll={(actions.convert || actions.register_class)
+        ? openRegistration : undefined} onResult={setSuggestionRows} />}
+      {lead.status !== 'lost' && lead.converted_student_id && <StudentRegistrationsSection studentId={lead.converted_student_id} onChanged={loadLead} />}
       </div>
       <div role="tabpanel" id="lead-panel-tasks" aria-labelledby="lead-tab-tasks" hidden={tab !== 'tasks'}>
       <section>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h3>Follow-up Tasks</h3>
-          {!lead.archived_at && lead.owner_id && (
+          {!lead.archived_at && lead.status !== 'lost' && lead.owner_id && (
             <button type="button" className="button-secondary" onClick={() => setTaskModalOpen(true)}>
               + Add Follow-up Task
             </button>
@@ -1120,7 +1175,7 @@ export function LeadDetail() {
                     Outcome: {t.outcome} (Completed: {date(t.completed_at)})
                   </p>
                 )}
-                {t.status !== 'done' && t.status !== 'cancelled' && (
+                {lead.status !== 'lost' && t.status !== 'done' && t.status !== 'cancelled' && (
                   <div style={{ marginTop: '8px', display: 'flex', gap: '8px' }}>
                     <button
                       type="button"
@@ -1226,7 +1281,7 @@ export function LeadDetail() {
             <span>{date(appointment.start_at)} – {date(appointment.end_at)} · {appointment.room} · {appointment.owner_name}</span>
             {appointment.course_name && <p>{appointment.course_name}</p>}
             {appointment.reminder_task_id && <p>Call reminder due before {date(appointment.reminder_due_at)}.</p>}
-            {actions.edit && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
+            {actions.edit && lead.status !== 'lost' && !lead.archived_at && <button type="button" className="button-secondary" onClick={() => openResult(appointment)}>{lead.trial_results?.some((result) => result.appointment_id === appointment.id) ? 'Edit Trial Result' : 'Record Trial Result'}</button>}
             {lead.trial_results?.filter((result) => result.appointment_id === appointment.id).map((result) => <div key={result.id}><strong>Result: {result.recommended_level}</strong><p>{formatScore(result.score_value)}{result.score_max ? ` / ${formatScore(result.score_max)}` : ''} {result.score_scale || ''}</p>{result.instructor_comments && <p>{result.instructor_comments}</p>}{result.admissions_recommendation && <p>{result.admissions_recommendation}</p>}</div>)}
           </li>)}
         </ol> : <p>No appointments scheduled.</p>}</section>
@@ -1257,7 +1312,8 @@ export function LeadDetail() {
         <div className="form-actions"><button disabled={resultSaving} type="submit">{resultSaving ? 'Saving…' : 'Save Trial Result'}</button><button className="button-secondary" type="button" disabled={resultSaving} onClick={() => setResultAppointment(null)}>Cancel</button></div>
       </form></section></div>}
       {assignmentOpen && <AssignmentDialog leads={[lead]} onClose={() => setAssignmentOpen(false)}
-        onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }} />}
+        onComplete={() => { api.get(`/leads/${id}`).then((response) => setLead(response.data)); }}
+        onConflict={(message) => { setAssignmentOpen(false); setActionError(message); loadLead(); }} />}
       {registrationOpen && <LeadRegistrationDialog lead={lead} preferredIntake={registrationIntake} suggestions={registrationSuggestions} onClose={() => setRegistrationOpen(false)}
         onConverted={(studentId) => {
           setLead((current) => ({ ...current, converted_student_id: studentId,
@@ -1434,7 +1490,7 @@ export function LeadForm() {
   );
 }
 
-const GenericPage = ({ title, endpoint, columns }) => <DataTable title={title} endpoint={endpoint} columns={columns} />;
+const GenericPage = ({ title, endpoint, columns, headerAction }) => <DataTable title={title} endpoint={endpoint} columns={columns} headerAction={headerAction} />;
 export const Students = () => (
   <DataTable
     title="Students"
@@ -1536,7 +1592,7 @@ function TeamManagement() {
       const response = await api.get('/teams');
       const rows = Array.isArray(response.data.data) ? response.data.data : [];
       setTeams(rows);
-      const nextId = rows.some((team) => team.id === preferredId) ? preferredId : rows[0]?.id || '';
+      const nextId = rows.some((team) => team.id === preferredId) ? preferredId : '';
       setSelectedId(nextId);
       if (!nextId) setSelectedTeam(null);
     } catch (reason) {
@@ -1779,7 +1835,7 @@ function TeamManagement() {
                             : <form className="card" onSubmit={disbandSelectedTeam}>
                               <h4>Confirm team disbandment</h4>
                               <p>This action is permanent. Counselors will be deactivated, Lead team assignments cleared, open tasks closed, future appointments cancelled, and a final snapshot recorded.</p>
-                              <label className="field">Type <strong>{selectedTeam.name}</strong> to confirm
+                              <label className="field">Enter <strong>{selectedTeam.name}</strong> to confirm
                                 <input autoComplete="off" value={disbandConfirmName} disabled={disbanding}
                                   onChange={(event) => setDisbandConfirmName(event.target.value)} />
                               </label>
@@ -1836,7 +1892,7 @@ function TeamManagement() {
                   </section>
                 )}
               </div>
-            ) : null}
+            ) : <p className="form-hint">Choose a team from the list to view its details.</p>}
           </section>
         </div>
       )}
@@ -1846,7 +1902,11 @@ function TeamManagement() {
 
 export const Guardians = () => <GenericPage title="Guardians" endpoint="/guardians" columns={[{ key: 'full_name', label: 'Name' }, { key: 'phone', label: 'Phone' }, { key: 'email', label: 'Email' }]} />;
 // F06/UC-002 task queue: the API derives is_overdue (status 'todo' and due_at < now); it is shown, never stored.
-export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" columns={[
+export const Tasks = () => <GenericPage title="Tasks" endpoint="/tasks" summaryRenderer={(rows) => <div className="task-summary" aria-label="Task totals">
+  <div><span>Pending</span><strong>{rows.filter((task) => task.status === 'todo').length}</strong></div>
+  <div><span>Overdue</span><strong className="task-summary-overdue">{rows.filter((task) => task.is_overdue).length}</strong></div>
+  <div><span>Completed</span><strong>{rows.filter((task) => task.status === 'done').length}</strong></div>
+</div>} columns={[
   { key: 'title', label: 'Task' },
   { key: 'lead_name', label: 'Lead', render: (t) => (t.lead_id ? <Link to={`/leads/${t.lead_id}`}>{t.lead_name}</Link> : '') },
   { key: 'priority', label: 'Priority' },
@@ -1879,7 +1939,7 @@ export function Appointments() {
   </section>;
 }
 export const Activities = () => <GenericPage title="Activities" endpoint="/activities" columns={[{ key: 'subject', label: 'Subject' }, { key: 'type', label: 'Type' }, { key: 'occurred_at', label: 'Occurred' }]} />;
-function CreateUserForm({ onCreated }) {
+function CreateUserForm({ onCreated, onClose }) {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'counselor', teamId: '' });
   const [teams, setTeams] = useState([]);
   const [teamsLoading, setTeamsLoading] = useState(true);
@@ -1932,8 +1992,11 @@ function CreateUserForm({ onCreated }) {
     }
   };
 
-  return <section className="card">
-    <h2>Create user</h2>
+  return <section className="card create-user-panel">
+    <div className="page-heading">
+      <h2>Create user</h2>
+      <button type="button" className="button-secondary" onClick={onClose}>Close</button>
+    </div>
     <form onSubmit={submit}>
       <label className="field">Full name
         <input required minLength={2} value={form.fullName} disabled={saving}
@@ -1978,12 +2041,27 @@ function CreateUserForm({ onCreated }) {
 export function Users() {
   const { user } = useAuth();
   const [refreshKey, setRefreshKey] = useState(0);
+  const [createOpen, setCreateOpen] = useState(false);
+  const columns = [
+    { key: 'full_name', label: 'Name' },
+    { key: 'email', label: 'Email' },
+    ...(user?.role === 'admin' ? [{ key: 'team_name', label: 'Team', render: (row) => row.role === 'admin' ? '—' : row.team_name || 'Unassigned' }] : []),
+    { key: 'role', label: 'Role' },
+  ];
   return <>
-    {user?.role === 'admin' && <CreateUserForm onCreated={() => setRefreshKey((value) => value + 1)} />}
+    {user?.role === 'admin' && createOpen && <CreateUserForm
+      onClose={() => setCreateOpen(false)}
+      onCreated={() => { setRefreshKey((value) => value + 1); setCreateOpen(false); }} />}
     <GenericPage key={user?.role === 'admin' ? refreshKey : 'users'} title="Users" endpoint="/users"
-      columns={[{ key: 'full_name', label: 'Name' }, { key: 'email', label: 'Email' }, { key: 'role', label: 'Role' }]} />
-    <TeamManagement />
+      columns={columns}
+      headerAction={user?.role === 'admin' && <button type="button" onClick={() => setCreateOpen((open) => !open)}>
+        {createOpen ? 'Close' : 'Create user'}
+      </button>} />
   </>;
+}
+
+export function Teams() {
+  return <TeamManagement />;
 }
 
 export function LeadHandoverInbox() {

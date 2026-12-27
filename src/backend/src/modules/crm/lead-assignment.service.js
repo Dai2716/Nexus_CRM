@@ -4,7 +4,7 @@ import { tx } from '../../db/pool.js';
 import { appendAudit } from '../../middleware/audit.js';
 import { HttpError } from '../../utils/errors.js';
 import { appendLeadAssignmentHistory } from './lead-history.js';
-import { assertAssignmentNote, assertExpectedVersion, requireEligibleCounselor, leadTeamReadScopeClause } from './lead-policy.js';
+import { assertAssignmentNote, assertExpectedVersion, assertLeadNotLost, requireEligibleCounselor, leadTeamReadScopeClause } from './lead-policy.js';
 import { enqueueAssignmentNotification, processNotificationOutbox } from './notification-outbox.service.js';
 
 const uuid = z.string().uuid();
@@ -76,10 +76,13 @@ export async function assignLead(actor, leadId, rawInput, { requestId, ip } = {}
       WHERE l.id=$1 AND l.org_id=$2 AND l.archived_at IS NULL AND ${scope.clause} FOR UPDATE`,
     [validLeadId, actor.orgId, ...scope.params]);
     if (!lead) throw new HttpError(404, 'Lead not found');
+    assertLeadNotLost(lead);
     assertExpectedVersion(input.expected_version, lead.version);
     assertAssignmentNote(lead.status, input.note);
     const owner = await requireEligibleCounselor(client, actor, input.owner_id);
-    if (owner.id === lead.owner_id) throw new HttpError(409, 'Lead is already assigned to this Counselor');
+    if (owner.id === lead.owner_id) throw new HttpError(409, 'Lead is already assigned to this Counselor', {
+      code: 'LEAD_ALREADY_ASSIGNED',
+    });
     const { rows: [saved] } = await client.query(`UPDATE leads SET owner_id=$1,version=version+1,updated_at=now()
       WHERE id=$2 AND org_id=$3 AND archived_at IS NULL RETURNING *`, [owner.id, lead.id, actor.orgId]);
     const transferredWork = await transferRelatedWork(client, actor, lead, owner.id);
@@ -117,11 +120,14 @@ export async function bulkAssignLeads(actor, rawInput, { requestId, ip } = {}) {
       ORDER BY l.id FOR UPDATE`, [actor.orgId, ids, ...scope.params]);
     if (leads.length !== ids.length) throw new HttpError(404, 'One or more leads are not available');
 
+    for (const lead of leads) assertLeadNotLost(lead);
     const owner = await requireEligibleCounselor(client, actor, input.owner_id);
     for (const lead of leads) {
       assertExpectedVersion(expectedVersions.get(lead.id), lead.version);
       assertAssignmentNote(lead.status, input.note);
-      if (lead.owner_id === owner.id) throw new HttpError(409, 'One or more leads are already assigned to this Counselor');
+      if (lead.owner_id === owner.id) throw new HttpError(409, 'One or more leads are already assigned to this Counselor', {
+        code: 'LEAD_ALREADY_ASSIGNED',
+      });
     }
 
     const bulkOperationId = randomUUID();

@@ -18,7 +18,7 @@ const TRANSITIONS = Object.freeze({
   contacted: ['consulting','lost'],
   consulting: ['trial','enrolled','lost'],
   trial: ['enrolled','lost'],
-  lost: ['new'],
+  lost: [],
   enrolled: [],
 });
 
@@ -29,18 +29,25 @@ export function allowedStageTargets(fromStage, role) {
 }
 
 export function assertStageTransition(fromStage, toStage, { role, reason } = {}) {
+  if (fromStage === 'lost') throw new HttpError(409, 'Lost Leads are read-only', { code: 'LOST_LEAD_READ_ONLY' });
   if (!LEAD_STAGES.includes(fromStage) || !LEAD_STAGES.includes(toStage) || !TRANSITIONS[fromStage]?.includes(toStage)) {
     throw new HttpError(409, 'Stage transition is not allowed', { code: 'STAGE_TRANSITION_CONFLICT' });
   }
-  if (fromStage === 'lost' && role !== 'manager') throw new HttpError(403, 'Only a Manager may reopen a Lost lead');
-  if ((toStage === 'lost' || fromStage === 'lost') && !String(reason ?? '').trim()) {
+  if (toStage === 'lost' && !String(reason ?? '').trim()) {
     throw new HttpError(400, 'A reason is required for this transition', { fieldErrors: { reason: ['Required'] } });
+  }
+}
+
+export function assertLeadNotLost(lead) {
+  if (lead?.status === 'lost') {
+    throw new HttpError(409, 'Lost Leads are read-only', { code: 'LOST_LEAD_READ_ONLY' });
   }
 }
 
 export function assertArchiveAllowed(actor, lead) {
   if (actor.role !== 'manager') throw new HttpError(403, 'Only a Manager may archive a lead');
   if (lead.archived_at) throw new HttpError(409, 'Lead is already archived', { code: 'ARCHIVE_CONFLICT' });
+  assertLeadNotLost(lead);
   if (lead.status === 'enrolled') throw new HttpError(409, 'Enrolled leads cannot be archived', { code: 'ARCHIVE_CONFLICT' });
 }
 

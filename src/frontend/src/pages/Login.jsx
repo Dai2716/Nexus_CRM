@@ -22,7 +22,7 @@ export default function Login() {
       <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" />
       {error && <p className="error">{error}</p>}
       <button type="submit">Sign in</button>
-      <p><Link to="/register">Register as Manager</Link></p>
+      <p><Link to="/register">Register</Link></p>
     </form>
   );
 }
