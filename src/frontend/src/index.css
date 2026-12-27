@@ -390,6 +390,7 @@ html, body, #root { min-height: 100%; }
 .task-summary { grid-template-columns: minmax(0, 1fr); }
 .task-summary > div { align-items: center; white-space: nowrap; }
 .team-management-layout { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.5fr); gap: 18px; align-items: start; }
+.manager-team-layout { grid-template-columns: minmax(0, 1fr); }
 .team-management-layout > section { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
 .team-management-layout dl { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 8px 16px; overflow-wrap: anywhere; }
 .team-management-layout dd { margin: 0; }
