@@ -1,18 +1,16 @@
 # PA5 F02 Team Management Contract
 
-**Status**: Approved functional contract; implementation plan is recorded, while task decomposition
-and implementation are pending. This document
-does not assign a BE task ID or claim that the workflows are implemented.
+**Status**: Functional contract for the PA5 team management and disbandment workflows.
 
 ## Roles and scope
 
-- Only an authenticated Administrator may directly create, edit, or disband teams. The system
+- Only an authenticated Administrator may directly create or disband teams. The system
   may initialize a Manager's first team as part of Feature 012's atomic public registration
   flow; that is not a Manager team-administration permission. Administrator team-list reads are
   restricted to that Administrator's organization.
-- An authenticated Manager may read only the Manager's currently authorized team and, after
-  disbandment, its retained history and final snapshot in read-only mode. Manager/Counselor team
-  creation, editing, and disbandment are denied.
+- Administrators may edit active teams in their organization. An active Manager may read only
+  their assigned team and update its name and description while it is active. After disbandment,
+  the Manager can still read the retained team and final snapshot. Counselors cannot administer teams.
 - A Team ID is the system-generated stable team identifier. It is immutable and is not a secret,
   join code, membership grant, or authorization token.
 - Team name is required, trimmed, 2–100 characters, and case-insensitively unique across active
@@ -92,5 +90,4 @@ For registration request-state semantics, see [Feature 012](../../012-public-sta
 ## Planning boundary
 
 This contract records approved functional and storage decisions. The coordinated migration
-sequence and implementation task breakdown are recorded in [plan.md](plan.md) and [tasks.md](tasks.md);
-implementation remains pending and no BE task ID is assigned.
+sequence and implementation task breakdown are recorded in [plan.md](plan.md) and [tasks.md](tasks.md).

@@ -120,7 +120,7 @@ teamsRouter.post('/', authorize('admin'), auditable('team', 'create'), ah(async 
   res.status(201).json(team);
 }));
 
-teamsRouter.patch('/:id', authorize('admin'), auditable('team', 'update'), ah(async (req, res) => {
+teamsRouter.patch('/:id', authorize('admin', 'manager'), auditable('team', 'update'), ah(async (req, res) => {
   const input = updateTeamSchema.parse(req.body);
   const team = await updateTeam(req.user, teamId.parse(req.params.id), input);
   res.locals.entityId = team.id;
