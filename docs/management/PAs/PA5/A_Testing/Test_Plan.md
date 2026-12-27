@@ -59,7 +59,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 | **Le Duy Tai** | `F02/UC-001` — Manage Counseling Teams + `F03` regression | Tran Ngoc Truc Ly | 10 | Design D7 / Execute D12 |
 | **Nguyen Quang Huy (M1)** | Test Plan, Templates, Consolidated Results + `F08/UC-001` Admissions Dashboard | Le Duy Tai | 10 | Plan D3 / Design D7 / Execute D12 |
 | **Phan Le Thanh Nhan (M2)** | `F05/UC-004` — Rule-Based Course Suggestions + `F07` regression | Khanh (M3) | 10 | Design D7 / Execute D12 |
-| **Khanh (M3)** | `F04/UC-002` — Record Placement / Trial Results + `F06` appointment integration | Phan Le Thanh Nhan (M2) | 10 | Design D7 / Execute D12 |
+| **Lam Tuan Khanh (M3)** | `F04/UC-002` — Record Placement / Trial Results + `F06` appointment integration | Phan Le Thanh Nhan (M2) | 10 | Design D7 / Execute D12 |
 | **Tran Ngoc Truc Ly** | `F09/UC-002` — Generate AI Email Draft + `F06` regression | Nguyen Quang Huy (M1) | 10 | Design D7 / Execute D12 |
 
 ## 5. Entry and Exit Criteria
