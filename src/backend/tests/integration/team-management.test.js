@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { env } from '../../src/config/env.js';
 import { pool, tx } from '../../src/db/pool.js';
 import { runMigrations } from '../../src/db/migration-runner.js';
 import { assertTestDatabase } from '../helpers/guard.js';
@@ -107,7 +108,7 @@ test('Admin rejects case-insensitive duplicate names on create and edit', async 
   assert.equal(stored.name, second.data.name, 'a rejected edit must preserve the original team name');
 });
 
-test('Manager reads and edits only the current team and cannot create teams', async () => {
+test('TC-F02-05 Manager edits only the current active team and cannot create or disband teams', async () => {
   const listed = await http.request('/api/teams', { token: tokens.manager });
   assert.equal(listed.status, 200);
   assert.deepEqual(listed.data.data.map((team) => team.id), [fixture.teams[0]]);
@@ -121,15 +122,28 @@ test('Manager reads and edits only the current team and cannot create teams', as
     method: 'POST', token: tokens.manager, body: { name: `Manager Team ${randomUUID()}` },
   });
   assert.equal(create.status, 403);
-  const update = await http.request(`/api/teams/${fixture.teams[0]}`, {
-    method: 'PATCH', token: tokens.manager, body: { description: 'Updated by the team manager' },
+  const teamId = fixture.teams[0];
+  const name = 'Synthetic Team A Edited';
+  const description = 'Updated by the team manager';
+  const update = await http.request(`/api/teams/${teamId}`, {
+    method: 'PATCH', token: tokens.manager, body: { name, description },
   });
   assert.equal(update.status, 200);
-  assert.equal(update.data.description, 'Updated by the team manager');
+  assert.equal(update.data.id, teamId);
+  assert.equal(update.data.name, name);
+  assert.equal(update.data.description, description);
+  const reloaded = await http.request(`/api/teams/${teamId}`, { token: tokens.manager });
+  assert.deepEqual(reloaded.data, update.data);
+  const counselor = (await pool.query('SELECT team_id FROM users WHERE id=$1',
+    [fixture.users.counselorA.id])).rows[0];
+  assert.equal(counselor.team_id, teamId);
   const updateOtherTeam = await http.request(`/api/teams/${fixture.teams[1]}`, {
     method: 'PATCH', token: tokens.manager, body: { description: 'Must stay private' },
   });
   assert.equal(updateOtherTeam.status, 404);
+  const disband = await http.request(`/api/teams/${teamId}`, { method: 'DELETE', token: tokens.manager });
+  assert.equal(disband.status, 403);
+  assert.deepEqual((await http.request(`/api/teams/${teamId}`, { token: tokens.manager })).data, update.data);
 });
 
 test('Counselor cannot read or administer teams', async () => {
@@ -147,27 +161,57 @@ test('Counselor cannot read or administer teams', async () => {
   assert.equal(update.status, 403);
 });
 
-test('inactive team details remain readable but edits and reactivation are rejected', async () => {
-  const teamId = fixture.teams[1];
-  await pool.query('UPDATE teams SET is_active=false WHERE org_id=$1 AND id=$2', [fixture.orgId, teamId]);
+test('TC-F02-09 a disbanded team stays readable and rejects edit, reactivation, and another disband', async () => {
+  const teamId = fixture.teams[0];
+  const actor = { id: fixture.users.admin.id, orgId: fixture.orgId, role: 'admin' };
+  const path = `/api/teams/${teamId}`;
+  const asAdmin = (options = {}) => http.request(path, { ...options, token: tokens.admin });
+  const history = () => http.request(`${path}/history`, { token: tokens.manager });
+  const disbandEvents = () => pool.query(`SELECT id FROM audit_logs
+    WHERE org_id=$1 AND entity_type='team' AND entity_id=$2 AND action='disband' ORDER BY id`,
+  [fixture.orgId, teamId]).then(({ rows }) => rows);
+  try {
+    if (env.teamDisbandmentEnabled) {
+      assert.equal((await asAdmin({ method: 'DELETE' })).status, 200);
+    } else {
+      await disbandTeam(actor, teamId);
+    }
 
-  const detail = await http.request(`/api/teams/${teamId}`, { token: tokens.admin });
-  assert.equal(detail.status, 200);
-  assert.equal(detail.data.is_active, false);
+    const detail = await asAdmin();
+    assert.equal(detail.status, 200);
+    assert.equal(detail.data.is_active, false);
+    const beforeHistory = await history();
+    assert.equal(beforeHistory.status, 200);
+    const beforeEvents = await disbandEvents();
+    assert.equal(beforeEvents.length, 1);
 
-  for (const body of [
-    { name: `Renamed Inactive ${randomUUID()}` },
-    { description: 'Attempted edit' },
-  ]) {
-    const update = await http.request(`/api/teams/${teamId}`, {
-      method: 'PATCH', token: tokens.admin, body,
-    });
-    assert.equal(update.status, 409);
+    const edit = { name: 'Renamed Inactive Team', description: 'Attempted edit' };
+    assert.equal((await asAdmin({ method: 'PATCH', body: edit })).status, 409);
+    assert.equal((await http.request(path, {
+      method: 'PATCH', token: tokens.manager, body: edit,
+    })).status, 409);
+    assert.equal((await asAdmin({
+      method: 'PATCH', body: { is_active: true },
+    })).status, 400);
+
+    if (env.teamDisbandmentEnabled) {
+      assert.equal((await asAdmin({ method: 'DELETE' })).status, 409);
+    } else {
+      await assert.rejects(disbandTeam(actor, teamId), { status: 409 });
+    }
+
+    const reloaded = await asAdmin();
+    assert.equal(reloaded.status, 200);
+    assert.deepEqual(reloaded.data, detail.data);
+    const afterHistory = await history();
+    assert.equal(afterHistory.status, 200);
+    assert.deepEqual(afterHistory.data, beforeHistory.data);
+    assert.deepEqual(await disbandEvents(), beforeEvents);
+  } finally {
+    await pool.query('DELETE FROM team_disbandment_snapshots WHERE org_id=$1 AND team_id=$2', [
+      fixture.orgId, teamId,
+    ]);
   }
-
-  const stillInactive = (await pool.query('SELECT is_active FROM teams WHERE org_id=$1 AND id=$2',
-    [fixture.orgId, teamId])).rows[0];
-  assert.equal(stillInactive.is_active, false, 'no team reactivation route is exposed');
 });
 
 test('T024 Managers can read only their disbanded team snapshot and NULL-team caveat', async () => {

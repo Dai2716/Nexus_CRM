@@ -196,7 +196,7 @@ test('failed administrator insert rolls back organization and staff rows', async
   } finally { await db.end(); }
 });
 
-test('Admin retains staff and team management while Manager and Counselor writes are denied without changes', async () => {
+test('Admin retains staff and team management while out-of-scope writes leave records unchanged', async () => {
   const fixture = await staffFixture(pool);
   let http;
   try {
@@ -208,10 +208,10 @@ test('Admin retains staff and team management while Manager and Counselor writes
       users: (await pool.query('SELECT * FROM users WHERE org_id=$1 ORDER BY id', [fixture.orgId])).rows,
       teams: (await pool.query('SELECT * FROM teams WHERE org_id=$1 ORDER BY id', [fixture.orgId])).rows,
     });
-    const assertDeniedWithoutChanges = async (token, path, options = {}) => {
+    const assertDeniedWithoutChanges = async (token, path, options = {}, expectedStatus = 403) => {
       const before = await snapshot();
       const response = await http.request(path, { ...options, token });
-      assert.equal(response.status, 403, `${options.method || 'GET'} ${path} should be forbidden`);
+      assert.equal(response.status, expectedStatus, `${options.method || 'GET'} ${path} should be denied`);
       assert.deepEqual(await snapshot(), before, `${options.method || 'GET'} ${path} must not change organization data`);
     };
 
@@ -257,7 +257,7 @@ test('Admin retains staff and team management while Manager and Counselor writes
       });
       await assertDeniedWithoutChanges(token, `/api/teams/${teamId}`, {
         method: 'PATCH', body: { name: 'Unauthorized Team Change' },
-      });
+      }, token === managerToken ? 404 : 403);
       await assertDeniedWithoutChanges(token, `/api/teams/${teamId}`, { method: 'DELETE' });
     }
 
@@ -267,7 +267,7 @@ test('Admin retains staff and team management while Manager and Counselor writes
     assert.equal(deleteTeam.data.code, 'METHOD_NOT_ALLOWED');
     assert.equal(deleteTeam.data.message, 'Method not allowed');
     assert.deepEqual((await pool.query('SELECT * FROM teams WHERE org_id=$1 ORDER BY id', [fixture.orgId])).rows,
-      teamsBeforeDelete, 'Admin DELETE must leave all teams unchanged until disbandment is implemented');
+      teamsBeforeDelete, 'Admin DELETE must leave teams unchanged while disbandment is disabled');
   } finally {
     if (http) await http.close();
     await fixture.cleanup();

@@ -11,9 +11,9 @@ Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly | Edited by: Le Duy Ta
 
 ## Test Basis and Implementation Note
 
-The PA3 use-case specification defines team code/name validation, edit, confirmed atomic disbandment, and a handoff for Counselor membership changes to `F01/UC-005`. The approved PA5 team decision replaces the PA3 team-code requirement for identifying a team in membership requests: each team has a stable, system-generated **Team ID**, which users cannot edit. A Counselor may use the Team ID to request to join/change team, but the ID does not grant team access; an active Manager in the requested team must still approve the request. For PA5, the approved PA4 role decision assigns team creation, editing, and deletion to **Administrator**; **Manager** team access is constrained by the Manager's authorized scope. PA5 `DEC-13` retains Administrator's system-level team administration and gives each newly registered Manager an initial team. Team-name uniqueness remains covered by the PA3 rule unless superseded by a later PA5 decision. These test cases use the PA5 role and Team ID decisions while retaining the PA3 `FR-024` lifecycle and data-integrity expectations where they have not been superseded.
+The PA5 team contract retains a system-generated, immutable **Team ID** for membership requests. A Team ID does not grant access. An active Manager in the destination team still has to approve a request.
 
-The current integrated implementation exposes team CRUD through `/api/teams`, accepts the `name` field and returns a system-generated team ID, authorizes Admin for writes/deletes, and filters records by organization. The team registration/request flow passes the selected Team ID and requires a Manager decision. The current frontend has no dedicated team-management screen. The PA3 disband lifecycle and its atomic side effects are not implemented. Therefore, cases below specify the approved functional expectations; cases requiring missing UI or behavior should be recorded as **Blocked** or **Fail** during execution with the observed gap and linked defect, rather than treated as passed based on the narrower CRUD endpoint.
+Administrators can create, edit, and disband teams in their organization. An active Manager can edit only the name and description of their own active team. Disbanded teams are read-only. Enable team disbandment in the isolated test environment for cases that exercise the disbandment API. See the [current team contract](../../../../../src/specs/004-staff-identity/contracts/team-management.md).
 
 ## Case Summary
 
@@ -23,7 +23,7 @@ The current integrated implementation exposes team CRUD through `/api/teams`, ac
 | `TC-F02-02` | System rejects missing or invalid team information | High | Admin |
 | `TC-F02-03` | System rejects duplicate team names and generates unique stable Team IDs | High | Admin |
 | `TC-F02-04` | Admin edits team information without changing its Team ID or membership | High | Admin |
-| `TC-F02-05` | Manager is denied team create, edit, and disband actions | High | Manager |
+| `TC-F02-05` | Manager edits the current active team within the allowed scope | High | Manager |
 | `TC-F02-06` | Manager can view only teams in the authorized management scope | High | Manager |
 | `TC-F02-07` | Admin team list is limited to the Admin's organization | High | Admin |
 | `TC-F02-08` | Admin disbands a team and the confirmed lifecycle effects are applied atomically | High | Admin |
@@ -84,18 +84,18 @@ The current integrated implementation exposes team CRUD through `/api/teams`, ac
 | **Test Steps** | 1. Open Team Alpha and choose **Edit Team**.<br>2. Update the name and description.<br>3. Check that the Team ID is read-only/not editable; if an editable control exists, attempt to change it.<br>4. Submit and reopen the team.<br>5. Check Counselor A's staff record/team membership. |
 | **Expected Result** | The updated permitted team information is saved and confirmed. The system-generated Team ID is not editable and remains unchanged. Counselor A remains assigned to Team Alpha. Membership changes are not silently applied by team editing; a direct Admin membership change goes through `F01/UC-005`. A Counselor team-join/change request uses the target team's Team ID and still requires approval by an active Manager in that team. |
 
-### `TC-F02-05` — Manager is denied team create, edit, and disband actions
+### `TC-F02-05` — Manager edits the current active team within the allowed scope
 
 | Field | Value |
 |---|---|
 | **Test Case ID** | `TC-F02-05` |
-| **Test Case Name** | Manager is denied team create, edit, and disband actions |
-| **Related Use Case / FR** | `F02/UC-001` Alternative Flow 6.1; PA4 Use Case Model v1.2 / PA5 `DEC-13` |
+| **Test Case Name** | Manager edits the current active team within the allowed scope |
+| **Related Use Case / FR** | `F02/UC-001`, Feature 004 `FR-012` and `FR-014` |
 | **Priority** | High |
-| **Preconditions** | Signed in as an active Manager assigned to Team Alpha. Team Alpha is active. |
-| **Input Data** | Create attempt: code `MGR-01`, name `Manager Created Team`. Edit attempt: rename Team Alpha to `Manager Edited Team`. Disband attempt: Team Alpha. |
-| **Test Steps** | 1. Attempt to create a team as Manager.<br>2. Attempt to edit Team Alpha.<br>3. Attempt to disband Team Alpha.<br>4. Reopen the team list and confirm the records remain unchanged. |
-| **Expected Result** | Manager may use only the allowed team viewing/workload workflows. Create, edit, and disband are denied with an access-denied response/message. Team Alpha is unchanged and no new team exists. |
+| **Preconditions** | Signed in as an active Manager assigned to active Team Alpha. Active Team Beta is in the same organization but outside the Manager's scope. |
+| **Input Data** | New name: `Manager Edited Team`; description: `Edited by the team's Manager`; Team Alpha and Team Beta IDs. |
+| **Test Steps** | 1. Open Team Alpha, edit its name and description, then save and reopen it.<br>2. Verify that the Team ID and membership stay the same.<br>3. Verify the page has no create or disband action. Check that Manager requests to create and disband a team are denied.<br>4. Check that updating Team Beta is rejected without changing it. |
+| **Expected Result** | The Team Alpha edit is saved and remains visible after reopening. Team ID and membership are unchanged. Create and disband requests return HTTP 403. The Team Beta update returns HTTP 404. |
 
 ### `TC-F02-06` — Manager can view only teams in the authorized management scope
 
@@ -145,8 +145,8 @@ The current integrated implementation exposes team CRUD through `/api/teams`, ac
 | **Related Use Case / FR** | `F02/UC-001` Preconditions, Alternative Flow 6.5, and Section 11 |
 | **Priority** | Medium |
 | **Preconditions** | Signed in as an authorized Admin. Team Legacy has already been disbanded and is visible in retained team history. |
-| **Input Data** | Team Legacy ID; attempted name/code update; attempted reactivation; attempted second disband. |
-| **Test Steps** | 1. Open Team Legacy from history.<br>2. Attempt to edit its code/name/description.<br>3. Attempt to reactivate it.<br>4. Attempt to disband it again. |
+| **Input Data** | Team Legacy ID; attempted name/description update; attempted reactivation; attempted second disband. |
+| **Test Steps** | 1. Open Team Legacy from history.<br>2. Attempt to edit its name or description.<br>3. Attempt to reactivate it.<br>4. Attempt to disband it again. |
 | **Expected Result** | The historical team remains available for authorized read-only review. Edit, reactivation, and repeat disband are rejected; its state and history remain unchanged. The Admin must create a new team to resume operations. |
 
 ### `TC-F02-10` — Counselor uses Team ID to request a team change and Manager approval is still required

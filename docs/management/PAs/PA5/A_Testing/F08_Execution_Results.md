@@ -1,5 +1,5 @@
 # PA5 Manual & Automated Test Execution Results — F08/UC-001
-Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited by: Nguyen Quang Huy
+Performed by: Nguyen Quang Huy (M1) | Reviewed by: Assisted review for Le Duy Tai | Edited by: Nguyen Quang Huy, assisted update
 
 | Field | Value |
 |---|---|
@@ -12,7 +12,7 @@ Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited
 ---
 
 ## 1. Automated Harness Verification (PR #75)
-Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited by: Nguyen Quang Huy
+Performed by: Nguyen Quang Huy (M1) | Reviewed by: Assisted review for Le Duy Tai | Edited by: Nguyen Quang Huy, assisted update
 
 | Suite | Environment | Result | Notes |
 |---|---|---|---|
@@ -23,7 +23,7 @@ Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited
 ---
 
 ## 2. Feature Summary (`F08/UC-001`)
-Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited by: Nguyen Quang Huy
+Performed by: Nguyen Quang Huy (M1) | Reviewed by: Assisted review for Le Duy Tai | Edited by: Nguyen Quang Huy, assisted update
 
 | Feature / Use Case | Owner | Total Cases | Passed | Failed | Blocked | Pass Rate |
 |---|---|---:|---:|---:|---:|---:|
@@ -32,7 +32,7 @@ Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited
 ---
 
 ## 3. Detailed Execution Log
-Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited by: Nguyen Quang Huy
+Performed by: Nguyen Quang Huy (M1) | Reviewed by: Assisted review for Le Duy Tai | Edited by: Nguyen Quang Huy, assisted update
 
 | Test Case ID | Test Date | Tester | Result (`Pass`/`Fail`) | Actual Result | Linked Bug ID |
 |---|---|---|---|---|---|
@@ -47,13 +47,18 @@ Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited
 | `TC-F08-09` | 2026-12-27 | Nguyen Quang Huy | Pass | Clearing `From` date and clicking **View Report** displayed `"Please select a start date."` inline. [Evidence](evidence/TC-F08-09-missing-start-date.png) | — |
 | `TC-F08-10` | 2026-12-27 | Nguyen Quang Huy | Pass | Querying `01/01/2020 → 31/01/2020` rendered `0` KPIs (`New leads: 0`, `Active enrollments: 0`, `Conversion rate: 0%`) and `"No active registrations in this period."`. [Evidence](evidence/TC-F08-10-empty-period.png) | — |
 | `TC-F08-11` | 2026-12-27 | Nguyen Quang Huy | Pass | Counselor querying `/api/dashboard/summary?counselorId=00000000-0000-0000-0000-000000000000` via DevTools received HTTP `403 Forbidden` (`FORBIDDEN`). [Evidence](evidence/TC-F08-11-counselor-forbidden-403.jpg) | — |
-| `TC-F08-12` | 2026-12-27 | Nguyen Quang Huy | Pass | Converting & enrolling `Tran Gia Bao` into `IELTS Foundation B2` incremented `Converted students: 1`, `Active enrollments: 1`, `Conversion rate: 20%` ([Before cancel](evidence/TC-F08-12a-enrollment-sync.png)); Manager cancellation decremented `Active enrollments` back to `0` ([After cancel](evidence/TC-F08-12b-cancellation-sync.png)). | — |
+| `TC-F08-12` | 2026-12-27 | Nguyen Quang Huy | Pass | The [Counselor view after enrollment](evidence/TC-F08-12a-enrollment-sync.png) showed 1 converted student and 1 active enrollment. The [Manager view after cancellation](evidence/TC-F08-12b-cancellation-sync.png) showed 0 active enrollments. The screenshots use different roles. The focused dashboard integration test verified the enrollment and cancellation counts using the same Manager scope and confirmed that remaining seats changed from 9 back to 10. | — |
 
 ---
 
 ## 4. Defects Found & Fixed During F08 Verification
-Performed by: Nguyen Quang Huy (M1) | Reviewed by: Pending (Le Duy Tai) | Edited by: Nguyen Quang Huy
+Performed by: Nguyen Quang Huy (M1) | Reviewed by: Assisted review for Le Duy Tai | Edited by: Nguyen Quang Huy, assisted update
 
 | Bug ID | Linked TC ID | Summary | Severity | Steps to Reproduce | Expected vs Actual | Owner | Status | Retest Date & Result |
 |---|---|---|---|---|---|---|---|---|
 | `BUG-F08-01` | `TC-F08-03`, `TC-F08-05` | Dashboard lead & task metrics filtered by `owner_id` only instead of team scope (`team_id`) and linked-lead scope | High | 1. Insert unassigned lead in Manager's team (`team_id = Team A, owner_id = NULL`) and `NULL`-team lead.<br>2. Query `GET /api/dashboard/summary` as Manager, Counselor, and Admin. | **Expected:** Manager includes ownerless Team A leads and excludes `NULL`-team/other-team leads; tasks linked to `NULL`-team/other-team leads are excluded.<br>**Actual:** Initial query omitted ownerless Team A leads and did not filter linked-lead tasks or Admin `NULL`-team leads. Fixed via `leadTeamReadScopeClause` and `taskLeadScope` in PR #75. | Nguyen Quang Huy | Verified | 2026-12-20 — Pass (`162/162` integration) |
+
+## 5. Evidence review (2026-12-28)
+Performed by: Nguyen Quang Huy (M1) | Reviewed by: Assisted review for Le Duy Tai | Edited by: Assisted update
+
+Matched all 12 execution IDs to the test cases and verified the 13 linked images. For TC-F08-11, the screenshot confirms HTTP 403 and `FORBIDDEN`. For TC-F08-12, the screenshots capture the dashboard at the two stages, and `src/backend/tests/integration/dashboard.test.js` verifies the capacity and counts in a consistent test scope. Both dashboard integration tests passed in the local 22-test focused run. The earlier 162-test runs remain historical results.

@@ -185,7 +185,7 @@ Performed by: Nguyen Quang Huy | Reviewed by: Le Duy Tai | Edited by: Nguyen Qua
 | **Preconditions** | Signed in as **Counselor A** with a valid JWT access token; **Counselor B** exists in the same organization. |
 | **Input Data** | `GET /api/dashboard/summary?counselorId=<counselorB_uuid>` |
 | **Test Steps** | 1. Obtain Counselor A's active session token.<br>2. Send an HTTP GET request to `/api/dashboard/summary?counselorId=<counselorB_uuid>` via browser DevTools or API client. |
-| **Expected Result** | Server responds with HTTP `403 Forbidden` and message `"Counselors can only view their own dashboard reports"`, disclosing zero data from Counselor B. |
+| **Expected Result** | Server responds with HTTP `403 Forbidden` and error code `FORBIDDEN`. The response contains no dashboard data for Counselor B. |
 
 ---
 

@@ -1,18 +1,18 @@
 # PA5 Manual Functional Test Execution Results — F02/UC-001
-Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly
+Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly (original report) | Edited by: Assisted update
 
 Initial execution date: `2026-12-11` | Retest date: `2026-12-12` | Follow-up UI evidence: `2026-12-25`–`2026-12-28`
 Scope: Initial execution covered `TC-F02-01`, `TC-F02-02`, and `TC-F02-10`. The `2026-12-12` retest covered `TC-F02-01` through `TC-F02-10`, with `TC-F02-08` and `TC-F02-09` blocked before execution. Later UI evidence shows the disbanded team and retained history. The `2026-12-28` local retest of `TC-F02-08` used the Admin UI to disband a populated synthetic team, then verified the resulting data, access, and membership flow through the API and PostgreSQL.
 
 ## 1. Feature Summary
 
-Latest recorded status after the local retest (2026-12-28):
+Latest recorded status after the Manager edit and read-only retests (2026-12-28):
 
 | Feature / Use Case | Owner | Total Cases | Passed | Failed | Blocked | In Progress | Not Run | Pass Rate |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | `F02/UC-001` Manage Counseling Teams | Le Duy Tai | 10 | 10 | 0 | 0 | 0 | 0 | 100% (10/10 completed) |
 
-Each case is counted once using its latest execution result. Earlier failures, blockers, and partial observations remain in the log. `TC-F02-08` passed on the local retest. The UI confirmed the disbandment, API and database checks verified the lifecycle and reapplication on the same fixture, and integration tests verified rollback and concurrent approval. The two integration suites ran 44 tests with 44 passes. [TC-F02-08 retest evidence](evidence/TC-F02-08-local-retest.md).
+Each case is counted once using its latest execution result. Earlier failures, blockers, and partial observations remain in the log. `TC-F02-08` passed on the local retest. The UI confirmed the disbandment, API and database checks verified the lifecycle and reapplication on the same fixture, and integration tests verified rollback and concurrent approval. The two integration suites ran 44 tests with 44 passes. [TC-F02-08 retest evidence](evidence/TC-F02-08-local-retest.md). The focused retest of the revised TC-F02-05 and TC-F02-09 passed. [Authorization retest evidence](evidence/F02-team-authorization-retest.md).
 
 ## 2. Detailed Execution Log
 
@@ -39,6 +39,8 @@ Each case is counted once using its latest execution result. Earlier failures, b
 | `TC-F02-09` | 2026-12-28 | Admin read-only UI evidence | Le Duy Tai | Supporting evidence | Signed in as `QA Admin Secondary` and opened the disbanded `Alex Nguyen Team`. The details show status `Đã giải thể` and the message `Nhóm đã giải thể chỉ có thể xem.` No edit or reactivate action is shown. This confirms the displayed read-only UI; the screenshot does not show an attempted API/UI mutation or a repeat-disband attempt. [Evidence](evidence/TC-F02-09-admin-readonly.png). | — |
 | `TC-F02-10` | 2026-12-12 | Retest | Le Duy Tai | Pass | The Counselor entered a Team ID instead of selecting a team by name. The request was submitted; the app did not sign in automatically and redirected to the request-withdrawal page. The Manager of the same team saw and approved the request, and the pending queue was empty after approval. The Counselor could sign in. A read-only database query confirmed `is_active = true`, `team_id` is not NULL, and the team is `Synthetic Team A`. | `BUG-003` |
 | `TC-F02-08` | 2026-12-28 | Local retest (UI, API, PostgreSQL, integration) | Assisted local execution | Pass | Admin reviewed the confirmation dialog and disbanded a populated synthetic team in Chrome. On the same fixture, the API and database checks confirmed the former Counselor was inactive and teamless, the Manager retained read-only history with the pre-disband snapshot, the Lead kept its owner and lost its team, the task closed, and the future appointment was cancelled with the reason recorded in the audit event. The former Counselor stayed inactive while the request to Team B was pending. Manager B approved the request, and the same account regained sign-in and CRM access on Team B. The T025 rollback and concurrency tests passed separately. [Evidence](evidence/TC-F02-08-local-retest.md). | — |
+| `TC-F02-05` | 2026-12-28 | Focused UI and API retest | Assisted local execution | Pass | Manager saved their active team's name and description in Chrome and confirmed both after reloading. The API returned HTTP 200 with the same Team ID, and the Counselor membership was unchanged. Creating or disbanding a team returned HTTP 403. Updating another team returned HTTP 404. [Evidence](evidence/F02-team-authorization-retest.md). | `BUG-F02-01` |
+| `TC-F02-09` | 2026-12-28 | Focused API retest with disbandment enabled | Assisted local execution | Pass | After an initial successful disband, Admin and Manager edit attempts returned HTTP 409, the Admin's reactivation attempt returned HTTP 400, and a repeat Admin disband returned HTTP 409. The Admin team record, Manager history and final snapshot, and single disband audit event were unchanged. [Evidence](evidence/F02-team-authorization-retest.md). | — |
 
 ## 3. Bug Report
 
@@ -46,6 +48,7 @@ Each case is counted once using its latest execution result. Earlier failures, b
 |---|---|---|---|---|---|---|---|---|
 | `BUG-002` | `TC-F02-01` | Admin cannot access team-management controls from “Nhân sự & Nhóm” | High | 1. Sign in as Synthetic admin.<br>2. Open **“Nhân sự & Nhóm”**.<br>3. Inspect the page at `/users`.<br>4. Attempt to locate the team list and **Create Team** action. | **Expected:** The Admin can open team management, choose **Create Team**, enter the requested team information, and submit it; the system creates an active team and generates its Team ID.<br>**Actual:** On the initial run, the page contained only the staff list and had no team list or **Create Team** button. The test could not continue to team creation. No team was created and no data was changed. [Evidence](evidence/TC-F02-01-users-list-no-team-controls.png). | Unassigned | Verified | 2026-12-12 — Pass |
 | `BUG-003` | `TC-F02-10` | Counselor team request UI does not allow team selection by Team ID | Medium | 1. Open `/register` as a Guest.<br>2. Choose Counselor and open the request-to-join-team flow.<br>3. Inspect the available team selector and attempt to identify or enter a Team ID.<br>4. Submit a request for `Synthetic Team A`. | **Expected:** The Counselor can use the target team's system-generated Team ID to identify the team for the request; the Team ID does not grant access and Manager approval is still required.<br>**Actual:** The form offers `Synthetic Team A` by name and does not display or allow entry of a Team ID. Manager approval and the withdrawal flow were observed to work; the defect is the team selection method. | Unassigned | Verified | 2026-12-12 — Pass |
+| `BUG-F02-01` | `TC-F02-05` | Manager cannot save their active team's information | High | 1. Sign in as a Manager assigned to an active team.<br>2. Open **Teams** and choose **Edit team information**.<br>3. Change the name or description and save. | **Expected:** The Manager can save permitted fields on their own active team.<br>**Actual before the fix:** The UI offered the edit action, but the API accepted only the Admin role and rejected the Manager's save with HTTP 403. | F02 | Verified | 2026-12-28 — Pass ([evidence](evidence/F02-team-authorization-retest.md)) |
 
 ## 4. Evidence
 
