@@ -107,7 +107,7 @@ test('Admin rejects case-insensitive duplicate names on create and edit', async 
   assert.equal(stored.name, second.data.name, 'a rejected edit must preserve the original team name');
 });
 
-test('Manager reads only the current team and cannot create or edit teams', async () => {
+test('Manager reads and edits only the current team and cannot create teams', async () => {
   const listed = await http.request('/api/teams', { token: tokens.manager });
   assert.equal(listed.status, 200);
   assert.deepEqual(listed.data.data.map((team) => team.id), [fixture.teams[0]]);
@@ -122,9 +122,14 @@ test('Manager reads only the current team and cannot create or edit teams', asyn
   });
   assert.equal(create.status, 403);
   const update = await http.request(`/api/teams/${fixture.teams[0]}`, {
-    method: 'PATCH', token: tokens.manager, body: { name: `Manager Change ${randomUUID()}` },
+    method: 'PATCH', token: tokens.manager, body: { description: 'Updated by the team manager' },
   });
-  assert.equal(update.status, 403);
+  assert.equal(update.status, 200);
+  assert.equal(update.data.description, 'Updated by the team manager');
+  const updateOtherTeam = await http.request(`/api/teams/${fixture.teams[1]}`, {
+    method: 'PATCH', token: tokens.manager, body: { description: 'Must stay private' },
+  });
+  assert.equal(updateOtherTeam.status, 404);
 });
 
 test('Counselor cannot read or administer teams', async () => {

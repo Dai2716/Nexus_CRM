@@ -137,13 +137,25 @@ export async function createTeam(identity, input) {
 }
 
 export async function updateTeam(identity, teamId, input) {
-  requireAdministrator(identity);
+  if (!identity?.orgId || !['admin', 'manager'].includes(identity.role)) {
+    throw new HttpError(403, 'Team update is forbidden');
+  }
+  if (identity.role === 'manager' && identity.teamId !== teamId) {
+    throw new HttpError(404, 'Team not found');
+  }
   try {
     return await tx(async (client) => {
       const { rows: [current] } = await client.query(`SELECT id,is_active FROM teams
         WHERE org_id=$1 AND id=$2 FOR UPDATE`, [identity.orgId, teamId]);
       if (!current) throw new HttpError(404, 'Team not found');
       if (!current.is_active) throw new HttpError(409, 'A disbanded team is read-only');
+      if (identity.role === 'manager') {
+        const { rows: [manager] } = await client.query(`SELECT role,is_active,team_id FROM users
+          WHERE org_id=$1 AND id=$2 FOR SHARE`, [identity.orgId, identity.id]);
+        if (manager?.role !== 'manager' || !manager.is_active || manager.team_id !== teamId) {
+          throw new HttpError(403, 'Active Manager team access is required');
+        }
+      }
 
       if (input.name !== undefined) {
         const { rows: [duplicate] } = await client.query(`SELECT id FROM teams
