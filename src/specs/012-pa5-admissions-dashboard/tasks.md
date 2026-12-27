@@ -8,4 +8,4 @@ Performed by: Nguyen Quang Huy | Reviewed by: Pending (Le Duy Tai) | Edited by: 
 - [x] **T004** Upgrade `Dashboard.jsx` and `index.css` with date/counselor/course/status filters, Table/Chart toggle, and empty/error states.
 - [x] **T005** Add backend integration tests in `src/backend/tests/integration/dashboard.test.js` covering metrics accuracy, filter validation, and role scoping.
 - [x] **T006** Author ≥ 10 manual test cases for `F08/UC-001` and submit to Le Duy Tai for review.
-- [ ] **T007** Execute F08 test cases, record results, and consolidate ≥ 50 group test cases + Bug Report.
+- [x] **T007** Execute F08 test cases, record results, and consolidate ≥ 50 group test cases + Bug Report.
