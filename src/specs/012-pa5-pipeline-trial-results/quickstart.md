@@ -17,4 +17,4 @@
 - Cancelled appointments cannot receive results; completed appointments expose the existing result for authorized edits.
 - `enrolled` requires F07 registration.
 
-No commands or verification results are recorded here until implementation is available.
+Verification evidence is recorded in `verification.md` and in the PA5 F04 test cases, execution results, and bug report under `docs/management/PAs/PA5/A_Testing/`.

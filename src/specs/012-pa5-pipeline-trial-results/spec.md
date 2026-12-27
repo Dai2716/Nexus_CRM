@@ -1,7 +1,7 @@
 # Feature Specification: Lead Pipeline and Placement / Trial Results
 
 **Feature**: `012-pa5-pipeline-trial-results`  
-**Status**: Draft for review  
+**Status**: Implemented; verification evidence recorded. Owner review of the data/API decisions remains pending.
 **Traceability**: PA5 F04; UC-001 Stage Transitions, UC-002 Placement/Trial Results, UC-003 Pipeline History; FR-026  
 **Source baseline**: [PA5 baseline and decisions](../../docs/management/PAs/PA5/PA5_Baseline_and_Decisions.md) and [F04 discovery](../../docs/management/PAs/PA5/PA5_F04_Discovery.md)
 
@@ -60,7 +60,7 @@ Appointment scheduling/cancellation policy beyond the eligibility checks needed 
 
 ## Open review items
 
-- Confirm the PA5 proposed result data contract and single-current-result-per-appointment rule.
-- Confirm the proposed result API shape and duplicate/stale conflict behavior.
-- Resolve how the pipeline page should replace or be separated from the legacy enrollment board.
-- Reconcile the UC-002 unauthorized-access exception text with existing Lead APIs' 404 scope-hiding behavior before implementation; this spec requires server-side scope enforcement and no disclosure.
+- Owner review remains pending for the proposed result data contract and single-result-per-appointment rule. The implemented contract is documented in the migration, service, and API behavior.
+- Owner review remains pending for the implemented result API and duplicate/stale conflict behavior (`409` responses).
+- Resolved: `/pipeline` now presents Lead-based cards; UI alignment evidence is recorded in `docs/management/PAs/PA5/A_Testing/UI_Regression_Results.md`.
+- Resolved for implementation: unauthorized and out-of-scope access is denied without disclosure; inaccessible Leads use the existing `404` scope-hiding behavior. See `docs/management/PAs/PA5/A_Testing/F04_Bug_Report.md` and the F04 execution record.
