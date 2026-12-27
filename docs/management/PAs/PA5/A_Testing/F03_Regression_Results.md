@@ -20,3 +20,7 @@ Execution date: `2026-12-12`
 ## Coverage limits
 
 This result records only the manual regression flow above. It does not represent full F03 coverage. Cross-team handover was not tested because team `test 2` in the same organization currently has no assigned Manager or Counselor. The Pass result above applies only to the handover flow within the same team.
+
+## Follow-up — Cross-team handover confirmation (2026-12-25)
+
+Le Duy Tai later confirmed that the cross-team Lead handover feature was tested and worked. This supersedes the earlier statement that cross-team handover was untested. The repository has no case-by-case manual execution log or screenshot for this follow-up, so this is recorded as an owner-reported manual confirmation; it does not claim that every F03 regression case was rerun. Automated handover route and team-scope coverage is maintained in `src/backend/tests/integration/lead-management.test.js`.
