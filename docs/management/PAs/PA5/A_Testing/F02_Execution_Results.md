@@ -1,18 +1,18 @@
 # PA5 Manual Functional Test Execution Results — F02/UC-001
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly
 
-Initial execution date: `2026-12-11` | Retest date: `2026-12-12`
-Scope: Initial execution covered `TC-F02-01`, `TC-F02-02`, and `TC-F02-10`. The `2026-12-12` retest covered `TC-F02-01` through `TC-F02-10`; `TC-F02-08` and `TC-F02-09` were blocked before execution.
+Initial execution date: `2026-12-11` | Retest date: `2026-12-12` | Follow-up UI confirmation: `2026-12-25`
+Scope: Initial execution covered `TC-F02-01`, `TC-F02-02`, and `TC-F02-10`. The `2026-12-12` retest covered `TC-F02-01` through `TC-F02-10`; `TC-F02-08` and `TC-F02-09` were blocked before execution. On `2026-12-25`, Le Duy Tai confirmed completing the team disbandment and read-only history checks in the Admin UI; the attached screenshot shows the disbanded team, snapshot, and unscoped-Lead warning.
 
 ## 1. Feature Summary
 
-Latest recorded status after retest (2026-12-12, including TC-F02-05 authorization, TC-F02-07 cross-organization evidence, and TC-F02-08/09 blockers):
+Latest recorded status after follow-up UI confirmation (2026-12-25):
 
 | Feature / Use Case | Owner | Total Cases | Passed | Failed | Blocked | In Progress | Not Run | Pass Rate |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `F02/UC-001` Manage Counseling Teams | Le Duy Tai | 10 | 8 | 0 | 2 | 0 | 0 | 100% (8/8 completed) |
+| `F02/UC-001` Manage Counseling Teams | Le Duy Tai | 10 | 10 | 0 | 0 | 0 | 0 | 100% (10/10 completed) |
 
-Pass rate counts completed cases only. The initial Fail for `TC-F02-01` and `TC-F02-10` and Blocked result for `TC-F02-02` remain in the execution history; each passed in its retest. `TC-F02-05` passed on follow-up manual authorization checks; its earlier In Progress observation is retained below. `TC-F02-06` is counted once as Pass; additional evidence confirms an out-of-scope Team Beta ID request returned HTTP 404 without team data. `TC-F02-07` passed its cross-organization access checks. `TC-F02-08` and `TC-F02-09` are currently Blocked because team disbandment is not available; neither is recorded as Pass or Fail.
+Pass rate counts completed cases only. The initial Fail for `TC-F02-01` and `TC-F02-10` and Blocked result for `TC-F02-02` remain in the execution history; each passed in its retest. `TC-F02-05` passed on follow-up manual authorization checks; its earlier In Progress observation is retained below. `TC-F02-06` is counted once as Pass; additional evidence confirms an out-of-scope Team Beta ID request returned HTTP 404 without team data. `TC-F02-07` passed its cross-organization access checks. The original `2026-12-12` blockers for `TC-F02-08` and `TC-F02-09` were superseded by Le Duy Tai's `2026-12-25` manual confirmation that the Admin UI disbanded the team and displayed its retained read-only history/snapshot. Automated integration coverage separately verifies disband lifecycle, rollback, and approval/disband race behavior; it is not presented as manual evidence.
 
 ## 2. Detailed Execution Log
 
@@ -32,6 +32,8 @@ Pass rate counts completed cases only. The initial Fail for `TC-F02-01` and `TC-
 | `TC-F02-07` | 2026-12-12 | Retest | Le Duy Tai | Pass | **Manual evidence:** The initial organization Admin did not see `Foreign Test Team` in the team list. A direct `GET` for the out-of-organization team returned HTTP 404. A `PATCH` request with a valid JSON payload also returned HTTP 404. A read-only query confirmed the team retained its original name, `Foreign Test Team`, and its original description. After the check, the synthetic organization/team were cleaned up with a `DELETE` scoped to the correct organization ID; `psql` confirmed `DELETE 1`. | — |
 | `TC-F02-08` | 2026-12-12 | Retest | Le Duy Tai | Blocked | Team disbandment is not implemented. Admin `DELETE` currently returns HTTP 405, and the UI has no disbandment action, so this case could not be executed. This is a manual execution blocker; automated test results are not evidence for this case. | — |
 | `TC-F02-09` | 2026-12-12 | Retest | Le Duy Tai | Blocked | This case requires a team that has been disbanded. It cannot be executed until `TC-F02-08` is available and team disbandment can be completed. This is a manual execution blocker; automated test results are not evidence for this case. | — |
+| `TC-F02-08` | 2026-12-25 | Follow-up UI confirmation | Le Duy Tai | Pass | Le Duy Tai confirmed disbanding the team in the Admin UI and opening its retained history. The screenshot shows the team as disbanded, the captured snapshot, Counselor roster metrics, and the `unscopedActiveLeads` caveat. This supersedes the 2026-12-12 blocker. | — |
+| `TC-F02-09` | 2026-12-25 | Follow-up UI confirmation | Le Duy Tai | Pass | The Admin UI retained the disbanded team and displayed the message that a disbanded team is view-only, with its snapshot and caveat. The screenshot supports the read-only history view. This supersedes the 2026-12-12 blocker. | — |
 | `TC-F02-10` | 2026-12-12 | Retest | Le Duy Tai | Pass | The Counselor entered a Team ID instead of selecting a team by name. The request was submitted; the app did not sign in automatically and redirected to the request-withdrawal page. The Manager of the same team saw and approved the request, and the pending queue was empty after approval. The Counselor could sign in. A read-only database query confirmed `is_active = true`, `team_id` is not NULL, and the team is `Synthetic Team A`. | `BUG-003` |
 
 ## 3. Bug Report
