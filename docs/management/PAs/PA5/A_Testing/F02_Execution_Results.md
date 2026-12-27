@@ -1,18 +1,18 @@
 # PA5 Manual Functional Test Execution Results — F02/UC-001
 Performed by: Le Duy Tai | Reviewed by: Tran Ngoc Truc Ly
 
-Initial execution date: `2026-12-11` | Retest date: `2026-12-12` | Follow-up UI confirmation: `2026-12-25`
-Scope: Initial execution covered `TC-F02-01`, `TC-F02-02`, and `TC-F02-10`. The `2026-12-12` retest covered `TC-F02-01` through `TC-F02-10`; `TC-F02-08` and `TC-F02-09` were blocked before execution. On `2026-12-25`, Le Duy Tai confirmed completing the team disbandment and read-only history checks in the Admin UI; the attached screenshot shows the disbanded team, snapshot, and unscoped-Lead warning.
+Initial execution date: `2026-12-11` | Retest date: `2026-12-12` | Follow-up UI evidence: `2026-12-25`–`2026-12-28`
+Scope: Initial execution covered `TC-F02-01`, `TC-F02-02`, and `TC-F02-10`. The `2026-12-12` retest covered `TC-F02-01` through `TC-F02-10`, with `TC-F02-08` and `TC-F02-09` blocked before execution. Later UI evidence shows the disbanded team and retained history. The `2026-12-28` local retest of `TC-F02-08` used the Admin UI to disband a populated synthetic team, then verified the resulting data, access, and membership flow through the API and PostgreSQL.
 
 ## 1. Feature Summary
 
-Latest recorded status after follow-up UI confirmation (2026-12-25):
+Latest recorded status after the local retest (2026-12-28):
 
 | Feature / Use Case | Owner | Total Cases | Passed | Failed | Blocked | In Progress | Not Run | Pass Rate |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | `F02/UC-001` Manage Counseling Teams | Le Duy Tai | 10 | 10 | 0 | 0 | 0 | 0 | 100% (10/10 completed) |
 
-Pass rate counts completed cases only. The initial Fail for `TC-F02-01` and `TC-F02-10` and Blocked result for `TC-F02-02` remain in the execution history; each passed in its retest. `TC-F02-05` passed on follow-up manual authorization checks; its earlier In Progress observation is retained below. `TC-F02-06` is counted once as Pass; additional evidence confirms an out-of-scope Team Beta ID request returned HTTP 404 without team data. `TC-F02-07` passed its cross-organization access checks. The original `2026-12-12` blockers for `TC-F02-08` and `TC-F02-09` were superseded by Le Duy Tai's `2026-12-25` manual confirmation that the Admin UI disbanded the team and displayed its retained read-only history/snapshot. Automated integration coverage separately verifies disband lifecycle, rollback, and approval/disband race behavior; it is not presented as manual evidence.
+Each case is counted once using its latest execution result. Earlier failures, blockers, and partial observations remain in the log. `TC-F02-08` passed on the local retest. The UI confirmed the disbandment, API and database checks verified the lifecycle and reapplication on the same fixture, and integration tests verified rollback and concurrent approval. The two integration suites ran 44 tests with 44 passes. [TC-F02-08 retest evidence](evidence/TC-F02-08-local-retest.md).
 
 ## 2. Detailed Execution Log
 
@@ -32,9 +32,13 @@ Pass rate counts completed cases only. The initial Fail for `TC-F02-01` and `TC-
 | `TC-F02-07` | 2026-12-12 | Retest | Le Duy Tai | Pass | **Manual evidence:** The initial organization Admin did not see `Foreign Test Team` in the team list. A direct `GET` for the out-of-organization team returned HTTP 404. A `PATCH` request with a valid JSON payload also returned HTTP 404. A read-only query confirmed the team retained its original name, `Foreign Test Team`, and its original description. After the check, the synthetic organization/team were cleaned up with a `DELETE` scoped to the correct organization ID; `psql` confirmed `DELETE 1`. | — |
 | `TC-F02-08` | 2026-12-12 | Retest | Le Duy Tai | Blocked | Team disbandment is not implemented. Admin `DELETE` currently returns HTTP 405, and the UI has no disbandment action, so this case could not be executed. This is a manual execution blocker; automated test results are not evidence for this case. | — |
 | `TC-F02-09` | 2026-12-12 | Retest | Le Duy Tai | Blocked | This case requires a team that has been disbanded. It cannot be executed until `TC-F02-08` is available and team disbandment can be completed. This is a manual execution blocker; automated test results are not evidence for this case. | — |
-| `TC-F02-08` | 2026-12-25 | Follow-up UI confirmation | Le Duy Tai | Pass | Le Duy Tai confirmed disbanding the team in the Admin UI and opening its retained history. The screenshot shows the team as disbanded, the captured snapshot, Counselor roster metrics, and the `unscopedActiveLeads` caveat. This supersedes the 2026-12-12 blocker. | — |
-| `TC-F02-09` | 2026-12-25 | Follow-up UI confirmation | Le Duy Tai | Pass | The Admin UI retained the disbanded team and displayed the message that a disbanded team is view-only, with its snapshot and caveat. The screenshot supports the read-only history view. This supersedes the 2026-12-12 blocker. | — |
+| `TC-F02-08` | 2026-12-25 | Follow-up UI confirmation | Le Duy Tai | In Progress | The Admin UI showed `Alex Nguyen Team` listed as disbanded. This confirms the final team state but does not establish the counselor, Lead, task, appointment, workload snapshot, membership request, or atomic rollback effects in the full case. It supersedes the 2026-12-12 blocker for the team-status step only. [Evidence](evidence/TC-F02-08-team-disbanded.png). | — |
+| `TC-F02-09` | 2026-12-25 | Follow-up UI confirmation | Le Duy Tai | Pass | The Admin UI retained the disbanded team and displayed the message that a disbanded team is view-only. This screenshot supports the retained team and read-only UI state; it does not show a historical snapshot. This supersedes the 2026-12-12 blocker. [Evidence](evidence/TC-F02-08-team-disbanded.png). | — |
+| `TC-F02-08` | 2026-12-28 | Manager read-only history evidence | Le Duy Tai | Supporting evidence | Signed in as the Manager of `Alex Nguyen Team` after disbandment. The team details page displayed its disbanded status and retained snapshot, and stated that a disbanded team can only be viewed. This confirms manager access to the historical view; it does not verify the atomic lifecycle effects listed in the full test case. [Evidence](evidence/TC-F02-08-09-manager-disbanded-snapshot.png). | — |
+| `TC-F02-09` | 2026-12-28 | Manager read-only history evidence | Le Duy Tai | Supporting evidence | The same Manager session displayed the retained snapshot for `Alex Nguyen Team` with the view-only message. The screenshot does not show attempts to edit, reactivate, or disband the team again, so it is supplementary evidence for historical read-only access only. [Evidence](evidence/TC-F02-08-09-manager-disbanded-snapshot.png). | — |
+| `TC-F02-09` | 2026-12-28 | Admin read-only UI evidence | Le Duy Tai | Supporting evidence | Signed in as `QA Admin Secondary` and opened the disbanded `Alex Nguyen Team`. The details show status `Đã giải thể` and the message `Nhóm đã giải thể chỉ có thể xem.` No edit or reactivate action is shown. This confirms the displayed read-only UI; the screenshot does not show an attempted API/UI mutation or a repeat-disband attempt. [Evidence](evidence/TC-F02-09-admin-readonly.png). | — |
 | `TC-F02-10` | 2026-12-12 | Retest | Le Duy Tai | Pass | The Counselor entered a Team ID instead of selecting a team by name. The request was submitted; the app did not sign in automatically and redirected to the request-withdrawal page. The Manager of the same team saw and approved the request, and the pending queue was empty after approval. The Counselor could sign in. A read-only database query confirmed `is_active = true`, `team_id` is not NULL, and the team is `Synthetic Team A`. | `BUG-003` |
+| `TC-F02-08` | 2026-12-28 | Local retest (UI, API, PostgreSQL, integration) | Assisted local execution | Pass | Admin reviewed the confirmation dialog and disbanded a populated synthetic team in Chrome. On the same fixture, the API and database checks confirmed the former Counselor was inactive and teamless, the Manager retained read-only history with the pre-disband snapshot, the Lead kept its owner and lost its team, the task closed, and the future appointment was cancelled with the reason recorded in the audit event. The former Counselor stayed inactive while the request to Team B was pending. Manager B approved the request, and the same account regained sign-in and CRM access on Team B. The T025 rollback and concurrency tests passed separately. [Evidence](evidence/TC-F02-08-local-retest.md). | — |
 
 ## 3. Bug Report
 
@@ -46,3 +50,9 @@ Pass rate counts completed cases only. The initial Fail for `TC-F02-01` and `TC-
 ## 4. Evidence
 
 ![Screenshot of the Synthetic admin on `/users`, with “Nhân sự & Nhóm” selected and only the staff list visible](evidence/TC-F02-01-users-list-no-team-controls.png)
+
+![Admin team list and details showing Alex Nguyen Team as disbanded and view-only](evidence/TC-F02-08-team-disbanded.png)
+
+![Manager signed in to the disbanded Alex Nguyen Team and viewing its retained snapshot in read-only mode](evidence/TC-F02-08-09-manager-disbanded-snapshot.png)
+
+![Admin viewing the disbanded Alex Nguyen Team; the page says the team can only be viewed](evidence/TC-F02-09-admin-readonly.png)
